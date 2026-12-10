@@ -1,6 +1,8 @@
-My Bird Year Wrapped — photography credits
+My Bird Year Wrapped — artwork credits
 
-Each bird or feather was isolated from the linked CC0 photograph. The closing film uses the Galah photograph. The calendar preview uses fictional data. Font licences are in /licenses/.
+Recaps combine AI-generated bird illustrations and public-domain photographic cutouts. Generated images are labelled as illustrations, not source photographs. Their scientific names, prompts, species references and file hashes are recorded in packages/core/illustrations.json in the downloadable source. Project-created illustrations are dedicated under CC0 to the extent the project holds rights in them.
+
+The photographs and real feather images below were isolated from their linked CC0 photographs. The closing film and link preview use the generated Galah and Australian Raven illustrations. The calendar preview uses fictional data. Font licences are in /licenses/.
 
 
 Birds

@@ -1,0 +1,434 @@
+{
+  "Australian Magpie": {
+    "file": "gymnorhina-tibicen.png",
+    "scientific": "Gymnorhina tibicen",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "bf55afb67ea7c7be29c648917cb2727eff5798a419373c375812584aeb57120a",
+    "bounds": {
+      "x": 66,
+      "y": 171,
+      "width": 894,
+      "height": 1259
+    },
+    "references": [
+      "https://www.inaturalist.org/photos/333650184"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural. Asset: one isolated, COMPLETE adult Australian Magpie (Gymnorhina tibicen) for a premium birdwatching year-in-review poster. The supplied cropped photograph is species appearance reference only: generate a fresh anatomically complete bird instead of retaining the rectangular crop. Natural elegant upright stance in right-facing three-quarter side profile; head alert, beak closed. Show the entire body, both closed wings, complete square-ended tail, TWO full strong black legs and both whole feet with correct passerine anatomy. Each foot has three toes forward and one backward, natural tapered dark claws, no extra toes or duplicated limbs. Precise Australian Magpie markings: robust body; black crown, face, throat, breast and belly; adult chestnut-red-brown iris; strong straight triangular wedge-shaped pale bluish-white bill with dark distal third; clean white nape, upper back and shoulder patches; authentic black-and-white folded wing feather pattern, white upper tail with black terminal band. Use the photograph's authentic phenotype and plumage as close reference. NOT a Eurasian magpie: no very long iridescent tail, no blue-green wing sheen, no white belly. Rich true black feather detail, clean warm-neutral whites, defined natural photographic lighting with subtle dimensional shadows within feathers and fine feather detail. No washed-out gray-black exposure, halo fringes, painting, illustration or plastic 3D. Place the COMPLETE bird within a portrait 2:3 canvas, leaving at least 10 percent genuine transparent margin at EVERY edge. Both whole feet and full tail must be comfortably inside the canvas, no clipped body. Genuinely transparent alpha background, isolated bird only. NO scene, ground, rock, branch, perch, props, cast shadow, floor, badge, circle, box, frame, letters or text. Intended display size about 550 by 800 pixels, so the clean silhouette should read against solid deep teal or white.\n"
+    ]
+  },
+  "Australian Pelican": {
+    "file": "pelecanus-conspicillatus.png",
+    "scientific": "Pelecanus conspicillatus",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "7057fda42a4b45816f550bced19e43103338919ea3ec46cd1fd29a8fcd2c2934",
+    "bounds": {
+      "x": 224,
+      "y": 308,
+      "width": 629,
+      "height": 867
+    },
+    "references": [
+      "https://australian.museum/learn/animals/birds/australian-pelican/",
+      "https://www.birdlife.org.au/bird-profiles/australian-pelican/",
+      "https://www.inaturalist.org/photos/195760870"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural. Asset: a complete, isolated Australian Pelican (Pelecanus conspicillatus) for a premium birdwatching year-recap poster. Generate ONE adult non-breeding AUSTRALIAN pelican, standing naturally in three-quarter left-facing profile with folded wings. Scientific field-guide accuracy is essential. Complete bird from bill tip to tail tip, BOTH short dark bluish-grey legs and BOTH complete, naturally broad fully webbed blue-grey feet visible and anatomically believable. Correct long, slender pale pink bill approximately 40–50 cm in a 1.6–1.8 m bird, subtle yellow-orange nail at tip, relaxed pale pink throat pouch, pale yellow bare eye ring around a dark eye, white head and long graceful neck with greyish rear neck, predominantly white body with strong black flight feathers and broad white wing-coverts. Match the distinctive black-and-white Australian species; no American White Pelican bill knob, no bright orange legs, no Dalmatian pelican crest, no Great White Pelican face mask. Natural dry standing posture, body weight supported plausibly on two feet, no awkward floating toes or extra limbs. Style: extremely high-quality natural wildlife photograph, sharp fine feather detail, dimensional soft directional daylight, clean whites with visible feather texture, deep neutral blacks, rich natural colour and defined contrast suitable over solid deep ink/teal/coral backgrounds. Do not wash the bird out or use pale grey haze. Canvas approx 3:4 portrait, designed to fit a 600 by 700 pixel display slot; keep every part of bird surrounded by at least 10 percent clear transparent margin. TRUE TRANSPARENT BACKGROUND. Bird only. No water, scenery, rock, grass, perch, floor, ground plane, pedestal, typography, frame, outline, border, glow, or cast background shadow. No crop, no straight cut edges at the belly, tail, bill or feet.",
+      "Use case: background-extraction / composition cleanup. Edit the supplied Australian Pelican image. Preserve this SAME complete standing pelican, its anatomy, pose, bill, head, exact two legs and complete webbed feet, plumage and detailed photographic appearance. Only fix its composition and the transparent extraction boundary: make the pelican slightly smaller on a TRUE TRANSPARENT canvas so there is at least 12–15% clear transparent empty margin between EVERY bill/feather/foot/tail extremity and each of the four image edges. Keep the full bird including both feet entirely visible. Clean the alpha boundary meticulously: remove every disconnected white fleck, blue/cyan fringe, matte halo and coloured speck outside the silhouette. Keep genuine fine feather edges naturally anti-aliased. No opaque background, no shadow, no floor, no new props, no scenery, no text. Do not alter the bird or its correct species-specific colours; no new toes, no fused feet or extra appendages. A clean, complete photographic bird cutout with ample transparent breathing room.",
+      "Use case: compositing. Keep the supplied complete Australian Pelican exactly the same. Change only scale on its transparent canvas: shrink this existing bird by a further TWENTY PERCENT in both dimensions, centre it, and retain all the newly empty space as fully transparent. The ENTIRE bird including bill tip, tail and both feet should fit INSIDE the CENTRAL 65% of the canvas width and CENTRAL 65% of the canvas height, leaving broad transparent breathing room on every side. Do not zoom in or fill the frame. Preserve this photographic Australian Pelican's exact correct anatomy, natural standing pose, plumage, bill, both complete blue-grey webbed feet and all fine detail. Genuine transparency, clean natural anti-aliased edges with no coloured fringe, no white flecks outside the body, no halo. No background, scenery, floor, pedestal, text, shadow, extra birds or objects. This is just transparent canvas breathing room, not a new bird."
+    ]
+  },
+  "Little Pied Cormorant": {
+    "file": "microcarbo-melanoleucos.png",
+    "scientific": "Microcarbo melanoleucos",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "46ec19ba42500d6dec4d202cefe6c1fd42c7f006d9582a24117666ca3483d619",
+    "bounds": {
+      "x": 240,
+      "y": 330,
+      "width": 597,
+      "height": 803
+    },
+    "references": [
+      "https://australian.museum/learn/animals/birds/little-pied-cormorant/",
+      "https://booderee.gov.au/discover/nature/birds/little-pied-cormorant/",
+      "https://www.inaturalist.org/photos/294626699"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural. Create a NEW complete, anatomically accurate adult LITTLE PIED CORMORANT, Microcarbo melanoleucos, as an isolated photographic wildlife cutout for a premium birdwatching recap poster. The supplied cropped photograph is a SPECIES/PLUMAGE REFERENCE ONLY: match its correct short yellow bill, adult white face reaching above the eye, black crown/nape and dusky brown eye, but generate the whole standing bird rather than repeating its rectangular head crop. This must be Little Pied Cormorant, NOT the larger Pied Cormorant Phalacrocorax varius. Natural right-facing three-quarter side profile with folded wings, compact cormorant body and neck, entirely black upperparts including back/wings with subtle neutral feather detail, clean white face/throat/neck-front/chest/belly, a small untidy black crown tuft, SHORT yellow bill with a slightly hooked tip and dusky upper ridge, subtle small natural pink bare skin at the eye as in the reference. Do not give it the long grey bill or broad orange-yellow facial patch of Pied Cormorant. Complete moderately long stiff black tail tapering naturally, two short dark legs, BOTH complete black/charcoal totipalmate webbed feet with naturally joined toes, no missing foot, no extra limb or talons. A believable standing balance, feet at a natural common supporting level; wing and tail feathers fully formed. Entire bill, tail and both feet inside the CENTRAL 72 percent of the canvas, leaving at least 12–14 percent completely transparent breathing room around EVERY extremity. Approx 3:4 portrait canvas, generous margins, photographically detailed enough for a 500 by 700 pixel visible slot. Sharp realistic feather textures, rich neutral darks, clean textured whites, natural saturated bill colour, soft defined directional daylight; no washed-out haze, plastic sheen or fantasy colours. TRUE TRANSPARENT BACKGROUND, isolated bird only, natural anti-aliased silhouette, no scenery, water, rock, perch, props, floor, ground shadow, label, typography, outline, halo or box. No straight crop edges or cut-off anatomy.",
+      "Use case: compositing. Keep this SAME complete adult Little Pied Cormorant (Microcarbo melanoleucos) with its correct short yellow hooked bill, white face reaching above the eye, black cap and upperparts, white underparts, dark webbed feet and long black tail. Change only its scale on the transparent canvas: shrink this existing bird by about TWENTY PERCENT linearly and centre it within the CENTRAL 65% of the canvas. Retain broad fully transparent breathing room around every extremity: the entire bill, crown, tail tip and BOTH complete feet must have at least 14% of the canvas width/height empty around them. Do not zoom in or fill the frame. Preserve photographic detail, species-specific colours, existing full anatomy, pose, feet, toes and folded wings. No opaque or semiopaque background, no floor, no shadow, props or text. Clean naturally anti-aliased silhouette, no coloured fringe or disconnected flecks. This is transparent framing cleanup, not a new bird."
+    ]
+  },
+  "Singing Honeyeater": {
+    "file": "gavicalis-virescens.png",
+    "scientific": "Gavicalis virescens",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "0fe0af6658d0726e5cf15b4af6a2273da7bdb06f4c178649b2e50b2214ceb642",
+    "bounds": {
+      "x": 185,
+      "y": 523,
+      "width": 705,
+      "height": 430
+    },
+    "references": [
+      "https://pzda.org.au/wp-content/uploads/2024/04/SINGING-HONEYEATER.pdf",
+      "https://www.inaturalist.org/photos/162612293"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural. Create a complete adult SINGING HONEYEATER (Gavicalis virescens), a real Australian species, as a premium isolated wildlife photographic cutout. The supplied photograph is a SPECIES COLOUR/PATTERN REFERENCE ONLY, not the desired crop, missing feet or blue background. Generate the entire bird from bill tip to long tail tip, in a natural left-facing standing side profile with both short dark-grey legs and BOTH complete slender passerine feet visible. Three naturally splayed forward toes and one rear toe with small dark curved claws per foot, supporting a believable balanced stance; no webbing, no extra toes or fused digits, no invisible feet. Precise Singing Honeyeater identification: 17–22 cm adult proportions, overall grey-brown to olive-brown upperparts, black band from base of the slightly downcurved BLACK bill through the brown eye and trailing down the side of the neck, clear yellow ear tuft/patch and narrow yellow streak BELOW the eye, pale grey throat and underparts with fine dark grey breast streaks, olive-green folded wing and long tail feathers with subtle yellow edges. Realistic restrained natural colours; NOT a yellow-bodied honeyeater, Silvereye, White-plumed Honeyeater, New Holland Honeyeater or Noisy Miner. No white eye ring. Keep the bird's correct slim decurved bill, small brown eye, fine plumage, long closed olive-brown tail and intact toes. Sharp photoreal detail, soft defined natural daylight, rich neutral darks and natural olive/yellow accents, visible fine feathers with coherent contrast for solid deep-ink/teal/coral poster backgrounds; no washed-out haze, plastic texture or overly vivid fantasy colours. TRUE TRANSPARENT canvas, roughly 3:4 portrait. Bird occupies only the CENTRAL 65–70 percent of the canvas, leaving at least 12 percent fully clear transparent margin outside EVERY extremity on all sides. Do not zoom or crop. Bird only: no branch, perch, leaves, grass, rock, sky, water, floor, ground shadow, props, text, frame, border, outline or glow. Clean naturally anti-aliased feather edges, no coloured background remnants, no straight photographic crop edge anywhere.",
+      "Use case: compositing. Preserve this SAME complete photoreal adult Singing Honeyeater (Gavicalis virescens), its accurate mask/yellow ear patch, slightly downcurved black bill, streaked grey underparts, olive-brown wings, long complete tail, BOTH intact legs and all visible toes/claws. Change only its size/position within the transparent canvas: shrink the existing bird by TWENTY-FIVE percent linearly and centre it, so that its entire bill-to-tail width occupies no more than the CENTRAL 65–70 percent of the image width. Leave broad FULLY TRANSPARENT margin to the left of the bill tip and to the right of the tail tip, at least 14% of the canvas each side, with equally clear breathing room above and below. Do not fill the frame, crop any part or change the bird's anatomy. Clean naturally anti-aliased silhouette, no red/yellow/blue fringes, no detached flecks, glow, rectangle, sky or background remnants. No floor, perch, branch, shadow or text. True transparency throughout all space around the complete bird."
+    ]
+  },
+  "Striated Pardalote": {
+    "file": "pardalotus-striatus.png",
+    "scientific": "Pardalotus striatus",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "f04147987fd05c3e22203bfa0c893af7e04f7c159dfc56d2c17719239b57d384",
+    "bounds": {
+      "x": 339,
+      "y": 252,
+      "width": 773,
+      "height": 644
+    },
+    "references": [
+      "https://www.inaturalist.org/observations/195262545",
+      "https://www.inaturalist.org/photos/343462816",
+      "https://www.inaturalist.org/observations/68959688",
+      "https://www.inaturalist.org/photos/111789889",
+      "https://australian.museum/learn/animals/birds/striated-pardalote/",
+      "https://rewildperth.com.au/resource/striated-pardalote/",
+      "https://absa.asn.au/wp-content/uploads/2015/04/Striated-Pardalote.pdf"
+    ],
+    "prompts": [
+      "Use case: scientific-educational / photorealistic-natural. Create one accurately identified adult Striated Pardalote, Pardalotus striatus, in the western/southern Australian substriatus phenotype. Reference image 1 is a CC0 species photograph useful for the folded-wing pattern, compact proportions and short tail; reference image 2 shows adult head and yellow throat markings. These are ornithological references, not backgrounds to retain. Generate a new crisp photographic full-body cutout in a natural right-facing side profile, standing with both slim grey legs and complete realistic small passerine feet visible. The whole short tail, bill tip and every visible toe/claw must be within frame, with at least 10% transparent padding all around; landscape 4:3 canvas. Important exact field marks: black crown with FINE LONGITUDINAL WHITE STREAKS, NOT a spotted crown; white eyebrow extending behind the dark eye with a yellow spot in front of the eye; short stout dark-grey bill, not a long pointed warbler bill; plain olive-grey/brown back; folded mostly black wing with a broad clean white longitudinal wing stripe ending in one SMALL RED spot at its front end; cream-white belly with yellow throat bib and yellowish flanks; small compact round-bodied bird and short dark tail with subtle pale feather edges. This is NOT a Spotted Pardalote and must not have a crown or back covered in round white dots, nor the Tasmanian yellow wing spot. Use rich natural photographic colours, fine realistic feather detail, restrained sharpness, directional soft neutral light, defined blacks and clean whites so it reads against solid deep teal/coral backgrounds without looking washed out. No branch, perch, scenery, props, floor, shadow, framing, card, typography, watermark, border or opaque background. Actual transparent background and clean natural alpha edges. Keep anatomy biologically plausible with two legs, normal passerine anisodactyl feet, no extra toes, no clipped feet.",
+      "Use case: precise-object-edit / framing only. The supplied transparent Striated Pardalote cutout is the exact bird to retain. Keep its species, exact feather markings, bill, eye, body, pose, tail, BOTH legs, toes and claws unchanged. Make the bird smaller on the canvas, centered at approximately 72% of the canvas width and 72% of the canvas height, with generous genuine transparent padding of at least 12% on every side. Landscape 4:3 canvas. Do not add or redraw plumage or anatomy. No background, scenery, perch, floor, shadow, typography, border or colour blocks. This is only a framing/padding adjustment to an already complete photographic bird. Preserve real transparency."
+    ]
+  },
+  "Australian Shelduck": {
+    "file": "tadorna-tadornoides.png",
+    "scientific": "Tadorna tadornoides",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "d2fae6c0343e111a3ec7d48435019e3504d352cd20d498f3d2b72d9a1a0b72ce",
+    "bounds": {
+      "x": 388,
+      "y": 210,
+      "width": 624,
+      "height": 681
+    },
+    "references": [
+      "https://www.inaturalist.org/observations/403785295",
+      "https://www.inaturalist.org/photos/741429193",
+      "https://www.inaturalist.org/observations/402078212",
+      "https://www.inaturalist.org/photos/738072871",
+      "https://australian.museum/learn/animals/birds/australian-shelduck/",
+      "https://collections.museumsvictoria.com.au/species/4209",
+      "https://www.gma.vic.gov.au/research/duck-research/documents/GMA-Field-Guide-2019-V5.pdf"
+    ],
+    "prompts": [
+      "Use case: scientific-educational / photorealistic-natural. Generate ONE complete adult MALE Australian Shelduck, Tadorna tadornoides, isolated on actual transparency. Ornithological reference roles: in reference 1 use the upright male on the LEFT for head, white neck collar, cinnamon upper breast and the species' upright goose-like proportions; reference 2 is a FEMALE, provided ONLY to clarify the folded wing's chestnut tertials, narrow white edging/upperwing coverts and green speculum pattern, NOT her white facial rings. Create a fresh natural standing right-facing three-quarter side view with folded wings, the entire body and short dark tail, BOTH legs and BOTH complete dark-grey webbed feet fully visible. Adult MALE field marks must be precise: small glossy green-tinged black head and neck, dark brown eye with NO white eye-ring, modest slate-black duck bill with NO red bill and NO knob, a distinct clean narrow WHITE collar around the base of the dark neck, warm cinnamon/ochre-chestnut upper breast, mainly black/dark-brown finely vermiculated body and dark belly, folded black/chestnut wings with the real white coverts/shoulder panel and subtle emerald-green speculum. Do not make a Common Shelduck, Paradise Shelduck, mallard, goose or female Australian Shelduck. Legs and webbed feet are dark grey/black, NOT orange. Webbing joins the three forward toes; realistic small rear toe, normal duck anatomy, no extra feet or claws, no elongated decorative tail. Rich natural colours, crisp photographic feather detail, defined blacks with subtle reflected green, clean white collar, gentle neutral directional light, no washed-out glow. COMPOSITION: landscape 4:3 canvas, bird occupies ONLY the central 70 percent of the canvas, with at least 15 percent empty transparent padding beyond the beak, tail, head and feet. No cutoffs. NO water, waterline, grass, scenery, branch, perch, platform, floor, cast shadow, labels, typography, framing, border or opaque colour background. Just one anatomically complete photoreal standing male shelduck on genuine transparency.",
+      "Framing-only edit. Keep the supplied complete adult male Australian Shelduck EXACTLY the same bird, shape, pose, plumage, bill, eye, tail, both legs and both webbed feet. Reduce this bird to approximately 70% of its present displayed size and centre it within a larger transparent 4:3 landscape canvas. Ensure MORE THAN 12% clear transparent padding on every side, including above its head and below its feet. Do not crop or redraw the bird, change its anatomy or change any field marks. Do not add a second bird. Genuine transparent background only, no scenery, water, floor, shadow, border, text or opaque fill."
+    ]
+  },
+  "Willie-wagtail": {
+    "file": "rhipidura-leucophrys.png",
+    "scientific": "Rhipidura leucophrys",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "55beb2d445888c8dc41ab4d66c8d2a4945324b6f2e56af9778249a0119bcd804",
+    "bounds": {
+      "x": 49,
+      "y": 366,
+      "width": 911,
+      "height": 849
+    },
+    "references": [
+      "https://www.inaturalist.org/photos/281200739"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural. Make ONE complete adult Willie Wagtail (Rhipidura leucophrys), an Australian fantail, as a clean premium wildlife photographic cutout. The supplied photo is for species-identification reference only and has bad framing and scenery: generate a new complete bird instead of copying those crops. Upright lively natural stance in right-facing three-quarter profile, entire bird visible, body slightly turned toward camera, small head alert and bill closed. Correct identification: black head, throat, neck, back, folded wings and tail; conspicuous narrow WHITE EYEBROW above the dark brown-black eye and small white whisker marks beside the bill; clean white lower breast and belly; short fine black insect-catching bill with subtle bristles near base. Show its long rounded BLACK tail fully, lightly fanned in a natural diagonal to the left, not hidden behind the body, not cropped; tail feathers are black without invented white bars, spots or magpie-like patches. Show BOTH complete slender black legs and both complete normal passerine feet: three front toes and one back toe on each foot with fine dark claws, no extra digits, no missing feet. All visible plumage anatomically accurate and convincingly photographic, rich neutral black feather detail and clean natural whites. Neutral daylight with dimensional feather texture, no cold blue gloss, no gray haze or washed-out exposure. Smooth genuine alpha transparency outside the bird, opaque bird interior and fine antialiased feather edges. NO background, branch, perch, ground, scenery, props, cast shadow, halo, gradient, vignette, badge, border, letters or text. Portrait 2:3 canvas. Bird must occupy no more than 75 percent of canvas height or width, leaving at least 12 percent clear transparent padding at EVERY edge so its entire tail, toes and head never touch any canvas boundary. Intended to sit on a saturated teal, coral or deep ink poster and remain visually clean.\n"
+    ]
+  },
+  "Western Gerygone": {
+    "file": "gerygone-fusca.png",
+    "scientific": "Gerygone fusca",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "ab491a63b2cf4706cef31c235df9be71b17f1def95ab1b067941d8c0a09e1f45",
+    "bounds": {
+      "x": 198,
+      "y": 134,
+      "width": 1013,
+      "height": 841
+    },
+    "references": [
+      "https://www.inaturalist.org/observations/288696627",
+      "https://www.inaturalist.org/photos/519206179",
+      "https://birdlife.org.au/bird-profiles/western-gerygone/",
+      "https://absa.asn.au/wp-content/uploads/2015/05/Western-Gerygone-1.pdf",
+      "https://library.dbca.wa.gov.au/FullTextFiles/206953.pdf"
+    ],
+    "prompts": [
+      "Use case: scientific-educational / photorealistic-natural. Create ONE complete adult Western Gerygone (Gerygone fusca, south-west Australian nominate phenotype), as a new sharp photographic bird cutout, using the supplied verified CC0 photograph as the reference for its real species proportions, head, eye, bill and muted colours. Full bird in a natural right-facing side/three-quarter profile, folded wings, ENTIRE moderately long tail and BOTH complete legs and passerine feet visible, in a balanced natural posture. Keep the real identification: plain brownish-grey to muted olive-brown upperparts and rump; pale brownish-grey face and light grey throat/breast merging into whitish underbelly, NOT yellow plumage; fine faint white fore-eyebrow and a narrow pale eye-ring; dark pupil with a natural DARK RED-BROWN iris, not a glowing red eye; fine short black insectivorous bill, not a long curved sunbird bill or stout finch bill. Brown folded wings with darker feather centres and subtle pale edges, no invented bright wing bars. Accurate Western Gerygone tail: dark grey central tail feathers, white areas on the outer feathers with a broad black subterminal band and pale tips; show only the markings naturally visible on a relaxed closed/slightly separated tail, not an exaggerated fan. Slender blackish-grey legs and biologically realistic blackish passerine feet, three forward toes plus one rear toe per foot, no extra toes or missing claws. Do not turn it into a yellow warbler, thornbill, Brown Gerygone or White-throated Gerygone. Crisp fine feather texture, clean natural contours, defined contrast, rich yet MUTED natural browns/greys and luminous soft whites under neutral directional photographic light; no faded/washed-out lighting, no artificial yellow tint. Landscape 4:3 transparent canvas; keep the whole bird inside the central 65% of the canvas with generous empty genuine transparent space above the head, beneath the feet and beyond the tail/bill. NO background, foliage, branch, perch, twigs, ground, floor, cast shadow, typography, frame, border, coloured rectangle or props. Just one accurate anatomically complete Western Gerygone on actual transparency."
+    ]
+  },
+  "Australian Raven": {
+    "file": "corvus-coronoides.png",
+    "scientific": "Corvus coronoides",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "c216ab25cc0cdecf9f8aa39f2c52d192c0d986c62452911907409b21722a0ef5",
+    "bounds": {
+      "x": 181,
+      "y": 326,
+      "width": 726,
+      "height": 816
+    },
+    "references": [
+      "https://birdlife.org.au/bird-profiles/australian-raven/",
+      "https://australian.museum/learn/animals/birds/australian-raven/",
+      "https://www.inaturalist.org/photos/519206204"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural. Create ONE complete adult AUSTRALIAN RAVEN (Corvus coronoides), a real Australian species, for a premium birdwatching year-recap poster. Use the supplied CC0 cropped photograph ONLY as a reference for correct Australian Raven head/bill/white-iris features and characteristic shaggy throat feathers; generate an entirely complete standing bird with a full tail and both complete feet, and remove all scenery. Natural three-quarter right-facing side pose, folded wings and upright alert balance, long naturally rounded black tail angled gently down-left, BOTH strong scaled black legs and BOTH complete black anisodactyl feet visible: three front toes and one rear toe per foot with believable small curved black claws. No missing toes, cropped feet, extra limbs or raptor talons. Field-guide species accuracy: all-black adult plumage; pale white/ivory iris with dark black pupil, natural small eye with catchlight (no glowing blue eye); black bill moderately heavy and gently curved, proportionate to the Australian species, NOT an exaggerated oversized Northern Raven bill. Long pointed shaggy throat hackles are clearly visible as loose black lanceolate feather tips beneath the throat and upper chest. Keep crown and head sleek, not a giant fantasy crest. Black upperparts and underparts with detailed feather layering, deep neutral blacks and restrained natural iridescent highlights only. DO NOT turn the bird purple or blue and DO NOT lighten all the blacks to washed-out grey. Fine photographic feather texture with soft directional natural daylight giving enough neutral shape definition to read over a deep-ink poster background. No plastic gloss or illustration outlines. Full bill tip, tail tip and both feet must be completely visible INSIDE THE CENTRAL 60–65 PERCENT of a 3:4 portrait canvas, with generous TRUE TRANSPARENT breathing room of about 18–20 percent along ALL FOUR borders. Bird only, no perch, rock, grass, scenery, sky, water, floor, ground shadow, text, typography, border, frame, glow or box. Clean naturally anti-aliased silhouette with no coloured matte fringes, no disconnected background flecks and no straight photographic crop boundaries. High detail for a roughly500 by700 pixel visible display slot.",
+      "Use case: compositing. Preserve this SAME complete adult Australian Raven (Corvus coronoides), its pale iris with dark pupil, correctly proportioned black bill, long shaggy throat hackles, all-black feather detail, complete long rounded tail, BOTH full legs and both complete anisodactyl feet. Make only a transparent framing correction: shrink the bird by TWENTY PERCENT linearly, centre it and keep its WHOLE outline inside the CENTRAL 65–70 PERCENT of both image dimensions, so there is at least 14 percent EMPTY FULLY TRANSPARENT margin beyond the bill, tail and feet on every side. Do not zoom in, crop any extremity or change anatomy or pose. Natural rich black plumage with controlled neutral feather highlights; do not make it purple, cobalt blue or pale grey. Clean anti-aliased feather edges without coloured matte fringes or detached specks. No background, floor, cast shadow, perch, scenery, props, text or frame. Just a complete, sharp photographed Australian Raven with ample transparent breathing room."
+    ]
+  },
+  "Splendid Fairywren": {
+    "file": "malurus-splendens.png",
+    "scientific": "Malurus splendens",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "0561a3b89b42e2cc34517600bf7a18871394e7f2ccbec43b65b43f96882ccfda",
+    "bounds": {
+      "x": 117,
+      "y": 120,
+      "width": 856,
+      "height": 1242
+    },
+    "references": [
+      "https://www.inaturalist.org/photos/749377248"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural. Create ONE complete Western Australian adult breeding male Splendid Fairywren (Malurus splendens, western form), an anatomically meticulous premium wildlife photographic cutout for a birdwatching recap closing card. The supplied photograph is identification reference only: replace its framing and scenery with a fresh natural full-body portrait. A tiny delicate rounded fairywren in alert left-facing three-quarter profile, small black closed bill, dark brown-black eye, BOTH slender brown-gray legs and both complete realistic small passerine feet visible. Each foot has three forward toes and one rear toe with fine natural claws; no extra toes, no missing appendages. Entire slender LONG blue-washed tail carried almost upright, diagonally rising behind the body, with its full tip comfortably visible. Exact western Splendid Fairywren plumage: rich violet-blue and cobalt-blue body and throat, paler electric azure-blue crown and cheek/ear patches, black lores and eye stripe connecting around the nape, distinct narrow black band across lower breast beneath the blue bib, dark folded flight feathers with a natural blue wash. The wings and tail should retain subtle real brown-gray feather structure under their blue wash, not flat neon blue. This is NOT a Superb Fairywren: no large plain white belly or black-and-white body. Match the supplied Splendid Fairywren's true facial pattern and black breast band, while restoring natural rich blue tones instead of its washed-out exposure. Photoreal fine feather detail, restrained natural iridescence and neutral clean light, defined darks, no plastic shine or illustration. The whole bird including all tail feathers, both legs and all toes must be intact with comfortable transparent margins on every side. Portrait 2:3 canvas; subject no more than 75 percent of canvas height, suitable for a 500 by 700 pixel visible artwork slot. Genuine alpha transparency; bird itself opaque, feather edge neatly antialiased. NO perch, branch, ground, props, scenery, floor, cast shadow, halo, glow, gradient, badge, box, letters or text. Only the single complete bird.\n"
+    ]
+  },
+  "New Holland Honeyeater": {
+    "file": "phylidonyris-novaehollandiae.png",
+    "scientific": "Phylidonyris novaehollandiae",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "bc95f2ec4588bdb9f6c72cfaf3a19a8aa7f52519164a3f8eb6a58ceb1bb4c471",
+    "bounds": {
+      "x": 352,
+      "y": 214,
+      "width": 711,
+      "height": 714
+    },
+    "references": [
+      "https://www.inaturalist.org/observations/134018345",
+      "https://www.inaturalist.org/photos/228370845",
+      "https://birdlife.org.au/bird-profiles/new-holland-honeyeater/",
+      "https://australian.museum/learn/animals/birds/new-holland-honeyeater/",
+      "https://booderee.gov.au/discover/nature/birds/new-holland-honeyeater/"
+    ],
+    "prompts": [
+      "Use case: scientific-educational / photorealistic-natural. Generate ONE complete adult New Holland Honeyeater (Phylidonyris novaehollandiae), a new sharp photographic cutout using the supplied CC0 species photograph as the accurate field-mark reference. Natural upright right-facing side/three-quarter profile, folded wings, entire long narrow tail and BOTH complete legs and passerine feet visible. The species must be unmistakable and NOT a White-cheeked Honeyeater: bright WHITE IRIS with a small BLACK PUPIL, black head, small white ear plume/patch behind and below the eye, thin white whisker at the base of the bill, the reference's small white facial/crown marks; do NOT give it a dark eye or one large solid white cheek. Fine slightly down-curved dark bill of realistic honeyeater length, not a straight finch bill or exaggerated sunbird sickle. Black upperparts with subtle pale streaking/feather edges, white breast and underparts boldly STREAKED LONGITUDINALLY WITH BLACK, not horizontal bars or yellow belly. Correct large rich golden-yellow panel along the folded flight feathers and yellow edges along both sides of the long dark tail. Natural blackish-grey slender legs, both complete normal passerine feet with three front toes and one rear toe per foot, realistic claws, no extra toes and no clipped digits. Full bird with all feather tips, tail and bill tip inside the frame. Crisp fine feather detail, rich natural black/white/yellow colours, defined blacks and clean whites under gentle neutral photographic lighting, no washed-out haze. Genuine transparent background. Landscape 4:3 canvas; put this whole bird only inside the central 65% of width AND height, leaving generous truly transparent margins on EVERY side including below the feet and beyond the long tail. NO scenery, tree stump, branch, perch, wire, flowers, foliage, ground, floor, cast shadow, text, watermark, frame, border or opaque blocks. One biologically accurate complete adult bird on transparency.",
+      "Framing-only adjustment of the supplied transparent adult New Holland Honeyeater cutout. Keep exactly this bird, its complete long tail, BOTH feet, white iris, facial marks, black-and-white streaks and yellow wing/tail pattern unchanged. Centre the ENTIRE bird's silhouette vertically and horizontally with at least 15% genuine transparent margins on EVERY side. Slightly reduce the bird if needed so the long tail tip is comfortably above the lower canvas edge. Landscape 4:3 transparent canvas. No anatomical changes, no missing toes or tail feathers, no scenery, tree stump, perch, ground, floor, cast shadow, text, framing or opaque background."
+    ]
+  },
+  "Welcome Swallow": {
+    "file": "hirundo-neoxena.png",
+    "scientific": "Hirundo neoxena",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "dcd34c51d05cd130cefe38804e043f87919a34b60f148188f8d0b336bdca142c",
+    "bounds": {
+      "x": 54,
+      "y": 219,
+      "width": 931,
+      "height": 1188
+    },
+    "references": [
+      "https://australian.museum/learn/animals/birds/welcome-swallow/",
+      "https://birdlife.org.au/bird-profiles/welcome-swallow/"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural. Create ONE anatomically precise adult Welcome Swallow (Hirundo neoxena) as a premium photographic wildlife cutout for a birdwatching year-in-review app. Full complete bird in natural standing right-facing three-quarter side profile, upright small streamlined swallow body, closed short fine black bill, dark brown-black eye, closed long pointed wings folded neatly against the body. Correct species-specific colour: subtly metallic navy BLUE-BLACK crown, nape, back, rump and folded upperwings; warm rust-red FOREHEAD and THROAT continuing softly onto the upper breast; lower breast and belly pale light gray with a very subtle warm buff tint. This is a Welcome Swallow, NOT a Barn Swallow: do NOT add a complete dark blue-black band across the breast below the red throat. No white rump or martin-like white forehead. Include the complete LONG DEEPLY FORKED tail, both long outer feather streamers extending naturally downward-left and fully inside frame; small pale-white oval subterminal spots on the individual dark tail feathers where naturally visible, not decorative dots over the wings or body. Show BOTH short fine dark gray-brown legs and both whole small realistic passerine feet, each with three front toes and one back toe with small fine claws; no extra digits, no missing foot. Feet in a natural standing stance, not gripping an imaginary branch. Fine realistic feather layering, rich natural colours, clean photographic sharpness, defined darks and soft neutral daylight, not oversaturated blue, not washed out, not cartoon, not illustration, not plastic 3D. Genuine transparent alpha outside the bird, opaque bird interior, neat feather antialiasing. NO background, perch, branch, ground, floor, props, scenery, cast shadow, glow, halo, vignette, gradient, text, border or badge. Portrait 2:3 image with the ENTIRE bird, all toes, both tail streamers and both wing tips clearly visible and comfortably separated from every canvas edge. Aim for at least 10 percent clear transparent margins. The image will be used as an accurate species thumbnail as well as a larger recap illustration.\n"
+    ]
+  },
+  "Sooty Oystercatcher": {
+    "file": "haematopus-fuliginosus.png",
+    "scientific": "Haematopus fuliginosus",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "b211c8b042c2d783359f5e97a2730f948272fb983bbe3bf73e5f06612161c3bb",
+    "bounds": {
+      "x": 22,
+      "y": 311,
+      "width": 964,
+      "height": 956
+    },
+    "references": [
+      "https://collections.museumsvictoria.com.au/species/8210",
+      "https://beachvol.birdlife.org.au/public_files/70/2020%20Shorebird%20ID%20booklet.pdf",
+      "https://www.hboc.org.au/wp-content/uploads/Sooty-Oystercatcher.pdf",
+      "https://continuingstudies.uvic.ca/media/gvub00zo/interpreting-nature-volume-2-master.pdf"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural. Create ONE complete adult Southern Sooty Oystercatcher, Haematopus fuliginosus fuliginosus, the form native to southwestern Western Australia, as a scientifically accurate premium wildlife photographic cutout. Natural relaxed standing right-facing three-quarter side profile, entire robust stocky shorebird visible with closed wings, short complete black tail extending slightly beyond folded wing tips, both entire legs and both full feet. Exact identification: ALL plumage is uniformly sooty BLACK, including head, breast, belly, wings, rump and tail; subtle true charcoal feather layering and natural slightly softer feather texture on belly. Absolutely NO white belly, white wing bars, white rump or Pied Oystercatcher markings. Strong LONG STRAIGHT bright orange-red bill, laterally compressed like a narrow double-edged knife, tapering to a modest chisel-like tip, about twice head length; whole bill bright orange-red with no juvenile black tip. Dark nostril near the bill base, closed mouth. Vivid red iris around black pupil and a small narrow bright red orbital eye ring, NOT the large yellow fleshy ring of the northern subspecies. BOTH complete moderately long pale pink-gray legs and full pinkish feet visible. CRITICAL anatomical detail: an oystercatcher has THREE forward-pointing toes on EACH foot and NO backward hind toe. Show three realistic splayed front toes with small pale bone-coloured claws, minimal natural basal joining only; do NOT generate a passerine hind toe, fourth toe, ducklike broad webbed foot or duplicate appendages. Natural standing weight-bearing stance without gripping any invisible perch. Realistic feather detail and natural neutral photographic lighting, rich true black detail without flat gray wash or artificial blue gloss. Genuinely transparent alpha background, opaque bird interior, fine natural feather edges. NO beach, rocks, water, ground, branch, perch, props, cast shadow, halo, glow, gradient, frame, badge, letters or text. Portrait 2:3 canvas; full bill, full tail, both legs and every toe comfortably inside frame with generous transparent padding on all sides. This isolated accurate bird must remain clean when composited on dark teal, white or coral recap cards."
+    ]
+  },
+  "Gray Teal": {
+    "file": "anas-gracilis.png",
+    "scientific": "Anas gracilis",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "9098bf9ae3833bd21f5b03d3832c67d8fa41462bacbec4713e8b79619400ebef",
+    "bounds": {
+      "x": 201,
+      "y": 36,
+      "width": 1137,
+      "height": 954
+    },
+    "references": [
+      "https://www.inaturalist.org/photos/341867546",
+      "https://www.nzbirdsonline.org.nz/species/grey-teal",
+      "https://www.nzbirdsonline.org.nz/assets/95597/1691920149-023_grey-20teal.pdf",
+      "https://absa.asn.au/wp-content/uploads/2019/07/Grey-Teal.pdf",
+      "https://www.gma.vic.gov.au/hunting/duck/game-duck-species"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural. Create ONE complete adult Gray Teal / Grey Teal (Anas gracilis) in a natural standing LEFT-facing side/three-quarter profile, a meticulous high-quality wildlife photographic cutout. The supplied swimming photograph is species-appearance reference only: generate a new complete standing duck with a full lower body, BOTH complete short legs and both entire WEBBED FEET, rather than copying a waterline crop. This is the small slender plain-faced gray-brown Australian teal, not a mallard, Chestnut Teal or Pacific Black Duck. Exact identification: pale grey-brown head with finely darker-streaked crown; plain very pale off-white cheeks, chin and a large clear white throat extending down to the LOWER FORENECK. Keep the centre of that pale throat clean and unstreaked, not dark-mottled as in female Chestnut Teal. NO dark eye stripe and no green head. Adult crimson red-brown iris, dark pupil, NO white eye ring. Short flattened dark blue-gray duck bill, darker nail/ridge/edges, closed naturally, no orange or yellow mallard bill. Gray-brown body finely patterned with dark grey-brown feathers edged pale buff-gray, subtle scalloping across breast and flanks. Folded wings darker brown-gray with subtle natural pale feather edges; only a modest natural glimpse of black-green speculum and a white leading bar where anatomically visible, no invented bright ornamental wing stripe. Full short rounded dark gray-brown tail, not cut off. Both short legs, feet and webs are DULL GRAY to gray-brown, dark-gray small toenails, never bright orange. Normal duck palmate feet: three front toes joined by natural webbing, small rear toe only where naturally visible, no extra toes or duplicated limbs. Whole legs and feet visible in a realistic standing weight-bearing stance. Neutral natural photographic light, rich detailed feather texture, defined shadows with no washed-out highlights, no plastic 3D, painting or illustration. Genuinely transparent alpha outside the complete duck, opaque duck interior, clean natural feather-edge antialiasing. NO water, ripple, reflection, mud, grass, beach, rock, ground, branch, perch, scenery, props, cast shadow, halo, gradient, badge, border, letters or text. Landscape 3:2 canvas with the complete bill, full tail, both legs and both full webbed feet comfortably INSIDE the frame, leaving at least 10 percent transparent padding on every side. No rectangular crop boundaries anywhere."
+    ]
+  },
+  "Hooded Plover": {
+    "file": "thinornis-cucullatus.png",
+    "scientific": "Thinornis cucullatus",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "c09981d483e1ff8a26379a8b6d16f06df3c6f896c47299bffa238fa24d3de2cd",
+    "bounds": {
+      "x": 271,
+      "y": 211,
+      "width": 816,
+      "height": 812
+    },
+    "references": [
+      "https://www.birdlife.org.au/bird-profiles/hooded-plover/",
+      "https://www.dcceew.gov.au/environment/biodiversity/threatened/action-plan/hooded-plover",
+      "https://www.parks.vic.gov.au/-/media/project/pv/main/parks/documents/get-into-nature/conservation-and-science/technical-series/pvts-004-managing-the-hooded-plover-in-victoria.pdf"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural. Generate ONE complete, scientifically accurate adult HOODED PLOVER (Thinornis cucullatus), endemic Australian shorebird, as a premium isolated wildlife photographic cutout for a birding recap lifer thumbnail. Correct actual species, NOT a generic Ringed Plover, Red-capped Plover, Black-fronted Dotterel or sandpiper. Natural standing left-facing three-quarter side profile with folded wings and a compact stocky 19–23 cm plover build. Adult identification: whole rounded head and throat enclosed in a clean BLACK HOOD, broad WHITE NAPE COLLAR across the back of the neck, black hindneck/upper-mantle collar forking into two short black patches at the SIDES of the upper breast, centre breast and all underparts WHITE, pale sandy grey-brown back/scapulars/folded wing feathers, short complete pale/dark-centred tail. Dark brown iris with a distinct thin RED ORBITAL RING. SHORT straight red/orange-red bill with the distal third tipped BLACK, not an all-black bill, not a long wader bill. BOTH intact slender pink to orange-pink legs and BOTH complete plover feet visible, three naturally splayed forward toes with small dark claws per foot and no passerine-style backward grasping hind toe, no webbing, no extra toes or missing feet. Natural balanced standing stance, correct modest leg length, not stilt-like. No leg rings, flags or bands. Entire bill, short tail and every toe well inside the central two-thirds of the image with at least 15 percent genuinely transparent padding on all four sides; no crop. Portrait canvas approximately 3:4. High-quality natural wildlife photography, crisp fine feather detail, dimensional soft daylight, clean white feather texture, defined black hood, restrained natural sandy-grey plumage and true red bill/eye accents. No washed-out haze, cartoon styling, plastic sheen or fantasy colours. TRUE TRANSPARENT BACKGROUND. Bird only: no sand, stones, beach, water, seaweed, grass, perch, floor, ground plane, cast shadow, labels, typography, frame, border, glow or opaque rectangle. Clean anti-aliased natural silhouette with no coloured matte fringe or detached specks.",
+      "Use case: precise-object-edit. Refine this SAME complete adult Hooded Plover (Thinornis cucullatus) as a clean photographic cutout. Keep its correct black hood/throat, white nape/collar and white underside, sandy-grey folded wings, red eye-ring, short red bill with black tip and short intact tail. Correct the feet to true PLOVER TRIDACTYL anatomy: EXACTLY THREE slender forward-pointing toes per foot in a natural shallow fan, middle toe longest, each with a small dark nail. REMOVE the tiny extra backward-pointing fourth toe/spur currently behind the nearer foot's ankle. NO hind toes, no passerine grasping claw, no talons and no webbing. Both pink/orange-pink legs and both complete three-toed feet remain fully visible and naturally support the bird. Preserve the rest of the body and plumage. For clean framing, scale the complete bird down about20% and centre it within the CENTRAL 65–70% of the transparent canvas, ensuring at least15% completely transparent margin beyond both bill tip and tail tip and all toes. No crop. Genuine alpha transparency, natural clean feather edges, no coloured fringe, loose flecks, scenery, sand, water, floor, shadow, props, leg bands, text or frame."
+    ]
+  },
+  "Gray Currawong": {
+    "file": "strepera-versicolor.png",
+    "scientific": "Strepera versicolor",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "e2edaaf195ffee915892c8a399d0dd2d788017a1a274b4a645632343a2e7c2ce",
+    "bounds": {
+      "x": 359,
+      "y": 193,
+      "width": 758,
+      "height": 711
+    },
+    "references": [
+      "https://www.inaturalist.org/observations/190483733",
+      "https://www.inaturalist.org/photos/333934741",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/333934741/original.jpeg",
+      "https://www.inaturalist.org/observations/326312412",
+      "https://www.inaturalist.org/photos/590965753",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/590965753/original.jpg",
+      "https://collections.museumsvictoria.com.au/species/7374",
+      "https://www.absa.asn.au/wp-content/uploads/2016/01/Grey-Currawong.pdf",
+      "https://museum.wa.gov.au/sites/default/files/A%20SYSTEMATIC%20LIST%20OF%20THE%20BIRDS%20OF%20WESTERN%20AUSTRALIA.pdf"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural.\nAsset type: single isolated photographic bird cutout for My Bird Year Wrapped, used in a 320x240 lifer thumbnail and at larger sizes.\nPrimary request: one scientifically credible adult Grey Currawong, Strepera versicolor plumbea, the south-western Western Australian form, complete body in a natural erect standing posture, side / slightly three-quarter profile facing right. Make a NEW coherent photographic bird using the reference photographs for anatomy and plumage.\nInput images: image 1 (CC0 photograph 333934741, southwest Western Australia) is a reference for the slate-grey body and folded wing/tail markings; image 2 (CC0 photograph 590965753, southwest Western Australia) is a reference for the exact heavy tapered black bill, head, yellow adult iris and white undertail. Do not reproduce either background, perch or lighting cast.\nSpecies details: a large slender crow-like passerine, leaden/slate grey body with darker charcoal head, face, throat and long folded flight feathers. Preserve visible grey feather structure rather than turning it into an entirely jet-black Pied Currawong or raven. Strong long black bill, stout at base and tapering to a fine point, mostly straight profile with only its natural slight tip curvature. Bright yellow iris around a round black pupil. Adult white undertail-coverts, long dark tail with a white terminal band, and the appropriate relatively narrow white tips / markings on the folded wing flight feathers as in the Western Australian references. No white upper rump, no magpie saddle, no juvenile broad white scalloping or yellow gape.\nAnatomy: full crown, bill tip, chest, both folded wings, complete long tail and tail tip visible. BOTH grey-black scaly passerine legs and BOTH whole feet are clearly present, naturally weight bearing, each anatomically credible with three forward toes and a rear toe with small curved dark claws. Feet slightly staggered so they can be distinguished. A calm alert upright pose, not flying, not a giant raptor claw grip.\nComposition/framing: landscape 4:3 transparent canvas. Center the complete bird in the central 65% of the canvas, at least 12% genuinely empty margin above head, below every claw, and beyond bill and tail. Full-body wildlife photograph with natural proportions; no crop on feathers or feet.\nStyle and lighting: exceptionally crisp realistic feather microdetail, natural rich grey tonal separation, clean neutral daylight, defined natural contrast and a clear yellow eye; no washed-out highlights, no milky haze, no theatrical rim light, no unnatural blue cast. Match premium photographic bird cutouts.\nScene/backdrop: genuinely transparent alpha background everywhere outside the silhouette. Bird only. No tree, branch, perch, water, scenery, floor, ground, grass, text, graphic, watermark, frame, opaque rectangle, cast shadow or floor shadow. Do not draw a checkerboard.",
+      "Edit only the framing of this exact generated Grey Currawong bird. Keep its species appearance, pose, natural slate-grey feather colours, exact bill and bright yellow iris, white wing markings, white undertail and white tail tip, full body, both complete dark feet and every toe exactly as shown. Reduce the whole unchanged bird uniformly and center it on a genuinely transparent 4:3 canvas so there is at least 15% transparent margin on ALL four sides around its entire silhouette including all claws, bill and tail. No crop. Do not add new objects, perch, ground, shadow, scenery, text, background or frame. Preserve crisp natural photographic detail; do not wash out the colours or alter the anatomical features."
+    ]
+  },
+  "Galah": {
+    "file": "eolophus-roseicapilla.png",
+    "scientific": "Eolophus roseicapilla",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "ea9baa2081fe9c44aed447a28c200051a5ec7929eb9b8a5ce5a1094d22e8a32c",
+    "bounds": {
+      "x": 219,
+      "y": 337,
+      "width": 704,
+      "height": 763
+    },
+    "references": [
+      "https://birdlife.org.au/bird-profiles/galah/",
+      "https://australian.museum/learn/animals/birds/galah/",
+      "https://www.atsb.gov.au/sites/default/files/media/5353201/managing_bird_strike_risk_species_information_sheets.pdf",
+      "https://pzda.org.au/wp-content/uploads/2024/04/GALAH.pdf",
+      "https://www.inaturalist.org/photos/178387951"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural. Create ONE complete adult MALE AUSTRALIAN GALAH, Eolophus roseicapilla, a real pink-and-grey cockatoo, as a premium isolated wildlife photographic cutout. Whole standing bird in a natural three-quarter side view facing LEFT, with face, rose-pink chest and both folded grey wings clearly readable, not a back view. Accurate adult Galah: natural rose-pink face, neck, breast and belly; pale blush-pink/near-white short rounded cap and modest short broad crest, NOT a tall spiky crest; mid-grey back, scapulars and folded wings with fine darker flight-feather layering; complete moderately long grey tail with natural tip; short pale ivory/bone-coloured hooked cockatoo bill. Adult MALE iris is dark brown, with dark pupil and subtle catchlight, surrounded by a natural pale grey-white slightly textured bare orbital ring. No red female iris and no artificial white/blue iris. Correct Galah proportions around35cm long, stocky rounded cockatoo body and short neck. BOTH short strong grey legs and BOTH complete grey ZYGODACTYL COCKATOO FEET visible in a believable standing balance: two toes forward and two toes backward in each foot (digits2and3 forward,1and4 backward), with small curved dark claws. Do not substitute three-forward/one-back songbird feet, webbing or raptor talons. No missing toes or extra legs, no clipped tail. Restrained true Galah pink, dimensional natural soft directional daylight, sharp feather detail, rich clean natural colours and defined contrast on the grey feathers; no washed-out pastel haze, neon fuchsia or plastic texture. Whole bird from cap to bill tip, both feet and tail tip contained within the CENTRAL65–70PERCENT of a 3:4 portrait canvas, leaving at least15% genuinely empty transparent margin on all four sides. TRUE TRANSPARENT BACKGROUND, bird alone: no perch, branch, rock, grass, floor, pedestal, ground plane, cast shadow, scenery, water, typography, labels, frame, box, outline or glow. Clean anti-aliased natural feather silhouette with no rectangular photographic edges or matte-colour fragments. High-quality bird detail consistent with premium photoreal Wrapped artwork.",
+      "Use case: compositing. Keep this SAME complete adult MALE Galah (Eolophus roseicapilla), its accurate rose-pink face/neck/chest/belly, pale short cap/crest, natural grey folded wings/back/full tail, pale ivory hooked bill, DARK BROWN male iris and both intact grey legs and zygodactyl cockatoo feet (two toes forward and two back per foot). Only fix transparent framing: reduce the bird's scale by about20% and centre it within the CENTRAL65–70% of the canvas width and height. Leave broad EMPTY FULLY TRANSPARENT margins of at least15% beyond EVERY bill, tail and toe extremity on all four sides. Do not crop, zoom, change pose, recolour, alter the eye or invent/remove toes. Preserve the clear front/three-quarter view with pink breast visible, not a back view. Clean naturally anti-aliased feather edges with no coloured fringe or loose flecks. No floor, shadow, perch, scenery, background, props, labels, typography, frame, glow or border. Complete photoreal Galah with ample genuine transparent breathing room."
+    ]
+  },
+  "Black-shouldered Kite": {
+    "file": "elanus-axillaris.png",
+    "scientific": "Elanus axillaris",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "b4389a4b9fb106bf9a89217d24fe2ec696574b04f5b78c6b14f087885f70efa2",
+    "bounds": {
+      "x": 330,
+      "y": 203,
+      "width": 716,
+      "height": 684
+    },
+    "references": [
+      "https://www.inaturalist.org/observations/233037784",
+      "https://www.inaturalist.org/photos/414101133",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/414101133/original.jpeg",
+      "https://www.inaturalist.org/observations/188341473",
+      "https://www.inaturalist.org/photos/329614971",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/329614971/original.jpeg",
+      "https://www.inaturalist.org/observations/416515433",
+      "https://www.inaturalist.org/photos/767095948",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/767095948/original.jpg",
+      "https://australian.museum/learn/animals/birds/black-shouldered-kite/",
+      "https://absa.asn.au/wp-content/uploads/2016/12/Black-shouldered-Kite-1.pdf",
+      "https://publications.australian.museum/facultative-zygodactyly-in-the-black-shouldered-kite-elanus-axillaris/"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural.\nAsset type: one complete isolated photographic bird cutout for My Bird Year Wrapped, readable at thumbnail scale and sharply detailed at larger size.\nPrimary request: create a NEW coherent photoreal adult Australian Black-shouldered Kite, Elanus axillaris, in a calm natural standing pose, body in side / slightly three-quarter profile facing right, wings folded. Entire bird including bill, whole tail and BOTH complete legs and feet visible.\nInput images are CC0 species references: 414101133 shows folded upperwing, large solid black shoulder patch, wing/tail proportions and yellow toes; 329614971 shows head, compact hooked bill and pale-grey upperparts; 767095948 shows adult red iris, white head and body, yellow feet and black talons. Use the species structure and marking shapes, not any branch, sky, background or shadow. Do not copy the outstretched-wing pose; make folded wings and fully visible feet.\nSpecies fidelity: a small slender gull-like Australian raptor, compact rounded pure-white crown and face, pure-white neck, chest, belly and undertail. Pale cool-grey mantle and folded upperwings, sharply defined large solid black shoulder patch on the upperwing, darker grey/black primary tips along the folded wing. Long slender pale-white tail. Adult orange-red to ruby-red iris around black pupil; the precise black eye comma/mask extends behind the eye, with white cheek below, not a huge black cap or a falcon moustache. Compact grey-black hooked bill with a small pale yellow cere and nostril region. White feathered upper legs, short bare yellow scaly lower legs and yellow toes, each ending in a proportionate curved black raptor talon. Not an eagle, owl, Letter-winged Kite, juvenile with buff wash or generic hawk.\nAnatomy and pose: head and body in a balanced natural alert upright stance, wings folded. BOTH feet are complete and slightly staggered so they are clearly distinct. Exactly two legs, each foot with four anatomically credible raptor toes and curved black claws; natural weight-bearing toe posture, not giant spread talons. Show the entire bill tip, crown, both complete feet and claws, every tail feather tip; no cut-off or missing limbs.\nComposition: landscape 4:3 transparent canvas with the whole bird centered at a moderate size occupying at most the central 65% of both width and height. At least 15% genuinely empty clear margin above crown, below all claws, beyond bill and beyond tail. No tight crop.\nStyle and lighting: crisp wildlife photograph quality, delicate real feather microdetail, natural accurate pure-white and pale-grey tones with strong tonal separation and true black shoulder, clear red eye and yellow feet. Neutral bright daylight, controlled highlights, defined contrast, no washed-out exposure, milky haze, sunset tint or dramatic studio effect. Match premium sharp photographic bird cutouts.\nBackdrop: genuinely transparent alpha everywhere outside the complete bird. No background, no ground, branch, perch, tree stump, water, props, scenery, cast shadow or floor shadow. No text, logo, watermark, border, frame, gradient or checkerboard. Bird only.",
+      "Edit only the framing of this exact Black-shouldered Kite cutout. Keep the same adult bird appearance, anatomy, natural standing pose, red iris and black eye comma, yellow cere and feet, black claws, white feather details, pale-grey upperwing and black shoulder patch completely unchanged. Keep both full feet and the whole tail. Shrink this whole bird uniformly by about 18% and center it on a genuinely transparent 4:3 canvas, with at least 15% clear margin on every side including below every toe/claw, above the crown and beyond the tail and bill. Preserve precise sharp natural photographic detail and natural colours. No new objects, background, perch, ground, cast shadow, text, frame or scenery."
+    ]
+  }
+}

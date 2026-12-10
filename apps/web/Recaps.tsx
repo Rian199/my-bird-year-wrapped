@@ -29,7 +29,7 @@ import type {
   RecordingMetadata,
 } from "../../packages/core/types.ts";
 import type { Preferences } from "../../packages/core/library.ts";
-import { speciesPhoto, speciesFeather } from "../../packages/core/photos";
+import { birdArtwork, speciesFeather } from "../../packages/core/photos";
 import Evidence from "./Evidence";
 import RarityReference from "./RarityReference";
 import { regionalFinds, frequencyLabel } from "../../packages/core/rarity";
@@ -54,16 +54,10 @@ export function ThemePicker({
               {i === 0 ? (
                 <>
                   <b>26</b>
-                  <img
-                    src={sitePath("/art/cutouts/eolophus-roseicapilla.webp")}
-                    alt=""
-                  />
+                  <img src={birdArtwork("Galah")?.url} alt="" />
                 </>
               ) : i === 1 ? (
-                <img
-                  src={sitePath("/art/cutouts/malurus-splendens.webp")}
-                  alt=""
-                />
+                <img src={birdArtwork("Splendid Fairywren")?.url} alt="" />
               ) : (
                 <img src={sitePath("/art/calendar-preview.png")} alt="" />
               )}
@@ -112,9 +106,19 @@ export function StoryPlayer({
   ];
   for (const name of birdNames) {
     if (name) {
-      const photo = speciesPhoto(name);
-      if (photo)
-        imageSources.set(photo.photo, { label: name, url: photo.photo });
+      const artwork = birdArtwork(name);
+      const reference =
+        artwork?.references.find((url) => url.includes("/photos/")) ??
+        artwork?.references[0];
+      if (artwork && reference)
+        imageSources.set(name, {
+          label:
+            name +
+            (artwork.kind === "illustration"
+              ? " · AI artwork reference"
+              : " · photograph"),
+          url: reference,
+        });
     }
   }
   const feather = card.featherSpecies && speciesFeather(card.featherSpecies);
@@ -202,7 +206,7 @@ export function StoryPlayer({
       />
       {imageSources.size > 0 && (
         <details className="photo-sources">
-          <summary>Photo sources</summary>
+          <summary>Artwork credits</summary>
           {[...imageSources.values()].map((source) => (
             <a
               href={source.url}

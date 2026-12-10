@@ -462,11 +462,15 @@ caption {
 .theme-0 b {
   position: absolute;
   inset: 5%;
-  font: 800 clamp(3rem, 6vw, 6.2rem)/1 var(--display);
+  font: 800 clamp(2.2rem, 4vw, 4rem)/1 var(--display);
   text-align: left;
 }
 .theme-0 img {
-  position: relative;
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 58%;
+  height: 100%;
 }
 .theme-art i {
   position: absolute;
@@ -927,7 +931,7 @@ caption {
     gap: 0.8rem;
   }
   .theme-0 b {
-    font-size: 3.2rem;
+    font-size: 2.2rem;
   }
   .player {
     width: 100%;
@@ -1102,7 +1106,7 @@ caption {
     height: clamp(110px, 13vw, 190px);
   }
   .theme-0 b {
-    font-size: 7rem;
+    font-size: 4rem;
   }
   .recap-panel legend {
     font-size: 1.3rem;

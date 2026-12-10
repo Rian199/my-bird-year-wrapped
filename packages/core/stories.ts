@@ -1,4 +1,4 @@
-import { speciesPhoto, speciesFeather } from "./photos.ts";
+import { birdArtwork, speciesFeather } from "./photos.ts";
 import {
   supplementalSummary,
   type MetricResult,
@@ -149,8 +149,8 @@ export function makeCards(
       .filter((b) => b.lists === minimum)
       .sort(
         (a, b) =>
-          Number(Boolean(speciesPhoto(b.name))) -
-            Number(Boolean(speciesPhoto(a.name))) ||
+          Number(Boolean(birdArtwork(b.name))) -
+            Number(Boolean(birdArtwork(a.name))) ||
           a.name.localeCompare(b.name),
       );
     cards.push({
@@ -336,10 +336,10 @@ export function makeCards(
     figure: "",
     detail: "Thanks for counting birds.",
   });
-  const observedPhotos = stats.birds.filter((b) => speciesPhoto(b.name));
+  const observedArt = stats.birds.filter((b) => birdArtwork(b.name));
   const observedFeathers = stats.birds.filter((b) => speciesFeather(b.name));
   let nextFeather = 0;
-  let nextPhoto = observedPhotos.length > 1 ? 1 : 0;
+  let nextPhoto = observedArt.length > 1 ? 1 : 0;
   for (const card of cards) {
     if (
       ["minutes", "recordings", "streak"].includes(card.key) &&
@@ -349,7 +349,7 @@ export function makeCards(
         observedFeathers[nextFeather++ % observedFeathers.length].name;
       continue;
     }
-    if (card.key === "top" && tied.length === 1 && speciesPhoto(top.name))
+    if (card.key === "top" && tied.length === 1 && birdArtwork(top.name))
       card.photoSpecies = top.name;
     if (
       [
@@ -364,10 +364,9 @@ export function makeCards(
         "minutes",
         "recordings",
       ].includes(card.key) &&
-      observedPhotos.length
+      observedArt.length
     ) {
-      card.photoSpecies =
-        observedPhotos[nextPhoto % observedPhotos.length].name;
+      card.photoSpecies = observedArt[nextPhoto % observedArt.length].name;
       nextPhoto++;
     }
   }

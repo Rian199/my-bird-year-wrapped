@@ -1,12 +1,20 @@
-# Photography
+# Artwork
 
-## Recap photography
+## Recap illustrations
 
-The bird gallery contains photographs from research-grade iNaturalist observations. Each catalogue entry records the matched scientific name, original photo, observation and licence. The team checked candidate images visually and removed examples in which the subject was obscured or unclear. The release contains transparent WebP cutouts. A foreground mask isolates pixels from the original photograph. We reject masks with broken silhouettes or visible scenery. Each catalogue entry includes the source dimensions and SHA-256 of the original download. [Bird photo catalogue](../packages/core/photos.json) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+The recap uses a mix of AI-generated bird illustrations and public-domain photographic cutouts. The [illustration catalogue](../packages/core/illustrations.json) records each generated asset's scientific name, prompts, reference links, review date and SHA-256. Generated birds are labelled as illustrations in the canvas description and artwork credits. They are not photographs of an observation, nor identification evidence.
+
+The December 2026 design repair replaces cropped or incomplete subjects with whole birds, including feet, tail and bill. The review compared the species' head, bill, iris, plumage and anatomy with the linked references. Complete silhouettes sit within transparent margins; the renderer fits each silhouette without cutting it to a rectangular image slot. Number strokes remain visible, including where a feather sits behind the type. Each gallery uses one aligned image column, or a consistent numbered list when artwork is unavailable.
+
+The project dedicates its generated illustrations under CC0 to the extent it holds rights in them. Reference photographs remain governed by their recorded licences; field-guide reference pages are linked for factual species information, not redistributed as project photographs. The illustration review does not replace a specialist ornithological review. Community photographs are invited through the app's contribution page.
+
+## Recap photography and feathers
+
+The photographic gallery contains images from research-grade iNaturalist observations. Each catalogue entry records the matched scientific name, original photo, observation, licence, source dimensions and SHA-256. Its transparent WebP cutouts isolate pixels from the original photograph. Generated assets take priority for species covered by the illustration catalogue. [Bird photo catalogue](../packages/core/photos.json) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
 
 Feather photographs have a separate catalogue. The iNaturalist records are identified to species and annotated as feather evidence. A feather card requires a match to a species in the selected records. The photograph depicts a reference feather from that species. [Feather catalogue](../packages/core/feathers.json)
 
-The closing film uses the gallery’s Galah photograph. The link preview features its Australian Raven. The team created the typography and animation. The calendar thumbnail uses synthetic data. The locally hosted fonts are DM Sans, Barlow Condensed and Instrument Serif under their respective SIL Open Font Licenses.
+The closing film uses the generated Galah; the link preview uses the generated Australian Raven. Their type remains legible and each bird includes its full body and feet. Both include a QR code opening the app. To regenerate these assets, serve the production preview and run `APP_PREVIEW_URL=http://127.0.0.1:4173 node scripts/brand-art.mjs` with Playwright Chromium and FFmpeg available. The calendar thumbnail uses synthetic data. The locally hosted fonts are DM Sans, Barlow Condensed and Instrument Serif under their respective SIL Open Font Licenses.
 
 Only CC0 photographs and documented public-domain photographs are accepted for the bird and feather galleries. Project-created edits to those photographs, the calendar thumbnail and the two poster compositions are also dedicated under CC0 to the extent the project holds rights in them. The code, bundled fonts and taxonomy retain their separately stated licences. [CC0 dedication](https://creativecommons.org/publicdomain/zero/1.0/)
 

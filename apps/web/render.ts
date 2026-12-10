@@ -4,11 +4,17 @@ import {
   type Format,
   type Style,
 } from "../../packages/core/stories.ts";
-
-import { birdCutout, speciesFeather } from "../../packages/core/photos";
-
+import {
+  birdArtwork,
+  speciesFeather,
+  type BirdArtwork,
+} from "../../packages/core/photos";
 import { drawAppQR, qrSize } from "./recap-qr";
-import { appAddressLabel, sitePath } from "../../packages/core/app-address";
+import {
+  appAddressLabel,
+  appURL,
+  sitePath,
+} from "../../packages/core/app-address";
 
 const ink = "#091D25",
   teal = "#35C8BB",
@@ -16,6 +22,9 @@ const ink = "#091D25",
   sea = "#EAF5F3",
   lime = "#B4D67B",
   coral = "#E58B73";
+type Box = { x: number; y: number; width: number; height: number };
+type Art = { image: HTMLImageElement; bounds?: Box };
+export type CardComposition = { figure?: Box; artwork: Box[]; text: Box[] };
 const images = new Map<string, Promise<HTMLImageElement>>();
 function loadArt(url: string) {
   if (!images.has(url))
@@ -33,20 +42,28 @@ function loadArt(url: string) {
     );
   return images.get(url)!;
 }
+async function loadBird(name: string): Promise<Art | null> {
+  const art: BirdArtwork | undefined = birdArtwork(name);
+  if (!art) return null;
+  try {
+    return { image: await loadArt(art.url), bounds: art.bounds };
+  } catch {
+    return null;
+  }
+}
+
 export async function drawCard(
   canvas: HTMLCanvasElement,
   card: Card,
   year: number,
   style: Style,
   format: Format,
-) {
-  const [w, exportHeight] = formats[format];
-  const closing = card.key === "thanks";
-  const codeSize = qrSize(w * (closing ? 0.285 : 0.175));
-  const footerY =
-    Math.round(exportHeight * (format === "Story" ? 0.906 : 0.95)) - codeSize;
-  const h = Math.min(exportHeight, (footerY - 33) / 0.875);
-  const journal = style === "Field Journal",
+): Promise<CardComposition> {
+  const [w, h] = formats[format];
+  const story = format === "Story",
+    square = format === "Square",
+    closing = card.key === "thanks",
+    journal = style === "Field Journal",
     poster = style === "Poster",
     calendar = style === "Calendar";
   const display = journal
@@ -58,19 +75,13 @@ export async function drawCard(
     document.fonts.load(sans.replace("SIZE", "100")),
   ]);
   const rows = card.rows ?? [];
-  const rowNames = rows.map((r) => r.split(" · ")[0]);
-  const photoKeys = [
+  const gallery = [
     "least",
     "five",
     "lifers",
     "regional-rarity",
     "list-birds",
-  ];
-  const gallery = photoKeys.includes(card.key);
-  const photoFor = (name: string) => {
-    const url = birdCutout(name);
-    return url ? loadArt(url).catch(() => null) : null;
-  };
+  ].includes(card.key);
   const historicName =
     card.art === "raven"
       ? "Australian Raven"
@@ -83,24 +94,28 @@ export async function drawCard(
   const specimen = card.featherSpecies
     ? speciesFeather(card.featherSpecies)
     : undefined;
-  const [mainPhoto, rowPhotos, feather] = await Promise.all([
-    photoName ? photoFor(photoName) : null,
-    gallery ? Promise.all(rowNames.map(photoFor)) : [],
+  const [mainPhoto, rowPhotos, featherImage] = await Promise.all([
+    photoName ? loadBird(photoName) : null,
+    gallery
+      ? Promise.all(rows.map((row) => loadBird(row.split(" · ")[0])))
+      : [],
     specimen
       ? loadArt(sitePath("/art/feathers/" + specimen.file + ".webp")).catch(
           () => null,
         )
       : null,
   ]);
+  const feather: Art | null = featherImage
+    ? { image: featherImage, bounds: specimen?.bounds }
+    : null;
   canvas.width = w;
-  canvas.height = exportHeight;
+  canvas.height = h;
   const g = canvas.getContext("2d")!;
   const colored =
     poster && ["checklists", "lifers", "days", "list-birds"].includes(card.key);
   const fg = poster && !colored ? paper : ink,
-    accent = poster && !colored ? teal : ink,
-    pad = 74;
-  g.fillStyle = colored
+    accent = poster && !colored ? teal : ink;
+  const bg = colored
     ? ({ checklists: teal, lifers: lime, days: coral, "list-birds": lime }[
         card.key
       ] ?? teal)
@@ -109,238 +124,412 @@ export async function drawCard(
       : journal
         ? paper
         : sea;
-  g.fillRect(0, 0, w, exportHeight);
-  function line(
+  g.fillStyle = bg;
+  g.fillRect(0, 0, w, h);
+  const composition: CardComposition = { artwork: [], text: [] };
+  const pad = 74,
+    codeSize = qrSize(closing ? 218 : 178);
+  const footerY = h - (story ? 112 : 48) - codeSize;
+  const bottom = footerY - (story ? 82 : 48),
+    top = story ? 164 : square ? 66 : 84;
+  function font(size: number, family: string) {
+    g.font = family.replace("SIZE", String(size));
+  }
+  function wrap(value: string, width: number) {
+    const lines: string[] = [];
+    for (const paragraph of value.split("\n")) {
+      let current = "";
+      for (const word of paragraph.split(/\s+/)) {
+        const next = current ? current + " " + word : word;
+        if (current && g.measureText(next).width > width) {
+          lines.push(current);
+          current = word;
+        } else current = next;
+      }
+      if (current) lines.push(current);
+    }
+    return lines;
+  }
+  function text(
     value: string,
     x: number,
     y: number,
     size: number,
+    width = w - x - pad,
     color = fg,
-    font = display,
-    max = w - pad * 2,
-  ) {
-    g.font = font.replace("SIZE", String(size));
-    while (g.measureText(value).width > max && size > 18) {
+    family = display,
+    maxLines = 2,
+    paint = true,
+  ): Box {
+    font(size, family);
+    let lines = wrap(value, width);
+    while (
+      (lines.length > maxLines ||
+        lines.some((s) => g.measureText(s).width > width)) &&
+      size > 24
+    ) {
       size -= 2;
-      g.font = font.replace("SIZE", String(size));
+      font(size, family);
+      lines = wrap(value, width);
     }
+    const leading = size * (family === sans ? 1.23 : 1.04);
+    let right = x,
+      end = y;
     g.fillStyle = color;
     g.textBaseline = "alphabetic";
-    g.fillText(value, x, y, max);
+    lines.forEach((line, i) => {
+      const metrics = g.measureText(line),
+        ascent = metrics.actualBoundingBoxAscent,
+        descent = metrics.actualBoundingBoxDescent,
+        lineY = y + i * leading;
+      if (paint) g.fillText(line, x, lineY + ascent);
+      right = Math.max(right, x + metrics.width);
+      end = lineY + ascent + descent;
+    });
+    const box = { x, y, width: right - x, height: end - y };
+    if (paint) composition.text.push(box);
+    return box;
   }
-  function picture(
-    img: HTMLImageElement,
-    x: number,
-    y: number,
-    width: number,
-    height: number,
-  ) {
-    const factor = Math.min(
-      width / img.naturalWidth,
-      height / img.naturalHeight,
+  function picture(art: Art, box: Box) {
+    const source = art.bounds ?? {
+      x: 0,
+      y: 0,
+      width: art.image.naturalWidth,
+      height: art.image.naturalHeight,
+    };
+    const scale = Math.min(
+        box.width / source.width,
+        box.height / source.height,
+      ),
+      width = source.width * scale,
+      height = source.height * scale;
+    const actual = {
+      x: box.x + (box.width - width) / 2,
+      y: box.y + (box.height - height) / 2,
+      width,
+      height,
+    };
+    g.drawImage(
+      art.image,
+      source.x,
+      source.y,
+      source.width,
+      source.height,
+      actual.x,
+      actual.y,
+      actual.width,
+      actual.height,
     );
-    const iw = img.naturalWidth * factor,
-      ih = img.naturalHeight * factor;
-    g.drawImage(img, x + (width - iw) / 2, y + (height - ih) / 2, iw, ih);
+    composition.artwork.push(actual);
+    return actual;
   }
-  const top = h * 0.145,
-    bottom = h * 0.84;
-  line(card.title, pad, top, 102, fg, display);
-  function seasonChart(values: number[], baseline: number, height: number) {
+  function rule(y: number) {
+    g.fillStyle = poster && !colored ? "#335055" : "#96b5af";
+    g.fillRect(pad, y, w - pad * 2, 2);
+  }
+  function chart(values: number[], y: number, height: number) {
     const peak = Math.max(1, ...values),
-      step = (w - 2 * pad) / 12;
-    values.forEach((v, i) => {
-      const colHeight = Math.round((v / peak) * height);
-      g.fillStyle = poster ? teal : "#137b72";
-      g.fillRect(pad + i * step, baseline - colHeight, step * 0.68, colHeight);
-      line(
+      step = (w - pad * 2) / 12;
+    values.forEach((value, i) => {
+      const bar = Math.round((value / peak) * height);
+      g.fillStyle = poster && !colored ? teal : "#137b72";
+      g.fillRect(pad + i * step, y + height - bar, step * 0.62, bar);
+      text(
         "JFMAMJJASOND"[i],
         pad + i * step,
-        baseline + 35,
-        27,
+        y + height + 16,
+        square ? 23 : 27,
+        step * 0.8,
         fg,
         sans,
-        step * 0.8,
+        1,
       );
     });
   }
-  function hero(img: HTMLImageElement, figure: string) {
-    line(figure, pad, h * 0.59, Math.min(h * 0.53, 900), accent, display);
-    picture(img, w * 0.25, h * 0.265, w * 0.71, h * 0.405);
-  }
-  if (card.key === "cover" || card.key === "thanks") {
-    if (mainPhoto && photoName) {
-      hero(mainPhoto, String(year));
-      line(photoName, pad, h * 0.708, 34, fg, sans);
-    } else line(String(year), pad, h * 0.6, Math.min(760, h * 0.49), accent);
-    if (calendar && card.monthlyDays)
-      seasonChart(card.monthlyDays, h * 0.772, h * 0.047);
-    line(card.detail, pad, bottom, 60, fg, display);
-  } else if (gallery && rows.length) {
-    const ranked = card.key === "five";
-    const show = rows.slice(0, ranked ? 5 : 3);
-    if (card.figure)
-      line(
+  const heading = text(card.title, pad, top, story ? 96 : square ? 72 : 84);
+  const start = Math.max(
+    heading.y + heading.height + (story ? 82 : 48),
+    h * (story ? 0.195 : 0.205),
+  );
+  if (gallery && rows.length) {
+    const ranked = card.key === "five",
+      show = rows.slice(0, ranked ? 5 : 3);
+    let listTop = start;
+    if (card.figure) {
+      const count = text(
         card.figure + " species",
         pad,
-        h * 0.229,
-        Math.min(107, h * 0.072),
+        start,
+        story ? 144 : square ? 94 : 112,
+        w - pad * 2,
         accent,
       );
-    const y0 = h * (card.figure ? 0.27 : 0.22);
-    const step = (h * 0.77 - y0) / show.length;
+      composition.figure = count;
+      listTop = count.y + count.height + (story ? 58 : 34);
+    }
+    const noteHeight = square ? 62 : 84,
+      listBottom = bottom - noteHeight,
+      step = (listBottom - listTop) / show.length;
+    const completeGallery = show.every((_, i) => Boolean(rowPhotos[i]));
+    const artWidth = ranked ? (square ? 142 : 180) : square ? 220 : 292,
+      textX = completeGallery ? pad + artWidth + 38 : pad + 92;
     show.forEach((row, i) => {
-      const y = y0 + i * step;
-      const photo = rowPhotos[i];
-      const thumb = Math.min(step * 0.86, ranked ? 160 : h * 0.19);
-      const photoWidth = ranked ? thumb : Math.min(w * 0.4, step * 1.8);
-      if (photo) picture(photo, pad, y, photoWidth, thumb);
-      else if (ranked)
-        line(
+      const y = listTop + step * i,
+        image = rowPhotos[i];
+      if (completeGallery && image)
+        picture(image, {
+          x: pad,
+          y: y + 8,
+          width: artWidth,
+          height: step - 34,
+        });
+      else
+        text(
           String(i + 1).padStart(2, "0"),
           pad,
-          y + thumb * 0.7,
-          46,
+          y + step * 0.3,
+          square ? 36 : 48,
+          80,
           accent,
           sans,
-          75,
+          1,
         );
-      const x = photo ? pad + photoWidth + 28 : ranked ? pad + 90 : pad;
-      const [name, value] = row.split(" · ");
-      line(
+      const [name, value] = row.split(" · "),
+        nameSize = Math.min(ranked ? 70 : 78, step * (value ? 0.33 : 0.36));
+      const label = text(
         name,
-        x,
-        y + thumb * (value ? 0.5 : 0.7),
-        ranked ? 64 : 77,
+        textX,
+        y + step * (value ? 0.14 : 0.28),
+        nameSize,
+        w - pad - textX,
         fg,
         display,
-        w - x - pad,
+        2,
       );
       if (value)
-        line(
+        text(
           value + (ranked ? " checklists" : ""),
-          x,
-          y + thumb * 0.86,
-          Math.min(38, thumb * 0.33),
+          textX,
+          Math.max(label.y + label.height + 15, y + step * 0.65),
+          square ? 25 : 32,
+          w - pad - textX,
           accent,
           sans,
-          w - x - pad,
+          2,
         );
-      g.fillStyle = poster && !colored ? "#335055" : "#96b5af";
-      g.fillRect(pad, y + step - 4, w - 2 * pad, 2);
+      if (i < show.length - 1) rule(y + step - 10);
     });
-    line(card.detail, pad, h * 0.85, 44, fg, sans);
-  } else if (card.key === "top" && mainPhoto) {
-    const singleDigit = card.figure.length === 1;
-    line(
-      card.figure,
-      singleDigit ? w * 0.53 : pad,
-      h * 0.595,
-      Math.min(h * 0.57, 1100),
-      accent,
-      display,
-      singleDigit ? w * 0.42 : w - 2 * pad,
-    );
-    picture(mainPhoto, -w * 0.025, h * 0.295, w * 0.87, h * 0.421);
-    line(rows[0] ?? "", pad, h * 0.748, 116);
-    line(card.detail, pad, h * 0.835, 59, accent, sans);
-  } else if (mainPhoto && photoName) {
-    hero(mainPhoto, card.figure);
-    line(photoName, pad, h * 0.7, 34, fg, sans);
-    if (rows.length) line(rows.join(" · "), pad, h * 0.75, 42, fg);
-    if (card.monthlyDays && (calendar || card.key === "season"))
-      seasonChart(card.monthlyDays, h * 0.8, h * 0.042);
-    line(
-      card.key === "places"
-        ? card.figure + " places · " + card.detail
-        : card.figure + " " + card.detail,
+    text(
+      card.detail,
       pad,
-      h * 0.867,
-      53,
+      bottom - (square ? 42 : 56),
+      square ? 28 : 36,
+      w - pad * 2,
       fg,
       sans,
+      2,
     );
-  } else if (feather) {
-    const x = pad,
-      y = h * 0.19,
-      pw = w - pad * 2,
-      ph = h * 0.31;
-    picture(feather, x, y, pw, ph);
-    const caption = card.featherSpecies + " · feather photograph";
-    line(caption, pad, h * 0.53, Math.min(34, h * 0.026), fg, sans);
-    const hasChart = Boolean(
-      card.monthlyDays && (card.key === "season" || calendar),
+  } else if (card.key === "cover" || closing) {
+    const calendarCover = calendar && Boolean(card.monthlyDays);
+    const chartTop = bottom - (story ? 302 : 184);
+    const number = text(
+      String(year),
+      pad,
+      start,
+      story ? 454 : square ? 350 : 400,
+      calendarCover ? w * 0.49 : w - pad * 2,
+      accent,
+      display,
+      1,
     );
-    line(card.figure, pad, h * 0.69, Math.min(h * 0.174, 300), accent, display);
-    if (rows.length) line(rows.join(" · "), pad, h * 0.74, 42, fg, display);
-    if (hasChart && card.monthlyDays)
-      seasonChart(card.monthlyDays, h * 0.794, h * 0.046);
-    line(card.detail, pad, h * 0.86, 53, fg, sans);
-  } else if (card.rows?.length && !card.figure) {
-    const gap = Math.min(h * 0.105, 142),
-      base = top + (h - (bottom - top)) * 0.29 + gap;
-    card.rows.forEach((row, i) => {
-      line(
-        String(i + 1).padStart(2, "0"),
+    composition.figure = number;
+    const artTop = calendarCover
+      ? start - 10
+      : number.y + number.height - (poster ? 24 : 8);
+    if (mainPhoto)
+      picture(mainPhoto, {
+        x: w * (calendarCover ? 0.59 : 0.36),
+        y: artTop,
+        width: w * (calendarCover ? 0.34 : 0.57),
+        height: Math.max(
+          160,
+          (calendarCover ? chartTop - 40 : bottom - (story ? 160 : 104)) -
+            artTop,
+        ),
+      });
+    if (photoName && mainPhoto && !calendarCover)
+      text(
+        photoName,
         pad,
-        base + i * gap,
-        44,
-        poster ? lime : ink,
+        bottom - (story ? 200 : 120),
+        story ? 42 : 30,
+        w * 0.29,
+        fg,
         sans,
-        100,
+        3,
       );
-      line(row, pad + 100, base + i * gap, 70, fg, display, w - 2 * pad - 100);
-      g.fillStyle = poster ? "#335055" : "#b7cdc9";
-      g.fillRect(pad, base + i * gap + 19, w - 2 * pad, 2);
-    });
-    line(card.detail, pad, bottom, 36, accent, sans);
+    text(
+      card.detail,
+      pad,
+      bottom - (story ? 72 : 48),
+      story ? 66 : square ? 40 : 50,
+      w - pad * 2,
+      fg,
+      display,
+      2,
+    );
+    if (calendarCover && card.monthlyDays)
+      chart(card.monthlyDays, chartTop, story ? 80 : 48);
   } else {
-    line(card.figure, pad, h * 0.53, Math.min(h * 0.42, 880), accent, display);
-    const rows = card.rows ?? [],
-      base = h * 0.58;
-    rows
-      .slice(0, 4)
-      .forEach((row, i) =>
-        line(row, pad, base + i * h * 0.06, 60, fg, display),
+    const maxFigureWidth = card.figure.length >= 4 ? w - pad * 2 : w * 0.75;
+    const number = text(
+      card.figure,
+      pad,
+      start,
+      Math.min(story ? 590 : square ? 390 : 468, (bottom - start) * 0.61),
+      maxFigureWidth,
+      accent,
+      display,
+      1,
+      !feather,
+    );
+    if (card.figure) composition.figure = number;
+    const numberBottom = number.y + number.height,
+      hasChart = Boolean(
+        card.monthlyDays && (calendar || card.key === "season"),
       );
-    if ((calendar || card.key === "season") && card.monthlyDays) {
-      seasonChart(card.monthlyDays, h * 0.79, h * 0.095);
-      line(card.detail, pad, h * 0.86, 48, fg, sans);
-    } else
-      line(card.detail, pad, rows.length ? bottom : h * 0.64, 64, fg, sans);
+    const imageBottom = bottom - (hasChart ? (story ? 190 : 136) : 78);
+    if (mainPhoto)
+      picture(mainPhoto, {
+        x: w * 0.49,
+        y: numberBottom - (poster ? 24 : 8),
+        width: w * 0.44,
+        height: Math.max(150, imageBottom - numberBottom + 24),
+      });
+    if (feather)
+      picture(feather, {
+        x: w * 0.57,
+        y: start - 18,
+        width: w * 0.36,
+        height: Math.max(180, imageBottom - start + 18),
+      });
+    if (feather)
+      text(
+        card.figure,
+        pad,
+        start,
+        Math.min(story ? 590 : square ? 390 : 468, (bottom - start) * 0.61),
+        maxFigureWidth,
+        accent,
+        display,
+        1,
+      );
+    const textWidth = mainPhoto || feather ? w * 0.43 : w - pad * 2;
+    let primary = card.detail,
+      secondary = "";
+    if (card.key === "top") {
+      primary = rows[0] ?? "";
+      secondary = card.detail;
+    } else if (card.key === "minutes") {
+      primary = "minutes";
+      secondary = card.detail.replace(/^minutes\s+across\s+/, "");
+    } else if (card.key === "places") {
+      primary = card.figure === "1" ? "place" : "places";
+      secondary = card.detail;
+    } else if (card.key === "season") {
+      primary = rows.join("\n");
+      secondary = "birding days each";
+    } else if (card.key === "recordings") {
+      const parts = card.detail.split(" · ");
+      primary = parts[0];
+      secondary = parts.slice(1).join(" · ");
+    }
+    const labelTop = numberBottom + (story ? 54 : 36);
+    const monthLines = card.key === "season" ? Math.max(1, rows.length) : 0;
+    const labelSize = monthLines
+      ? Math.min(
+          story ? 82 : square ? 54 : 64,
+          (bottom - (story ? 200 : 124) - labelTop - 60) / (monthLines * 1.04),
+        )
+      : story
+        ? 82
+        : square
+          ? 54
+          : 64;
+    const label = text(
+      primary,
+      pad,
+      labelTop,
+      Math.max(24, labelSize),
+      textWidth,
+      fg,
+      display,
+      Math.max(3, monthLines),
+    );
+    let nextY = label.y + label.height + (story ? 34 : 22);
+    const annotations = card.key === "top" || card.key === "season" ? [] : rows;
+    for (const row of annotations) {
+      const result = text(
+        row,
+        pad,
+        nextY,
+        story ? 38 : square ? 28 : 32,
+        textWidth,
+        fg,
+        sans,
+        3,
+      );
+      nextY = result.y + result.height + (story ? 23 : 15);
+    }
+    if (secondary)
+      text(
+        secondary,
+        pad,
+        Math.min(nextY, bottom - (hasChart ? (story ? 248 : 190) : 86)),
+        square ? 28 : 36,
+        textWidth,
+        fg,
+        sans,
+        3,
+      );
+    if (hasChart && card.monthlyDays)
+      chart(card.monthlyDays, bottom - (story ? 144 : 100), story ? 78 : 48);
   }
   drawAppQR(g, pad, footerY, codeSize);
   const footerX = pad + codeSize + 28,
     footerWidth = w - pad - footerX;
-  const footerScale = closing ? Math.min(1.28, codeSize / 165) : 1;
-  const middle = footerY + codeSize / 2;
-  line(
+  text(
     "My Bird Year Wrapped · " + (card.periodLabel ?? year),
     footerX,
-    middle - 36 * footerScale,
-    27 * footerScale,
+    footerY + 10,
+    closing ? 33 : 29,
+    footerWidth,
     fg,
     sans,
-    footerWidth,
+    1,
   );
-  line(
+  text(
     "Make your own recap",
     footerX,
-    middle + 16 * footerScale,
-    50 * footerScale,
+    footerY + (closing ? 66 : 59),
+    closing ? 56 : 48,
+    footerWidth,
     fg,
     display,
-    footerWidth,
+    1,
   );
-  line(
-    appAddressLabel,
+  const ownedAddress = !new URL(appURL).hostname.endsWith(".github.io");
+  text(
+    ownedAddress ? appAddressLabel : "Scan to open the app",
     footerX,
-    middle + 52 * footerScale,
-    36 * footerScale,
+    footerY + (closing ? 132 : 112),
+    closing ? 32 : 28,
+    footerWidth,
     fg,
     sans,
-    footerWidth,
+    1,
   );
+  return composition;
 }
 export async function savePng(canvas: HTMLCanvasElement, filename: string) {
   const blob = await new Promise<Blob>((resolve, reject) =>

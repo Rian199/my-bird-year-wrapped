@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { drawCard } from "./render";
+import { birdArtwork } from "../../packages/core/photos";
 import {
   formats,
   type Card,
@@ -62,7 +63,11 @@ export default function StoryCanvas({
           card.figure,
           ...(card.rows ?? []),
           card.detail,
-          card.photoSpecies ? "Photograph: " + card.photoSpecies : "",
+          card.photoSpecies
+            ? (birdArtwork(card.photoSpecies)?.kind === "illustration"
+                ? "Illustration: "
+                : "Photograph: ") + card.photoSpecies
+            : "",
           card.featherSpecies
             ? "Feather photograph: " + card.featherSpecies
             : "",

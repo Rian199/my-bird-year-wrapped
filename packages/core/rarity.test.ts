@@ -4,7 +4,7 @@ import { readBarChart, regionalFinds } from "./rarity.ts";
 import { parseCsv } from "./import.ts";
 import { yearPeriod, summarize } from "./metrics.ts";
 import { makeCards, shareStory } from "./stories.ts";
-import { speciesFeather, speciesPhoto } from "./photos.ts";
+import { speciesFeather, birdArtwork } from "./photos.ts";
 const row = (label: string, first: number, rest = 0) =>
   [label, first, ...Array(47).fill(rest)].join("\t");
 const source = [
@@ -48,7 +48,7 @@ test("regional rarity uses complete checklist sample sizes and matching geograph
     /invalid/,
   );
 });
-test("personal highlights use species on the journal and known photographic identities", () => {
+test("personal highlights use species on the journal and documented artwork identities", () => {
   const entry = parseCsv(csv, "test");
   assert.equal(entry.kind, "journal");
   const stats = summarize(entry.data, yearPeriod(2025));
@@ -60,7 +60,7 @@ test("personal highlights use species on the journal and known photographic iden
   for (const c of cards) {
     if (c.photoSpecies) {
       assert(stats.birds.some((b) => b.name === c.photoSpecies));
-      assert(speciesPhoto(c.photoSpecies));
+      assert(birdArtwork(c.photoSpecies));
     }
     if (c.featherSpecies) {
       assert(stats.birds.some((b) => b.name === c.featherSpecies));
@@ -118,4 +118,43 @@ test("every bundled bird and feather resolves to its documented species", async 
         .sort(),
     );
   }
+});
+
+test("generated illustrations have matched identities, documented references and intact files", async () => {
+  const { illustrations, birdArtwork } = await import("./photos.ts");
+  const { resolveTaxon } = await import("../taxonomy/index.ts");
+  const { readFile, readdir } = await import("node:fs/promises");
+  const { createHash } = await import("node:crypto");
+  for (const [name, art] of Object.entries(illustrations)) {
+    assert.equal(resolveTaxon(art.scientific).commonName, name);
+    assert.equal(birdArtwork(name)?.kind, "illustration");
+    assert(
+      art.references.length > 0 &&
+        art.references.every((ref) => new URL(ref).protocol === "https:"),
+    );
+    assert(art.prompts.length > 0);
+    const image = await readFile(
+      new URL("../../public/art/illustrated/" + art.file, import.meta.url),
+    );
+    assert.equal(createHash("sha256").update(image).digest("hex"), art.sha256);
+    assert.equal(image.toString("ascii", 1, 4), "PNG");
+    const width = image.readUInt32BE(16),
+      height = image.readUInt32BE(20);
+    assert.equal(image[25], 6, "Generated PNG requires a true alpha channel");
+    assert(Math.min(width, height) >= 1000);
+    assert(
+      art.bounds.x > 0 &&
+        art.bounds.y > 0 &&
+        art.bounds.x + art.bounds.width < width &&
+        art.bounds.y + art.bounds.height < height,
+    );
+  }
+  assert.deepEqual(
+    (
+      await readdir(new URL("../../public/art/illustrated/", import.meta.url))
+    ).sort(),
+    Object.values(illustrations)
+      .map((art) => art.file)
+      .sort(),
+  );
 });

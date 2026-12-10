@@ -37,7 +37,8 @@ test("poster overview, story navigation, theme and social PNG dimensions", async
   const portraits = new Set<string>();
   page.on("response", (response) => {
     const path = new URL(response.url()).pathname;
-    if (response.ok() && path.startsWith("/art/cutouts/")) portraits.add(path);
+    if (response.ok() && /\/art\/(cutouts|illustrated)\//.test(path))
+      portraits.add(path);
   });
   await page.goto("/");
   await expect(
@@ -59,12 +60,19 @@ test("poster overview, story navigation, theme and social PNG dimensions", async
     page.getByRole("button", { name: "Save this card" }),
   ).toBeEnabled();
   await expect(page.locator("canvas")).toHaveAttribute("data-card", "top");
-  expect(portraits.has("/art/cutouts/corvus-coronoides.webp")).toBe(true);
-  await page.getByText("Photo sources", { exact: true }).click();
+  expect(
+    [...portraits].some((path) =>
+      path.endsWith("/illustrated/corvus-coronoides.png"),
+    ),
+  ).toBe(true);
+  await page.getByText("Artwork credits", { exact: true }).click();
   await expect(
-    page.getByRole("link", { name: "Australian Raven", exact: true }),
+    page.getByRole("link", {
+      name: "Australian Raven · AI artwork reference",
+      exact: true,
+    }),
   ).toHaveAttribute("href", /^https:\/\/www\.inaturalist\.org\/photos\/\d+$/);
-  await page.getByText("Photo sources", { exact: true }).click();
+  await page.getByText("Artwork credits", { exact: true }).click();
   await page.screenshot({ path: "test-results/screens/story.png" });
   await page.addScriptTag({
     path: createRequire(import.meta.url).resolve("jsqr"),

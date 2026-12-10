@@ -643,7 +643,6 @@ export default function Journal({
         <button onClick={() => setModal("About")}>Data & credits</button>
         <a href={sitePath("/art-packs/")}>Bird photo packs</a>
         <a href={sitePath("/contribute/")}>Contribute a photo</a>
-        <a href="https://github.com/Rian199/my-bird-year-wrapped">GitHub</a>
         <a href={sitePath("/source.tar.gz")} download>
           Download source
         </a>
@@ -776,6 +775,11 @@ export default function Journal({
             <p>
               Regional standings are dated entries supplied by the birder. The
               demo contains invented observations around Perth.
+            </p>
+            <p>
+              Birds combine AI illustrations checked against species references
+              and public-domain photographs. Feather images are real
+              photographs.
             </p>
             <p>
               Observation exports are provided by eBird, Cornell Lab of

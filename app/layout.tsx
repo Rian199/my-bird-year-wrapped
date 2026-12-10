@@ -19,7 +19,7 @@ export const metadata: Metadata = {
         url: new URL("art/share-preview.png", appURL).href,
         width: 1200,
         height: 630,
-        alt: "Australian Raven on a My Bird Year Wrapped poster",
+        alt: "Illustrated Australian Raven on a My Bird Year Wrapped poster",
       },
     ],
   },

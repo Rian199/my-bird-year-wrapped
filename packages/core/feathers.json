@@ -7,7 +7,13 @@
     "source": "https://www.inaturalist.org/observations/331348085",
     "sourceWidth": 1440,
     "sourceHeight": 1920,
-    "sourceSha256": "5642bdbb782266935e06d7f0340f76f0391a62d4bc0f4ff25e262fc5fbbf99dc"
+    "sourceSha256": "5642bdbb782266935e06d7f0340f76f0391a62d4bc0f4ff25e262fc5fbbf99dc",
+    "bounds": {
+      "x": 7,
+      "y": 6,
+      "width": 354,
+      "height": 1509
+    }
   },
   "Red Wattlebird": {
     "file": "anthochaera-carunculata",
@@ -17,7 +23,13 @@
     "source": "https://www.inaturalist.org/observations/69548775",
     "sourceWidth": 2048,
     "sourceHeight": 2048,
-    "sourceSha256": "3de4b519d41e6c035464e98a09056fc7ac4d1c0d5feffd3138da76729782535b"
+    "sourceSha256": "3de4b519d41e6c035464e98a09056fc7ac4d1c0d5feffd3138da76729782535b",
+    "bounds": {
+      "x": 6,
+      "y": 7,
+      "width": 897,
+      "height": 1479
+    }
   },
   "Red-tailed Black-Cockatoo": {
     "file": "calyptorhynchus-banksii",
@@ -27,6 +39,12 @@
     "source": "https://www.inaturalist.org/observations/65835711",
     "sourceWidth": 969,
     "sourceHeight": 2048,
-    "sourceSha256": "af74f44938038d5c373a2ee21b22b7a5876c6f2b0fa8060a9fbc7ea1697e175e"
+    "sourceSha256": "af74f44938038d5c373a2ee21b22b7a5876c6f2b0fa8060a9fbc7ea1697e175e",
+    "bounds": {
+      "x": 7,
+      "y": 7,
+      "width": 399,
+      "height": 1310
+    }
   }
 }
