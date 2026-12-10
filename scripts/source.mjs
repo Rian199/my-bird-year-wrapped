@@ -1,0 +1,42 @@
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync } from "node:fs";
+const paths = [
+  "app",
+  "apps",
+  "packages",
+  "scripts",
+  "docs",
+  "tests",
+  "supabase/migrations",
+  "public/art",
+  "public/demo",
+  "public/licenses",
+  "design-qa.md",
+  "README.md",
+  "CONTRIBUTING.md",
+  "LICENSE",
+  "package.json",
+  "package-lock.json",
+  "tsconfig.json",
+  "playwright.config.ts",
+  "next.config.mjs",
+  "Dockerfile",
+  "Dockerfile.worker",
+  "compose.yaml",
+  "railway.toml",
+  "railway.worker.toml",
+  ".dockerignore",
+  ".env.example",
+  ".gitignore",
+  ".github/workflows",
+  "supabase/config.toml",
+];
+for (const path of paths)
+  if (!existsSync(path)) throw Error("Missing release source: " + path);
+mkdirSync("public", { recursive: true });
+const { status, error } = spawnSync(
+  "tar",
+  ["-czf", "public/source.tar.gz", "--", ...paths],
+  { stdio: "inherit" },
+);
+if (error || status !== 0) throw error ?? Error("Source archive failed.");

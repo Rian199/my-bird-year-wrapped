@@ -1,0 +1,610 @@
+"use client";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  BirdIcon,
+  CalendarBlankIcon,
+  ChartBarIcon,
+  PlusIcon,
+  UserCircleIcon,
+  XIcon,
+} from "@phosphor-icons/react";
+import type { Dataset, MediaAsset } from "../../packages/core/types.ts";
+import {
+  availableYears,
+  previousYear,
+  summarize,
+  yearPeriod,
+} from "../../packages/core/metrics.ts";
+import {
+  changeLibrary,
+  defaults,
+  deviceLibrary,
+  emptyLibrary,
+  type Change,
+  type Library,
+  type Preferences,
+} from "../../packages/core/library.ts";
+import type { Story } from "../../packages/core/stories.ts";
+import Recaps, { StoryPlayer, ThemePicker } from "./Recaps";
+import Explore from "./Explore";
+import Goals from "./Goals";
+import Imports from "./Imports";
+import Account from "./Account";
+import Calendar from "./Calendar";
+import { cloud, getSnapshot, jobs, publish, rpc } from "./cloud";
+const tabs = ["Overview", "Explore", "Recaps", "Goals"] as const;
+type Tab = (typeof tabs)[number];
+type Modal = "Import" | "Account" | "About" | "Share" | null;
+function initialTab(): Tab {
+  const route = location.hash.slice(1);
+  return tabs.find((t) => t.toLowerCase() === route) ?? "Overview";
+}
+export default function Journal({
+  demo,
+  demoMedia,
+}: {
+  demo: Dataset;
+  demoMedia: MediaAsset[];
+}) {
+  const [lib, setLib] = useState(emptyLibrary),
+    state = useRef(lib),
+    [tab, setTab] = useState<Tab>("Overview"),
+    [year, setYear] = useState(2026),
+    [modal, setModal] = useState<Modal>(null),
+    [toast, setToast] = useState(""),
+    [remember, setRemember] = useState(false);
+  const [email, setEmail] = useState<string | null>(null),
+    user = useRef<string | null>(null),
+    cloudRevision = useRef(0),
+    queue = useRef<Promise<unknown>>(Promise.resolve());
+  const [publicMode, setPublicMode] = useState(false),
+    [shared, setShared] = useState<Story | null>(null),
+    [shareError, setShareError] = useState(""),
+    [index, setIndex] = useState(0),
+    [publicUrl, setPublicUrl] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
+  const data = lib.active ?? demo,
+    media = lib.active ? lib.media : demoMedia;
+  const prefs = lib.preferences,
+    years = useMemo(() => availableYears(data), [data]),
+    selected = years.includes(year) ? year : (years[0] ?? year);
+  const stats = useMemo(
+    () => summarize(data, yearPeriod(selected), media, lib.recordings),
+    [data, selected, media, lib.recordings],
+  );
+  const now = new Date(),
+    today = [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, "0"),
+      String(now.getDate()).padStart(2, "0"),
+    ].join("-");
+  const comp = useMemo(() => {
+    const p = yearPeriod(selected, today);
+    return {
+      now: summarize(data, p),
+      last: summarize(data, previousYear(p)),
+      end: p.end,
+    };
+  }, [data, selected, today]);
+  const setState = useCallback((value: Library) => {
+    state.current = value;
+    setLib(value);
+  }, []);
+  const notify = useCallback((s: string) => setToast(s), []);
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(""), 5500);
+    return () => clearTimeout(timer);
+  }, [toast]);
+  useEffect(() => {
+    const token = new URL(location.href).searchParams.get("share");
+    if (token) {
+      setPublicMode(true);
+      if (!/^[\da-f-]{36}$/i.test(token))
+        setShareError("This recap link is invalid.");
+      else
+        rpc<Story | null>("bird_read_share", { token })
+          .then((story) => {
+            if (story) setShared(story);
+            else
+              setShareError("This recap has been revoked or is unavailable.");
+          })
+          .catch((e) => setShareError(e.message));
+      return;
+    }
+    setTab(initialTab());
+    const route = () => setTab(initialTab());
+    window.addEventListener("hashchange", route);
+    let live = true,
+      epoch = 0;
+    async function sync(uid: string | null, address: string | null) {
+      const local = ++epoch;
+      user.current = uid;
+      setEmail(address);
+      setState(emptyLibrary());
+      cloudRevision.current = 0;
+      try {
+        if (uid && cloud) {
+          const [{ data: settings, error }, list] = await Promise.all([
+            cloud
+              .from("bird_settings")
+              .select("revision,payload")
+              .maybeSingle(),
+            jobs(),
+          ]);
+          if (error) throw error;
+          const active = list.find((j) => j.status === "active"),
+            snapshot = active ? await getSnapshot(active) : null;
+          if (!live || local !== epoch) return;
+          cloudRevision.current = settings?.revision ?? 0;
+          setState({
+            ...emptyLibrary(),
+            ...(settings?.payload ?? {}),
+            active: snapshot,
+            prior: null,
+          });
+        } else {
+          const keep = localStorage.getItem("bird-remember") === "yes";
+          setRemember(keep);
+          const stored = keep ? await deviceLibrary() : emptyLibrary();
+          if (live && local === epoch) setState(stored);
+        }
+      } catch (e) {
+        if (live && local === epoch) notify((e as Error).message);
+      }
+    }
+    let initialized = false;
+    const sub = cloud?.auth.onAuthStateChange((_event, session) => {
+      const u = session?.user;
+      if (!initialized || user.current !== (u?.id ?? null)) {
+        initialized = true;
+        setTimeout(() => {
+          if (live) void sync(u?.id ?? null, u?.email ?? null);
+        }, 0);
+      }
+    });
+    if (!cloud) void sync(null, null);
+    return () => {
+      live = false;
+      window.removeEventListener("hashchange", route);
+      sub?.data.subscription.unsubscribe();
+    };
+  }, [notify, setState]);
+  useEffect(() => {
+    const d = dialog.current;
+    if (modal && !d?.open) d?.showModal();
+    else if (!modal && d?.open) d.close();
+  }, [modal]);
+  const apply = useCallback(
+    (change: Change) => {
+      const owner = user.current;
+      const work = queue.current
+        .catch(() => {})
+        .then(async () => {
+          if (user.current !== owner)
+            throw Error("Account changed. Try again.");
+          const old = state.current;
+          let next: Library;
+          if (!owner && localStorage.getItem("bird-remember") === "yes")
+            next = await deviceLibrary(change, "guest", old);
+          else next = changeLibrary(old, change);
+          if (
+            owner &&
+            ["recording", "media", "preferences"].includes(change.type)
+          ) {
+            cloudRevision.current = await rpc<number>("bird_save_settings", {
+              expected: cloudRevision.current,
+              settings: {
+                preferences: next.preferences,
+                media: next.media,
+                recordings: next.recordings,
+              },
+            });
+          }
+          if (user.current !== owner) return;
+          setState(next);
+          if (change.type === "activate")
+            setYear(availableYears(change.data)[0] ?? new Date().getFullYear());
+        });
+      queue.current = work;
+      return work;
+    },
+    [setState],
+  );
+  function persist(p: Preferences) {
+    void apply({
+      type: "preferences",
+      preferences: p,
+      baseRevision: state.current.revision,
+    }).catch((e) => notify(e.message));
+  }
+  function navigate(t: Tab) {
+    setTab(t);
+    location.hash = t.toLowerCase();
+    window.scrollTo({ top: 0 });
+  }
+  function toggleKeep(b: boolean) {
+    setRemember(b);
+    if (b) localStorage.setItem("bird-remember", "yes");
+    else {
+      localStorage.removeItem("bird-remember");
+      void deviceLibrary()
+        .then((l) => deviceLibrary({ type: "clear", baseRevision: l.revision }))
+        .catch((e) => notify(e.message));
+    }
+  }
+  async function share(story: Story) {
+    const url = await publish(story);
+    setPublicUrl(url);
+    setModal("Share");
+  }
+  if (publicMode)
+    return (
+      <main className="shared">
+        <a className="brand" href="/">
+          My Bird Year Wrapped
+        </a>
+        {shared ? (
+          <>
+            <h1>{shared.year} bird recap</h1>
+            <StoryPlayer
+              cards={shared.cards}
+              year={shared.year}
+              style={shared.style}
+              format="Story"
+              index={index}
+              setIndex={setIndex}
+            />
+          </>
+        ) : (
+          <p role="status">{shareError || "Opening recap…"}</p>
+        )}
+      </main>
+    );
+  const last = stats.lifers.slice(0, 3);
+  return (
+    <>
+      <a href="#main" className="skip">
+        Skip to content
+      </a>
+      <header className="mast">
+        <button className="brand" onClick={() => navigate("Overview")}>
+          My Bird Year Wrapped
+        </button>
+        <nav aria-label="Main navigation">
+          {tabs.map((t) => (
+            <button
+              className={tab === t ? "active" : ""}
+              aria-current={tab === t ? "page" : undefined}
+              key={t}
+              onClick={() => navigate(t)}
+            >
+              {t}
+            </button>
+          ))}
+        </nav>
+        <div className="header-tools">
+          <button
+            aria-label="Import records"
+            title="Import records"
+            className="icon"
+            onClick={() => setModal("Import")}
+          >
+            <PlusIcon weight="bold" />
+          </button>
+          <button
+            aria-label="Account and data"
+            title="Account and data"
+            className="icon"
+            onClick={() => setModal("Account")}
+          >
+            <UserCircleIcon />
+          </button>
+        </div>
+      </header>
+      <main id="main" className="main">
+        <div className="journal-tools">
+          <span>{lib.active ? "My journal" : "Demo journal"}</span>
+          <label className="year">
+            <span className="sr">Journal year</span>
+            <select
+              value={selected}
+              onChange={(e) => setYear(Number(e.target.value))}
+            >
+              {(years.length ? years : [selected]).map((y) => (
+                <option key={y}>{y}</option>
+              ))}
+            </select>
+          </label>
+          <button className="link" onClick={() => setModal("Import")}>
+            Import records
+          </button>
+        </div>
+        {tab === "Overview" && (
+          <>
+            {prefs.style === "Poster" ? (
+              <section className="poster-overview">
+                <div
+                  className="cover"
+                  role="img"
+                  aria-label={
+                    "Galah in flight on a " + selected + " birding poster"
+                  }
+                >
+                  <strong>My bird year</strong>
+                  <div className="cover-year">
+                    {String(selected).slice(0, 2)}
+                    <br />
+                    {String(selected).slice(2)}
+                  </div>
+                  <img src="/art/galah.webp" alt="" />
+                  <b>My Bird Year Wrapped</b>
+                </div>
+                <div className="overview-numbers">
+                  <h1>Your {selected} recap</h1>
+                  <div className="totals">
+                    <p>
+                      <b>{stats.species}</b> species
+                    </p>
+                    <p>
+                      <b>{stats.firstRecordedSpecies}</b> lifers
+                    </p>
+                    <p>
+                      <b>{stats.birdingDays}</b> birding days
+                    </p>
+                  </div>
+                  <button
+                    className="hero-action"
+                    onClick={() => navigate("Recaps")}
+                  >
+                    Open my recap
+                  </button>
+                  <button className="under" onClick={() => navigate("Explore")}>
+                    Explore sightings
+                  </button>
+                </div>
+              </section>
+            ) : prefs.style === "Field Journal" ? (
+              <section className="journal-hero">
+                <div>
+                  <h1>
+                    Your bird year
+                    <br />
+                    {selected}
+                  </h1>
+                  <button
+                    className="primary"
+                    onClick={() => navigate("Recaps")}
+                  >
+                    Open my recap
+                  </button>
+                  <p className="journal-stats">
+                    {stats.species} species · {stats.firstRecordedSpecies}{" "}
+                    lifers · {stats.birdingDays} birding days
+                  </p>
+                </div>
+                <img
+                  src="/art/fairywren-plate.webp"
+                  alt="Illustration of a male Splendid Fairywren on eucalyptus"
+                />
+              </section>
+            ) : (
+              <section className="calendar-hero">
+                <div className="heading-row">
+                  <h1>Your bird year {selected}</h1>
+                  <button
+                    className="primary"
+                    onClick={() => navigate("Recaps")}
+                  >
+                    Open my recap
+                  </button>
+                </div>
+                <Calendar year={selected} entries={stats.calendar} />
+                <p className="journal-stats">
+                  {stats.species} species · {stats.firstRecordedSpecies} lifers
+                  · {stats.birdingDays} birding days
+                </p>
+              </section>
+            )}
+            <div className="dash-grid">
+              <section>
+                <h2>
+                  <BirdIcon /> Recent discoveries
+                </h2>
+                {last.map((b) => (
+                  <p className="list-row" key={b.key}>
+                    <b>{b.name}</b>
+                    <time>{b.first}</time>
+                  </p>
+                ))}
+                {!last.length && <p>No first records in this period.</p>}
+              </section>
+              <section>
+                <h2>
+                  <ChartBarIcon /> Year comparison
+                </h2>
+                <table>
+                  <caption>Through {comp.end.slice(5)} in each year</caption>
+                  <thead>
+                    <tr>
+                      <th>Measure</th>
+                      <th>{selected - 1}</th>
+                      <th>{selected}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(["species", "checklists", "birdingDays"] as const).map(
+                      (k, i) => (
+                        <tr key={k}>
+                          <th>
+                            {["Species", "Checklists", "Birding days"][i]}
+                          </th>
+                          <td>{comp.last[k]}</td>
+                          <td>{comp.now[k]}</td>
+                        </tr>
+                      ),
+                    )}
+                  </tbody>
+                </table>
+              </section>
+            </div>
+            <section className="dash-section">
+              <h2>
+                <CalendarBlankIcon /> Birding days
+              </h2>
+              <Calendar year={selected} entries={stats.calendar} />
+            </section>
+            <details>
+              <summary>Change overview style</summary>
+              <ThemePicker
+                value={prefs.style}
+                change={(s) => persist({ ...prefs, style: s })}
+              />
+            </details>
+          </>
+        )}
+        {tab === "Recaps" && (
+          <Recaps
+            data={data}
+            media={media}
+            recordings={lib.recordings}
+            prefs={prefs}
+            year={selected}
+            savePrefs={persist}
+            notify={notify}
+            publish={email ? share : undefined}
+          />
+        )}
+        {tab === "Explore" && (
+          <Explore
+            data={data}
+            stats={stats}
+            year={selected}
+            prefs={prefs}
+            save={persist}
+            notify={notify}
+          />
+        )}
+        {tab === "Goals" && (
+          <Goals year={selected} stats={stats} prefs={prefs} save={persist} />
+        )}
+      </main>
+      <footer>
+        <button onClick={() => setModal("About")}>Data & credits</button>
+        <a href="/source.tar.gz" download>
+          Open source
+        </a>
+      </footer>
+      <dialog
+        ref={dialog}
+        onCancel={() => setModal(null)}
+        onClose={() => setModal(null)}
+        aria-label={modal ?? "Journal options"}
+      >
+        <button
+          className="dialog-close icon"
+          onClick={() => setModal(null)}
+          aria-label="Close dialog"
+        >
+          <XIcon />
+        </button>
+        {modal === "Import" && (
+          <Imports
+            library={lib}
+            apply={apply}
+            account={Boolean(email)}
+            remember={remember}
+            setRemember={toggleKeep}
+            notify={notify}
+            onClose={() => setModal(null)}
+          />
+        )}
+        {modal === "Account" && (
+          <>
+            <Account
+              email={email}
+              notify={notify}
+              load={async (active) => {
+                setState({ ...state.current, active, prior: null });
+                setYear(availableYears(active)[0] ?? selected);
+                setModal(null);
+              }}
+            />
+            {!email && lib.prior && lib.prior.until > Date.now() && (
+              <button
+                onClick={() =>
+                  void apply({
+                    type: "restore",
+                    base: lib.active?.manifest.hash ?? null,
+                  })
+                    .then(() => notify("Previous journal restored."))
+                    .catch((e) => notify(e.message))
+                }
+              >
+                Restore previous journal
+              </button>
+            )}
+            {!email && lib.active && (
+              <details>
+                <summary>Clear device data</summary>
+                <button
+                  onClick={() =>
+                    void apply({ type: "clear", baseRevision: lib.revision })
+                      .then(() => {
+                        setModal(null);
+                        notify("Device journal cleared.");
+                      })
+                      .catch((e) => notify(e.message))
+                  }
+                >
+                  Confirm clear journal
+                </button>
+              </details>
+            )}
+          </>
+        )}
+        {modal === "Share" && (
+          <>
+            <h2>Published recap</h2>
+            <label>
+              Shareable link
+              <input
+                readOnly
+                value={publicUrl}
+                onFocus={(e) => e.target.select()}
+              />
+            </label>
+            <a href={publicUrl} target="_blank" rel="noreferrer">
+              Open published recap
+            </a>
+          </>
+        )}
+        {modal === "About" && (
+          <>
+            <h2>Data & credits</h2>
+            <p>
+              An independent open-source project for personal birding records.
+            </p>
+            <p>
+              Species and lifers use the full imported history and{" "}
+              {data.manifest.taxonomy}. A checklist contributes its duration
+              once. Presence-only records count as sightings. Recording minutes
+              come from imported WAVs.
+            </p>
+            <p>
+              Regional standings are dated entries supplied by the birder. The
+              demo contains invented observations around Perth.
+            </p>
+            <a href="/art/credits.txt">Artwork credits</a> ·{" "}
+            <a href="/source.tar.gz">AGPL source and self-hosting guide</a>
+          </>
+        )}
+      </dialog>
+      {toast && (
+        <div className="toast" role="status">
+          {toast}
+        </div>
+      )}
+    </>
+  );
+}

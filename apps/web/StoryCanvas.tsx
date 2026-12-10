@@ -1,0 +1,65 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { drawCard } from "./render";
+import {
+  formats,
+  type Card,
+  type Format,
+  type Style,
+} from "../../packages/core/stories.ts";
+export default function StoryCanvas({
+  card,
+  year,
+  style,
+  format,
+  onReady,
+  renderKey,
+}: {
+  card: Card;
+  year: number;
+  style: Style;
+  format: Format;
+  onReady?: (canvas: HTMLCanvasElement | null) => void;
+  renderKey?: string;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null),
+    [error, setError] = useState("");
+  useEffect(() => {
+    let live = true;
+    const buffer = document.createElement("canvas");
+    onReady?.(null);
+    setError("");
+    drawCard(buffer, card, year, style, format)
+      .then(() => {
+        if (!live || !ref.current) return;
+        const output = ref.current;
+        output.width = buffer.width;
+        output.height = buffer.height;
+        output.getContext("2d")!.drawImage(buffer, 0, 0);
+        output.dataset.renderKey = renderKey ?? card.key;
+        output.dataset.card = card.key;
+        onReady?.(output);
+      })
+      .catch((e) => {
+        if (live) setError(e.message);
+      });
+    return () => {
+      live = false;
+    };
+  }, [card, year, style, format, onReady, renderKey]);
+  const [w, h] = formats[format];
+  return (
+    <>
+      {error && <p role="alert">{error}</p>}
+      <canvas
+        className="story-print"
+        ref={ref}
+        style={{ aspectRatio: w + "/" + h }}
+        role="img"
+        aria-label={[card.title, card.figure, ...(card.rows ?? []), card.detail]
+          .filter(Boolean)
+          .join(". ")}
+      />
+    </>
+  );
+}

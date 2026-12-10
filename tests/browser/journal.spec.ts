@@ -1,0 +1,176 @@
+import { expect, test, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { readFile, mkdir } from "node:fs/promises";
+import { resolve } from "node:path";
+const fixtures = resolve("tests/fixtures");
+async function importFile(
+  page: Page,
+  name: string,
+  keep = false,
+  label = "Use this journal",
+) {
+  await page
+    .getByRole("button", { name: "Import records", exact: true })
+    .first()
+    .click();
+  await page
+    .getByLabel("Choose import file")
+    .setInputFiles(resolve(fixtures, name));
+  await expect(
+    page.getByRole("heading", { name: "Import preview" }),
+  ).toBeVisible();
+  if (keep)
+    await page
+      .getByRole("checkbox", { name: "Keep my journal on this device" })
+      .check();
+  await page.getByRole("button", { name: label, exact: true }).click();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
+}
+test("poster overview, story navigation, theme and social PNG dimensions", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Your 2026 recap" }),
+  ).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await mkdir("test-results/screens", { recursive: true });
+  await page.screenshot({ path: "test-results/screens/overview.png" });
+  await page.getByRole("button", { name: "Open my recap" }).click();
+  await expect(
+    page.getByRole("button", { name: "Poster", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Next card" }).click();
+  await page.getByRole("button", { name: "Next card" }).click();
+  await expect(page.locator("canvas")).toHaveAccessibleName(
+    /Australian Raven.*19 of your 47/,
+  );
+  await expect(
+    page.getByRole("button", { name: "Save this card" }),
+  ).toBeEnabled();
+  await expect(page.locator("canvas")).toHaveAttribute("data-card", "top");
+  await page.screenshot({ path: "test-results/screens/story.png" });
+  for (const [name, height] of [
+    ["Story", 1920],
+    ["Portrait", 1350],
+    ["Square", 1080],
+  ] as const) {
+    await page
+      .getByRole("button", { name: new RegExp("^" + name + " ") })
+      .click();
+    await expect(page.locator("canvas")).toHaveAttribute(
+      "height",
+      String(height),
+    );
+    const event = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Save this card" }).click();
+    const png = await readFile((await (await event).path())!);
+    expect(png.readUint32BE(16)).toEqual(1080);
+    expect(png.readUint32BE(20)).toEqual(height);
+  }
+  for (const theme of ["Field Journal", "Calendar", "Poster"]) {
+    await page.getByRole("button", { name: theme, exact: true }).click();
+    await expect(
+      page.getByRole("button", { name: theme, exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+  }
+  await page.getByLabel("Recap viewer").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("canvas")).toHaveAccessibleName(/top five/i);
+  expect(errors).toEqual([]);
+});
+test("guest ZIP preview, cancellation, device persistence, supplemental file, undo and clear", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await importFile(page, "MyEBirdData.zip", true);
+  await expect(page.getByText("My journal", { exact: true })).toBeVisible();
+  await expect(page.locator(".totals")).toContainText("4 species");
+  await page.reload();
+  await expect(page.locator(".totals")).toContainText("4 species");
+  await page
+    .getByRole("button", { name: "Import records", exact: true })
+    .first()
+    .click();
+  await page
+    .getByLabel("Choose import file")
+    .setInputFiles(resolve(fixtures, "partial-life-list.csv"));
+  await expect(page.getByRole("dialog").getByRole("alert")).toContainText(
+    "Download My Data",
+  );
+  await page.getByRole("button", { name: "Close dialog" }).click();
+  await importFile(page, "replacement.csv");
+  await expect(page.locator(".totals")).toContainText("2 birding days");
+  await page.getByRole("button", { name: "Account and data" }).click();
+  await page.getByRole("button", { name: "Restore previous journal" }).click();
+  await page.getByRole("button", { name: "Close dialog" }).click();
+  await expect(page.locator(".totals")).toContainText("3 birding days");
+  await importFile(page, "media.csv", false, "Add to my journal");
+  await page.getByRole("button", { name: "Account and data" }).click();
+  await page.getByText("Clear device data", { exact: true }).click();
+  await page.getByRole("button", { name: "Confirm clear journal" }).click();
+  await expect(page.getByText("Demo journal", { exact: true })).toBeVisible();
+});
+test("explore, calendar, trip recap and goals use the imported history", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await importFile(page, "mixed.csv");
+  await page.getByRole("button", { name: "Explore", exact: true }).click();
+  await page.getByRole("searchbox").fill("Black Swan");
+  await page.getByText("Black Swan", { exact: true }).click();
+  await expect(page.getByText(/67% encounter rate/)).toBeVisible();
+  await page.getByRole("button", { name: "Trips", exact: true }).click();
+  await page.getByLabel("Trip name").fill("Summer walk");
+  await page.getByLabel("From", { exact: true }).fill("2026-01-03");
+  await page.getByLabel("Through").fill("2026-01-03");
+  await page.getByRole("button", { name: "Save trip" }).click();
+  await expect(page.getByText("Summer walk", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Goals", exact: true }).click();
+  await page.getByLabel("Target").fill("10");
+  await page.getByRole("button", { name: "Save goal" }).click();
+  await expect(page.getByText(/4 of 10/)).toBeVisible();
+  await page.getByRole("button", { name: "Recaps", exact: true }).click();
+  await page.getByText("Choose period and cards").click();
+  await page
+    .getByRole("combobox", { name: "Period", exact: true })
+    .selectOption("trip");
+  await expect(page.locator("canvas")).toHaveAccessibleName(/birding trip/i);
+});
+test("mobile story swipe, reading order and accessibility", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open my recap" }).click();
+  await expect(
+    page.getByRole("button", { name: "Save this card" }),
+  ).toBeEnabled();
+  await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 390);
+  const viewer = page.locator(".print-wrap"),
+    rect = (await viewer.boundingBox())!;
+  const cdp = await page.context().newCDPSession(page);
+  const x = rect.x + rect.width * 0.8,
+    y = rect.y + rect.height * 0.5;
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x, y }],
+  });
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [{ x: x - 110, y }],
+  });
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await expect(page.locator("canvas")).toHaveAccessibleName(/submitted/);
+  await page.screenshot({ path: "test-results/screens/mobile.png" });
+  const result = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(result.violations.map((v) => v.id)).toEqual([]);
+});

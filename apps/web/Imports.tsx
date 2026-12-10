@@ -1,0 +1,216 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { UploadSimpleIcon } from "@phosphor-icons/react";
+import { availableYears } from "../../packages/core/metrics.ts";
+import type { CommunityImport } from "../../packages/core/types.ts";
+import type { Change, Library } from "../../packages/core/library.ts";
+import { startCloudImport } from "./cloud";
+export default function Imports({
+  library,
+  apply,
+  remember,
+  setRemember,
+  account,
+  notify,
+  onClose,
+}: {
+  library: Library;
+  apply: (c: Change) => Promise<void>;
+  remember: boolean;
+  setRemember: (b: boolean) => void;
+  account: boolean;
+  notify: (s: string) => void;
+  onClose: () => void;
+}) {
+  const [entry, setEntry] = useState<CommunityImport | null>(null),
+    [busy, setBusy] = useState(false),
+    [file, setFile] = useState<File | null>(null),
+    [message, setMessage] = useState(""),
+    [base, setBase] = useState<string | null>(null),
+    [year, setYear] = useState(""),
+    [cloudSave, setCloudSave] = useState(false);
+  const worker = useRef<Worker | null>(null);
+  useEffect(() => () => worker.current?.terminate(), []);
+  function pick(f?: File) {
+    worker.current?.terminate();
+    setEntry(null);
+    setMessage("");
+    setBusy(false);
+    if (!f) return;
+    setBase(library.active?.manifest.hash ?? null);
+    setFile(f);
+    setYear("");
+    setBusy(true);
+    let w: Worker;
+    try {
+      w = new Worker("/runtime/import-worker.js", { type: "module" });
+    } catch {
+      setBusy(false);
+      setMessage("Your browser could not start the importer.");
+      return;
+    }
+    worker.current = w;
+    w.onmessage = (e) => {
+      setBusy(false);
+      w.terminate();
+      if (e.data.error) setMessage(e.data.error);
+      else setEntry(e.data.result);
+    };
+    w.onerror = () => {
+      setBusy(false);
+      w.terminate();
+      setMessage("The importer stopped. Try a smaller CSV.");
+    };
+    w.postMessage({ file: f });
+  }
+  async function confirm() {
+    if (!entry || !file) return;
+    setBusy(true);
+    try {
+      if (entry.kind === "journal" && cloudSave && account) {
+        await startCloudImport(file);
+        notify("Uploaded. Review the validated journal in Account.");
+      } else if (entry.kind === "journal") {
+        await apply({ type: "activate", base, data: entry.data });
+        notify("Journal imported.");
+      } else if (entry.kind === "media") {
+        await apply({ type: "media", assets: entry.assets });
+        notify("Media added.");
+      } else {
+        const r = entry.recording,
+          y = r.year ?? Number(year);
+        if (!Number.isInteger(y) || y < 1800 || y > new Date().getFullYear())
+          throw Error("Enter the recording year.");
+        await apply({
+          type: "recording",
+          recording: { ...r, year: y, yearSource: r.yearSource ?? "assigned" },
+        });
+        notify("Recording duration added.");
+      }
+      onClose();
+    } catch (e) {
+      setMessage((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div>
+      <h2>Import your records</h2>
+      <p>
+        Choose your eBird export, Macaulay Library CSV, or a saved Merlin WAV.
+      </p>
+      <label className="file-pick">
+        <UploadSimpleIcon size={36} />
+        <b>Choose a file</b>
+        <span>CSV, ZIP or WAV · up to 100 MB</span>
+        <input
+          aria-label="Choose import file"
+          type="file"
+          accept=".csv,.zip,.wav"
+          onChange={(e) => pick(e.target.files?.[0])}
+        />
+      </label>
+      <a
+        href="https://ebird.org/downloadMyData"
+        target="_blank"
+        rel="noreferrer"
+      >
+        Get my eBird export
+      </a>
+      {busy && <p role="status">Processing file…</p>}
+      {message && <p role="alert">{message}</p>}
+      {entry && (
+        <div className="preview">
+          <h3>Import preview</h3>
+          <p>{file?.name}</p>
+          {entry.kind === "journal" && (
+            <>
+              <p>
+                {entry.data.lists.length.toLocaleString()} checklists ·{" "}
+                {entry.data.species.length.toLocaleString()} species ·{" "}
+                {availableYears(entry.data).join(", ") || "Undated history"}
+              </p>
+              <details>
+                <summary>Coverage and duplicates</summary>
+                <p>
+                  {entry.data.report.duplicates} duplicate rows ·{" "}
+                  {entry.data.report.unresolved} unrecognized records ·{" "}
+                  {entry.data.report.excluded} records outside species totals ·{" "}
+                  {entry.data.report.undatedLists} undated checklists
+                </p>
+                <p>{entry.data.manifest.taxonomy}</p>
+              </details>
+              {library.active && (
+                <p>
+                  {library.active.manifest.hash === entry.data.manifest.hash
+                    ? "This journal is already active."
+                    : "This replaces your active observation history. You can restore it for seven days."}
+                </p>
+              )}
+              {account && (
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={cloudSave}
+                    onChange={(e) => setCloudSave(e.target.checked)}
+                  />{" "}
+                  Upload this file to my private account for validation
+                </label>
+              )}
+            </>
+          )}
+          {entry.kind === "media" && (
+            <p>
+              {entry.assets.length} media assets · Overlapping catalog IDs merge
+              automatically.
+            </p>
+          )}
+          {entry.kind === "recording" && (
+            <>
+              <p>
+                {entry.recording.seconds.toFixed(1)} seconds ·{" "}
+                {entry.recording.sampleRate.toLocaleString()} Hz
+              </p>
+              {entry.recording.year ? (
+                <p>Recorded in {entry.recording.year}</p>
+              ) : (
+                <label>
+                  Recording year
+                  <input
+                    type="number"
+                    min="1800"
+                    max={new Date().getFullYear()}
+                    value={year}
+                    onChange={(e) => setYear(e.target.value)}
+                  />
+                </label>
+              )}
+            </>
+          )}
+          {!account && (
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+              />{" "}
+              Keep my journal on this device
+            </label>
+          )}
+          <button
+            className="primary"
+            disabled={busy}
+            onClick={() => void confirm()}
+          >
+            {entry.kind === "journal"
+              ? cloudSave
+                ? "Upload for validation"
+                : "Use this journal"
+              : "Add to my journal"}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,67 @@
+import { createClient } from "@supabase/supabase-js";
+import type { Dataset } from "../../packages/core/types.ts";
+import type { Story } from "../../packages/core/stories.ts";
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
+  key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+export const cloud = url && key ? createClient(url, key) : null;
+export async function rpc<T>(
+  name: string,
+  args: Record<string, unknown> = {},
+): Promise<T> {
+  if (!cloud) throw Error("Cloud accounts are unavailable on this host.");
+  const { data, error } = await cloud.rpc(name, args);
+  if (error) throw Error(error.message);
+  return data as T;
+}
+export type Job = {
+  id: string;
+  status: string;
+  object_path: string | null;
+  created_at: string;
+  expires_at: string | null;
+  error_message: string | null;
+  preview: { checklists: number; species: number; years: number[] } | null;
+};
+export async function jobs() {
+  if (!cloud) return [];
+  const { data, error } = await cloud
+    .from("bird_imports")
+    .select("id,status,object_path,created_at,expires_at,error_message,preview")
+    .order("created_at", { ascending: false })
+    .limit(80);
+  if (error) throw Error(error.message);
+  return (data ?? []) as Job[];
+}
+export async function startCloudImport(file: File) {
+  if (!cloud) throw Error("Sign in first.");
+  const { data, error } = await cloud.auth.getUser();
+  if (error || !data.user) throw Error("Sign in first.");
+  const id = await rpc<string>("bird_import", { action: "begin" });
+  try {
+    const { error: upload } = await cloud.storage
+      .from("bird-imports")
+      .upload(data.user.id + "/" + id, file, {
+        contentType: "application/octet-stream",
+      });
+    if (upload) throw Error(upload.message);
+    await rpc("bird_import", { action: "queue", job: id });
+    return id;
+  } catch (e) {
+    await rpc("bird_import", { action: "cancel", job: id }).catch(() => {});
+    throw e;
+  }
+}
+export async function getSnapshot(job: Job): Promise<Dataset> {
+  if (!cloud || !job.object_path) throw Error("The journal is unavailable.");
+  const { data, error } = await cloud.storage
+    .from("bird-snapshots")
+    .download(job.object_path);
+  if (error) throw Error(error.message);
+  return new Response(
+    data.stream().pipeThrough(new DecompressionStream("gzip")),
+  ).json();
+}
+export async function publish(story: Story) {
+  const id = await rpc<string>("bird_publish", { story });
+  return location.origin + location.pathname + "?share=" + id;
+}

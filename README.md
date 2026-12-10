@@ -1,0 +1,40 @@
+# My Bird Year Wrapped
+
+Turn your personal eBird history into a birding recap you can flick through and share. Open the demo to explore a fictional Perth journal. Choose Poster, Field Journal or Calendar, pick a year, month or trip, then export individual cards in story, portrait or square format. The annual standings card accepts a dated entry from an eBird regional leaderboard.
+
+## Run locally
+
+Use Node.js 24 and npm. Run these commands from the project root.
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+Open [the local app](http://localhost:4173). For live editing run `npm run dev`. Both modes work with the bundled demo. Every release includes a downloadable source archive under **Open source**.
+
+## Import and privacy
+
+Open **Import records**, choose the original eBird ZIP or CSV, review its coverage and activate the journal. Uploading a new observation export replaces that history. Supplemental Macaulay CSVs and Merlin WAV metadata merge separately. Guests can choose device storage, restore their previous import for seven days and clear their journal. The browser handles guests’ files locally.
+
+Signed-in users can explicitly upload an observation export for private server validation, review the result and activate it in **Account**. Account preferences and supplemental metadata sync to that account. Raw WAV audio stays in the browser. Published recaps contain the selected card fields. Place names and regional standings require an additional opt-in. Revoke a public link in **Account**. Downloaded images and previously saved copies remain with their recipients.
+
+## Tests
+
+```sh
+npm test
+npm run typecheck
+npm run benchmark
+npx playwright install chromium
+npm run build
+npm run test:browser
+```
+
+To use an installed Chromium-family browser, set `BROWSER_EXECUTABLE` to its executable path. The database suite starts an isolated PostgreSQL 17 cluster. It checks the release migration, account isolation, import processing, source cleanup, stale previews, restoration and share revocation. It supplies a local storage adapter and test identities. A full Supabase deployment additionally requires Auth and Storage service checks.
+
+## Licensing and data sources
+
+The application and its synthetic journal are available under AGPL-3.0-or-later. The offline Cornell-derived taxonomy is GPL-3.0-only. The photograph and fonts carry their own licenses. See the [license](LICENSE), [taxonomy provenance](packages/taxonomy/README.md) and [art credits](docs/art.md). My Bird Year Wrapped is an independent project.
+
+[Import formats](docs/imports.md) · [Self-host and deploy](docs/deployment.md) · [Contribute](CONTRIBUTING.md)

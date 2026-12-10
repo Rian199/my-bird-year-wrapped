@@ -1,0 +1,140 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import expected from "../../tests/fixtures/expected.json" with { type: "json" };
+import { parseFile, parseCsv, mergeMedia } from "./import.ts";
+import {
+  availableYears,
+  previousYear,
+  summarize,
+  yearPeriod,
+} from "./metrics.ts";
+import type { Dataset } from "./types.ts";
+
+async function fixture(name: string, demo = false) {
+  const path = new URL(
+    (demo ? "../../public/demo/" : "../../tests/fixtures/") + name,
+    import.meta.url,
+  );
+  return parseFile(new Blob([new Uint8Array(await readFile(path))]), name);
+}
+async function journal(name: string, demo = false): Promise<Dataset> {
+  const entry = await fixture(name, demo);
+  assert.equal(entry.kind, "journal");
+  return entry.data;
+}
+test("CSV and ZIP produce identical records, provenance, and deduplicated observations", async () => {
+  const data = await journal("mixed.csv");
+  assert.deepEqual(data, await journal("MyEBirdData.zip"));
+  assert.equal(data.manifest.sourceRows, 8);
+  assert.equal(data.report.duplicates, 1);
+  assert.equal(data.lists.length, 5);
+  assert.equal(data.lists[0].time, "06:30");
+  assert.equal(data.lists[1].time, "15:15");
+  assert.equal(data.lists[2].time, null);
+  assert(!JSON.stringify(data).includes("PRIVATE"));
+  assert.deepEqual(availableYears(data), [2026, 2025]);
+  const stats = summarize(data, yearPeriod(2026)),
+    e = expected.mixed.years["2026"];
+  for (const key of [
+    "species",
+    "firstRecordedSpecies",
+    "checklists",
+    "completeChecklists",
+    "birdingDays",
+    "places",
+    "placesFirstVisited",
+    "durationMinutes",
+    "checklistsWithDuration",
+    "distanceKilometres",
+    "checklistsWithDistance",
+  ] as const)
+    assert.equal(stats[key], e[key], key);
+  assert.equal(stats.individuals, e.reportedIndividualsWithNumericCount);
+  assert.equal(stats.presenceOnly, e.presenceOnlyPairs);
+  assert.deepEqual(
+    stats.lifers.map((s) => s.name).sort(),
+    e.firstRecordedNames,
+  );
+  assert.equal(
+    stats.birds.find((b) => b.name === "Black Swan")?.completeLists,
+    2,
+  );
+  assert.equal(
+    stats.birds.find((b) => b.name === "Splendid Fairywren")?.completeLists,
+    1,
+  );
+  assert.deepEqual(
+    stats.birds
+      .filter((b) => b.lists === stats.birds[0].lists)
+      .map((b) => b.name),
+    e.mostReportedNamesTied,
+  );
+});
+test("replacement import removes a checklist and corrects counts", async () => {
+  const stats = summarize(await journal("replacement.csv"), yearPeriod(2026));
+  assert.equal(stats.checklists, 3);
+  assert.equal(stats.birdingDays, 2);
+  assert.equal(stats.individuals, 9);
+  assert.equal(stats.presenceOnly, 1);
+});
+test("all three demo years independently reconcile", async () => {
+  const data = await journal("MyEBirdData.csv", true);
+  assert.equal(data.manifest.sourceRows, expected.demo.sourceRows);
+  assert.equal(data.lists.length, expected.demo.totalChecklists);
+  for (const [year, metrics] of Object.entries(expected.demo.years)) {
+    const stats = summarize(data, yearPeriod(Number(year)));
+    for (const key of Object.keys(metrics) as (keyof typeof metrics)[])
+      assert.equal(stats[key], metrics[key], year + " " + key);
+  }
+});
+test("overlapping supplemental spreadsheets join only once and WAV has no inferred date", async () => {
+  const a = await fixture("media.csv"),
+    b = await fixture("media-overlap.csv"),
+    w = await fixture("sample.wav");
+  assert.equal(a.kind, "media");
+  assert.equal(b.kind, "media");
+  assert.equal(w.kind, "recording");
+  const assets = mergeMedia(a.assets, b.assets);
+  assert.equal(assets.length, 4);
+  assert.equal(assets.filter((a) => a.format === "photo").length, 2);
+  const stats = summarize(
+    await journal("mixed.csv"),
+    yearPeriod(2026),
+    a.assets,
+    [{ ...w.recording, year: 2026, yearSource: "assigned" }],
+  );
+  assert.deepEqual(stats.media, { photo: 1, audio: 1, video: 1 });
+  assert.equal(stats.matchedAssets, 3);
+  assert.equal(w.recording.year, null);
+  assert.equal(w.recording.seconds, 1.5);
+  assert.equal(stats.recordingSeconds, 1.5);
+});
+test("partial export offers full-export recovery", async () => {
+  await assert.rejects(fixture("partial-life-list.csv"), /Download My Data/);
+});
+test("undated history suppresses later lifers; zero is absent; malformed dates stop import", () => {
+  const header =
+    "Submission ID,Common Name,Scientific Name,Count,Date,Location,Protocol,All Obs Reported";
+  const rows = [
+    "S1,Black Swan,Cygnus atratus,1,1900-01-01,Park,Historical,0",
+    "S2,Black Swan,Cygnus atratus,X,2026-02-01,Park,Stationary,1",
+    "S2,Galah,Eolophus roseicapilla,0,2026-02-01,Park,Stationary,1",
+  ];
+  const csv = [header, ...rows].join("\n"),
+    result = parseCsv(csv, "test");
+  assert.equal(result.kind, "journal");
+  assert.deepEqual(availableYears(result.data), [2026]);
+  const stats = summarize(result.data, yearPeriod(2026));
+  assert.equal(stats.species, 1);
+  assert.equal(stats.firstRecordedSpecies, 0);
+  assert.equal(stats.placesFirstVisited, 0);
+  assert.throws(
+    () => parseCsv(csv.replace("2026-02-01", "2026-02-30"), "test"),
+    /date/,
+  );
+  assert.equal(
+    previousYear({ start: "2024-01-01", end: "2024-02-29" }).end,
+    "2023-02-28",
+  );
+});

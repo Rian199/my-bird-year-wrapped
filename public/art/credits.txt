@@ -1,0 +1,14 @@
+My Bird Year Wrapped — photography credits
+
+splendid-fairywren.webp
+“IMGP2140” by butupa
+https://www.flickr.com/photos/25792994@N04/9085421664/
+Licensed under Creative Commons Attribution 2.0 Generic
+https://creativecommons.org/licenses/by/2.0/
+Cropped, mirrored, resized and converted to WebP from the original photograph.
+
+galah.webp, raven.webp, fairywren-plate.webp and thank-you.mp4
+Original project artwork generated with OpenAI ImageGen. The closing animation uses the galah artwork and contains no audio. Released with the application under AGPL-3.0-or-later.
+calendar-preview.png visualizes the synthetic demo journal.
+
+Font license texts are available at /licenses/dm-sans.txt, /licenses/barlow-condensed.txt and /licenses/instrument-serif.txt. Cornell-derived taxonomy license: /licenses/auk.txt. Corresponding data and code: /source.tar.gz.

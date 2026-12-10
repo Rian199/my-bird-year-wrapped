@@ -1,0 +1,27 @@
+# Deployment
+
+## Static guest site
+
+Run `npm ci && npm run build` with Node 24, then serve `out/` over HTTPS. The web importer uses a dedicated worker and Web Crypto. Self-hosting with `docker compose up --build web` binds the app to localhost on port 8080. Put a TLS reverse proxy in front for public use.
+
+## Enable cloud accounts
+
+1. Create a dedicated Supabase project. In a clean local installation, `npx supabase start` and `npx supabase db reset` apply the tracked migration. Reset is for disposable local databases. For a new hosted project, use `npx supabase link --project-ref YOUR_REF`, review `npx supabase db push --dry-run`, then `npx supabase db push`.
+2. Set the production site URL and allowed callback URL in Auth. Configure SMTP for email links. Set up a Google OAuth web client, register the redirect URI supplied by Supabase and enable Google in Auth. Keep the Google secret in Supabase.
+3. Set the public URL and publishable key as web build arguments. Configure the worker with its server-only database connection, project URL and secret key. Use the PostgreSQL session pooler for the worker if direct IPv6 is unavailable. Keep verification of the database TLS certificate enabled. Use the private Storage buckets created by the migration. Raise the project’s Storage file limit to at least 100 MB if the plan supports it. The build works in local guest mode with empty public settings.
+4. Start both services with `docker compose --profile accounts up --build`. Test two independent accounts, upload the synthetic ZIP, preview, activate and revoke a shared link before inviting users.
+5. Configure automatic Postgres backups and independent backups of the private snapshot bucket. Supabase Database backups contain Storage metadata. Object bytes require a separate Storage backup. Keep retention and bucket lifecycle consistent with your published privacy terms.
+
+[Supabase Auth providers](https://supabase.com/docs/guides/auth/social-login/auth-google) · [Storage access control](https://supabase.com/docs/guides/storage/security/access-control) · [Database backups](https://supabase.com/docs/guides/platform/backups)
+
+## Railway
+
+Create a new project with two services from the same source. Set the web service config path to `/railway.toml` and the worker config path to `/railway.worker.toml`. Use Railway's variables panel for the appropriate values in `.env.example`. Generate an HTTPS domain for the web service. The worker needs outbound access and a continuously running instance. It claims jobs with database leases and can be restarted safely. Keep one or more workers online for retention cleanup.
+
+The source archive, web app and importer ship together. A changed web build-time setting requires a rebuild. Validate the public homepage, guest recap, PNG download, account sign-ins and worker queue after deployment. A previous web release can be redeployed from the provider's deployment history. Use forward migrations for schema compatibility.
+
+## Retention and recovery
+
+The worker removes raw inputs after validation or terminal failure. A sweep runs every minute and picks up abandoned uploads from 23 hours old. Alert on worker downtime, raw files approaching 24 hours, queued jobs older than ten minutes, repeated failures, and snapshot cleanup backlog. Guest previous versions expire on the next access after seven days. Account previous versions become unreadable when their deadline passes. Object cleanup follows on the next worker sweep.
+
+A stale preview cannot replace a newly activated dataset. The Account screen can restore the prior version during the retention window. For disaster recovery, restore a database backup and matching objects to an isolated project. Verify owner-specific reads and token revocation before switching traffic. Invalidate shared links revoked since the backup and refresh Auth and SMTP secrets where required.

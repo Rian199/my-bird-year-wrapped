@@ -1,0 +1,14 @@
+.git
+.next
+out
+dist
+node_modules
+.env
+.env.*
+!.env.example
+public/runtime
+public/source.tar.gz
+test-results
+playwright-report
+*.tsbuildinfo
+supabase/.temp

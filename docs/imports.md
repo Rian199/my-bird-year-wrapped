@@ -1,0 +1,48 @@
+# Importing your bird records
+
+## Get the full observation export
+
+1. Sign in to eBird with the Cornell Lab account you use for birding. For a Merlin Life List, use the same account you use in Merlin.
+2. Open **My eBird → Download My Data**. On mobile, tap **Manage**. Request your personal observations.
+3. Import the resulting archive or the `MyEBirdData.csv` inside it. Keep a copy if you want to compare a later export.
+
+The **Download** button on a filtered Sightings List exports a subset. A species list can prove which names it contains. Checklist frequency, effort and the first time you recorded each species need your observation history. [Request your personal export](https://ebird.org/downloadMyData) · [Cornell’s guide to My eBird](https://support.ebird.org/en/support/solutions/articles/48000794682-my-ebird)
+
+Merlin puts the birds you explicitly save into your Cornell account. A Sound ID Session may suggest several birds. Saving the recording and saving a bird to your Life List are separate actions. [Saving Merlin observations](https://support.ebird.org/en/support/solutions/articles/48001144489-saving-birds-identified-with-merlin) · [Merlin Sound ID](https://support.ebird.org/en/support/solutions/articles/48001185783-sound-id)
+
+## What the observation file contains
+
+The public reference file has these 23 headers. The order below follows the file. Optional fields can be empty. [Reference observation CSV](https://raw.githubusercontent.com/dtgibson/snowraven/main/website/demo/snowraven-demo-ebird-backup.csv)
+
+| Fields | Meaning for a recap |
+| --- | --- |
+| Submission ID, Common Name, Scientific Name, Taxonomic Order, Count | Each species entry belongs to a checklist. A numeric count records individuals. An `X` records presence with an unknown number. |
+| State/Province, County, Location ID, Location, Latitude, Longitude | A location ID distinguishes patches with similar names. Names and coordinates may identify a home or a sensitive site. |
+| Date, Time | The observation’s local calendar date and optional clock time. The reference includes values such as `11:15 AM`. |
+| Protocol, Duration (Min), All Obs Reported, Distance Traveled (km), Area Covered (ha), Number of Observers | These describe the whole checklist. Add effort once per submission. “All Obs Reported” is the observer’s completeness declaration. |
+| Breeding Code, Observation Details, Checklist Comments, ML Catalog Numbers | Notes can include personal information. The reference separates multiple numeric media IDs in the same field with spaces. |
+
+**Species and lifers.** A first-recorded date refers to your imported history. Cornell’s official life list can differ because eBird uses taxonomic and regional exotic-status rules. The reference file has no regional escapee or review-status field. Cornell also uses 1 January 1900 to represent undated or multi-date records. Such a record belongs to life history but cannot establish which year a bird was added. [Exotic species rules](https://support.ebird.org/en/support/solutions/articles/48001218430) · [List-building checklists](https://support.ebird.org/en/support/solutions/articles/48000804866) · [Unknown dates](https://support.ebird.org/en/support/solutions/articles/48000795278)
+
+**Encounter rate.** Use the number of eligible complete checklists reporting the species divided by all eligible complete checklists in the same period. A species reported only on an incomplete list can still count towards that period’s species total. [Complete checklists](https://support.ebird.org/en/support/solutions/articles/48000967748-birding-as-your-primary-purpose-and-complete-checklists)
+
+## Add Macaulay Library media
+
+Open your media gallery in eBird or **My Media** in Macaulay Library Search. Choose the spreadsheet export. If you filter the gallery, your file covers that selection. Multiple exports can overlap. Use the ML catalog number to identify the same asset across files. [Cornell’s media search guide](https://support.ebird.org/en/support/solutions/articles/48001064534)
+
+The reference spreadsheet has 46 fields. The useful identifiers are **ML Catalog Number**, **eBird Checklist ID**, **Scientific Name** and **eBird Species Code**. **Format** distinguishes photo, audio and video. **Date**, **Year**, **Month** and **Day** describe the observation. **Taxon Category** and **Parent Species** may be empty. The survey also includes fields such as **Background Species**, **Caption**, **Recordist**, **Latitude**, **Longitude**, **Age/Sex**, equipment and ratings. An audio asset documents an upload. The reference spreadsheet has no recording-duration or Sound ID detection column. [Reference media CSV](https://raw.githubusercontent.com/dtgibson/snowraven/main/website/demo/snowraven-demo-ml-export.csv) · [Cornell’s media FAQ](https://support.ebird.org/en/support/solutions/articles/48000960529)
+
+## Add Merlin recordings
+
+In Merlin, open **Sound ID Sessions**, select a saved recording and use **Share** to save its WAV file. WAV audio provides a measurable duration. If its recording date is unavailable, assign the year from your own records. Computer modification dates can change when a file is copied. Recording totals cover the files you import. A species-level “most heard” ranking would require verified detection records. [Cornell’s Sound ID guide](https://support.ebird.org/en/support/solutions/articles/48001185783-sound-id) · [How Merlin stores and shares WAVs](https://support.ebird.org/en/support/solutions/articles/48000825713)
+
+## QA data
+
+The demo and regression records are synthetic. They can be redistributed with the project. Rebuild them with `python3 tests/fixtures/generate.py`. The generator uses only the Python standard library and runs without a network connection.
+
+- `public/demo/MyEBirdData.csv` and `public/demo/Macaulay.csv` represent an invented three-year journal around Perth. The species are real and all sightings and IDs are invented.
+- `tests/fixtures/mixed.csv` includes a UTF-8 BOM, CRLF, a duplicate observation, a quoted comma, embedded quotes and newline, two outings on one day, presence-only counts, missing effort, multiple media IDs and an older entry at the end. `MyEBirdData.zip` wraps the same CSV.
+- `replacement.csv` removes an outing and corrects a count. `media.csv` and `media-overlap.csv` test deduplication across supplemental imports. `partial-life-list.csv` should elicit instructions for obtaining the full export.
+- `sample.wav` contains 12,000 frames of unsigned 8-bit mono silence at 8,000 Hz. Its duration is 1.5 seconds. Its header has no recording date.
+- `expected.json` contains independently counted results, including per-year expectations for the demo. The small journal’s 2026 effort is 45 + 30 + 20 = 95 minutes. Its fourth outing has unknown duration. Two records of the Splendid Fairywren represent one complete and one incomplete checklist.
+- Cornell’s support pages establish product behavior. The reference CSVs establish the observed schemas. Fresh, consented Merlin-only and mixed-account exports remain a separate compatibility check. Never commit personal exports or recordings as test fixtures.

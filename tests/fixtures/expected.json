@@ -1,0 +1,41 @@
+{
+  "mixed": {
+    "sourceRows": 8,
+    "uniqueChecklistTaxonPairs": 7,
+    "totalChecklists": 5,
+    "years": {
+      "2025": { "species": 1, "firstRecordedSpecies": 1, "checklists": 1, "birdingDays": 1 },
+      "2026": {
+        "species": 4,
+        "firstRecordedSpecies": 3,
+        "firstRecordedNames": ["Black Swan", "Pacific Black Duck", "Splendid Fairywren"],
+        "checklists": 4,
+        "completeChecklists": 3,
+        "birdingDays": 3,
+        "places": 2,
+        "placesFirstVisited": 1,
+        "uniqueChecklistTaxonPairs": 6,
+        "durationMinutes": 95,
+        "checklistsWithDuration": 3,
+        "distanceKilometres": 2,
+        "checklistsWithDistance": 2,
+        "reportedIndividualsWithNumericCount": 10,
+        "presenceOnlyPairs": 2,
+        "mostReportedNamesTied": ["Black Swan", "Splendid Fairywren"],
+        "encounterRateBlackSwan": { "numerator": 2, "denominator": 3 },
+        "encounterRateSplendidFairywren": { "numerator": 1, "denominator": 3 }
+      }
+    }
+  },
+  "replacement2026": { "checklists": 3, "birdingDays": 2, "species": 4, "firstRecordedSpecies": 3, "durationMinutes": 95, "reportedIndividualsWithNumericCount": 9, "presenceOnlyPairs": 1 },
+  "media": { "initial": { "total": 3, "photo": 1, "audio": 1, "video": 1 }, "afterOverlap": { "total": 4, "photo": 2, "audio": 1, "video": 1 } },
+  "wav": { "durationSeconds": 1.5, "channels": 1, "sampleRate": 8000, "recordingDate": null },
+  "demo": {
+    "sourceRows": 526, "totalChecklists": 100, "firstYear": 2024, "lastYear": 2026,
+    "years": {
+      "2024": { "species": 12, "firstRecordedSpecies": 12, "checklists": 21, "birdingDays": 21, "places": 3, "durationMinutes": 690 },
+      "2025": { "species": 23, "firstRecordedSpecies": 11, "checklists": 32, "birdingDays": 32, "places": 5, "durationMinutes": 1305 },
+      "2026": { "species": 35, "firstRecordedSpecies": 12, "checklists": 47, "birdingDays": 47, "places": 6, "durationMinutes": 2020 }
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "name": "my-bird-year-wrapped",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-or-later",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "test": "node --test packages/*/*.test.ts tests/database.test.ts",
+    "typecheck": "tsc --noEmit",
+    "benchmark": "node scripts/benchmark.ts",
+    "dev": "node scripts/prepare.mjs && next dev",
+    "build": "node scripts/source.mjs && node scripts/prepare.mjs && next build --webpack",
+    "worker": "node apps/worker/index.ts",
+    "start": "node scripts/serve.mjs",
+    "test:browser": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "5.3.1",
+    "@fontsource/dm-sans": "5.3.1",
+    "@fontsource/instrument-serif": "5.3.1",
+    "@phosphor-icons/react": "2.1.10",
+    "@supabase/supabase-js": "2.120.0",
+    "@zip.js/zip.js": "2.25.1",
+    "next": "16.5.1",
+    "papaparse": "5.7.1",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.12.0",
+    "@types/papaparse": "5.5.2",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "embedded-postgres": "17.12.0-beta.19",
+    "esbuild": "0.28.2",
+    "fake-indexeddb": "6.2.9",
+    "prettier": "3.10.2",
+    "supabase": "3.5.0",
+    "typescript": "5.9.3"
+  }
+}

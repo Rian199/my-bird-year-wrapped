@@ -1,0 +1,228 @@
+import type {
+  Checklist,
+  Dataset,
+  MediaAsset,
+  RecordingMetadata,
+} from "./types.ts";
+
+export type Period = { start: string; end: string; places?: string[] };
+export type BirdStat = {
+  key: string;
+  name: string;
+  scientificName: string;
+  first: string | null;
+  latest: string;
+  lists: number;
+  completeLists: number;
+  monthly: number[];
+};
+export type MetricResult = ReturnType<typeof summarize>;
+
+export function yearPeriod(year: number, today?: string): Period {
+  const last = year + "-12-31";
+  return {
+    start: year + "-01-01",
+    end: today?.startsWith(year + "-") && today < last ? today : last,
+  };
+}
+export function previousYear(period: Period): Period {
+  function shift(date: string) {
+    const year = Number(date.slice(0, 4)) - 1;
+    const monthDay = date.slice(4);
+    if (monthDay === "-02-29") return year + "-02-28";
+    return year + monthDay;
+  }
+  return { ...period, start: shift(period.start), end: shift(period.end) };
+}
+export function availableYears(data: Dataset) {
+  return [
+    ...new Set(
+      data.lists.flatMap((list) =>
+        list.date ? [Number(list.date.slice(0, 4))] : [],
+      ),
+    ),
+  ].sort((a, b) => b - a);
+}
+function updateFirst(
+  map: Map<string, string | null>,
+  key: string,
+  date: string | null,
+) {
+  const old = map.get(key);
+  if (old === undefined || (old !== null && (date === null || date < old)))
+    map.set(key, date);
+}
+
+export function summarize(
+  data: Dataset,
+  period: Period,
+  assets: MediaAsset[] = [],
+  recordings: RecordingMetadata[] = [],
+) {
+  const firstBird = new Map<string, string | null>();
+  const firstPlace = new Map<string, string | null>();
+  const species = new Map(data.species.map((s) => [s.key, s]));
+  const allowed = period.places ? new Set(period.places) : null;
+  const inPeriod = (date: string | null) =>
+    date !== null && date >= period.start && date <= period.end;
+  const lists: Checklist[] = [];
+  const seenIds = new Set<string>();
+  for (const list of data.lists) {
+    if (list.place) updateFirst(firstPlace, list.place, list.date);
+    for (const obs of list.observations)
+      if (obs.species) updateFirst(firstBird, obs.species, list.date);
+    if (
+      inPeriod(list.date) &&
+      (!allowed || (list.place && allowed.has(list.place)))
+    ) {
+      lists.push(list);
+      seenIds.add(list.id);
+    }
+  }
+  let completeChecklists = 0,
+    durationMinutes = 0,
+    checklistsWithDuration = 0,
+    distanceKilometres = 0,
+    checklistsWithDistance = 0;
+  let individuals = 0,
+    presenceOnly = 0;
+  const birds = new Map<string, BirdStat>();
+  const dates = new Map<string, number>();
+  const visits = new Map<
+    string,
+    { lists: number; days: Set<string>; species: Set<string> }
+  >();
+  const catalog = new Set<string>();
+  for (const list of lists) {
+    const date = list.date!;
+    const eligible =
+      list.complete && !/incidental|life list|merlin/i.test(list.protocol);
+    if (eligible) completeChecklists++;
+    if (list.duration !== null) {
+      durationMinutes += list.duration;
+      checklistsWithDuration++;
+    }
+    if (list.distance !== null) {
+      distanceKilometres += list.distance;
+      checklistsWithDistance++;
+    }
+    dates.set(date, (dates.get(date) ?? 0) + 1);
+    let visit;
+    if (list.place) {
+      visit = visits.get(list.place) ?? {
+        lists: 0,
+        days: new Set<string>(),
+        species: new Set<string>(),
+      };
+      visit.lists++;
+      visit.days.add(date);
+      visits.set(list.place, visit);
+    }
+    const checklistBirds = new Set<string>();
+    for (const obs of list.observations) {
+      for (const id of obs.media) catalog.add(id);
+      if (!obs.species) continue;
+      if (obs.count !== null) individuals += obs.count;
+      else presenceOnly++;
+      checklistBirds.add(obs.species);
+    }
+    for (const key of checklistBirds) {
+      visit?.species.add(key);
+      const s = species.get(key)!;
+      const bird = birds.get(key) ?? {
+        ...s,
+        first: firstBird.get(key) ?? null,
+        latest: date,
+        lists: 0,
+        completeLists: 0,
+        monthly: Array<number>(12).fill(0),
+      };
+      bird.lists++;
+      if (eligible) bird.completeLists++;
+      if (date > bird.latest) bird.latest = date;
+      bird.monthly[Number(date.slice(5, 7)) - 1]++;
+      birds.set(key, bird);
+    }
+  }
+  const birdRows = [...birds.values()].sort(
+    (a, b) => b.lists - a.lists || a.name.localeCompare(b.name),
+  );
+  // A trip lifer must have been encountered inside the trip on its first known date.
+  const firstWithin = new Set<string>();
+  const placesFirstWithin = new Set<string>();
+  for (const list of lists) {
+    if (list.place && list.date === firstPlace.get(list.place))
+      placesFirstWithin.add(list.place);
+    for (const obs of list.observations)
+      if (obs.species && list.date === firstBird.get(obs.species))
+        firstWithin.add(obs.species);
+  }
+  const lifers = birdRows
+    .filter((b) => firstWithin.has(b.key))
+    .sort(
+      (a, b) =>
+        b.first!.localeCompare(a.first!) || a.name.localeCompare(b.name),
+    );
+  const placeRows = data.places
+    .flatMap((p) => {
+      const v = visits.get(p.key);
+      return v
+        ? [
+            {
+              ...p,
+              lists: v.lists,
+              days: v.days.size,
+              species: v.species.size,
+              first: firstPlace.get(p.key) ?? null,
+            },
+          ]
+        : [];
+    })
+    .sort((a, b) => b.lists - a.lists || a.name.localeCompare(b.name));
+  const media = { photo: 0, audio: 0, video: 0 };
+  const counted = new Set<string>();
+  const linked = new Set<string>();
+  for (const asset of assets) {
+    if (counted.has(asset.id)) continue;
+    const joined =
+      catalog.has(asset.id) ||
+      Boolean(asset.checklist && seenIds.has(asset.checklist));
+    if (joined || (!allowed && !asset.checklist && inPeriod(asset.date))) {
+      counted.add(asset.id);
+      media[asset.format]++;
+      if (joined) linked.add(asset.id);
+    }
+  }
+  const year = Number(period.start.slice(0, 4));
+  const wholeYear =
+    period.start === year + "-01-01" &&
+    period.end === year + "-12-31" &&
+    !allowed;
+  const recorded = wholeYear ? recordings.filter((r) => r.year === year) : [];
+  return {
+    species: birds.size,
+    firstRecordedSpecies: lifers.length,
+    checklists: lists.length,
+    completeChecklists,
+    birdingDays: dates.size,
+    places: visits.size,
+    placesFirstVisited: placesFirstWithin.size,
+    durationMinutes,
+    checklistsWithDuration,
+    distanceKilometres: Math.round(distanceKilometres * 1000) / 1000,
+    checklistsWithDistance,
+    individuals,
+    presenceOnly,
+    birds: birdRows,
+    lifers,
+    placeRows,
+    calendar: [...dates].sort(([a], [b]) => a.localeCompare(b)),
+    media,
+    catalogReferences: catalog.size,
+    matchedAssets: linked.size,
+    recordingSeconds: wholeYear
+      ? recorded.reduce((t, r) => t + r.seconds, 0)
+      : null,
+    recordingCount: wholeYear ? recorded.length : null,
+  };
+}

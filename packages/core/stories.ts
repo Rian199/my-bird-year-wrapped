@@ -1,0 +1,295 @@
+import type { MetricResult, Period } from "./metrics.ts";
+
+export const styles = ["Poster", "Field Journal", "Calendar"] as const;
+export type Style = (typeof styles)[number];
+export const formats = {
+  Story: [1080, 1920],
+  Portrait: [1080, 1350],
+  Square: [1080, 1080],
+} as const;
+export type Format = keyof typeof formats;
+export type Card = {
+  key: string;
+  title: string;
+  figure: string;
+  detail: string;
+  rows?: string[];
+  art?: "galah" | "raven" | "plate";
+  monthlyDays?: number[];
+  sensitive?: boolean;
+};
+export type RankSnapshot = {
+  region: string;
+  year: number;
+  basis: "species" | "complete checklists";
+  position: number;
+  asOf: string;
+  source: string;
+};
+export type Story = { version: 1; year: number; style: Style; cards: Card[] };
+
+function sourceLink(input: string) {
+  try {
+    const url = new URL(input);
+    return (
+      url.protocol === "https:" &&
+      (url.hostname === "ebird.org" || url.hostname === "www.ebird.org") &&
+      !url.username &&
+      !url.password
+    );
+  } catch {
+    return false;
+  }
+}
+export function validRank(rank: RankSnapshot) {
+  const date = new Date(rank.asOf + "T00:00:00Z");
+  return (
+    rank.region.trim().length > 0 &&
+    rank.region.length <= 80 &&
+    Number.isInteger(rank.position) &&
+    rank.position >= 1 &&
+    rank.position <= 100 &&
+    Number.isInteger(rank.year) &&
+    rank.year >= 1800 &&
+    rank.year <= new Date().getFullYear() &&
+    /^\d{4}-\d{2}-\d{2}$/.test(rank.asOf) &&
+    !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0, 10) === rank.asOf &&
+    rank.asOf >= rank.year + "-01-01" &&
+    date.valueOf() <= Date.now() &&
+    ["species", "complete checklists"].includes(rank.basis) &&
+    sourceLink(rank.source)
+  );
+}
+
+export function makeCards(
+  stats: MetricResult,
+  period: Period,
+  ranks: RankSnapshot[] = [],
+  title = "Your bird year",
+): Card[] {
+  const year = Number(period.start.slice(0, 4));
+  const num = (n: number) => n.toLocaleString("en-US");
+  const monthlyDays = Array<number>(12).fill(0);
+  for (const [day] of stats.calendar)
+    monthlyDays[Number(String(day).slice(5, 7)) - 1]++;
+  const cards: Card[] = [
+    {
+      key: "cover",
+      title,
+      figure: String(year),
+      detail: `${num(stats.species)} species · ${num(stats.birdingDays)} birding days`,
+      art: "galah",
+      monthlyDays,
+    },
+    {
+      key: "checklists",
+      title: "You submitted",
+      figure: num(stats.checklists),
+      detail: stats.checklists === 1 ? "checklist" : "checklists",
+    },
+  ];
+  const top = stats.birds[0],
+    tied = stats.birds.filter((b) => b.lists === top?.lists);
+  if (top) {
+    cards.push({
+      key: "top",
+      title:
+        tied.length === 1
+          ? "Your most-reported bird"
+          : "Tied for most reported",
+      figure: num(top.lists),
+      detail: `On ${num(top.lists)} of your ${num(stats.checklists)} checklists`,
+      rows: tied
+        .slice(0, 3)
+        .map((b) => b.name)
+        .concat(tied.length > 3 ? [`+ ${tied.length - 3} more tied`] : []),
+      art:
+        tied.length === 1 && top.scientificName === "Corvus coronoides"
+          ? "raven"
+          : undefined,
+    });
+    const five = stats.birds.slice(0, 5);
+    const cutoff = five.at(-1)!.lists,
+      extra = stats.birds.slice(5).filter((b) => b.lists === cutoff).length;
+    cards.push({
+      key: "five",
+      title:
+        five.length === 5 ? "Your top five birds" : "Your most-reported birds",
+      figure: "",
+      detail: extra
+        ? `By checklists · ${extra} more tied at ${cutoff}`
+        : "By number of checklists",
+      rows: five.map((b) => b.name + " · " + b.lists),
+    });
+  }
+  cards.push({
+    key: "lifers",
+    title: "New to your life list",
+    figure: num(stats.firstRecordedSpecies),
+    detail: "First records in your imported history",
+    rows: stats.lifers.slice(0, 3).map((b) => b.name),
+  });
+  if (stats.checklistsWithDuration)
+    cards.push({
+      key: "minutes",
+      title: "Time in the field",
+      figure: num(stats.durationMinutes),
+      detail: `minutes across ${stats.checklistsWithDuration} timed checklists`,
+    });
+  if (stats.birdingDays)
+    cards.push({
+      key: "days",
+      title: "You went birding on",
+      figure: num(stats.birdingDays),
+      detail: stats.birdingDays === 1 ? "distinct day" : "distinct days",
+      monthlyDays,
+    });
+  if (
+    stats.birdingDays &&
+    period.start.slice(0, 7) !== period.end.slice(0, 7)
+  ) {
+    const peak = Math.max(...monthlyDays),
+      names = monthlyDays.flatMap((n, i) =>
+        n === peak
+          ? [
+              new Intl.DateTimeFormat("en", {
+                month: "long",
+                timeZone: "UTC",
+              }).format(new Date(Date.UTC(2020, i, 1))),
+            ]
+          : [],
+      );
+    cards.push({
+      key: "season",
+      title: names.length === 1 ? "Your busiest month" : "Your busiest months",
+      figure: String(peak),
+      detail: "birding days per peak month",
+      rows: names
+        .slice(0, 3)
+        .concat(
+          names.length > 3 ? ["+ " + (names.length - 3) + " more tied"] : [],
+        ),
+      monthlyDays,
+    });
+  }
+  if (stats.places)
+    cards.push({
+      key: "places",
+      title: "Places you birded",
+      figure: num(stats.places),
+      detail: `${stats.placesFirstVisited} first visited in this period`,
+    });
+  if (stats.placeRows.length)
+    cards.push({
+      key: "patches",
+      title: "Your favourite patches",
+      figure: "",
+      detail: "Ranked by checklist visits",
+      rows: stats.placeRows.slice(0, 5).map((p) => p.name + " · " + p.lists),
+      sensitive: true,
+    });
+  if (stats.recordingCount)
+    cards.push({
+      key: "recordings",
+      title: "Your Merlin recordings",
+      figure:
+        stats.recordingSeconds! < 60
+          ? num(Math.round(stats.recordingSeconds! * 10) / 10)
+          : num(Math.round((stats.recordingSeconds! / 60) * 10) / 10),
+      detail: `recorded ${stats.recordingSeconds! < 60 ? "seconds" : "minutes"} · ${stats.recordingCount} imported WAV files`,
+    });
+  const media = stats.media,
+    total = media.photo + media.audio + media.video;
+  if (total)
+    cards.push({
+      key: "media",
+      title: "Your media collection",
+      figure: num(total),
+      detail: "Imported Macaulay Library assets",
+      rows: [
+        media.photo + " photos",
+        media.audio + " audio",
+        media.video + " videos",
+      ],
+    });
+  const annual =
+    period.start === year + "-01-01" &&
+    period.end.startsWith(year + "-") &&
+    !period.places;
+  if (annual) {
+    const latest = new Map<string, RankSnapshot>();
+    for (const rank of ranks.filter((r) => validRank(r) && r.year === year)) {
+      const key = rank.region + "|" + rank.basis;
+      if (!latest.has(key) || latest.get(key)!.asOf < rank.asOf)
+        latest.set(key, rank);
+    }
+    for (const rank of latest.values()) {
+      cards.push({
+        key: "rank-" + rank.region + "-" + rank.basis,
+        title: "Your regional standing",
+        figure: "#" + rank.position,
+        detail: rank.region + " · by " + rank.basis,
+        rows: [`Personal eBird snapshot · ${rank.asOf}`],
+        sensitive: true,
+      });
+      const snapshots = ranks.filter(
+        (r) =>
+          validRank(r) &&
+          r.year === year &&
+          r.region === rank.region &&
+          r.basis === rank.basis &&
+          r.asOf <= year + "-12-31",
+      );
+      if (new Set(snapshots.map((r) => r.asOf)).size >= 2) {
+        const best = [...snapshots].sort(
+          (a, b) => a.position - b.position || a.asOf.localeCompare(b.asOf),
+        )[0];
+        cards.push({
+          key: "rank-best-" + best.region + "-" + best.basis,
+          title: "Best standing you recorded",
+          figure: "#" + best.position,
+          detail: best.region + " · by " + best.basis,
+          rows: [
+            snapshots.length + " saved snapshots",
+            "Recorded " + best.asOf,
+          ],
+          sensitive: true,
+        });
+      }
+    }
+  }
+  cards.push({
+    key: "thanks",
+    title: "See you in the field",
+    figure: "",
+    detail: "Thanks for counting birds.",
+    art: "galah",
+  });
+  return cards;
+}
+
+// Only the chosen visible print fields leave the journal. Places and regional standings need explicit opt-in.
+export function shareStory(
+  cards: Card[],
+  year: number,
+  style: Style,
+  includePlaces = false,
+): Story {
+  return {
+    version: 1,
+    year,
+    style,
+    cards: cards
+      .filter((c) => includePlaces || !c.sensitive)
+      .map((c) => ({
+        key: c.key.startsWith("rank-") ? "rank" : c.key,
+        title: c.title,
+        figure: c.figure,
+        detail: c.detail,
+        ...(c.monthlyDays ? { monthlyDays: [...c.monthlyDays] } : {}),
+        ...(c.rows?.length ? { rows: [...c.rows] } : {}),
+        ...(c.art ? { art: c.art } : {}),
+      })),
+  };
+}

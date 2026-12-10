@@ -1,0 +1,277 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createServer } from "node:net";
+import pg from "pg";
+import EmbeddedPostgres from "embedded-postgres";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { gunzipSync } from "node:zlib";
+import { processJob, cleanup } from "../apps/worker/index.ts";
+import { parseFile } from "../packages/core/import.ts";
+import { makeCards, shareStory } from "../packages/core/stories.ts";
+import { yearPeriod, summarize } from "../packages/core/metrics.ts";
+
+async function freePort(): Promise<number> {
+  const s = createServer();
+  await new Promise<void>((r) => s.listen(0, "127.0.0.1", r));
+  const addr = s.address();
+  if (!addr || typeof addr === "string") throw Error("No test port");
+  await new Promise<void>((r) => s.close(() => r()));
+  return addr.port;
+}
+test("PostgreSQL ownership, queue leases, staging, rollback, cleanup and revocable redacted links", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "bird-year-pg-")),
+    port = await freePort(),
+    password = crypto.randomUUID();
+  const cluster = new EmbeddedPostgres({
+    databaseDir: dir,
+    port,
+    user: "postgres",
+    password,
+    persistent: true,
+    onLog: () => {},
+    onError: () => {},
+    initdbFlags: ["--locale=C", "--encoding=UTF8"],
+  });
+  let db: pg.Pool | undefined;
+  try {
+    await cluster.initialise();
+    await cluster.start();
+    db = new pg.Pool({
+      host: "127.0.0.1",
+      port,
+      user: "postgres",
+      password,
+      database: "postgres",
+    });
+    const pool = db;
+    await db.query(`create role anon;create role authenticated;create schema auth;create schema storage;
+ create table auth.users(id uuid primary key);
+ create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+ grant usage on schema auth,storage to anon,authenticated; grant execute on function auth.uid() to anon,authenticated;
+ create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint);
+ create table storage.objects(bucket_id text,name text,created_at timestamptz default now(),primary key(bucket_id,name));
+ alter table storage.objects enable row level security; grant select,insert on storage.objects to authenticated;`);
+    await db.query(
+      await readFile(
+        new URL(
+          "../supabase/migrations/20261210074127_bird_journal.sql",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    const owner = crypto.randomUUID(),
+      other = crypto.randomUUID();
+    await db.query("insert into auth.users values($1),($2)", [owner, other]);
+    async function as(uid: string | null, sql: string, args: unknown[] = []) {
+      const conn = await pool.connect();
+      try {
+        await conn.query("begin");
+        await conn.query("set local role " + (uid ? "authenticated" : "anon"));
+        await conn.query("select set_config('request.jwt.claim.sub',$1,true)", [
+          uid ?? "",
+        ]);
+        const result = await conn.query(sql, args);
+        await conn.query("commit");
+        return result.rows;
+      } catch (e) {
+        await conn.query("rollback");
+        throw e;
+      } finally {
+        conn.release();
+      }
+    }
+    const objects = new Map<string, Blob>();
+    function storage(bucket: string) {
+      return {
+        download: async (key: string) => ({
+          data: objects.get(bucket + "/" + key),
+          error: null,
+        }),
+        upload: async (key: string, b: Uint8Array) => {
+          objects.set(bucket + "/" + key, new Blob([new Uint8Array(b)]));
+          await pool.query(
+            "insert into storage.objects(bucket_id,name) values($1,$2)",
+            [bucket, key],
+          );
+          return { error: null };
+        },
+        remove: async (keys: string[]) => {
+          for (const k of keys) objects.delete(bucket + "/" + k);
+          await pool.query(
+            "delete from storage.objects where bucket_id=$1 and name=any($2)",
+            [bucket, keys],
+          );
+          return { error: null };
+        },
+      };
+    }
+    const client = { storage: { from: storage } } as unknown as SupabaseClient;
+    const loadFixture = async (name: string) =>
+      new Blob([
+        new Uint8Array(
+          await readFile(new URL("./fixtures/" + name, import.meta.url)),
+        ),
+      ]);
+    async function stage(name: string) {
+      const [{ id }] = await as(owner, "select bird_import('begin') as id");
+      const key = owner + "/" + id;
+      await as(
+        owner,
+        "insert into storage.objects(bucket_id,name) values('bird-imports',$1)",
+        [key],
+      );
+      objects.set("bird-imports/" + key, await loadFixture(name));
+      await as(owner, "select bird_import('queue',$1)", [id]);
+      return id;
+    }
+    const a = await stage("mixed.csv");
+    assert.equal((await as(other, "select * from bird_imports")).length, 0);
+    await assert.rejects(
+      as(other, "select bird_import('cancel',$1)", [a]),
+      /unavailable/,
+    );
+    await assert.rejects(
+      as(
+        other,
+        "insert into storage.objects(bucket_id,name) values('bird-imports',$1)",
+        [owner + "/" + a],
+      ),
+      /row-level security/,
+    );
+    assert.deepEqual(
+      (
+        await Promise.all([processJob(pool, client), processJob(pool, client)])
+      ).sort(),
+      [false, true],
+    );
+    const [preview] = await as(
+      owner,
+      "select * from bird_imports where id=$1",
+      [a],
+    );
+    assert.equal(preview.status, "preview");
+    assert.equal(preview.preview.checklists, 5);
+    const browser = await parseFile(
+      await loadFixture("mixed.csv"),
+      "mixed.csv",
+    );
+    assert.equal(browser.kind, "journal");
+    assert.deepEqual(
+      JSON.parse(
+        gunzipSync(
+          Buffer.from(
+            await objects
+              .get("bird-snapshots/" + preview.object_path)!
+              .arrayBuffer(),
+          ),
+        ).toString(),
+      ),
+      browser.data,
+    );
+    assert.equal(
+      (await as(other, "select name from storage.objects")).length,
+      0,
+    );
+    assert.equal(
+      (await as(owner, "select name from storage.objects")).length,
+      1,
+    );
+    assert.equal(objects.has("bird-imports/" + owner + "/" + a), false);
+    await as(owner, "select bird_import('activate',$1)", [a]);
+    const repeat = await stage("mixed.csv");
+    await processJob(pool, client);
+    assert.equal(
+      (await as(owner, "select bird_import('activate',$1) id", [repeat]))[0].id,
+      a,
+    );
+    const b = await stage("replacement.csv"),
+      stale = await stage("mixed.csv");
+    await processJob(pool, client);
+    await processJob(pool, client);
+    await as(owner, "select bird_import('activate',$1)", [b]);
+    await assert.rejects(
+      as(owner, "select bird_import('activate',$1)", [stale]),
+      /changed/,
+    );
+    await as(owner, "select bird_import('restore',$1)", [a]);
+    assert.equal(
+      (await as(owner, "select id from bird_imports where status='active'"))[0]
+        .id,
+      a,
+    );
+    const bad = await stage("partial-life-list.csv");
+    await processJob(pool, client);
+    assert.equal(
+      (await as(owner, "select status from bird_imports where id=$1", [bad]))[0]
+        .status,
+      "failed",
+    );
+    const abandoned = await stage("mixed.csv");
+    await as(owner, "select bird_import('cancel',$1)", [abandoned]);
+    await cleanup(pool, client);
+    assert(!objects.has("bird-imports/" + owner + "/" + abandoned));
+    const crash = await stage("mixed.csv");
+    await pool.query(
+      "update bird_imports set status='processing',attempts=1,lease_until=now()-interval '1 minute' where id=$1",
+      [crash],
+    );
+    await processJob(pool, client);
+    assert.equal(
+      (
+        await as(owner, "select status from bird_imports where id=$1", [crash])
+      )[0].status,
+      "preview",
+    );
+    await as(owner, "select bird_save_settings(0,$1)", [
+      { preferences: { goals: [] } },
+    ]);
+    await assert.rejects(
+      as(owner, "select bird_save_settings(0,$1)", [{}]),
+      /changed/,
+    );
+    assert.equal((await as(other, "select * from bird_settings")).length, 0);
+    const period = yearPeriod(2026),
+      story = shareStory(
+        makeCards(summarize(browser.data, period), period),
+        2026,
+        "Poster",
+      );
+    const [{ token }] = await as(owner, "select bird_publish($1) token", [
+      story,
+    ]);
+    assert.deepEqual(
+      (await as(null, "select bird_read_share($1) story", [token]))[0].story,
+      story,
+    );
+    await assert.rejects(
+      as(null, "select * from bird_private.shares"),
+      /permission denied/,
+    );
+    await assert.rejects(
+      as(null, "select bird_list_shares()"),
+      /permission denied/,
+    );
+    await assert.rejects(
+      as(owner, "select bird_publish($1)", [{ ...story, coordinates: [1, 2] }]),
+      /Invalid recap/,
+    );
+    await as(other, "select bird_revoke_share($1)", [token]);
+    assert.equal(
+      (await as(owner, "select * from bird_list_shares()")).length,
+      1,
+    );
+    await as(owner, "select bird_revoke_share($1)", [token]);
+    assert.equal(
+      (await as(null, "select bird_read_share($1) story", [token]))[0].story,
+      null,
+    );
+  } finally {
+    await db?.end();
+    await cluster.stop().catch(() => {});
+    await rm(dir, { recursive: true, force: true });
+  }
+});
