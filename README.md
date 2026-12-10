@@ -39,10 +39,10 @@ To use an installed Chromium-family browser, set `BROWSER_EXECUTABLE` to its exe
 
 The application and its synthetic journal are available under AGPL-3.0-or-later. The offline Cornell-derived taxonomy is GPL-3.0-only. Recap artwork combines AI-generated illustrations and public-domain photographic cutouts. The catalogues distinguish each kind and record its species references or original photograph. Project-created artwork is dedicated under CC0 to the extent the project holds rights. The bundled fonts use the SIL Open Font License. See the [license](LICENSE), [taxonomy provenance](packages/taxonomy/README.md) and [art credits](docs/art.md). My Bird Year Wrapped is an independent project.
 
-[Country photo packs](docs/country-packs.md) · [Import formats](docs/imports.md) · [Self-host and deploy](docs/deployment.md) · [Contribute](CONTRIBUTING.md)
+[Country bird packs](docs/country-packs.md) · [Import formats](docs/imports.md) · [Self-host and deploy](docs/deployment.md) · [Contribute](CONTRIBUTING.md)
 
 ## Share your recap
 
-Every exported image includes a QR code and readable app address. **Copy app link** copies the public homepage for a caption or a Story link sticker.
+Every exported image includes a QR code opening the app. A configured custom domain also appears as a readable address. **Copy app link** copies the public homepage for a caption or a Story link sticker.
 
 **Share card** opens the device share sheet when it accepts image files. **Share recap** prepares ordered images or a vertical H.264 MP4 on browsers with a compatible encoder. Choose a destination in the share sheet, or save the files and import them into your social app’s Story composer. The device and installed apps determine which destinations appear. [Web Share API](https://www.w3.org/TR/web-share/)

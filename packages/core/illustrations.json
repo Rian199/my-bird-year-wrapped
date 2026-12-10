@@ -430,5 +430,453 @@
       "Use case: photorealistic-natural.\nAsset type: one complete isolated photographic bird cutout for My Bird Year Wrapped, readable at thumbnail scale and sharply detailed at larger size.\nPrimary request: create a NEW coherent photoreal adult Australian Black-shouldered Kite, Elanus axillaris, in a calm natural standing pose, body in side / slightly three-quarter profile facing right, wings folded. Entire bird including bill, whole tail and BOTH complete legs and feet visible.\nInput images are CC0 species references: 414101133 shows folded upperwing, large solid black shoulder patch, wing/tail proportions and yellow toes; 329614971 shows head, compact hooked bill and pale-grey upperparts; 767095948 shows adult red iris, white head and body, yellow feet and black talons. Use the species structure and marking shapes, not any branch, sky, background or shadow. Do not copy the outstretched-wing pose; make folded wings and fully visible feet.\nSpecies fidelity: a small slender gull-like Australian raptor, compact rounded pure-white crown and face, pure-white neck, chest, belly and undertail. Pale cool-grey mantle and folded upperwings, sharply defined large solid black shoulder patch on the upperwing, darker grey/black primary tips along the folded wing. Long slender pale-white tail. Adult orange-red to ruby-red iris around black pupil; the precise black eye comma/mask extends behind the eye, with white cheek below, not a huge black cap or a falcon moustache. Compact grey-black hooked bill with a small pale yellow cere and nostril region. White feathered upper legs, short bare yellow scaly lower legs and yellow toes, each ending in a proportionate curved black raptor talon. Not an eagle, owl, Letter-winged Kite, juvenile with buff wash or generic hawk.\nAnatomy and pose: head and body in a balanced natural alert upright stance, wings folded. BOTH feet are complete and slightly staggered so they are clearly distinct. Exactly two legs, each foot with four anatomically credible raptor toes and curved black claws; natural weight-bearing toe posture, not giant spread talons. Show the entire bill tip, crown, both complete feet and claws, every tail feather tip; no cut-off or missing limbs.\nComposition: landscape 4:3 transparent canvas with the whole bird centered at a moderate size occupying at most the central 65% of both width and height. At least 15% genuinely empty clear margin above crown, below all claws, beyond bill and beyond tail. No tight crop.\nStyle and lighting: crisp wildlife photograph quality, delicate real feather microdetail, natural accurate pure-white and pale-grey tones with strong tonal separation and true black shoulder, clear red eye and yellow feet. Neutral bright daylight, controlled highlights, defined contrast, no washed-out exposure, milky haze, sunset tint or dramatic studio effect. Match premium sharp photographic bird cutouts.\nBackdrop: genuinely transparent alpha everywhere outside the complete bird. No background, no ground, branch, perch, tree stump, water, props, scenery, cast shadow or floor shadow. No text, logo, watermark, border, frame, gradient or checkerboard. Bird only.",
       "Edit only the framing of this exact Black-shouldered Kite cutout. Keep the same adult bird appearance, anatomy, natural standing pose, red iris and black eye comma, yellow cere and feet, black claws, white feather details, pale-grey upperwing and black shoulder patch completely unchanged. Keep both full feet and the whole tail. Shrink this whole bird uniformly by about 18% and center it on a genuinely transparent 4:3 canvas, with at least 15% clear margin on every side including below every toe/claw, above the crown and beyond the tail and bill. Preserve precise sharp natural photographic detail and natural colours. No new objects, background, perch, ground, cast shadow, text, frame or scenery."
     ]
+  },
+  "Northern Cardinal": {
+    "file": "cardinalis-cardinalis.png",
+    "scientific": "Cardinalis cardinalis",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "603797c89dae453d828140256f28384c328e6950c7cfb57583155a5b8f6e9fa1",
+    "bounds": {
+      "x": 199,
+      "y": 136,
+      "width": 991,
+      "height": 834
+    },
+    "references": [
+      "https://www.inaturalist.org/observations/256022747",
+      "https://www.inaturalist.org/photos/458931669",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/458931669/original.jpeg",
+      "https://www.allaboutbirds.org/guide/Northern_Cardinal/id",
+      "https://www.audubon.org/magazine/birds-by-color/red-birds",
+      "https://www.dnr.state.mn.us/birds/northerncardinal.html"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural. Asset: ONE complete adult MALE Northern Cardinal (Cardinalis cardinalis), isolated as a premium richly detailed wildlife photographic cutout for a birdwatching recap gallery and hero. The supplied CC0 photograph is APPEARANCE REFERENCE ONLY: generate a new complete bird, not the feeder or its pose crop. Accurate adult male identification: brilliant natural crimson-vermilion red head, raised tall pointed red crest, neck, chest and belly; slightly deeper muted red-brown folded wings and long red tail with natural individual feather texture; a localized BLACK face mask immediately around the base of the thick bill and extending into a black chin/throat bib, not a large black crown or chest. Short stout sharply conical orange-red bill, closed, dark brown eye. No yellow bill, no gray female plumage, no white body patches. Natural alert upright right-facing three-quarter side profile, closed wings, full long tail descending diagonally behind toward the left. BOTH complete slender brownish-pink/dusky-brown legs and both entire realistic passerine feet visible: exactly three toes forward and one backward per foot, fine natural curved claws; no duplicated digits or missing appendages. Natural balanced standing posture, no toes gripping any invisible perch. Rich true red colours, defined natural photographic feather detail and dimensional soft neutral daylight; not washed out, not flat neon red, not plastic 3D or painting. Style consistent with a carefully lit high-quality real wildlife portrait. Genuinely transparent alpha outside the single complete bird, opaque bird interior and a clean finely antialiased feather silhouette. NO scene, foliage, feeder, food, perch, branch, ground, floor, shadow, glow, halo, vignette, gradient, outline, box, badge, frame, letters or text. Landscape approximately 4:3 canvas, at least 1024 pixels on the short edge. CRITICAL SPACING: show the bird visibly smaller within the larger canvas, occupying at most 70 percent of its width and 70 percent of its height, leaving FIFTEEN PERCENT CLEAR TRANSPARENT MARGIN ON EVERY SIDE. Full crest tip, entire bill, wing tips, full tail tip and every toe must remain comfortably inside this safe central area. Do not zoom in or crop the bird. This needs to fit both a 320x240 gallery slot and a 600x700 hero using contain."
+    ]
+  },
+  "Great Tit": {
+    "file": "parus-major.png",
+    "scientific": "Parus major",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "043438da0d180c53e44598f4f751585f51b928814ae00c3736ba55d8dbb732de",
+    "bounds": {
+      "x": 228,
+      "y": 135,
+      "width": 972,
+      "height": 816
+    },
+    "references": [
+      "https://www.inaturalist.org/observations/415287424",
+      "https://www.inaturalist.org/photos/764669909",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/764669909/original.jpg",
+      "https://www.rspb.org.uk/birds-and-wildlife/great-tit",
+      "https://www.allaboutbirds.org/guide/Great_Tit/id",
+      "https://www.bto.org/sites/default/files/shared_documents/gbw/associated_files/bird-table-69-great-tit-article.pdf"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural.\nAsset type: one complete premium photographic bird cutout for My Bird Year Wrapped country packs, readable in a 320x240 gallery and as a 600x700 hero.\nPrimary request: a NEW photoreal adult European Great Tit, Parus major (European nominate-type plumage), entire body in a natural standing pose, body side / slightly front three-quarter facing right. Show enough of the front of the yellow breast to see the central black stripe while preserving a clean natural side silhouette.\nInput image: the supplied photograph is a CC0 species reference, iNaturalist photo 764669909. Use its exact species anatomy and natural colours, head/white cheek boundary, olive mantle, single white wingbar, edged blue-grey flight feathers and tail proportions. Do not copy the branch, background, gripping pose, flat dim light, or any obscured foot. Make a new whole standing bird.\nDiagnostic markings: small compact European songbird with a smooth glossy black crown, black nape, black throat and bib, large sharply defined pure-white cheek patch; small dark eye within black head, short slim pointed dark bill. Olive-green upperback/mantle. Rich natural lemon-yellow chest and belly with the adult male's continuous central black stripe connecting the black bib down the belly and toward the base of the legs. Folded blue-grey wing with dark grey flight feathers edged pale grey/olive and the correct single strong white transverse wingbar; long narrow blue-grey/dark tail with accurate pale outer feather edges. No blue cap, crest, white eyebrow, yellow cheeks, second invented wingbar, or grey-white Asian tit underparts.\nAnatomy: whole head and bill, chest, both folded wings, complete tail and every tail tip. Exactly TWO dark grey scaly passerine legs and TWO entire feet, slightly staggered and naturally weight bearing, with three forward toes and one rear toe each, slender curved dark claws. Both feet clearly distinguishable, no hidden or missing toes, no raptor talons. Natural alert balanced posture.\nStyle and lighting: very sharp detailed natural wildlife photography, crisp feather microstructure and well-defined silhouette. Rich but accurate natural yellow and olive-green, true clean white cheek, neutral grey-blue wing, deep glossy black with visible feather detail. Neutral bright daylight with controlled highlights, strong natural tonal separation and contrast, not overexposed, washed out, hazy, painterly or cartoonish.\nComposition/framing: landscape 4:3 transparent canvas, short edge at least 1024px. Keep the COMPLETE bird moderate-sized and centered within the central 70% of width and height. At least 15% genuinely empty transparent margin on each edge around the outermost crown, bill, tail and all toe/claw tips. Nothing cut off.\nBackdrop: genuine transparent alpha outside the bird. Bird only: no branch, perch, scenery, ground, floor, props, grass, flowers, water, cast shadow, floor shadow, halo, text, watermark, logo, frame or opaque rectangle. Do not draw a checkerboard."
+    ]
+  },
+  "Black Swan": {
+    "file": "cygnus-atratus.png",
+    "scientific": "Cygnus atratus",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "9256aaeb03c4984f7dfd44272fe7f729cf06a40a10d5bed56ff93b1d9d60e4c6",
+    "bounds": {
+      "x": 440,
+      "y": 161,
+      "width": 581,
+      "height": 754
+    },
+    "references": [
+      "https://www.inaturalist.org/photos/310591138",
+      "https://www.inaturalist.org/observations/178484813",
+      "https://api.inaturalist.org/v1/observations/178484813",
+      "https://australian.museum/learn/animals/birds/black-swan/",
+      "https://www.nzbirdsonline.org.nz/species/black-swan",
+      "https://booderee.gov.au/discover/nature/birds/black-swan/",
+      "https://swansg.org/the-swans/black-swan/"
+    ],
+    "prompts": [
+      "Create ONE exceptionally accurate photoreal adult Australian Black Swan (Cygnus atratus) as a standalone transparent PNG bird asset for the My Bird Year Wrapped app. TRUE TRANSPARENT ALPHA BACKGROUND. Landscape 4:3 canvas, ideally 1536x1152 or larger, with the ENTIRE bird contained in the central 70% of the canvas and at least 15% clear transparent margin on EACH edge; do not crop bill, head, tail, legs or toes.\n\nThe attached CC0 real Black Swan photograph is an anatomical/colour reference ONLY. Change the pose completely: a whole adult Black Swan STANDING naturally on BOTH FEET, natural three-quarter side profile facing LEFT, long graceful sinuous upright neck and head looking forward. The short dark-gray legs emerge naturally beneath the heavy oval swan body. Both legs and both COMPLETE anatomically correct dark grey-black broad webbed swan feet are clearly visible, slightly separated and placed naturally, three forward toes joined by webbing per foot and the small rear toe only if naturally visible. No lifted or missing foot, extra toes, malformed webbing or ghost limbs. Include full modest tail and intact bill.\n\nExact species: all-black long-necked swan, small streamlined head, adult red iris around a dark pupil. Broad deep orange-red/red bill with the distinctive narrow white subterminal band across the upper bill near the end and a paler ivory tip; no Mute Swan black knob, orange bill or black-necked-swan white body. The neck and chest feathers are fine and densely detailed; body and folded wings show naturally layered curved/curly scapular feathers characteristic of Black Swan. Rich TRUE BLACK plumage with neutral charcoal feather highlights and exquisite photographic microdetail. Folded wing silhouette anatomically natural: the white flight feathers mostly concealed as in a relaxed folded-wing bird, at most a tiny natural sliver if appropriate, not random white patches or an artificial bright white strip. The source photograph's real curled feather structure is an accuracy guide; do not copy its preening neck or raised foot/water.\n\nVisual finish: convincing sharp high-end wildlife photography, natural adult proportions, no painterly or cartoon style, no washed-out grey exposure, blue haze, cyan rim light, purple plumage, strong blue colour cast, excessive shine, over-sharpened crunchy texture or flat silhouette. Neutral soft directional daylight with coherent delicate modelling, true deep blacks retained while feather detail remains legible against rich teal, ink, coral and cream cards. No set dressing whatsoever: bird ONLY isolated on genuine alpha. NO water, shore, ground, floor, rock, vegetation, perch, props, reflection, cast/contact shadow, glow, outline, typography, labels, logo or fake checkerboard. The bird must feel whole and free-standing, with all appendages inside generous TRANSPARENT margins.",
+      "Refine this existing generated Australian Black Swan cutout ONLY by giving it generous framing. Keep this SAME accurate complete standing adult Black Swan, same left-facing three-quarter pose, same natural proportions, head and full sinuous neck, red iris and bill with narrow white band/pale tip, folded curly black feathers, full tail, BOTH complete dark grey legs and two complete webbed feet. Preserve all anatomical details. Do not crop or change the feet or add limbs. Maintain rich neutral natural blacks and sharp photographic feather detail.\n\nMANDATORY COMPOSITION: retain a landscape 4:3 TRUE ALPHA TRANSPARENT canvas at least1448x1086. SCALE THE WHOLE EXISTING BIRD DOWN TO ABOUT73% of its current size, then CENTRE it in the canvas. The bird's head must begin at least15% below the top edge and the complete toes must end at least15% above the bottom edge. At least15% transparent margins on ALL FOUR SIDES. All tips wholly intact. Canvas stays empty transparent around it; absolutely no background, water, ground, floor, scenery, shadows, reflection, props, labels or checkerboard. This is a reusable complete-bird cutout. Make the bird modestly smaller in the canvas to protect every appendage."
+    ]
+  },
+  "Common Myna": {
+    "file": "acridotheres-tristis.png",
+    "scientific": "Acridotheres tristis",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "f666cd6720f9c4efb4f6b129158a544c0b01ca88e1441b212dc6c8b75826f6da",
+    "bounds": {
+      "x": 387,
+      "y": 180,
+      "width": 660,
+      "height": 750
+    },
+    "references": [
+      "https://www.inaturalist.org/photos/454358265",
+      "https://www.inaturalist.org/observations/253722978",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/454358265/original.jpeg",
+      "https://api.inaturalist.org/v1/observations/253722978",
+      "https://australian.museum/learn/animals/birds/common-myna/",
+      "https://www.nzbirdsonline.org.nz/species/common-myna",
+      "https://birdlife.org.au/bird-profiles/common-myna/",
+      "https://www.allaboutbirds.org/guide/Common_Myna/id",
+      "https://absa.asn.au/wp-content/uploads/2016/01/Common-Myna-1.pdf"
+    ],
+    "prompts": [
+      "Create ONE meticulous photoreal adult COMMON MYNA (Acridotheres tristis, Indian Myna) as a complete standalone bird cutout for My Bird Year Wrapped. TRUE TRANSPARENT ALPHA PNG. Use a landscape 4:3 canvas at least1448x1086. Whole bird must fit comfortably inside the central70% of the canvas, with at least15% TRANSPARENT padding between EVERY bird tip and EACH edge. No bill/head/feet/tail clipping.\n\nThe attached verified CC0 Common Myna photograph is a species/colour reference ONLY. Create a new natural complete STANDING three-quarter SIDE PROFILE facing RIGHT. Folded wings; body relaxed, alert small black head with normal smooth crown (no tall crest), full tail extending down/back, both legs and both complete feet visible and separated. Natural starling-family stocky medium-sized bird proportions, about24–26cm in life. Do not copy the cropped feet or branch from reference. Bird stands freely in a believable ground-standing pose, but there is NO visible ground, perch or shadow.\n\nSpecies accuracy is essential: glossy neutral BLACK hooded head and upper neck/throat, deep CHOCOLATE-BROWN chest/body/back with subtly warmer vinous-brown feather tones, darker folded wing flight feathers. Yellow stout slightly pointed bill, correct modest yellow bare skin patch around and especially BEHIND the eye; the facial patch is not an enormous orange mask and not red. Natural dark brown/gray-brown iris with tiny authentic flecks and black pupil, not a bright yellow iris. Natural white area at base of black primaries showing only as the modest anatomically appropriate folded-wing patch, white undertail coverts, blackish tail with small white terminal tips appropriate to adult. No invented white collar, white breast, speckled European-Starling body, Javan/Bank/Hill Myna head/wattles, Noisy Miner grey body, exaggerated crest, red/orange mask or cartoon features.\n\nBoth COMPLETE yellow/yellow-brown scaly legs and full feet must be entirely present. Exactly natural PASSERINE anisodactyl feet: three forward-pointing separate toes and one backward-pointing hallux on each foot, tapering horn/dark claws, realistic joints; no webs, extra digits, missing toes, fused feet, floating fragments or severed ankles. Natural slightly staggered standing foot placement and full intact tail.\n\nVisual style matches premium photographic bird cutouts: exquisite sharp authentic feather texture, realistic eyes/beak/scale detail, balanced soft NEUTRAL daylight, true rich browns and blacks, naturally saturated yellow bill/legs. No washed-out exposure, blue/cyan colour cast, purple tint, hazy rim, heavy gloss, illustration, painting or plastic CGI texture. Neutral natural contrast suited to rich teal, deep ink, coral and cream flat app backgrounds. Bird ONLY on genuine transparent alpha with ample clear margins: no branch, perch, rock, ground, floor, vegetation, water, scene, props, reflection, contact/cast shadow, glow, outline, typography, logos, labels or fake checkerboard.",
+      "Refine the attached existing generated COMMON MYNA cutout by changing ONLY its canvas framing. Preserve this SAME photoreal adult Acridotheres tristis, right-facing natural three-quarter side-profile standing pose, exact black hood, chocolate-brown plumage, modest natural white folded-wing patch, white undertail, full white-tipped blackish tail, yellow bare eye skin and yellow bill, natural dark brown iris. Preserve both complete yellow legs and correctly formed anisodactyl feet, exactly three separate forward toes and one rear hallux per foot with natural claws. Keep every appendage.\n\nMANDATORY: the canvas remains landscape4:3, at least1448x1086, with TRUE TRANSPARENT ALPHA. Shrink the WHOLE bird to about73% of its current size and centre it. Every head/bill/tail/toe tip needs at least15% CLEAR TRANSPARENT PADDING to EACH canvas edge. The existing bird is too close to top/bottom; make the entire subject smaller as a unit, do not trim or distort it. Retain rich neutral daylight photographic feather texture, true natural brown/black/yellow colour and coherent contrast. Bird ONLY: no branch, ground, floor, props, scenery, water, reflection, contact or cast shadow, glow, outline, text or background."
+    ]
+  },
+  "European Robin": {
+    "file": "erithacus-rubecula.png",
+    "scientific": "Erithacus rubecula",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "b815259b1c28761a0283af3c341edc3fdca7ad6022d4ed211a102efb8f50f613",
+    "bounds": {
+      "x": 365,
+      "y": 221,
+      "width": 664,
+      "height": 658
+    },
+    "references": [
+      "https://www.inaturalist.org/observations/359889206",
+      "https://www.inaturalist.org/photos/656660674",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/656660674/original.jpg",
+      "https://www.rspb.org.uk/birds-and-wildlife/robin",
+      "https://www.nhm.ac.uk/discover/robin-erithacus-rubecula.html",
+      "https://birds-europe.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/taxon.php?id=130847"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural.\nAsset type: one complete isolated photographic bird cutout for My Bird Year Wrapped European country packs; natural detailed photographic style, legible in a 320x240 gallery and usable as a 600x700 hero.\nPrimary request: a NEW accurate adult European Robin, Erithacus rubecula, whole body in a calm natural standing posture, body side / slightly front three-quarter profile facing right. Rounded compact European robin, not an American Robin.\nInput image: verified CC0 photograph iNaturalist 656660674, supplied only as a species anatomy and plumage reference. Match its precise small European robin head/bill/eye proportions, orange face and breast, grey border, olive-earth-brown folded wing/back, pale underside and tail form. Make a coherent new standing bird; do not retain the branch, scenery, gripping pose, obscured anatomy, sun cast or background.\nDiagnostic appearance: small plump rounded songbird with a short thin pointed dark black-brown bill and large glossy dark eye. Warm natural orange-red across forehead, lores, cheek/face, throat and breast, with a soft but clear grey band bordering the orange on sides of neck/head. Crown, nape, upperback, folded wings and whole narrow tail olive-brown/earth-brown with natural fine darker feather structure. Grey-white / off-white lower belly and undertail, subtle warm grey-brown flanks, not bleached flat white. No white wingbar, no black bib, no white eye ring, no yellow bill, no giant thrush body, no American Robin black head, no cartoon oversized eye, no juvenile spotting.\nAnatomy: complete crown, bill tip, entire body, both folded wings, whole brown tail with every tail feather tip, exactly TWO slender brown/dark-brown scaly passerine legs and TWO complete feet. Feet slightly staggered and naturally weight bearing with three forward toes and one rear toe on each, fine curved dark claws. Both feet distinct, all visible toes intact, no stump, grip around an invisible branch, missing toes or raptor feet.\nStyle/lighting: natural premium wildlife photograph, crisp delicate feather microdetail and defined contrast, neutral daylight. Rich accurate orange-red and olive-brown, detailed pale belly, well-defined dark eye and slender bill. Match existing sharp photographic bird cutout style. No washed-out colours, overexposure, milky haze, illustration strokes, plastic feathers, dramatic rim light or pastel filter.\nComposition/framing: landscape 4:3 transparent canvas, short edge at least1024px. Complete bird centered with at least15% genuinely empty transparent margin on ALL edges, measured outside the crown, bill, entire tail and all claws. Whole silhouette fits within central70% width/height, no crop.\nBackdrop: genuinely transparent alpha everywhere outside the bird. Bird only: no branch, perch, ground, floor, shadow, cast shadow, scenery, props, vegetation, text, logo, watermark, border, frame, halo, opaque rectangle, gradient or checkerboard.",
+      "Edit framing only. Preserve this exact adult European Robin, including its compact rounded proportions, orange face and breast, grey neck border, olive-brown wings/back/tail, detailed pale belly, short dark bill, dark eye and both complete thin brown feet. Shrink the complete unchanged bird uniformly by20% and center it on a genuinely transparent4:3 canvas with at least15% clear transparent margin on ALL FOUR sides, beyond crown, bill, entire tail and every claw. Keep full photographic feather detail, natural contrast and correct colours. No change in pose, anatomy, plumage or lighting, no crop, no new objects, no branch, perch, ground, floor, shadow, background, halo, text or frame."
+    ]
+  },
+  "Great Kiskadee": {
+    "file": "pitangus-sulphuratus.png",
+    "scientific": "Pitangus sulphuratus",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "31303044ff3a9d41c4276de77ecfaa7fdf97165458fd50e2d3198f6c780c6dbf",
+    "bounds": {
+      "x": 331,
+      "y": 144,
+      "width": 800,
+      "height": 822
+    },
+    "references": [
+      "https://www.inaturalist.org/observations/310913377",
+      "https://www.inaturalist.org/photos/561178521",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/561178521/original.jpg",
+      "https://www.allaboutbirds.org/guide/great_kiskadee/id",
+      "https://www.audubon.org/field-guide/bird/great-kiskadee"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural. Generate ONE complete adult Great Kiskadee (Pitangus sulphuratus) as an anatomically meticulous, richly detailed wildlife photographic cutout. The supplied verified CC0 photograph is APPEARANCE reference only: replace its rocky perch and framing with a fresh whole bird. This is a LARGE BLOCKY flycatcher, about 24 cm in life, with a proportionately large rounded head, thick neck, robust body and a STRAIGHT VERY STOUT dark black bill of moderate length, closed naturally. Correct Great Kiskadee identification, not the small slim Social Flycatcher and not a Boat-billed Flycatcher with an exaggerated heavy boat-shaped hooked bill. Black crown cap and broad black eye mask; broad clean WHITE eyebrow stripes meet across the forehead and wrap around the back of the head/nape. Dark brown-black eye. Chin and throat clean WHITE, sharply distinct from the bright true sulfur-yellow breast, belly and undertail coverts. Warm reddish BROWN back, folded wings and medium-length square-tipped tail; layered real feather detail with subtle rufous edges, no invented white wing bars, no gray kingbird crown, no cartoon crest. The usual yellow crown patch is concealed in the relaxed black crown. Natural alert upright LEFT-facing three-quarter side profile with both closed wings, the FULL warm brown tail extending diagonally downward behind toward the right, BOTH entire dark charcoal-gray legs and both complete normal passerine feet. Exactly three forward toes and one rear toe per foot, with small natural curved claws; no missing digits, duplicated feet or toes gripping an invisible perch. Match the authentic reference bird's head pattern and feather colours with richer but natural contrast. Premium crisp photographic texture, soft directional neutral daylight and defined natural dark detail; no washed-out gray haze, flat neon yellow, painted texture or plastic CGI. Genuine alpha transparency outside the single bird, opaque bird interior, fine natural antialiased feather edges. NO rock, perch, branch, ground, scenery, water, props, cast shadow, halo, glow, vignette, gradient, frame, box, badge, letters or text. Landscape FOUR-TO-THREE canvas, at least 1024 pixels short edge. IMPORTANT: place the entire bird SMALLER within a larger canvas, occupying at most 66 percent of its width and height, so ALL head, bill, tail, legs and toes have at least FIFTEEN PERCENT clear transparent padding to every canvas boundary. No appendage may be clipped or touch an edge. Designed for both 320x240 gallery and 600x700 hero placement with contain."
+    ]
+  },
+  "Silvereye": {
+    "file": "zosterops-lateralis.png",
+    "scientific": "Zosterops lateralis",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "b01f3f23e5d1f852715b9ee450eeba34899dc5b3846eae69925961e71c848361",
+    "bounds": {
+      "x": 311,
+      "y": 188,
+      "width": 857,
+      "height": 726
+    },
+    "references": [
+      "https://www.inaturalist.org/photos/760656541",
+      "https://www.inaturalist.org/observations/413302472",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/760656541/original.jpg",
+      "https://api.inaturalist.org/v1/observations/413302472",
+      "https://www.inaturalist.org/photos/727492833",
+      "https://www.inaturalist.org/observations/396695658",
+      "https://api.inaturalist.org/v1/observations/396695658",
+      "https://www.inaturalist.org/photos/696383909",
+      "https://www.inaturalist.org/observations/380633884",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/696383909/original.jpg",
+      "https://www.inaturalist.org/photos/696383957",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/696383957/original.jpg",
+      "https://www.nzbirdsonline.org.nz/species/silvereye",
+      "https://www.nzbirdsonline.org.nz/assets/95597/1691918044-zoslat_fg.pdf",
+      "https://www.doc.govt.nz/nature/native-animals/birds/birds-a-z/silvereye-or-wax-eye/",
+      "https://birdlife.org.au/bird-profiles/silvereye/",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/760656541/square.jpg"
+    ],
+    "prompts": [
+      "Create ONE anatomically meticulous photoreal adult NEW ZEALAND SILVEREYE / Tauhou (Zosterops lateralis lateralis) as a whole standalone bird cutout for My Bird Year Wrapped. TRUE TRANSPARENT ALPHA PNG; landscape 4:3 canvas at least1448x1086. The entire bird must occupy only the central65–70% of the canvas, surrounded by15% clear TRANSPARENT padding on EVERY side. No bird part touches the frame.\n\nThe attached photograph is a verified CC0 actual NEW ZEALAND Silvereye from Beachlands; use the true olive, grey and pinkish-buff plumage as an accuracy reference, NOT the photograph's awkward clinging pose or foliage. Render a NEW whole natural standing three-quarter SIDE PROFILE bird facing LEFT, head looking slightly toward viewer, relaxed folded wings, complete fairly short tail and both whole feet visible in a slightly staggered natural ground-standing pose. No perch or floor visible. Natural proportions of a tiny12cm13g songbird: plump compact body, rounded head, short neck, fine short sharply pointed dark brown-black bill, moderately pointed folded wings, fairly short dark olive tail with a subtly notched/slightly forked tip. No long warbler tail or huge finch bill.\n\nSpecies AND New Zealand phenotype: conspicuous neat silvery-WHITE ring of fine feathers around the visible dark reddish-brown eye; narrow dark brown-black lores between bill and eye, natural tiny interruption/shadow at front of ring if appropriate. Olive-green crown/head, olive-green lower back/rump and dark olive-green wings/tail, with narrow yellowish-green feather edges on folded wing. Distinct natural MID-GREY hindneck/side-neck/upper-back mantle, grey wash toward upper breast. Throat and upper breast WHITISH-CREAM with only a subtle yellowish-olive wash near chin if naturally appropriate, NOT a bright saturated yellow throat. Belly/undertail creamy pale gray-white. Correct NEW ZEALAND nominate-form warm pinkish-BUFF/BROWN flanks, fairly softly blended but clearly visible. White thighs. Do not produce generic Oriental/Indian White-eye, all-yellow underparts, fully olive-green back, gaudy yellow breast, black eye-mask, white supercilium, bright orange sides, scarlet eye, or a parrot.\n\nBoth entire slender brown/gray-brown scaly legs and both COMPLETE naturally formed PASSERINE anisodactyl feet visible: three forward separate toes and one rear hallux per foot with tiny dark/horn curved claws, realistic joints. Natural terrestrial standing foot position; no curled toes gripping an invisible branch, webbing, extra toes, missing digits, amputated ankles or fused feet. Include whole short tail, full fine bill and every tip.\n\nFinish like premium natural wildlife photography: subtle real feather microtexture and sharp eye/bill/feet, balanced neutral soft daylight, rich true olive green, convincing mid-grey and cream, soft natural pinkish-buff flank colour, coherent contrast suited to solid teal, ink, coral and cream app backgrounds. No washed-out exposure, neon green/yellow, blue-cyan haze, painterly/illustrated texture, excessive rim lights, plastic CGI, halo or outline. Bird ONLY on genuine transparent alpha with ample clear margins. NO branch, foliage, fruit, scenery, ground, floor, rock, shadow/contact shadow, reflection, props, typography, labels, logos, fake checkerboard or coloured backdrop.",
+      "Refine this existing generated NEW ZEALAND SILVEREYE (Zosterops lateralis lateralis) by changing ONLY framing. Preserve this same accurate complete photoreal bird, left-facing side profile, olive-green head and wings, grey mantle/upper breast, soft creamy throat, pinkish-buff flank, natural white eye-ring with dark lores and fine short dark bill, dark reddish-brown iris. Preserve full short tail and BOTH complete legs and anisodactyl feet with three forward toes and one backward hallux per foot, realistic tiny claws and no extra toes. Preserve relaxed folded-wing anatomy and fine feather detail.\n\nMANDATORY: keep a landscape4:3 TRUE TRANSPARENT ALPHA PNG canvas at least1448x1086. SHRINK THE ENTIRE EXISTING BIRD TO ABOUT80% of its current size and CENTRE it. Leave at least15% completely TRANSPARENT clear margin between every bird part and every canvas edge, preferably18%. The bird's head must begin at least15% from top and complete claw tips end at least15% from bottom; full bill and tail likewise well clear. No cropping, distortion or new body parts. Neutral rich natural daylight photographic colours; no changes toward bright yellow Oriental White-eye. Bird ONLY, no ground/floor/perch/branch/scenery/water/props/shadow/reflection/outline/glow/typography/checkerboard."
+    ]
+  },
+  "Blue Jay": {
+    "file": "cyanocitta-cristata.png",
+    "scientific": "Cyanocitta cristata",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "c1499904efe40a92215a627dd59fc22a9ce025677fec1984bfa3a564c62582dc",
+    "bounds": {
+      "x": 265,
+      "y": 181,
+      "width": 999,
+      "height": 767
+    },
+    "references": [
+      "https://www.inaturalist.org/observations/159550857",
+      "https://www.inaturalist.org/photos/275667341",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/275667341/original.jpeg",
+      "https://www.allaboutbirds.org/guide/blue_jay/id",
+      "https://www.audubon.org/field-guide/bird/blue-jay",
+      "https://celebrateurbanbirds.org/birds/blue-jay/"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural. Generate ONE complete adult BLUE JAY (Cyanocitta cristata), the North American species, as a premium scientifically accurate wildlife photographic cutout. The supplied CC0 photograph is APPEARANCE reference only; generate a fresh whole natural standing bird without its feeder, background or framing. Alert LEFT-facing three-quarter side profile with a natural raised blue crest, full head and closed straight stout black bill, dark brown eye. Exact species markings: rich true blue crest and crown; softer blue-gray nape, back and shoulder feathers; mostly WHITE face and throat with subtle gray on cheek/breast/flanks fading to a WHITE belly. Correct black facial lores/moustachial markings and bold BLACK NECKLACE bordering the white throat and wrapping around the nape. The head is NOT all black and the body is NOT orange or pink like Eurasian Jay; no Steller's Jay dark head. Folded wings rich natural blue with crisp narrow black barring and the characteristic bold WHITE WINGBAR and smaller white feather edges. Full long BLUE tail with authentic fine black transverse bars and visible white outer tail corners/tips where naturally exposed; tail broadly rounded, not forked or deformed. Natural strong folded-wing geometry and realistic individually layered feathers, not a painted checkerboard pattern. BOTH entire dark charcoal-gray legs and both complete realistic passerine feet, exactly three forward toes and one rear toe per foot with natural small black curved claws, no extra digits or duplicated limbs. Balanced standing stance, not toes gripping an invisible perch. Intact full tail, wing tips, crest, bill and every toe comfortably visible. Crisp rich photographic detail, defined neutral daylight, naturally dimensional feather shadows and restrained true blues; no washed-out pale exposure, neon turquoise, cartoon, painting or plastic CGI. Genuine clean alpha transparency, opaque bird interior with finely antialiased feather edges. NO foliage, scenery, feeder, food, perch, branch, ground, floor, cast shadow, glow, halo, vignette, gradient, border, badge, letters or text. Landscape approximately FOUR-TO-THREE canvas, at least 1024 pixels on the short edge. Place the bird noticeably smaller within the larger canvas, occupying at most 68 percent of canvas width and height, leaving at least FIFTEEN PERCENT clear transparent padding at EVERY edge. No zoomed crop or appendage touching the boundary. Intended for 320x240 gallery and 600x700 hero using contain."
+    ]
+  },
+  "Eurasian Blue Tit": {
+    "file": "cyanistes-caeruleus.png",
+    "scientific": "Cyanistes caeruleus",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "7347a9201f2b9c44edd13a57b546d6f563f64a6104a7d7a0bc5d16223dc97a84",
+    "bounds": {
+      "x": 211,
+      "y": 131,
+      "width": 972,
+      "height": 826
+    },
+    "references": [
+      "https://www.inaturalist.org/observations/254102596",
+      "https://www.inaturalist.org/photos/455076841",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/455076841/original.jpg",
+      "https://www.rspb.org.uk/birds-and-wildlife/blue-tit",
+      "https://www.bto.org/learn/about-birds/birdfacts/blue-tit",
+      "https://blascozumeta.com/specie_files/14620_ENG_Cyanistes_caeruleus_aranzadi.pdf"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural.\nAsset type: one complete isolated natural photographic adult bird cutout for My Bird Year Wrapped world country packs, legible in a 320x240 gallery and usable as a 600x700 hero.\nPrimary request: NEW scientifically credible adult Eurasian Blue Tit, Cyanistes caeruleus, complete bird in a natural alert standing pose, body side/slightly front three-quarter facing right. Match the established crisp natural photographic cutout art, not a painted illustration.\nInput image: verified CC0 iNaturalist photograph455076841. Use only as a species-reference for exact head pattern, real blue cap and wing/tail hues, greenish upperback, yellow underparts, single white wingbar and compact blue-tit proportions. Make a new whole standing bird, not a photo extraction. Do not retain the branch, flat dim light, grain, background or gripping posture.\nDiagnostic adult plumage: bright natural blue crown bordered by white forehead and white band above the thin dark blue-black eye stripe. White cheek/face with the dark stripe passing through small dark eye to back of head, narrow dark blue-black neck collar framing the white cheek, tiny dark chin/throat patch. No all-black Great Tit cap or broad black throat bib. Olive-green upperback/mantle; folded wings rich natural blue with dark flight-feather centres, accurate blue/pale feather edges and ONE white transverse wingbar; narrow complete blue tail. Lemon-yellow breast and belly with only the natural subtle narrow central dark lower-belly mark if visible, not a broad Great Tit black chest stripe. Small very short fine pointed dark bill, no crest. Adult white cheeks, not juvenile yellow cheeks.\nAnatomy: compact small rounded songbird with natural smooth crown and fine feather detail. Full head/bill tip, both folded wings, entire blue tail including every rounded tip, exactly TWO thin dark slate-grey scaly passerine legs and TWO complete feet. Feet staggered slightly and weight bearing, each with three forward toes and one rear toe with slender curved dark claws. Both feet distinct, anatomically complete, no gripping an invisible perch and no giant raptor claws.\nComposition/framing: landscape4:3 canvas, short edge at least1024px. Whole bird centered within central65% width and height. Leave at least15% genuinely empty transparent margin on all four edges around crown, bill, entire tail and every claw. Nothing cropped.\nStyle/lighting: exceptionally sharp natural photographic feather microdetail, rich accurate blue and yellow with green mantle and clean detailed white face. Neutral daylight, defined natural contrast, controlled highlights and clearly readable marking boundaries. No washed-out lighting, pale haze, overexposure, exaggerated saturation, painted strokes, cartoon, plastic feathers, rim glow or halo.\nBackdrop: genuine transparent alpha outside the complete bird. Bird only, no branch, perch, props, scenery, ground, floor, cast shadow, floor shadow, grass, water, text, logo, watermark, frame, opaque rectangle, gradient or drawn checkerboard."
+    ]
+  },
+  "Tropical Kingbird": {
+    "file": "tyrannus-melancholicus.png",
+    "scientific": "Tyrannus melancholicus",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "40fa890ec9c35a224e7a0e3f2668e16a587486af651db8ac82deca9c9bc2b5ec",
+    "bounds": {
+      "x": 324,
+      "y": 192,
+      "width": 777,
+      "height": 705
+    },
+    "references": [
+      "https://www.inaturalist.org/photos/233887054",
+      "https://www.inaturalist.org/observations/136990265",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/233887054/original.jpeg",
+      "https://api.inaturalist.org/v1/observations/136990265",
+      "https://www.allaboutbirds.org/guide/Tropical_Kingbird/id",
+      "https://www.birds.cornell.edu/crows/kingbirdsX.htm",
+      "https://www.audubon.org/field-guide/bird/tropical-kingbird",
+      "https://www.allaboutbirds.org/guide/Couchs_Kingbird/id"
+    ],
+    "prompts": [
+      "Create ONE meticulous photoreal adult TROPICAL KINGBIRD (Tyrannus melancholicus) as a whole transparent standalone bird asset for My Bird Year Wrapped. TRUE TRANSPARENT ALPHA PNG, landscape4:3 canvas at least1448x1086. Keep the entire bird within the central65–70% of the frame with at least15% CLEAR TRANSPARENT margin on EVERY edge. Full head, bill, tail and every toe tip wholly contained.\n\nThe attached verified CC0 photograph is a genuine Tropical Kingbird, use it as species/proportion/plumage reference ONLY. Generate a new complete natural ground-STANDING three-quarter side profile facing RIGHT with head looking forward, relaxed closed wings, full medium-long tail extending naturally behind/down and both complete feet visible. NO wire/perch/branch/ground shown. Natural upright but relaxed large-headed tyrant-flycatcher proportions,20–23cm in life, broad pointed folded wings; avoid a songbird caricature.\n\nExact bird: medium light GREY head/crown/nape, subtly darker grey ear/eye patch, dark brown eye with black pupil. Whitish CHIN and THROAT; bright natural lemon-YELLOW underparts from breast to belly/undertail with a delicate olive-grey wash across the UPPER breast only, no heavy grey pectoral band. Pale grey-green/olive-gray back and scapulars. Dark grey-brown folded wing feathers with restrained buff/grey feather edging appropriate to adult, not huge white wing bars. Medium-long entirely dark brown/dusky tail with a shallow central notch, no exaggerated fork, NO bold white outer tail edges of Western Kingbird and NO white terminal band of Cassin's Kingbird. Subtle pale feather edging may be natural but tail stays plainly dark. Strong straight BLACK flycatcher bill, fairly long and broad-based, natural small hook only at extreme tip and fine rictal bristles if visible; not a thin warbler needle, finch cone, parrot hook or oversized crow bill. Normal crown in relaxed adult; concealed crown patch NOT artificially displayed. No Couch's/Western/Cassin's substitutions, no kiskadee bold black-white mask, no bright white eyebrow.\n\nBoth intact dark charcoal/brown-black scaly legs and both COMPLETE anisodactyl passerine feet must be visible: three separate forward toes and one backward-pointing hallux per foot with natural curved claws. Believable gentle ground-standing slightly staggered foot position, no toes gripping an invisible wire, no extra toes, amputated ankles, missing claws, webbing or fused feet. Do not crop full tail/bill/toes.\n\nFinish: exceptionally natural high-end wildlife photography cutout, crisp genuine feather microdetail and eyes/bill/scales, balanced soft neutral daylight, rich realistic yellow with subtle olive/grey transitions, deep neutral wing and tail shadows, coherent contrast for teal/ink/coral/cream app cards. No washed-out grey or pastel exposure, oversaturated neon yellow, blue-cyan haze, painted/illustrated texture, plastic CGI, halo/outline or excessive rim light. Bird ONLY on genuine alpha with ample padding. NO wire, perch, branch, foliage, ground, floor, rocks, water, scene, props, reflections, contact/cast shadows, glow, text, labels, logos, fake checkerboard or solid backdrop.",
+      "Refine this SAME existing generated photoreal adult TROPICAL KINGBIRD (Tyrannus melancholicus) by adjusting ONLY its framing. Keep the accurate right-facing complete adult pose, natural large grey head/darker ear area, white chin-throat, delicate olive upperbreast wash/bright yellow belly, olive-gray back and naturally edged dark brown-gray folded wings. Keep the long broad-based straight black flycatcher bill, dark brown iris, complete medium-long plain dark brown tail with small central notch and no white outer tail bars. Preserve both ENTIRE dark legs and complete natural anisodactyl feet: three forward toes and one rear toe each with realistic claws, no missing/extra digits.\n\nMANDATORY COMPOSITION: true ALPHA TRANSPARENT landscape4:3 canvas, at least1448x1086. SHRINK the whole bird to85% of its current size and CENTRE it, preserving exact proportions. Provide18% clear transparent margin around every bird tip on EACH side, with absolute minimum15% on top/bottom/left/right. No cropping or shortening appendages. Natural neutral daylight/sharp feather detail/rich genuine colour retained. Bird ONLY: NO ground, floor, perch, wire, branch, scenery, foliage, props, water, shadow/contact shadow, reflection, outline/glow, typography, background or checkerboard."
+    ]
+  },
+  "Red-winged Blackbird": {
+    "file": "agelaius-phoeniceus.png",
+    "scientific": "Agelaius phoeniceus",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "954b735abe2a5373495f1b9fcd673aae8d6924b717b0a963a310fca70df6d8a8",
+    "bounds": {
+      "x": 369,
+      "y": 206,
+      "width": 680,
+      "height": 695
+    },
+    "references": [
+      "https://celebrateurbanbirds.org/birds/red-winged-blackbird/",
+      "https://www.audubon.org/field-guide/bird/red-winged-blackbird",
+      "https://www.allaboutbirds.org/guide/Red-winged_Blackbird/id",
+      "https://www.inaturalist.org/observations/20437532",
+      "https://www.inaturalist.org/photos/31553950",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/31553950/original.jpg",
+      "https://www.inaturalist.org/taxa/9744",
+      "https://www.inaturalist.org/listed_taxa/7068",
+      "https://www.inaturalist.org/listed_taxa/5531369",
+      "https://api.inaturalist.org/v1/observations/20437532",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/31553950/square.jpg"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural.\nAsset type: one scientifically careful transparent bird cutout for the My Bird Year Wrapped worldwide bird gallery.\nPrimary request: Generate ONE complete adult male Red-winged Blackbird (Agelaius phoeniceus), standard red-and-yellow-shouldered North American form, in a calm natural standing side/three-quarter pose facing right, closed bill. This is a NEW complete bird image, not a crop/extraction of the supplied photograph.\nInput image 1: verified CC0 photograph of the adult male, solely an appearance and species-reference image. Preserve the actual species proportions and plumage, but replace its singing posture with a relaxed closed-wing standing posture and reveal both entire legs and complete feet. Remove all vegetation and background; do not reproduce the source's cropped/hidden appendages.\nDiagnostic anatomy: stocky broad-shouldered blackbird with gently hump-backed silhouette, uncrested rounded head, a straight slender pointed conical black bill, dark brown-black eye, glossy deep black head/throat/breast/belly/back/wings and medium-length complete rounded-square-ended black tail. A conspicuous SCARLET RED epaulet is restricted to the shoulder of the visible folded wing, with its correctly placed BUFF-YELLOW lower border. Preserve a real yellow/buff border, not the white border of Tricolored Blackbird. No red breast, red belly, red tail, yellow head, crest or starling spots. Subtle natural sheen on black feathers, never blue or purple neon.\nPose and completeness: relaxed upright standing bird in slight three-quarter side profile, wings folded naturally, whole tail visible, both black legs separated enough to read, BOTH complete realistic passerine feet with three slim forward toes and one rear toe per foot, natural pointed claws; a modest relaxed toe spread with no branch in their grip. Show all tips of the tail, toes, claws, bill and head. Anatomically normal proportions without duplicated or fused toes.\nStyle/medium: exceptionally sharp natural wildlife PHOTOGRAPHIC detail, true rich colours and real layered fine feather texture, consistent with the approved complete cardinal/magpie cutouts. Neutral clean daylight with defined darks and detailed black feathers, natural small eye catchlight. No washed-out grey lighting, no dramatic rim glow, no plastic CG, illustration, painting or oversaturation.\nScene/backdrop: actual fully TRANSPARENT alpha background. Isolated bird ONLY. No scenery, vegetation, perch, stick, rock, floor, water, props, typography, logo, watermark, cast shadow, grey cloud or artificial outline.\nComposition/framing: horizontal 4:3 canvas, at least 1024 pixels on the short edge (approximately 1448x1086 or higher). Keep the WHOLE bird centered within no more than 70% of canvas width AND height. Leave at least 15% clear fully transparent padding on EVERY side, including beyond bill, tail and feet. Do not crop or fill the frame. Gallery uses contain at 320x240 and hero 600x700, so preserve the complete silhouette with usable clear margins.",
+      "Species and complete anatomy good; first framing had only 8.20% bottom and 11.42% top margin.",
+      "Use case: precise-object-edit.\nEdit target: the supplied generated transparent full-body adult male Red-winged Blackbird.\nChange ONLY the composition/framing: keep exactly the same correct bird, photographic quality, natural pose, realistic feet, all anatomy, feather details, closed pointed black bill, dark eye, black plumage, and red shoulder epaulet with buff-yellow lower border. Reduce the entire bird's displayed size to about 80% of its current size and center its COMPLETE silhouette vertically as well as horizontally in the same horizontal 4:3 canvas. Its full head-to-claw height must occupy only about 65% of the canvas height, with at least 17% truly empty TRANSPARENT margin above the crown and below the lowest claw. Full tail and bill remain inside similarly generous margins. Do not trim the transparent canvas or zoom in. Preserve both legs, both complete anisodactyl feet with three toes forward and one rear, intact tail tip, natural dark feather textures and rich red/yellow shoulder colouring.\nPreserve genuine alpha transparency. No background, shadow, vegetation, ground, perch, prop, text, outline, glow, colour or lighting changes. Output still approximately 1448x1086, at least1024 short edge."
+    ]
+  },
+  "Eurasian Blackbird": {
+    "file": "turdus-merula.png",
+    "scientific": "Turdus merula",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "7962e801ee29e380dbb39804f1619e78ab58ebff96dfbc6740699b0086b2ad76",
+    "bounds": {
+      "x": 278,
+      "y": 207,
+      "width": 846,
+      "height": 707
+    },
+    "references": [
+      "https://www.inaturalist.org/observations/334350061",
+      "https://www.inaturalist.org/photos/607160816",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/607160816/original.jpg",
+      "https://www.rspb.org.uk/birds-and-wildlife/blackbird",
+      "https://www.bto.org/learn/about-birds/birdfacts/blackbird",
+      "https://birds-europe.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/nsr_taxon.php?id=130872"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural.\nAsset type: one complete isolated photographic bird cutout for My Bird Year Wrapped European country packs; readable at320x240 gallery size and usable as600x700 hero.\nPrimary request: a NEW scientifically credible adult male Eurasian Blackbird, Turdus merula, European nominate-type plumage. Full body in a calm natural standing pose, side/slightly three-quarter facing right. Natural medium-sized slender thrush build with rounded wings and a long rounded tail.\nInput image: verified CC0 iNaturalist photograph607160816 is a reference for the real adult male's fine black plumage, orange-yellow bill, narrow yellow eye-ring, dark eye and wing/tail shape. Make a new entire standing bird. Do not reproduce the crouched pose, snow, soil, leaves, masonry background, debris on bill or obscured legs.\nDiagnostic details: mature adult entirely deep black, with natural subtle satin feather sheen and fine visible black-on-black feather structure. Correct medium slender pointed orange-yellow thrush bill, small nostril, fine tip and closed mandibles; bill not massive, raven-like, hooked or grey. Thin distinct yellow-to-orange orbital ring around a dark brown eye and black pupil, NOT a yellow iris, white iris or oversized ring. Smooth black head, black neck and chest, folded black wings with natural layered feather detail, complete long black tail with gently rounded tips. No starling purple/green iridescence, speckles, pale edges or spots, no raven shaggy throat, no white chest crescent, no female brown or juvenile mottling.\nAnatomy/posture: balanced alert standing thrush, natural head size and neck, both wings folded. Complete crown, bill tip, body and every tail tip. Exactly TWO slender dark brown to near-black scaly passerine legs with TWO complete separate feet. Feet slightly staggered, naturally weight bearing, each three forward toes and one rear toe with slender curved dark claws. No missing feet/toes, artificial stumps, exaggerated long legs, invisible perch grip or raptor talons.\nStyle/lighting: premium crisp natural wildlife photograph; very sharp feather microdetail, defined clean silhouette, rich deep blacks with subtle neutral grey highlights so feather structure reads on coloured backgrounds. Natural neutral daylight, controlled highlights, true orange-yellow bill and narrow eye-ring, no washed-out grey body, no blue colour cast, excessive shiny plastic, milky haze, overexposure, cartoon, painting or rim glow.\nComposition/framing: landscape4:3 transparent canvas, short edge at least1024px. Center the entire bird at moderate size inside central65% width/height with at least15% genuinely empty transparent margin above crown, below all claws, beyond bill and beyond full tail. Nothing cropped.\nBackdrop: genuine transparent alpha everywhere outside the bird silhouette. Bird only; no branch, perch, ground, floor, snow, scenery, props, vegetation, cast shadow, floor shadow, text, logo, watermark, border, frame, halo, opaque rectangle, gradient or checkerboard.",
+      "Change framing only. Preserve the exact same adult male Eurasian Blackbird with all its natural fine black plumage, orange-yellow bill, thin yellow orbital ring and dark eye, whole tail and both complete dark brown feet. Uniformly shrink the entire unchanged bird by18% and center on a genuine transparent4:3 canvas, leaving at least15% clear transparent margin on all four sides around crown, bill, complete tail and all claws. Keep its natural posture, proportions, feather detail, bill and eye markings, colours and sharp photographic lighting unchanged. No crop, new objects, background, perch, branch, ground, floor, cast shadow, scenery, text, frame or halo."
+    ]
+  },
+  "Tui": {
+    "file": "prosthemadera-novaeseelandiae.png",
+    "scientific": "Prosthemadera novaeseelandiae",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "b1df51e7ed74351df3e398385bc889f57b31d4e284d1e178c0e6957f4be2f994",
+    "bounds": {
+      "x": 355,
+      "y": 170,
+      "width": 758,
+      "height": 750
+    },
+    "references": [
+      "https://www.inaturalist.org/photos/653444893",
+      "https://www.inaturalist.org/observations/358213808",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/653444893/original.jpg",
+      "https://api.inaturalist.org/v1/observations/358213808",
+      "https://www.nzbirdsonline.org.nz/species/tui",
+      "https://www.doc.govt.nz/tui",
+      "https://www.doc.govt.nz/get-involved/conservation-activities/identify-common-birds-in-your-local-nature-space/",
+      "https://www.birdsnz.org.nz/wp-content/uploads/2024/05/Tui-A3-Poster.pdf",
+      "https://www.nzbirdsonline.org.nz/assets/95597/1691916584-pronov_fg.pdf"
+    ],
+    "prompts": [
+      "Create ONE meticulous photoreal adult MAINLAND NEW ZEALAND TŪĪ (Prosthemadera novaeseelandiae novaeseelandiae), a complete standalone transparent bird cutout for My Bird Year Wrapped. TRUE TRANSPARENT ALPHA PNG. Landscape4:3 canvas at least1448x1086. Keep the WHOLE bird modestly sized in the central65–70% of the frame with at least15% EMPTY TRANSPARENT margin from EVERY bill/head/tail/claw tip to EVERY edge. No cropping of any appendage.\n\nThe attached verified CC0 photo is a real adult mainland New Zealand tūī and a guide to authentic head, bill, throat tufts, lacy neck feather pattern and dark iridescent plumage. Generate a new complete whole STANDING bird in a natural right-facing THREE-QUARTER side pose, chest angled slightly toward viewer so BOTH characteristic white throat tufts can be seen as two adjacent curled feather clusters. Relaxed folded wings, full longish rounded dark tail extending behind and down, both legs and both whole feet plainly visible in a natural gently staggered ground-standing position. No branch, ground, floor or support shown. True30cm honeyeater proportions, sleek substantial body, medium head, slightly elongated neck, strongly but smoothly DECURED/curved BLACK honeyeater bill of natural length, not a crow bill or parrot hook. Natural dark brown eye and black pupil.\n\nESSENTIAL TŪĪ FEATURES: two separate naturally sized WHITE curled feather tufts (poi) arising at either side of the lower throat, slightly overlapping naturally but readable as TWO, not a single round pompom, solid white bib, lumpy foam or collar. Delicate fine curling filamentous white shaft-streaked feathers on sides and nape of neck form the authentic lacy pattern, NOT a thick white collar or invented large white cheek patch. Almost-black head, underparts, wings and tail, natural restrained BLUE-GREEN iridescent feather sheen most visible on head/neck/folded wings, deep real blacks retained elsewhere. Upper back and flanks dark reddish-brown with subtle BRONZE sheen. Iridescence should look like actual photographed feather structure under neutral daylight, not painted bright turquoise/purple gradients, plastic rainbow chrome or glowing colours. Fine feather microdetail clearly legible. Small white upperwing shoulder mark usually concealed with folded wings; at most a small anatomically natural glimpse, never large invented white wing stripes. No other white patches or spots.\n\nBoth COMPLETE black/dark charcoal scaly legs and full correct PASSERINE anisodactyl feet: each foot THREE forward separate toes and ONE backward hallux, natural joints and horn-dark curved claws. No missing digits, extra toes, invisible-perch gripping, fused feet, webbing, truncated ankles or severed tail. Pose both feet naturally, all toes/claws intact.\n\nVisual quality: premium sharp natural wildlife photography cutout matching the existing app birds, balanced NEUTRAL soft directional daylight, coherent rich contrast and properly exposed dark feathers, natural white tuft texture retained. Not washed-out grey, not crushed solid black silhouette, no cyan light haze, no theatrical colour grading, no hard flash, no plastic CGI, painting, illustration, halo, outline or excessive rim light. The bird must work on solid ink/teal/coral/cream app cards. Bird ONLY on genuine alpha, with ample clear padding: NO scenery, water, vegetation, flowers, ground/floor, rock, branch/perch, props, reflections, cast/contact shadows, glow, text, labels, logos, fake checkerboard or coloured backdrop.",
+      "Refine this SAME generated adult mainland New Zealand TŪĪ (Prosthemadera novaeseelandiae) by changing ONLY framing. Preserve its natural complete right-facing three-quarter pose and real photographic anatomy: BOTH separate curled white throat feather tufts, fine lacy filamentous white neck feathers, curved black bill, dark brown eye, almost-black feathers with subtle natural blue-green/bronze iridescence, brown upperback/flanks, complete full dark tail, BOTH entire dark legs and complete anisodactyl feet,3forward toes and1rear hallux each. Do not invent extra toes, clip claws or alter feather pattern.\n\nMANDATORY canvas composition: landscape4:3 TRUE TRANSPARENT ALPHA PNG at least1448x1086. SHRINK the entire EXISTING bird to about72% of its current size, then CENTRE it. Leave at least18% clear TRANSPARENT margin from every bird tip to EACH canvas edge (absolute minimum15%). Head/bill/tail/feet all comfortably inside generous padding. No stretching, trimming, shortening or adding appendages. Keep true rich dark plumage and sharp texture under neutral soft daylight without metallic plastic finish. Bird ONLY: NO ground/floor, perch/branch, scenery, vegetation, water, props, reflection, shadow/contactshadow, glow/outline, text, labels or background/checkerboard."
+    ]
+  },
+  "American Robin": {
+    "file": "turdus-migratorius.png",
+    "scientific": "Turdus migratorius",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "9424597ccaa042b6fbf1523a0575f99eb46686fc5b879f16f65a6decabb1c3a3",
+    "bounds": {
+      "x": 327,
+      "y": 202,
+      "width": 733,
+      "height": 709
+    },
+    "references": [
+      "https://www.allaboutbirds.org/guide/american_robin/id",
+      "https://celebrateurbanbirds.org/birds/focal-species/american-robin/",
+      "https://www.audubon.org/field-guide/bird/american-robin",
+      "https://www.inaturalist.org/observations/108121587",
+      "https://www.inaturalist.org/photos/181981477",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/181981477/original.jpeg",
+      "https://www.inaturalist.org/taxa/12727",
+      "https://www.inaturalist.org/listed_taxa/9657",
+      "https://www.inaturalist.org/listed_taxa/5535863",
+      "https://api.inaturalist.org/v1/observations/108121587",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/181981477/square.jpeg"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural.\nAsset type: one accurate transparent bird cutout for the My Bird Year Wrapped worldwide gallery.\nPrimary request: Create ONE complete adult American Robin (Turdus migratorius), matching the mature male phenotype of reference image 1, standing naturally in a right-facing side/three-quarter pose, wings folded and yellow bill closed.\nInput image 1: verified CC0 wildlife photograph, appearance reference ONLY. Generate a new complete bird; do not extract its branch, preserve its occluded toes or simply crop this photo.\nSpecies diagnostics: a fairly large long-legged, round-bellied North American THRUSH, with a fairly long complete gray-black tail. Gray-brown/slate-gray back and naturally layered folded wings, distinctly darker charcoal-black head, dark eye with distinct separated WHITE broken eye arcs above and below (not a thick continuous ring). Correct straight slender yellow bill with a modest dark tip. White chin/throat finely streaked with black, in a natural limited throat patch. Rich true rusty orange/brick-red breast and belly, transitioning to the WHITE lower belly and undertail coverts. The orange does NOT spread onto the head or face: do not generate a European Robin with orange face. No spotted juvenile belly, eyebrow stripe, wingbars or crest. Fine dark gray-brown legs and feet.\nAnatomy and pose: calm upright natural standing posture, whole rounded-square-ended tail, full head and bill, two separated normal legs and BOTH complete normal anisodactyl feet: THREE toes forward and ONE toe backward per foot, slim joints and natural claws. All toe/claw tips visible, no hidden or amputated appendages, no extra toes. Feet relaxed in a plausible standing posture, not gripping an invisible branch.\nStyle: exceptionally sharp PHOTOGRAPHIC wildlife detail with real fine feather barbs, rich accurate russet and slate colours, restrained natural sheen, neutral clean daylight, defined dark head and detailed gray wings, natural tiny eye catchlight. Match the established complete cardinal/magpie cutout art direction. No washed-out lighting, artificial rim glow, painting, plastic CG, neon colour or stylized cartoon.\nBackdrop: genuinely transparent alpha. Bird ONLY. No branch, perch, scenery, vegetation, grass, floor, rock, water, props, cast shadow, glow, outline, typography, watermark or logo.\nComposition and delivery: horizontal 4:3 canvas, at least 1024 pixels on the short edge, approximately1448x1086 or higher. Deliberately generous clear space: center the WHOLE silhouette so head-to-lowest-claw occupies about 65% of canvas height, and bill-to-tail occupies no more than70% of canvas width. At least15% fully transparent padding on every edge, including beneath toes. Never crop, enlarge to fill the frame or trim canvas. Intended for contain fit in320x240 gallery and600x700 hero slots.",
+      "Complete bird and good anatomy; first output bottom margin9.85% was tighter than requested.",
+      "Use case: precise-object-edit.\nEdit target: supplied generated complete adult American Robin transparent cutout.\nChange ONLY framing. Keep this exact bird, full photographic feather detail, mature American Robin proportions, gray wings/back, dark head, separated white eye arcs, streaked white throat, rust-orange breast, white undertail, closed yellow bill and two complete feet unchanged.\nMake the whole bird 80% of its current displayed size in the SAME horizontal4:3 transparent canvas and center its complete silhouette. Leave generous equal clear space above the crown and below the lowest claw, about18–20% canvasheight each. At approximately1448x1086 resolution, full head-to-toe height should be around660pixels, not830pixels. Preserve the entire tail/bill/feet, no clipping. Do not zoom, trim transparentcanvas or expand subjecttofillframe. Both feet must keep complete realistic passerine anatomy, threeforwardtoes and onebackwardtoe perfoot.\nPreserve genuine alpha transparency; everything except bird alpha0. No background, perch, branch, floor, props, cast shadow, outline, rimglow, colour or lighting changes. Atleast1024shortedge."
+    ]
+  },
+  "Common Chaffinch": {
+    "file": "fringilla-coelebs.png",
+    "scientific": "Fringilla coelebs",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "ce5f57599f9c2cb2bb39f53ac79ca28993e79ac2c21c3d0ead271a6d39cd4714",
+    "bounds": {
+      "x": 248,
+      "y": 258,
+      "width": 840,
+      "height": 626
+    },
+    "references": [
+      "https://www.inaturalist.org/observations/116256775",
+      "https://www.inaturalist.org/photos/196226993",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/196226993/original.jpg",
+      "https://www.rspb.org.uk/birds-and-wildlife/chaffinch",
+      "https://www.bto.org/sites/default/files/nov_chaffinch.pdf",
+      "https://collections.readingmuseum.org.uk/pdfs/Z156A.pdf"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural.\nAsset type: one complete isolated photographic bird cutout for My Bird Year Wrapped world country packs, readable at320x240 gallery and600x700 hero.\nPrimary request: NEW accurate adult European male Common Chaffinch, Fringilla coelebs (European nominate-type plumage), whole body natural standing posture, side/slightly front three-quarter profile facing right. Small slim finch with a strong compact conical seed-crushing bill, not Brambling.\nInput image: verified CC0 iNaturalist photograph196226993 is the species reference. Match its adult male anatomy, conical blue-grey bill, blue-grey crown/nape, rusty-pink cheek/breast, chestnut upperback, exact bold white pattern on black folded wing and tail proportions. Do not preserve the snow, dim light, debris, backdrop or ground; make a new coherent entire bird.\nAdult markings: slate blue-grey crown and nape/sides of hindneck, small black forehead patch immediately above bill, warm rusty salmon-pink cheeks, throat, breast and flanks. Chestnut-brown mantle/back, olive-green rump visible subtly between folded wings and tail base if the pose allows. Pale creamy lower belly/undertail. Black/dark folded flight feathers with the precise strong white shoulder patch and white transverse wing bars, pale edges to flight feathers as in reference. Dark grey-black tail with appropriate white outer tail feathers/edges, not an entirely white rump. Small dark eye, stout pointed blue-grey conical finch bill of natural size with closed mandibles. No black Brambling cap, orange shoulder bar, white Brambling rump, bullfinch cap, giant beak, crest or invented spots.\nAnatomy: complete crown, entire bill tip, both folded wings, whole tail and every tail tip. Exactly TWO slender brown/pinkish-brown scaly passerine legs with TWO entire feet. Slightly staggered weight-bearing feet, three forward toes and one rear toe each with fine curved dark claws. Both feet clearly distinct and complete, no missing toes, abnormal growths, stumps, gripping an invisible branch or raptor feet. Alert balanced natural finch posture.\nStyle/lighting: premium sharp natural wildlife photography with delicate real feather microdetail, rich accurate slate-blue, rusty-pink, chestnut-brown, subtle olive-green and crisp true black/white wing pattern. Neutral bright daylight with defined natural contrast and controlled highlights. No washed-out colours, milky haze, pastel filter, oversaturation, painted strokes, cartoon, plastic feathers, rim light or halo.\nComposition/framing: landscape4:3 genuinely transparent canvas, short edge at least1024px. Whole bird centered at a moderate size within central65% width/height, with at least15% genuinely empty margin on all four sides beyond crown, bill, whole tail and every claw. Nothing cropped.\nBackdrop: transparent alpha outside the complete bird, not an opaque backdrop. No branch, perch, scenery, ground, floor, snow, grass, props, cast shadow, floor shadow, text, logo, watermark, border, frame, opaque rectangle, gradient or drawn checkerboard.",
+      "Framing-only edit: keep this exact adult male Common Chaffinch completely unchanged in appearance, pose, species markings, feather detail, bill, eye, whole tail and both complete brown feet. Uniformly shrink the entire bird by18% and center on a genuinely transparent4:3 canvas so there is at least15% clear empty transparent margin on ALL four sides around full bill, crown, tail and all claws. Preserve neutral sharp natural photographic lighting, rich correct colours, the slate-blue crown/nape, rusty-pink face/breast, chestnut back, green rump, black/white wing pattern and white outer-tail edges. No anatomical changes, no crop, no new object, branch, perch, scenery, ground, floor, shadow, background, text, halo or frame."
+    ]
+  },
+  "Indian Peafowl": {
+    "file": "pavo-cristatus.png",
+    "scientific": "Pavo cristatus",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "ed4fb38cfd59e498a0e84b312ad40e57419cf23d215fe716e3e9c838cbc7a6a1",
+    "bounds": {
+      "x": 246,
+      "y": 131,
+      "width": 953,
+      "height": 759
+    },
+    "references": [
+      "https://www.inaturalist.org/photos/81532360",
+      "https://www.inaturalist.org/observations/51322771",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/81532360/original.jpg",
+      "https://api.inaturalist.org/v1/observations/51322771",
+      "https://www.allaboutbirds.org/guide/Indian_Peafowl/id",
+      "https://www.allaboutbirds.org/guide/Indian_Peafowl",
+      "https://www.nzbirdsonline.org.nz/assets/95597/1691919405-010_peafowl.pdf",
+      "https://www.torontozoo.com/animals/Indian%20peafowl",
+      "https://perthzoo.wa.gov.au/animal/indian-peafowl"
+    ],
+    "prompts": [
+      "Create ONE exceptionally accurate PHOTOREAL adult male INDIAN PEAFOWL (Pavo cristatus, Indian blue peacock) as a COMPLETE standalone bird cutout for My Bird Year Wrapped. TRUE TRANSPARENT ALPHA PNG. Landscape3:2 canvas at least1536x1024 (or4:3 at least1448x1086 if needed). Entire bird including all crest tips, bill, BOTH feet, brown true tail and COMPLETE folded ornamental train must fit inside the central65–70% of the canvas with at least15% CLEAR TRANSPARENT margin on ALL FOUR sides. Do not crop even one train feather tip.\n\nUse the attached verifiedCC0 real Indian Peafowl photograph ONLY as an accurate species, colour, body proportion, crest and folded-wing reference. Create a new complete natural calm STANDING pose: body in a right-facing THREE-QUARTER SIDE profile, graceful upright neck and head looking forward, bill CLOSED, relaxed folded wings, both whole legs and both entire feet visible. The long train is CLOSED/FOLDED, gracefully draped diagonally backward toward lower-left, with a gentle natural curve that keeps it reasonably compact but WITHOUT shortening or cutting it. Full authentic adult train of elongated uppertail coverts extending well beyond true brown tail, approximately1.5–2 times body/head/neck length, NOT a display fan, not a circular decoration, not a short juvenile tail. ALL free train tips visible as individual slender filaments. The bird is standing but ground is invisible; no perch/props/floor.\n\nExact Indian adult male: royal iridescent BLUE crown/head, neck and breast with subtle natural blue-green transition toward nape/base of neck, no Green Peafowl's green head/neck or upright spike/horn crest. Correct distinctive FAN-SHAPED CREST of slender bare/wiry feather shafts ending in small blue spatulate tips, spreading like a small delicate open fan. White bare facial patches above and below the dark brown eye separated by a dark line through eye/lores, not a thick white mask covering whole face. Natural small pointed pale gray/horn bill, dark brown iris, black pupil. Bronze-green SCALY upperback/rump feathers with dark margins. Folded wings show species-specific cream/buff and dark brown closely BARRED/mottled coverts/scapulars, darker brown/blue-black secondaries, natural chestnut-brown primary area only as appropriate folded; NO invented eye-spots on wings. Dark lower belly, brown true tail feathers beneath train and buff/brown thigh plumage.\n\nTrain: slender glossy bronze-green elongated uppertail covert feathers with delicate real filaments, each visible ocellus naturally deep blue/black central area encircled by bronze/gold and green margins, correct subtle colour hierarchy and real irregular overlap; NO fake graphic circles, random gem colours, zigzags or repeated printed pattern. Only naturally visible eye-spots on overlapping closed train; do not turn train into a solid blue sheet or decorated ribbon. The complete train must have authentic length and all final tips, not abruptly squared off. Retain whole brown true tail beneath it.\n\nBOTH complete strong gray scaly legs and feet, each foot with THREE forward toes plus ONE short backward toe and realistic claws, modest adult-male tarsal spur anatomically distinct from toes if visible. Entire feet all toes intact; no extra digits, missing feet, cropped ankles or webbing. Natural ground-standing slightly staggered stance.\n\nPremium sharp natural wildlife photography texture, authentic adult anatomy/feather microdetail, neutral soft directional daylight, rich naturally saturated royal blue/green/bronze with deep blacks, balanced real highlights. No washed-out lighting, plastic metallic chrome, neon hues, oil painting/illustration, halo/outline, excessive rim lights or artificial backdrop. Bird ONLY isolated on TRUE alpha, generously padded: NO grass, ground/floor, water, rocks, perch, vegetation, props, reflections, cast/contact shadow, scenery, typography, signature, watermark, logo, labels or fake checkerboard.",
+      "Refine this SAME complete photoreal adult male INDIAN PEAFOWL (Pavo cristatus) by changing ONLY its framing and ensuring clean alpha isolation. Preserve natural right-facing three-quarter standing pose, royal BLUE head/neck, delicate blue-tipped FAN crest, white facial patches divided by dark eye line, pale horn bill, green-bronze scaly upperback, correctly cream/dark barred folded wings, small natural chestnut primary area, BOTH entire gray legs and complete FOUR-TOED feet plus normal tarsal spurs. Preserve the WHOLE long gracefully closed/FOLDED train extending toward lower-left, all delicate filament tips and naturally overlapped blue/bronze/green ocelli. No shortening, trimming, artificial fan or changing species. Do not cut any tail/train feather or toe. Bird anatomy/proportions remain the same.\n\nMANDATORY: canvas remains landscape3:2 at least1536x1024, with TRUE TRANSPARENT ALPHA. SHRINK THE ENTIRE EXISTING BIRD TO ABOUT74% of its current size and CENTRE the whole bird including train. Provide at least18% EMPTY CLEAR TRANSPARENT margin around EVERY crest/bill/train/claw tip on ALL FOUR sides (absolute minimum15%). Body and train entirely contained; no appendages near frame. Bird should remain fully opaque apart from natural feather-edge antialiasing, with all empty surrounding canvas alpha0. No added coloured halo, blurry glow, shadow or reflection. Retain rich neutral daylight photographic feather details and authentic natural colours, not plastic/chrome. Bird ONLY isolated on alpha: no ground/floor, grass, perch, scene, props, background lighting, water, vegetation, contact/cast shadows, outline/glow, typography/signature/watermark/logo or checkerboard.",
+      "ONLY reframe this existing complete Indian Peafowl cutout. The bird is still too large on the canvas. Do not change the pose, anatomy, colours or species.\n\nMake the ENTIRE bird including the WHOLE train SIGNIFICANTLY SMALLER and centre the combined bird-and-train silhouette on a1536x1024 landscape3:2 transparent canvas. Bird silhouette must be restricted to the rectangle x=310to1225 and y=215to805. Thus20–22% transparent padding ABOVE the crest and BELOW every toe/train tip, and at least20%padding LEFT of the last train filament and RIGHT of the bill. Every appendage must fit in this rectangle, using UNIFORM SHRINKING of the whole bird, never cropping or shortening train/feet. This is a small full-bird cutout surrounded by a lot of EMPTY TRUE TRANSPARENCY. Keep full long closed train with natural ocelli, two complete feet/toes, small fan crest, blue head/neck and correct barred folded wings intact. Body/train remains normally opaque with natural antialiased feather edges, all other pixels alpha0. No glow/shadow/background/floor/perch/props/text/reflection.",
+      "Reframe the same existing complete adult male Indian Peafowl. It is now TOO SMALL. ENLARGE the ENTIRE whole bird and full folded train uniformly to150% of its current size, while keeping canvas1536x1024 landscape3:2 and centring the combined silhouette. Target visible whole-bird bounds approximately x350to1190 and y190to830, about840pixelswide by640pixelshigh. Preserve at least15% transparent padding all around, preferably18%. Do not change anatomy/pose/appendages, do not crop anything.\n\nAll delicate train filament tips, long whole ocellated closed train, fan-shaped blue-tipped crest, exactbluehead/neck,whitefacepatches,darkeyeline,barredfoldedwings,fulltail and both entire grey four-toed feet remain intact and sharply photographic. Render feather and face detail crisply at this larger scale. Same authentic naturally rich colours, not smooth CGI. Genuine transparent alpha everywhere except the complete bird, no halo/glow/shadow/props/ground/floor/scene/text/background.",
+      "Make a clean final cutout of this SAME full adult male Indian Peafowl. Preserve exact same authentic natural photographic plumage colours and anatomy from attached image, including blue neck/fan crest, barred folded wings, long closed train and BOTH COMPLETE feet. Do not increase colour saturation or turn the blue neon. No display fan.\n\nThe attached bird is slightly too big in its landscape3:2 canvas. Make the ENTIRE whole bird-plus-train about15%SMALLER as a single proportional unit, then centre it in a1536x1024 truealpha canvas. This should leave roughly18–20%emptytransparent top/bottom margins and20%or more side margins, all crest/train/claw tips inside. Do not make it tiny; target whole bird height about650–680pixels. Entire longtrain must remain intact, not cropped or shortened. Fine feather detail and all4toes per foot preserved; no extra limbs/digits.\n\nGenuine transparent alpha isolation: bird fully opaque and naturally antialiased at filament edges; every pixel outside bird must alpha0 with no faint background haze. NO ground/floor, perch, scene, shadows, reflections, glow/halo, props, text or watermark."
+    ]
   }
 }

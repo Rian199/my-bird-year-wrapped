@@ -5,6 +5,7 @@ import {
   Uint8ArrayReader,
   TextReader,
 } from "@zip.js/zip.js";
+import { createHash } from "node:crypto";
 
 const packs = JSON.parse(
   await readFile("packages/core/country-packs.json", "utf8"),
@@ -15,6 +16,9 @@ const photos = JSON.parse(
 const cutouts = Object.values(
   JSON.parse(await readFile("packages/core/photos.json", "utf8")),
 );
+const illustrations = Object.entries(
+  JSON.parse(await readFile("packages/core/illustrations.json", "utf8")),
+).map(([name, artwork]) => ({ name, ...artwork }));
 await mkdir("public/packs", { recursive: true });
 for (const country of packs.countries) {
   const writer = new ZipWriter(new Uint8ArrayWriter(), {
@@ -23,6 +27,17 @@ for (const country of packs.countries) {
   const entries = country.species.map((scientific) => photos[scientific]);
   if (entries.length !== 8 || entries.some((entry) => !entry))
     throw Error("Country pack is incomplete.");
+  const countryIllustrations = illustrations.filter((artwork) =>
+    country.species.includes(artwork.scientific),
+  );
+  const illustrated = new Set(
+    countryIllustrations.map((artwork) => artwork.scientific),
+  );
+  const countryCutouts = cutouts.filter(
+    (photo) =>
+      country.species.includes(photo.scientific) &&
+      !illustrated.has(photo.scientific),
+  );
   const credits = [
     country.name,
     "My Bird Year Wrapped",
@@ -30,7 +45,8 @@ for (const country of packs.countries) {
     "Eight native species. Seasonal native visitors are included where applicable.",
     "",
     "Photographs are dedicated under CC0-1.0. Source links and download hashes are recorded in manifest.json.",
-    "The photographs retain their backgrounds. Existing transparent cutouts are supplied in cutouts/.",
+    "Photographs retain their backgrounds. Transparent AI illustrations are supplied in illustrations/; photographic cutouts are in cutouts/ when no illustration is supplied.",
+    "Generated illustrations are labelled separately, with species references, prompts, licence and file hashes. They are not photographs of an observation.",
     "The app selects bird artwork from the species in the imported journal.",
     "",
     "CC0",
@@ -59,9 +75,8 @@ for (const country of packs.countries) {
           country: country.name,
           code: country.code,
           species: entries,
-          cutouts: cutouts.filter((photo) =>
-            country.species.includes(photo.scientific),
-          ),
+          cutouts: countryCutouts,
+          illustrations: countryIllustrations,
         },
         null,
         2,
@@ -80,7 +95,7 @@ for (const country of packs.countries) {
         await readFile("public/art/photographs/" + bird.file + ".webp"),
       ),
     );
-    const cutout = cutouts.find(
+    const cutout = countryCutouts.find(
       (photo) => photo.scientific === bird.scientific,
     );
     if (cutout)
@@ -91,9 +106,21 @@ for (const country of packs.countries) {
         ),
       );
   }
+  for (const artwork of countryIllustrations) {
+    const bytes = await readFile("public/art/illustrated/" + artwork.file);
+    if (
+      artwork.license !== "CC0-1.0" ||
+      createHash("sha256").update(bytes).digest("hex") !== artwork.sha256
+    )
+      throw Error("Illustration provenance does not match: " + artwork.name);
+    await writer.add(
+      "illustrations/" + artwork.file,
+      new Uint8ArrayReader(bytes),
+    );
+  }
   await writeFile(
     "public/packs/" + country.code.toLowerCase() + ".zip",
     await writer.close(),
   );
 }
-console.log("Built " + packs.countries.length + " country photo packs.");
+console.log("Built " + packs.countries.length + " country bird packs.");

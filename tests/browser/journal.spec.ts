@@ -542,15 +542,13 @@ test("sightings-list recap opens separately from an existing observation journal
   await expect(page.locator(".totals")).toContainText("4 species");
 });
 
-test("country photo packs list twenty countries and download eight labelled bird photographs", async ({
+test("country bird packs list twenty countries and download eight labelled bird photographs", async ({
   page,
 }) => {
   await page.goto("/");
-  await page
-    .getByRole("link", { name: "Bird photo packs", exact: true })
-    .click();
+  await page.getByRole("link", { name: "Bird art packs", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Bird photo packs", exact: true }),
+    page.getByRole("heading", { name: "Bird art packs", exact: true }),
   ).toBeVisible();
   await expect(page.locator(".country-packs article")).toHaveCount(20);
   const country = page

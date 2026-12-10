@@ -1,5 +1,6 @@
 import { sitePath } from "../../packages/core/app-address";
 import type { Metadata } from "next";
+import { birdArtwork } from "../../packages/core/photos";
 export const metadata: Metadata = {
   title: "Contribute a photo · My Bird Year Wrapped",
   description: "Help birders put real birds and feathers in their recaps.",
@@ -7,6 +8,10 @@ export const metadata: Metadata = {
 const form =
   "https://github.com/Rian199/my-bird-year-wrapped/issues/new?template=photo.yml";
 export default function ContributePhotos() {
+  const artwork = birdArtwork("Northern Cardinal")!;
+  const reference =
+    artwork.references.find((url) => url.includes("/photos/")) ??
+    artwork.references[0];
   return (
     <>
       <header className="mast">
@@ -17,14 +22,12 @@ export default function ContributePhotos() {
       <main className="photo-invitation">
         <figure>
           <img
-            src={sitePath("/art/cutouts/cardinalis-cardinalis.webp")}
-            alt="A Northern Cardinal in profile, showing its crest and heavy red bill"
+            src={artwork.url}
+            alt="An illustrated Northern Cardinal with its whole crest, tail and feet"
           />
           <figcaption>
             Northern Cardinal ·{" "}
-            <a href="https://www.inaturalist.org/photos/458931669">
-              Photograph source
-            </a>
+            <a href={reference}>AI illustration reference</a>
           </figcaption>
         </figure>
         <section>

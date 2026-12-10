@@ -647,7 +647,7 @@ export default function Journal({
       </main>
       <footer>
         <button onClick={() => setModal("About")}>Data & credits</button>
-        <a href={sitePath("/art-packs/")}>Bird photo packs</a>
+        <a href={sitePath("/art-packs/")}>Bird art packs</a>
         <a href={sitePath("/contribute/")}>Contribute a photo</a>
         <a href={sitePath("/source.tar.gz")} download>
           Download source

@@ -20,6 +20,6 @@ Only CC0 photographs and documented public-domain photographs are accepted for t
 
 The bird cutouts receive individual tonal corrections. The strongest correction is on the Australian Raven, where shaded feathers in the source had a raised blue cast. Gentler luminance curves protect white plumage and leave natural colours visible. These edits preserve the alpha mask and the positions of the eyes, beak, feet and feather boundaries.
 
-## Country photo packs
+## Country bird packs
 
-Twenty country packs contain eight native species each, selected from 74 CC0 source photographs. They include the source photographs and any matching cutouts already present in the gallery. Each pack records separate source provenance for its photographs and cutouts. [Country selection and photo records](country-packs.md)
+Twenty country packs contain eight native species each, selected from 74 CC0 source photographs. Each includes its eight photographs, available transparent illustrations, and photographic cutouts for species without illustrations. The manifest records each asset kind separately. The original photographs and illustrations can use different reference observations; generated artwork has its own linked species references. The page shows current illustration counts as the gallery expands. [Country selection and photo records](country-packs.md)
