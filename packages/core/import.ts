@@ -42,6 +42,10 @@ function checklist(row: Row, place: string | null): Checklist {
     )
   )
     throw new Error("Unknown checklist completeness value.");
+  const area = numeric(row("areacoveredha"));
+  const observers = numeric(row("numberofobservers"));
+  if (observers !== null && !Number.isInteger(observers))
+    throw Error("Observer counts must be whole numbers.");
   return {
     id: row("submissionid"),
     date: localDate(row("date")),
@@ -51,6 +55,8 @@ function checklist(row: Row, place: string | null): Checklist {
     complete: ["1", "y", "yes", "true"].includes(rawComplete),
     duration: numeric(row("durationmin")),
     distance: numeric(row("distancetraveledkm")),
+    ...(area !== null ? { areaHectares: area } : {}),
+    ...(observers !== null ? { observers } : {}),
     ...(row("checklistcomments") ? { note: row("checklistcomments") } : {}),
     observations: [],
   };
@@ -219,6 +225,9 @@ function createImporter(hash: string) {
         if (taxon.status === "unresolved") report.unresolved++;
         const observation = {
           sourceTaxon,
+          ...(row("taxonomicorder")
+            ? { taxonomicOrder: row("taxonomicorder") }
+            : {}),
           ...(row("observationdetails")
             ? { note: row("observationdetails") }
             : {}),
@@ -238,7 +247,7 @@ function createImporter(hash: string) {
     const sourceRows = rows.finish();
     if (media) return { kind: "media", assets: [...assets.values()] };
     const data: Dataset = {
-      manifest: { version: 2, taxonomy: taxonomyVersion, hash, sourceRows },
+      manifest: { version: 3, taxonomy: taxonomyVersion, hash, sourceRows },
       report,
       lists: [...lists.values()],
       species: [...species.values()],

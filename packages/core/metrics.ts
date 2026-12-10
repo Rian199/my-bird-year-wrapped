@@ -88,7 +88,11 @@ export function summarize(
     durationMinutes = 0,
     checklistsWithDuration = 0,
     distanceKilometres = 0,
-    checklistsWithDistance = 0;
+    checklistsWithDistance = 0,
+    areaHectares = 0,
+    checklistsWithArea = 0,
+    groupChecklists = 0,
+    checklistsWithObservers = 0;
   let individuals = 0,
     presenceOnly = 0;
   const birds = new Map<string, BirdStat>();
@@ -110,6 +114,14 @@ export function summarize(
     if (list.distance !== null) {
       distanceKilometres += list.distance;
       checklistsWithDistance++;
+    }
+    if (list.areaHectares !== undefined) {
+      areaHectares += list.areaHectares;
+      checklistsWithArea++;
+    }
+    if (list.observers !== undefined && list.observers > 0) {
+      checklistsWithObservers++;
+      if (list.observers > 1) groupChecklists++;
     }
     dates.set(date, (dates.get(date) ?? 0) + 1);
     let visit;
@@ -241,6 +253,10 @@ export function summarize(
     checklistsWithDuration,
     distanceKilometres: Math.round(distanceKilometres * 1000) / 1000,
     checklistsWithDistance,
+    areaHectares: Math.round(areaHectares * 1000) / 1000,
+    checklistsWithArea,
+    groupChecklists,
+    checklistsWithObservers,
     individuals,
     presenceOnly,
     birds: birdRows,

@@ -90,6 +90,19 @@ export function makeCards(
       detail: stats.checklists === 1 ? "checklist" : "checklists",
     },
   ];
+  const threshold = [1000, 500, 250, 100, 50, 25, 10].find(
+    (n) => stats.checklists >= n,
+  );
+  if (threshold) {
+    let cumulative = 0;
+    const milestone = stats.calendar.find(
+      ([, n]) => (cumulative += Number(n)) >= threshold,
+    );
+    if (milestone)
+      cards[1].rows = [
+        `Checklist ${threshold.toLocaleString("en")} · ${milestone[0]}`,
+      ];
+  }
   const top = stats.birds[0],
     tied = stats.birds.filter((b) => b.lists === top?.lists);
   if (top) {

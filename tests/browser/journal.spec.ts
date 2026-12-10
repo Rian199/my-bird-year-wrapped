@@ -236,6 +236,9 @@ test("patch goals, private species history, reimport differences and source reco
   await page.goto("/");
   await importFile(page, "mixed.csv", true);
   await buttonByName("Explore").click();
+  await buttonByName("Calendar").click();
+  await page.getByText("Recorded effort and counts").click();
+  await expect(page.getByText("95 min", { exact: true })).toBeVisible();
   await buttonByName("Patches").click();
   await page.getByLabel("Patch name").fill("My garden");
   await page

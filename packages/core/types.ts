@@ -7,6 +7,8 @@ export type Checklist = {
   complete: boolean;
   duration: number | null;
   distance: number | null;
+  areaHectares?: number;
+  observers?: number;
   note?: string;
   observations: Observation[];
 };
@@ -14,6 +16,7 @@ export type Checklist = {
 export type Observation = {
   species: string | null;
   sourceTaxon: string;
+  taxonomicOrder?: string;
   note?: string;
   breedingCode?: string;
   count: number | null;
@@ -30,7 +33,7 @@ export type Place = {
   longitude: number | null;
 };
 export type DatasetManifest = {
-  version: 1 | 2;
+  version: 1 | 2 | 3;
   taxonomy: string;
   hash: string;
   sourceRows: number;

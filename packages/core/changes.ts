@@ -4,6 +4,7 @@ function signature(list: Checklist, places: Map<string, string>) {
   const observations = list.observations
     .map((o) => [
       o.sourceTaxon,
+      o.taxonomicOrder ?? "",
       o.species,
       o.count,
       o.note ?? "",
@@ -19,6 +20,8 @@ function signature(list: Checklist, places: Map<string, string>) {
     list.complete,
     list.duration,
     list.distance,
+    list.areaHectares ?? null,
+    list.observers ?? null,
     list.note ?? "",
     observations,
   ]);

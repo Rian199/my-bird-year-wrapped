@@ -175,3 +175,21 @@ test("replacement changes match checklist content independently of row order", a
     removed: 1,
   });
 });
+
+test("checklist area and group outings use the available effort once per submission", () => {
+  const header =
+    "Submission ID,Common Name,Scientific Name,Count,Date,Location,Protocol,All Obs Reported,Area Covered (ha),Number of Observers";
+  const sample = [
+    header,
+    "S1,Black Swan,Cygnus atratus,2,2026-02-04,Marsh,Area,1,12.5,3",
+    "S1,Australian Magpie,Gymnorhina tibicen,X,2026-02-04,Marsh,Area,1,12.5,3",
+    "S2,Black Swan,Cygnus atratus,1,2026-02-05,Marsh,Stationary,1,,1",
+  ].join("\n");
+  const result = parseCsv(sample, "fixture");
+  assert.equal(result.kind, "journal");
+  const stats = summarize(result.data, yearPeriod(2026));
+  assert.equal(stats.areaHectares, 12.5);
+  assert.equal(stats.checklistsWithArea, 1);
+  assert.equal(stats.groupChecklists, 1);
+  assert.equal(stats.checklistsWithObservers, 2);
+});

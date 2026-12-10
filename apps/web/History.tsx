@@ -335,3 +335,106 @@ export function TripSummary({
     </>
   );
 }
+
+export function Effort({
+  data,
+  stats,
+}: {
+  data: Dataset;
+  stats: MetricResult;
+}) {
+  const [open, setOpen] = useState(false),
+    [limit, setLimit] = useState(25);
+  return (
+    <details onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>Recorded effort and counts</summary>
+      {open && (
+        <>
+          <table>
+            <thead>
+              <tr>
+                <th>Measure</th>
+                <th>Total</th>
+                <th>Coverage</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                [
+                  "Recorded time",
+                  stats.durationMinutes + " min",
+                  stats.checklistsWithDuration + " timed checklists",
+                ],
+                [
+                  "Distance",
+                  stats.distanceKilometres + " km",
+                  stats.checklistsWithDistance + " checklists with distance",
+                ],
+                [
+                  "Reported area",
+                  stats.areaHectares + " ha",
+                  stats.checklistsWithArea + " checklists with area",
+                ],
+                [
+                  "Group outings",
+                  stats.groupChecklists,
+                  stats.checklistsWithObservers + " checklists with party size",
+                ],
+                [
+                  "Individuals counted",
+                  stats.individuals,
+                  stats.presenceOnly + " presence-only records excluded",
+                ],
+              ].map(([label, total, coverage]) => (
+                <tr key={label}>
+                  <th>{label}</th>
+                  <td>{total}</td>
+                  <td>{coverage}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p>
+            Time, distance and area are added once per checklist. Repeated
+            visits can cover the same ground. Group outings have at least two
+            observers.
+          </p>
+          <details>
+            <summary>Source checklists</summary>
+            {data.lists
+              .filter(
+                (l) =>
+                  l.date &&
+                  l.date >= stats.period.start &&
+                  l.date <= stats.period.end,
+              )
+              .slice(0, limit)
+              .map((l) => (
+                <p key={l.id}>
+                  {[
+                    l.date,
+                    l.id,
+                    l.duration === null ? null : l.duration + " min",
+                    l.distance === null ? null : l.distance + " km",
+                    l.areaHectares === undefined
+                      ? null
+                      : l.areaHectares + " ha",
+                    l.observers === undefined
+                      ? null
+                      : l.observers + " observers",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              ))}
+            {stats.checklists > limit && (
+              <button onClick={() => setLimit(limit + 25)}>
+                Show more checklists
+              </button>
+            )}
+          </details>
+        </>
+      )}
+    </details>
+  );
+}

@@ -5,7 +5,7 @@ import type { MetricResult } from "../../packages/core/metrics.ts";
 import type { Preferences } from "../../packages/core/library.ts";
 import { validRank, type RankSnapshot } from "../../packages/core/stories.ts";
 import Calendar from "./Calendar";
-import { BirdHistory, Patches, TripSummary } from "./History";
+import { BirdHistory, Patches, TripSummary, Effort } from "./History";
 export default function Explore({
   data,
   stats,
@@ -206,6 +206,7 @@ export default function Explore({
       {tab === "Calendar" && (
         <>
           <Calendar year={year} entries={stats.calendar} />
+          <Effort data={data} stats={stats} />
           <details>
             <summary>Daily checklist totals</summary>
             {stats.calendar.map(([d, n]) => (
