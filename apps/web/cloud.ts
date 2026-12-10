@@ -20,7 +20,12 @@ export type Job = {
   created_at: string;
   expires_at: string | null;
   error_message: string | null;
-  preview: { checklists: number; species: number; years: number[] } | null;
+  preview: {
+    checklists: number;
+    species: number;
+    years: number[];
+    changes?: { added: number; changed: number; removed: number };
+  } | null;
 };
 export async function jobs() {
   if (!cloud) return [];
@@ -84,4 +89,55 @@ export async function getSnapshot(job: Job): Promise<Dataset> {
 export async function publish(story: Story) {
   const id = await rpc<string>("bird_publish", { story });
   return location.origin + location.pathname + "?share=" + id;
+}
+
+export async function exportAccount() {
+  if (!cloud) throw Error("Sign in first.");
+  const { data, error } = await cloud.auth.getUser();
+  if (error || !data.user)
+    throw Error("Sign in again to download your account.");
+  const report = await rpc<{
+    accountId: string;
+    imports: { id: string; snapshot: string | null }[];
+  }>("bird_export_account");
+  if (!report || report.accountId !== data.user.id)
+    throw Error("Account changed. Try again.");
+  const { ZipWriter, BlobWriter, BlobReader, TextReader } =
+    await import("@zip.js/zip.js");
+  const zip = new ZipWriter(new BlobWriter("application/zip"), {
+    useWebWorkers: false,
+  });
+  await zip.add(
+    "account.json",
+    new TextReader(
+      JSON.stringify(
+        {
+          ...report,
+          email: data.user.email,
+          imports: report.imports.map(({ snapshot, ...job }) => ({
+            ...job,
+            snapshot: snapshot ? "datasets/" + job.id + ".json.gz" : null,
+          })),
+        },
+        null,
+        2,
+      ),
+    ),
+  );
+  for (const job of report.imports) {
+    if (!job.snapshot) continue;
+    const result = await cloud.storage
+      .from("bird-snapshots")
+      .download(job.snapshot);
+    if (result.error)
+      throw Error("The journal changed during export. Download it again.");
+    await zip.add(
+      "datasets/" + job.id + ".json.gz",
+      new BlobReader(result.data),
+      { level: 0 },
+    );
+  }
+  return new File([await zip.close()], "my-bird-year-account.zip", {
+    type: "application/zip",
+  });
 }

@@ -1155,3 +1155,10 @@ caption {
     min-height: 46px;
   }
 }
+
+.comparison svg {display:block;width:100%;max-width:34rem;}
+.history-entry {padding:.65rem 0;border-bottom:1px solid var(--line);}
+.history-entry p {white-space:pre-wrap;overflow-wrap:anywhere;}
+.editor textarea {font:inherit;color:inherit;padding:.55rem;border:1px solid currentColor;border-radius:.3rem;resize:vertical;min-height:4rem;}
+.metric-evidence {grid-column:1/-1;min-width:0;}
+.metric-evidence li {overflow-wrap:anywhere;}

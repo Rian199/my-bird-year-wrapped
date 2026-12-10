@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { UploadSimpleIcon } from "@phosphor-icons/react";
 import { availableYears } from "../../packages/core/metrics.ts";
 import type { CommunityImport } from "../../packages/core/types.ts";
 import type { Change, Library } from "../../packages/core/library.ts";
+import { checklistChanges } from "../../packages/core/changes.ts";
 import { startCloudImport } from "./cloud";
 export default function Imports({
   library,
@@ -31,6 +32,13 @@ export default function Imports({
     [cloudSave, setCloudSave] = useState(false);
   const worker = useRef<Worker | null>(null);
   useEffect(() => () => worker.current?.terminate(), []);
+  const changes = useMemo(
+    () =>
+      entry?.kind === "journal" && library.active
+        ? checklistChanges(library.active, entry.data)
+        : null,
+    [entry, library.active],
+  );
   function pick(f?: File) {
     worker.current?.terminate();
     setEntry(null);
@@ -143,9 +151,19 @@ export default function Imports({
               </details>
               {library.active && (
                 <p>
-                  {library.active.manifest.hash === entry.data.manifest.hash
+                  {library.active.manifest.hash === entry.data.manifest.hash &&
+                  library.active.manifest.version ===
+                    entry.data.manifest.version &&
+                  library.active.manifest.taxonomy ===
+                    entry.data.manifest.taxonomy
                     ? "This journal is already active."
                     : "This replaces your active observation history. You can restore it for seven days."}
+                </p>
+              )}
+              {changes && (
+                <p>
+                  Checklists · {changes.added} added · {changes.changed} changed
+                  · {changes.removed} removed
                 </p>
               )}
               {account && (

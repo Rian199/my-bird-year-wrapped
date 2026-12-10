@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -9,7 +9,11 @@ import pg from "pg";
 import EmbeddedPostgres from "embedded-postgres";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { gunzipSync } from "node:zlib";
-import { processJob, cleanup } from "../apps/worker/index.ts";
+import {
+  processJob,
+  cleanup,
+  deletePendingAccount,
+} from "../apps/worker/index.ts";
 import { parseFile } from "../packages/core/import.ts";
 import { makeCards, shareStory } from "../packages/core/stories.ts";
 import { yearPeriod, summarize } from "../packages/core/metrics.ts";
@@ -55,15 +59,12 @@ test("PostgreSQL ownership, queue leases, staging, rollback, cleanup and revocab
  create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint);
  create table storage.objects(bucket_id text,name text,created_at timestamptz default now(),primary key(bucket_id,name));
  alter table storage.objects enable row level security; grant select,insert on storage.objects to authenticated;`);
-    await db.query(
-      await readFile(
-        new URL(
-          "../supabase/migrations/20261210074127_bird_journal.sql",
-          import.meta.url,
-        ),
-        "utf8",
-      ),
-    );
+    const migrations = new URL("../supabase/migrations/", import.meta.url);
+    for (const name of (await readdir(migrations))
+      .filter((n) => n.endsWith(".sql"))
+      .sort()) {
+      await db.query(await readFile(new URL(name, migrations), "utf8"));
+    }
     const owner = crypto.randomUUID(),
       other = crypto.randomUUID();
     await db.query("insert into auth.users values($1),($2)", [owner, other]);
@@ -324,6 +325,50 @@ test("PostgreSQL ownership, queue leases, staging, rollback, cleanup and revocab
         await restored.end();
       }
     }
+    const exportData = (await as(owner, "select bird_export_account() data"))[0]
+      .data;
+    assert.equal(exportData.accountId, owner);
+    assert(
+      exportData.imports.some((j: { snapshot: string | null }) => j.snapshot),
+    );
+    assert.deepEqual(
+      (await as(other, "select bird_export_account() data"))[0].data.imports,
+      [],
+    );
+    await as(owner, "select bird_delete_account()");
+    await as(owner, "select bird_delete_account()");
+    await assert.rejects(
+      as(owner, "select bird_import('begin')"),
+      /deletion is in progress/,
+    );
+    assert.equal((await as(owner, "select * from bird_imports")).length, 0);
+    const admin = {
+      ...client,
+      auth: {
+        admin: {
+          deleteUser: async (id: string) => {
+            assert.equal(id, owner);
+            await pool.query("delete from auth.users where id=$1", [id]);
+            return { error: null };
+          },
+        },
+      },
+    } as unknown as SupabaseClient;
+    assert.equal(await deletePendingAccount(pool, admin), true);
+    assert.equal(await deletePendingAccount(pool, admin), false);
+    assert.equal(
+      (await pool.query("select id from auth.users")).rows[0].id,
+      other,
+    );
+    assert.equal(
+      (
+        await pool.query(
+          "select name from storage.objects where split_part(name,'/',1)=$1",
+          [owner],
+        )
+      ).rowCount,
+      0,
+    );
   } finally {
     await db?.end();
     await cluster.stop().catch(() => {});

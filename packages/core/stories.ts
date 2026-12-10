@@ -203,7 +203,14 @@ export function makeCards(
     });
   const media = stats.media,
     total = media.photo + media.audio + media.video;
-  if (total)
+  if (total) {
+    const highest = Math.max(0, ...stats.speciesMedia.map((b) => b.audio));
+    const leaders = stats.speciesMedia.filter((b) => b.audio === highest);
+    const topAudio = highest
+      ? leaders.length === 1
+        ? leaders[0].name + " · " + highest + " audio"
+        : leaders.length + " species tied · " + highest + " audio each"
+      : null;
     cards.push({
       key: "media",
       title: "Your media collection",
@@ -213,8 +220,10 @@ export function makeCards(
         media.photo + " photos",
         media.audio + " audio",
         media.video + " videos",
+        ...(topAudio ? ["Most recorded", topAudio] : []),
       ],
     });
+  }
   const annual =
     title === "Your bird year" &&
     period.start === year + "-01-01" &&

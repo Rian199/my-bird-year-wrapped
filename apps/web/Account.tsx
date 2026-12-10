@@ -1,6 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
-import { cloud, jobs, getSnapshot, rpc, type Job } from "./cloud";
+import {
+  cloud,
+  jobs,
+  getSnapshot,
+  rpc,
+  exportAccount,
+  type Job,
+} from "./cloud";
+import { download } from "./render";
 import type { Dataset } from "../../packages/core/types.ts";
 export default function Account({
   email,
@@ -14,7 +22,9 @@ export default function Account({
   const [address, setAddress] = useState(""),
     [list, setList] = useState<Job[]>([]),
     [shares, setShares] = useState<{ id: string; year: string }[]>([]),
-    [status, setStatus] = useState("");
+    [status, setStatus] = useState(""),
+    [exporting, setExporting] = useState(false),
+    [deleting, setDeleting] = useState(false);
   async function refresh() {
     setList(await jobs());
     setShares(await rpc("bird_list_shares"));
@@ -130,6 +140,13 @@ export default function Account({
                 species
               </span>
             )}
+            {j.status === "preview" && j.preview?.changes && (
+              <p>
+                Checklists · {j.preview.changes.added} added ·{" "}
+                {j.preview.changes.changed} changed ·{" "}
+                {j.preview.changes.removed} removed
+              </p>
+            )}
             {j.error_message && <p>{j.error_message}</p>}
             <div className="actions">
               {["preview", "active", "previous"].includes(j.status) && (
@@ -195,6 +212,48 @@ export default function Account({
           </button>
         </div>
       ))}
+      <h3>Account data</h3>
+      <button
+        disabled={exporting}
+        onClick={() =>
+          void run(async () => {
+            setExporting(true);
+            try {
+              download(await exportAccount());
+            } finally {
+              setExporting(false);
+            }
+          })
+        }
+      >
+        {exporting ? "Preparing download…" : "Download account data"}
+      </button>
+      <details>
+        <summary>Delete account</summary>
+        <p>
+          This revokes your links and permanently deletes your account, journals
+          and settings.
+        </p>
+        <button
+          disabled={deleting}
+          onClick={() =>
+            void run(async () => {
+              setDeleting(true);
+              try {
+                await rpc("bird_delete_account");
+                await cloud!.auth.signOut({ scope: "local" });
+                notify(
+                  "Deletion requested. Your public links have been revoked.",
+                );
+              } finally {
+                setDeleting(false);
+              }
+            })
+          }
+        >
+          Confirm permanent deletion
+        </button>
+      </details>
       <p role="status">{status}</p>
     </>
   );

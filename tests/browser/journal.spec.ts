@@ -86,7 +86,12 @@ test("guest ZIP preview, cancellation, device persistence, supplemental file, un
   page,
 }) => {
   await page.goto("/");
+  const sent: string[] = [];
+  page.on("request", (r) => sent.push(r.url() + " " + (r.postData() ?? "")));
   await importFile(page, "MyEBirdData.zip", true);
+  expect(sent.join("\n")).not.toMatch(
+    /FIELD_PRIVATE|Banksia Loop|S990000001|MyEBirdData.zip/,
+  );
   await expect(page.getByText("My journal", { exact: true })).toBeVisible();
   await expect(page.locator(".totals")).toContainText("4 species");
   await page.reload();
@@ -140,8 +145,9 @@ test("explore, calendar, trip recap and goals use the imported history", async (
     .selectOption("trip");
   await expect(page.locator("canvas")).toHaveAccessibleName(/birding trip/i);
 });
-test("mobile story swipe, reading order and accessibility", async ({
+test("narrow layout, story navigation, reading order and accessibility", async ({
   page,
+  browserName,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -153,25 +159,44 @@ test("mobile story swipe, reading order and accessibility", async ({
   await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 390);
   const viewer = page.locator(".print-wrap"),
     rect = (await viewer.boundingBox())!;
-  const cdp = await page.context().newCDPSession(page);
   const x = rect.x + rect.width * 0.8,
     y = rect.y + rect.height * 0.5;
-  await cdp.send("Input.dispatchTouchEvent", {
-    type: "touchStart",
-    touchPoints: [{ x, y }],
-  });
-  await cdp.send("Input.dispatchTouchEvent", {
-    type: "touchMove",
-    touchPoints: [{ x: x - 110, y }],
-  });
-  await cdp.send("Input.dispatchTouchEvent", {
-    type: "touchEnd",
-    touchPoints: [],
-  });
+  if (browserName === "chromium") {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x, y }],
+    });
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x: x - 110, y }],
+    });
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+  } else if (await page.evaluate(() => "Touch" in window)) {
+    await viewer.dispatchEvent("touchstart", {
+      touches: [{ clientX: x, clientY: y }],
+    });
+    await viewer.dispatchEvent("touchend", {
+      changedTouches: [{ clientX: x - 110, clientY: y }],
+    });
+  } else {
+    await page.getByLabel("Recap viewer").focus();
+    await page.keyboard.press("ArrowRight");
+  }
   await expect(page.locator("canvas")).toHaveAccessibleName(/submitted/);
   await page.screenshot({ path: "test-results/screens/mobile.png" });
   const result = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .withTags([
+      "wcag2a",
+      "wcag2aa",
+      "wcag21a",
+      "wcag21aa",
+      "wcag22a",
+      "wcag22aa",
+    ])
     .analyze();
   expect(result.violations.map((v) => v.id)).toEqual([]);
 });
@@ -203,4 +228,55 @@ test("exporting a selected deck preserves social aspect ratio, order, month and 
   expect(entries[0].filename).toBe("01-checklists.png");
   expect(entries.some((e) => /patch|rank|thanks/.test(e.filename))).toBe(false);
   expect(entries.length).toBeGreaterThan(4);
+});
+
+test("patch goals, private species history, reimport differences and source records", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await importFile(page, "mixed.csv", true);
+  await buttonByName("Explore").click();
+  await buttonByName("Patches").click();
+  await page.getByLabel("Patch name").fill("My garden");
+  await page
+    .getByLabel("Patch locations")
+    .selectOption({ label: "Banksia Loop" });
+  await buttonByName("Save patch").click();
+  await page.getByText("My garden", { exact: true }).click();
+  await expect(
+    page.getByText(/checklists · .* species · .* birding days/),
+  ).toBeVisible();
+  await buttonByName("Birds").click();
+  await page.getByText("Australian Magpie", { exact: true }).click();
+  await expect(page.getByText(/FIELD_PRIVATE/).first()).toBeVisible();
+  await buttonByName("Favourite species").click();
+  await page.getByLabel("Private species note").fill("Favourite garden bird");
+  await buttonByName("Save note").click();
+  await buttonByName("Goals").click();
+  await page.getByLabel("Target").fill("9");
+  await page.getByText("Dates and patch", { exact: true }).click();
+  await page
+    .getByRole("combobox", { name: "Patch", exact: true })
+    .selectOption({ label: "My garden" });
+  await buttonByName("Save goal").click();
+  await expect(page.getByText(/of 9 · My garden/)).toBeVisible();
+  await buttonByName("Overview").click();
+  await page.getByText("Compare species by year").click();
+  await expect(
+    page.getByRole("img", { name: /Cumulative species through/ }),
+  ).toBeVisible();
+  await buttonByName("Recaps").click();
+  await page.getByText("How this was calculated").click();
+  await page.getByText(/Supporting records ·/).click();
+  await expect(page.getByText(/S990000001/).first()).toBeVisible();
+  await buttonByName("Import records").first().click();
+  await page
+    .getByLabel("Choose import file")
+    .setInputFiles(resolve(fixtures, "replacement.csv"));
+  await expect(
+    page.getByText(/Checklists · \d+ added · \d+ changed · \d+ removed/),
+  ).toBeVisible();
+  function buttonByName(name: string) {
+    return page.getByRole("button", { name, exact: true });
+  }
 });

@@ -32,7 +32,7 @@ test("CSV and ZIP produce identical records, provenance, and deduplicated observ
   assert.equal(data.lists[0].time, "06:30");
   assert.equal(data.lists[1].time, "15:15");
   assert.equal(data.lists[2].time, null);
-  assert(!JSON.stringify(data).includes("PRIVATE"));
+  assert.match(data.lists[0].observations[0].note ?? "", /FIELD_PRIVATE/);
   assert.deepEqual(availableYears(data), [2026, 2025]);
   const stats = summarize(data, yearPeriod(2026)),
     e = expected.mixed.years["2026"];
@@ -137,4 +137,41 @@ test("undated history suppresses later lifers; zero is absent; malformed dates s
     previousYear({ start: "2024-01-01", end: "2024-02-29" }).end,
     "2023-02-28",
   );
+});
+
+test("file parsing spans multibyte characters, escaped quotes and CRLF inside a long note", async () => {
+  const csv = await readFile(
+    new URL("../../tests/fixtures/mixed.csv", import.meta.url),
+    "utf8",
+  );
+  const note = "Łąka, ".repeat(58000) + '""field note""\r\nlast line';
+  const large = csv.replace("FIELD_PRIVATE", note);
+  const file = await parseFile(new Blob([large]), "mixed.csv");
+  assert.equal(file.kind, "journal");
+  assert.deepEqual(file, parseCsv(large, file.data.manifest.hash));
+  assert.match(
+    file.data.lists[0].observations[0].note ?? "",
+    /"field note"\r\nlast line/,
+  );
+});
+
+test("replacement changes match checklist content independently of row order", async () => {
+  const { checklistChanges } = await import("./changes.ts");
+  const before = await journal("mixed.csv");
+  const after = structuredClone(before);
+  after.lists.reverse();
+  for (const list of after.lists) list.observations.reverse();
+  assert.deepEqual(checklistChanges(before, after), {
+    added: 0,
+    changed: 0,
+    removed: 0,
+  });
+  after.lists.pop();
+  after.lists[0].duration = 900;
+  after.lists.push({ ...structuredClone(after.lists[0]), id: "new" });
+  assert.deepEqual(checklistChanges(before, after), {
+    added: 1,
+    changed: 1,
+    removed: 1,
+  });
 });

@@ -5,6 +5,7 @@ import type { MetricResult } from "../../packages/core/metrics.ts";
 import type { Preferences } from "../../packages/core/library.ts";
 import { validRank, type RankSnapshot } from "../../packages/core/stories.ts";
 import Calendar from "./Calendar";
+import { BirdHistory, Patches, TripSummary } from "./History";
 export default function Explore({
   data,
   stats,
@@ -12,6 +13,7 @@ export default function Explore({
   prefs,
   save,
   notify,
+  openTrip,
 }: {
   data: Dataset;
   stats: MetricResult;
@@ -19,14 +21,20 @@ export default function Explore({
   prefs: Preferences;
   save: (p: Preferences) => void;
   notify: (m: string) => void;
+  openTrip: (id: string) => void;
 }) {
   const [tab, setTab] = useState("Birds"),
     [query, setQuery] = useState(""),
-    [limit, setLimit] = useState(50);
-  const birds = stats.birds.filter((b) =>
-    (b.name + " " + b.scientificName)
-      .toLowerCase()
-      .includes(query.toLowerCase()),
+    [limit, setLimit] = useState(50),
+    [openBird, setOpenBird] = useState(""),
+    [expandedTrip, setExpandedTrip] = useState(""),
+    [onlyFavourites, setOnlyFavourites] = useState(false);
+  const birds = stats.birds.filter(
+    (b) =>
+      (!onlyFavourites || prefs.favourites?.includes(b.key)) &&
+      (b.name + " " + b.scientificName)
+        .toLowerCase()
+        .includes(query.toLowerCase()),
   );
   const places = stats.placeRows.filter((p) =>
     (p.name + " " + p.region).toLowerCase().includes(query.toLowerCase()),
@@ -35,7 +43,15 @@ export default function Explore({
     <section className="page">
       <h1>Explore {year}</h1>
       <div className="tabs">
-        {["Birds", "Places", "Calendar", "Trips", "Standings"].map((t) => (
+        {[
+          "Birds",
+          "Places",
+          "Patches",
+          "Calendar",
+          "Trips",
+          "Media",
+          "Standings",
+        ].map((t) => (
           <button
             className={tab === t ? "selected" : ""}
             key={t}
@@ -64,12 +80,26 @@ export default function Explore({
       )}
       {tab === "Birds" && (
         <>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={onlyFavourites}
+              onChange={(e) => setOnlyFavourites(e.target.checked)}
+            />{" "}
+            Favourites only
+          </label>
           <div className="list-head">
             <b>Species</b>
             <span>Checklists</span>
           </div>
           {birds.slice(0, limit).map((b) => (
-            <details key={b.key}>
+            <details
+              key={b.key}
+              name="species-history"
+              onToggle={(e) => {
+                if (e.currentTarget.open) setOpenBird(b.key);
+              }}
+            >
               <summary className="list-row">
                 <b>{b.name}</b>
                 <span>{b.lists}</span>
@@ -103,9 +133,53 @@ export default function Explore({
                   .filter(Boolean)
                   .join(" · ")}
               </p>
+              {openBird === b.key && (
+                <BirdHistory
+                  data={data}
+                  prefs={prefs}
+                  save={save}
+                  speciesKey={b.key}
+                />
+              )}
             </details>
           ))}
           {!birds.length && <p>No matching species.</p>}
+        </>
+      )}
+      {tab === "Patches" && (
+        <Patches data={data} prefs={prefs} save={save} year={year} />
+      )}
+      {tab === "Media" && (
+        <>
+          <h2>Media coverage</h2>
+          <p>
+            {stats.media.photo} photos · {stats.media.audio} audio recordings ·{" "}
+            {stats.media.video} videos
+          </p>
+          {stats.speciesMedia.length ? (
+            <table>
+              <thead>
+                <tr>
+                  <th>Species</th>
+                  <th>Photos</th>
+                  <th>Audio</th>
+                  <th>Videos</th>
+                </tr>
+              </thead>
+              <tbody>
+                {stats.speciesMedia.map((m) => (
+                  <tr key={m.key}>
+                    <th>{m.name}</th>
+                    <td>{m.photo}</td>
+                    <td>{m.audio}</td>
+                    <td>{m.video}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p>Import Macaulay Library metadata to see species coverage.</p>
+          )}
         </>
       )}
       {tab === "Places" && (
@@ -201,9 +275,25 @@ export default function Explore({
           </form>
           {prefs.trips.map((t) => (
             <div className="list-row" key={t.id}>
-              <span>
-                <b>{t.name}</b> · {t.start} to {t.end}
-              </span>
+              <div>
+                <details
+                  name="saved-trips"
+                  onToggle={(e) => {
+                    if (e.currentTarget.open) setExpandedTrip(t.id);
+                  }}
+                >
+                  <summary>
+                    <b>{t.name}</b> · {t.start} to {t.end}
+                  </summary>
+                  {expandedTrip === t.id && (
+                    <TripSummary
+                      data={data}
+                      trip={t}
+                      openRecap={() => openTrip(t.id)}
+                    />
+                  )}
+                </details>
+              </div>
               <button
                 onClick={() =>
                   save({

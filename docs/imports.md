@@ -46,3 +46,7 @@ The demo and regression records are synthetic. They can be redistributed with th
 - `sample.wav` contains 12,000 frames of unsigned 8-bit mono silence at 8,000 Hz. Its duration is 1.5 seconds. Its header has no recording date.
 - `expected.json` contains independently counted results, including per-year expectations for the demo. The small journal’s 2026 effort is 45 + 30 + 20 = 95 minutes. Its fourth outing has unknown duration. Two records of the Splendid Fairywren represent one complete and one incomplete checklist.
 - Cornell’s support pages establish product behavior. The reference CSVs establish the observed schemas. Fresh, consented Merlin-only and mixed-account exports remain a separate compatibility check. Never commit personal exports or recordings as test fixtures.
+
+## Data rights
+
+The public demo uses a fictional journal. Personal imports come from files the birder supplies. The app does not query Cornell’s API or redistribute an eBird bulk dataset. The open-source license covers the app code. Cornell publishes separate rules for its data and requires written permission for commercial use of eBird data. The published terms do not explicitly settle every use of a birder’s own export by an independent service. Confirm the intended use with Cornell before commercial operation. [eBird data terms](https://www.birds.cornell.edu/home/ebird-data-access-terms-of-use/) · [eBird API terms](https://www.birds.cornell.edu/home/ebird-api-terms-of-use/)

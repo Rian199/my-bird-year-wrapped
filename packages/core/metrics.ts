@@ -1,3 +1,4 @@
+import { speciesName } from "../taxonomy/index.ts";
 import type {
   Checklist,
   Dataset,
@@ -12,6 +13,7 @@ export type BirdStat = {
   scientificName: string;
   first: string | null;
   latest: string;
+  firstInPeriod: string;
   lists: number;
   completeLists: number;
   monthly: number[];
@@ -95,7 +97,7 @@ export function summarize(
     string,
     { lists: number; days: Set<string>; species: Set<string> }
   >();
-  const catalog = new Set<string>();
+  const catalog = new Map<string, string | null>();
   for (const list of lists) {
     const date = list.date!;
     const eligible =
@@ -123,7 +125,7 @@ export function summarize(
     }
     const checklistBirds = new Set<string>();
     for (const obs of list.observations) {
-      for (const id of obs.media) catalog.add(id);
+      for (const id of obs.media) catalog.set(id, obs.species);
       if (!obs.species) continue;
       if (obs.count !== null) individuals += obs.count;
       else presenceOnly++;
@@ -136,12 +138,14 @@ export function summarize(
         ...s,
         first: firstBird.get(key) ?? null,
         latest: date,
+        firstInPeriod: date,
         lists: 0,
         completeLists: 0,
         monthly: Array<number>(12).fill(0),
       };
       bird.lists++;
       if (eligible) bird.completeLists++;
+      if (date < bird.firstInPeriod) bird.firstInPeriod = date;
       if (date > bird.latest) bird.latest = date;
       bird.monthly[Number(date.slice(5, 7)) - 1]++;
       birds.set(key, bird);
@@ -183,6 +187,10 @@ export function summarize(
     })
     .sort((a, b) => b.lists - a.lists || a.name.localeCompare(b.name));
   const media = { photo: 0, audio: 0, video: 0 };
+  const coverage = new Map<
+    string,
+    { key: string; name: string; photo: number; audio: number; video: number }
+  >();
   const counted = new Set<string>();
   const linked = new Set<string>();
   for (const asset of assets) {
@@ -198,6 +206,18 @@ export function summarize(
     ) {
       counted.add(asset.id);
       media[asset.format]++;
+      const key = asset.species ?? catalog.get(asset.id);
+      if (key) {
+        const bird = coverage.get(key) ?? {
+          key,
+          name: species.get(key)?.name ?? speciesName(key),
+          photo: 0,
+          audio: 0,
+          video: 0,
+        };
+        bird[asset.format]++;
+        coverage.set(key, bird);
+      }
       if (joined) linked.add(asset.id);
     }
   }
@@ -208,6 +228,8 @@ export function summarize(
     !allowed;
   const recorded = wholeYear ? recordings.filter((r) => r.year === year) : [];
   return {
+    version: 1 as const,
+    period,
     species: birds.size,
     firstRecordedSpecies: lifers.length,
     checklists: lists.length,
@@ -226,11 +248,37 @@ export function summarize(
     placeRows,
     calendar: [...dates].sort(([a], [b]) => a.localeCompare(b)),
     media,
+    mediaIds: [...counted],
+    coverage: {
+      parserVersion: data.manifest.version,
+      taxonomy: data.manifest.taxonomy,
+      sourceRows: data.manifest.sourceRows,
+      undatedChecklists: data.report.undatedLists,
+      unresolved: data.report.unresolved,
+      excluded: data.report.excluded,
+    },
     catalogReferences: catalog.size,
     matchedAssets: linked.size,
+    speciesMedia: [...coverage.values()].sort((a, b) =>
+      a.name.localeCompare(b.name),
+    ),
     recordingSeconds: wholeYear
       ? recorded.reduce((t, r) => t + r.seconds, 0)
       : null,
     recordingCount: wholeYear ? recorded.length : null,
   };
+}
+
+export function goalProgress(
+  data: Dataset,
+  yearStats: MetricResult,
+  goal: import("./library.ts").Goal,
+) {
+  if (!goal.start && !goal.end && !goal.patch) return yearStats[goal.metric];
+  const period = yearPeriod(goal.year);
+  return summarize(data, {
+    start: goal.start ?? period.start,
+    end: goal.end ?? period.end,
+    places: goal.patch?.places,
+  })[goal.metric];
 }

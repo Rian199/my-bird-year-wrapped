@@ -30,6 +30,7 @@ import type {
   RecordingMetadata,
 } from "../../packages/core/types.ts";
 import type { Preferences } from "../../packages/core/library.ts";
+import Evidence from "./Evidence";
 import { drawCard, download, savePng } from "./render";
 import StoryCanvas from "./StoryCanvas";
 export function ThemePicker({
@@ -174,6 +175,7 @@ export function StoryPlayer({
   );
 }
 export default function Recaps({
+  initialTrip,
   data,
   media,
   recordings,
@@ -183,6 +185,7 @@ export default function Recaps({
   notify,
   publish,
 }: {
+  initialTrip: string;
   data: Dataset;
   media: MediaAsset[];
   recordings: RecordingMetadata[];
@@ -192,9 +195,9 @@ export default function Recaps({
   notify: (s: string) => void;
   publish?: (story: Story) => Promise<void>;
 }) {
-  const [scope, setScope] = useState("year"),
+  const [scope, setScope] = useState(initialTrip ? "trip" : "year"),
     [month, setMonth] = useState("01"),
-    [tripId, setTripId] = useState(prefs.trips[0]?.id ?? "");
+    [tripId, setTripId] = useState(initialTrip || prefs.trips[0]?.id || "");
   const trip = prefs.trips.find((t) => t.id === tripId);
   const period = useMemo<Period>(() => {
     if (scope === "trip" && trip)
@@ -212,10 +215,14 @@ export default function Recaps({
     return yearPeriod(year);
   }, [scope, trip, month, year]);
   const storyYear = Number(period.start.slice(0, 4));
+  const stats = useMemo(
+    () => summarize(data, period, media, recordings),
+    [data, period, media, recordings],
+  );
   const all = useMemo(
     () =>
       makeCards(
-        summarize(data, period, media, recordings),
+        stats,
         period,
         prefs.ranks,
         scope === "trip"
@@ -224,7 +231,7 @@ export default function Recaps({
             ? "Your bird month"
             : "Your bird year",
       ),
-    [data, period, media, recordings, prefs.ranks, scope],
+    [stats, period, prefs.ranks, scope],
   );
   const [order, setOrder] = useState<string[]>([]),
     [hidden, setHidden] = useState<string[]>([]),
@@ -494,6 +501,17 @@ export default function Recaps({
         onReady={setCanvas}
         renderKey={renderKey}
       />
+      {cards[ix] && (
+        <Evidence
+          key={cards[ix].key}
+          card={cards[ix].key}
+          stats={stats}
+          data={data}
+          media={media}
+          recordings={recordings}
+          ranks={prefs.ranks}
+        />
+      )}
     </section>
   );
 }

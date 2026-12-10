@@ -7,6 +7,9 @@ export type Goal = {
   metric: "species" | "placesFirstVisited" | "birdingDays";
   year: number;
   target: number;
+  start?: string;
+  end?: string;
+  patch?: { name: string; places: string[] };
 };
 export type Trip = {
   id: string;
@@ -15,7 +18,11 @@ export type Trip = {
   end: string;
   places: string[];
 };
+export type Patch = { id: string; name: string; places: string[] };
 export type Preferences = {
+  patches?: Patch[];
+  favourites?: string[];
+  notes?: Record<string, string>;
   goals: Goal[];
   trips: Trip[];
   ranks: RankSnapshot[];

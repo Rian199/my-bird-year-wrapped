@@ -1,6 +1,14 @@
 import { resolveTaxon, taxonomyVersion } from "../taxonomy/index.ts";
 import { fingerprint, MAX_BYTES, unzipJournal } from "./files.ts";
-import { readRows, localDate, localTime, numeric, type Row } from "./csv.ts";
+import {
+  readRows,
+  readBlobRows,
+  rowReader,
+  localDate,
+  localTime,
+  numeric,
+  type Row,
+} from "./csv.ts";
 import { readRecording } from "./wav.ts";
 import type {
   Checklist,
@@ -43,6 +51,7 @@ function checklist(row: Row, place: string | null): Checklist {
     complete: ["1", "y", "yes", "true"].includes(rawComplete),
     duration: numeric(row("durationmin")),
     distance: numeric(row("distancetraveledkm")),
+    ...(row("checklistcomments") ? { note: row("checklistcomments") } : {}),
     observations: [],
   };
 }
@@ -89,21 +98,19 @@ export async function parseFile(
       recording: await readRecording(await blob.arrayBuffer()),
     };
   }
-  const bytes = await blob.arrayBuffer();
-  const hash = await fingerprint(bytes);
-  let csv: string;
-  try {
-    csv = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-  } catch {
-    throw new Error("Save the spreadsheet as a UTF-8 CSV and try again.");
-  }
-  return parseCsv(csv, hash);
+  const hash = await fingerprint(await blob.arrayBuffer());
+  const importer = createImporter(hash);
+  await readBlobRows(blob, importer.rows);
+  return importer.finish();
 }
 
-export function parseCsv(
-  csv: string,
-  hash: string,
-): Exclude<CommunityImport, { kind: "recording" }> {
+export function parseCsv(csv: string, hash: string) {
+  const importer = createImporter(hash);
+  readRows(csv, importer.rows);
+  return importer.finish();
+}
+
+function createImporter(hash: string) {
   const lists = new Map<string, Checklist>();
   const observations = new Map<string, Map<string, Observation>>();
   const places = new Map<string, Place>();
@@ -118,8 +125,7 @@ export function parseCsv(
     undatedLists: 0,
   };
   let media = false;
-  const sourceRows = readRows(
-    csv,
+  const rows = rowReader(
     (headers) => {
       media = headers.has("mlcatalognumber") && headers.has("format");
       if (!media && !required.every((key) => headers.has(key)))
@@ -213,6 +219,10 @@ export function parseCsv(
         if (taxon.status === "unresolved") report.unresolved++;
         const observation = {
           sourceTaxon,
+          ...(row("observationdetails")
+            ? { note: row("observationdetails") }
+            : {}),
+          ...(row("breedingcode") ? { breedingCode: row("breedingcode") } : {}),
           species: taxon.key,
           count,
           media: ml,
@@ -224,15 +234,19 @@ export function parseCsv(
       }
     },
   );
-  if (media) return { kind: "media", assets: [...assets.values()] };
-  const data: Dataset = {
-    manifest: { version: 1, taxonomy: taxonomyVersion, hash, sourceRows },
-    report,
-    lists: [...lists.values()],
-    species: [...species.values()],
-    places: [...places.values()],
-  };
-  return { kind: "journal", data };
+  function finish(): Exclude<CommunityImport, { kind: "recording" }> {
+    const sourceRows = rows.finish();
+    if (media) return { kind: "media", assets: [...assets.values()] };
+    const data: Dataset = {
+      manifest: { version: 2, taxonomy: taxonomyVersion, hash, sourceRows },
+      report,
+      lists: [...lists.values()],
+      species: [...species.values()],
+      places: [...places.values()],
+    };
+    return { kind: "journal", data };
+  }
+  return { rows, finish };
 }
 
 export function mergeMedia(existing: MediaAsset[], additions: MediaAsset[]) {

@@ -11,6 +11,7 @@ import {
 import type { Dataset, MediaAsset } from "../../packages/core/types.ts";
 import {
   availableYears,
+  goalProgress,
   previousYear,
   summarize,
   yearPeriod,
@@ -31,6 +32,8 @@ import Goals from "./Goals";
 import Imports from "./Imports";
 import Account from "./Account";
 import Calendar from "./Calendar";
+import { YearComparison } from "./History";
+import { download } from "./render";
 import { cloud, getSnapshot, jobs, publish, rpc } from "./cloud";
 const tabs = ["Overview", "Explore", "Recaps", "Goals"] as const;
 type Tab = (typeof tabs)[number];
@@ -49,6 +52,7 @@ export default function Journal({
   const [lib, setLib] = useState(emptyLibrary),
     state = useRef(lib),
     [tab, setTab] = useState<Tab>("Overview"),
+    [recapTrip, setRecapTrip] = useState(""),
     [year, setYear] = useState(2026),
     [modal, setModal] = useState<Modal>(null),
     [toast, setToast] = useState(""),
@@ -229,6 +233,7 @@ export default function Journal({
     }).catch((e) => notify(e.message));
   }
   function navigate(t: Tab) {
+    setRecapTrip("");
     setTab(t);
     location.hash = t.toLowerCase();
     window.scrollTo({ top: 0 });
@@ -462,6 +467,7 @@ export default function Journal({
                     )}
                   </tbody>
                 </table>
+                <YearComparison current={comp.now} previous={comp.last} />
               </section>
             </div>
             <section className="dash-section">
@@ -499,7 +505,7 @@ export default function Journal({
                         }
                       </b>
                       <span>
-                        {stats[g.metric]} of {g.target}
+                        {goalProgress(data, stats, g)} of {g.target}
                       </span>
                     </p>
                   ))}
@@ -521,6 +527,7 @@ export default function Journal({
         )}
         {tab === "Recaps" && (
           <Recaps
+            initialTrip={recapTrip}
             data={data}
             media={media}
             recordings={lib.recordings}
@@ -533,6 +540,10 @@ export default function Journal({
         )}
         {tab === "Explore" && (
           <Explore
+            openTrip={(id) => {
+              navigate("Recaps");
+              setRecapTrip(id);
+            }}
             data={data}
             stats={stats}
             year={selected}
@@ -542,7 +553,13 @@ export default function Journal({
           />
         )}
         {tab === "Goals" && (
-          <Goals year={selected} stats={stats} prefs={prefs} save={persist} />
+          <Goals
+            data={data}
+            year={selected}
+            stats={stats}
+            prefs={prefs}
+            save={persist}
+          />
         )}
       </main>
       <footer>
@@ -589,6 +606,31 @@ export default function Journal({
                 notify("Cloud journal opened.");
               }}
             />
+            {!email && lib.active && (
+              <button
+                onClick={() =>
+                  download(
+                    new File(
+                      [
+                        JSON.stringify({
+                          version: 1,
+                          exportedAt: new Date().toISOString(),
+                          ...lib,
+                          prior:
+                            lib.prior && lib.prior.until > Date.now()
+                              ? lib.prior
+                              : null,
+                        }),
+                      ],
+                      "my-bird-year-journal.json",
+                      { type: "application/json" },
+                    ),
+                  )
+                }
+              >
+                Download journal data
+              </button>
+            )}
             {!email && lib.prior && lib.prior.until > Date.now() && (
               <button
                 onClick={() =>
@@ -653,6 +695,13 @@ export default function Journal({
             <p>
               Regional standings are dated entries supplied by the birder. The
               demo contains invented observations around Perth.
+            </p>
+            <p>
+              Observation exports are provided by eBird, Cornell Lab of
+              Ornithology.{" "}
+              <a href="https://www.birds.cornell.edu/home/ebird-data-access-terms-of-use/">
+                eBird data terms
+              </a>
             </p>
             <a href="/art/credits.txt">Artwork credits</a> ·{" "}
             <a href="/source.tar.gz">AGPL source and self-hosting guide</a>

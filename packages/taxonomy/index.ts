@@ -54,3 +54,9 @@ export function resolveTaxon(scientificName: string, commonName = ""): TaxonReso
   const [parentSci, parentName] = lookup.entries[parentRow];
   return { status: "species", key, scientificName: parentSci, commonName: parentName, sourceCategory };
 }
+
+export function speciesName(key: string): string {
+  index ??= createIndex();
+  const row = index.species.get(key);
+  return row === undefined ? key : lookup.entries[row][1];
+}

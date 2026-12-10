@@ -16,21 +16,17 @@ export function headerName(raw: string) {
 }
 
 export type Row = (field: string) => string;
-export function readRows(
-  csv: string,
+export function rowReader(
   start: (headers: Set<string>) => void,
   consume: (row: Row, line: number) => void,
 ) {
   let columns: Map<string, number> | undefined;
   let rows = 0;
-  Papa.parse<string[]>(csv.replace(/^\uFEFF/, ""), {
-    delimiter: ",",
-    skipEmptyLines: "greedy",
-    step(result) {
-      if (result.errors.length)
-        throw new Error(`CSV record ${rows + 2}: ${result.errors[0].message}`);
+  return {
+    accept(cells: string[]) {
+      if (cells.every((c) => c.trim() === "")) return;
       if (!columns) {
-        const names = result.data.map(headerName);
+        const names = cells.map(headerName);
         if (names.length > 150 || new Set(names).size !== names.length)
           throw new Error("CSV column names are invalid or repeated.");
         columns = new Map(names.map((name, i) => [name, i]));
@@ -39,16 +35,69 @@ export function readRows(
       }
       if (++rows > MAX_ROWS)
         throw new Error("The file exceeds 500,000 data rows.");
-      if (result.data.length !== columns.size)
+      if (cells.length !== columns.size)
         throw new Error(
           `CSV record ${rows + 1} has an unexpected number of fields.`,
         );
-      const cells = result.data;
       consume((key) => (cells[columns!.get(key) ?? -1] ?? "").trim(), rows + 1);
     },
+    finish() {
+      if (!columns) throw new Error("This file is empty.");
+      return rows;
+    },
+  };
+}
+
+type RowReader = ReturnType<typeof rowReader>;
+function parseChunk(
+  text: string,
+  newline: string,
+  final: boolean,
+  rows: RowReader,
+) {
+  const parser = new Papa.Parser({
+    delimiter: ",",
+    newline: newline === "\r" || newline === "\r\n" ? newline : "\n",
   });
-  if (!columns) throw new Error("This file is empty.");
-  return rows;
+  const result: Papa.ParseResult<string[]> = parser.parse(text, 0, !final);
+  if (result.errors.length)
+    throw Error("Invalid CSV: " + result.errors[0].message);
+  for (const cells of result.data) rows.accept(cells);
+  return text.slice(result.meta.cursor);
+}
+export function readRows(csv: string, rows: RowReader) {
+  const text = csv.replace(/^\uFEFF/, "");
+  parseChunk(text, text.match(/\r\n|\n|\r/)?.[0] ?? "\n", true, rows);
+}
+export async function readBlobRows(blob: Blob, rows: RowReader) {
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  const block = 256 * 1024;
+  let pending = "",
+    newline = "",
+    offset = 0;
+  while (offset < blob.size) {
+    // A long quoted field may span blocks. Grow the next read with the unfinished
+    // record so parsing work stays bounded even for unusually long field notes.
+    const end = Math.min(blob.size, offset + Math.max(block, pending.length));
+    const chunk = await blob.slice(offset, end).arrayBuffer();
+    offset = end;
+    const final = offset === blob.size;
+    try {
+      pending += decoder.decode(chunk, { stream: !final });
+    } catch {
+      throw Error("Save the spreadsheet as a UTF-8 CSV and try again.");
+    }
+    if (!newline) {
+      const match = pending.match(/\r\n|\n|\r/);
+      if (
+        !final &&
+        (!match || (match[0] === "\r" && match.index === pending.length - 1))
+      )
+        continue;
+      newline = match?.[0] ?? "\n";
+    }
+    pending = parseChunk(pending, newline, final, rows);
+  }
 }
 
 export function localDate(value: string): string | null {

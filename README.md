@@ -1,6 +1,6 @@
 # My Bird Year Wrapped
 
-Turn your personal eBird history into a birding recap you can flick through and share. Open the demo to explore a fictional Perth journal. Choose Poster, Field Journal or Calendar, pick a year, month or trip, then export individual cards or a ZIP of your selected deck in story, portrait or square format. The annual standings card accepts a dated entry from an eBird regional leaderboard.
+Turn your personal eBird history into a birding recap you can flick through and share. Open the demo to explore a fictional Perth journal. Choose Poster, Field Journal or Calendar, pick a year, month or trip, then export individual cards or a ZIP of your selected deck in story, portrait or square format. Explore includes private species notes, favourites, media coverage, cumulative year comparisons, local patches, and trip summaries. Goals can cover a year, a selected date range, or a patch. The annual standings card accepts a dated entry from an eBird regional leaderboard.
 
 ## Run locally
 
@@ -18,7 +18,7 @@ Open [the local app](http://localhost:4173). For live editing run `npm run dev`.
 
 Open **Import records**, choose the original eBird ZIP or CSV, review its coverage and activate the journal. Uploading a new observation export replaces that history. Supplemental Macaulay CSVs and Merlin WAV metadata merge separately. Guests can choose device storage, restore their previous import for seven days and clear their journal. The browser handles guests’ files locally.
 
-Signed-in users can explicitly upload an observation export for private server validation, review the result and activate it in **Account**. Account preferences and supplemental metadata sync to that account. Raw WAV audio stays in the browser. Published recaps contain the selected card fields. Place names and regional standings require an additional opt-in. Revoke a public link in **Account**. Downloaded images and previously saved copies remain with their recipients.
+Signed-in users can explicitly upload an observation export for private server validation, review the result and activate it in **Account**. Account preferences and supplemental metadata sync to that account. Checklist and species notes stay in the private journal. Raw WAV audio stays in the browser. Download a private account archive or request permanent deletion from **Account**. Deletion revokes published links immediately. The worker removes retained files and the login. Published recaps contain the selected card fields. Place names and regional standings require an additional opt-in. Revoke a public link in **Account**. Downloaded images and previously saved copies remain with their recipients.
 
 ## Tests
 

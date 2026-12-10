@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { ZipReader, Uint8ArrayReader, TextWriter } from "@zip.js/zip.js";
 import { resolve } from "node:path";
 
 const inbox = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
@@ -124,18 +126,53 @@ test("two email accounts, private import, restore and public recap revocation", 
     await expect(second.getByText("No public links.")).toBeVisible();
     await button(page, "Close dialog").click();
     await button(page, "Account and data").click();
+    const download = page.waitForEvent("download");
+    await button(page, "Download account data").click();
+    const exportFile = await (await download).path();
+    const archive = new ZipReader(
+      new Uint8ArrayReader(await readFile(exportFile!)),
+    );
+    const entries = await archive.getEntries();
+    const manifest = entries.find((e) => e.filename === "account.json");
+    if (!manifest || manifest.directory)
+      throw Error("Account manifest missing");
+    const bundle = JSON.parse(await manifest.getData(new TextWriter()));
+    expect(bundle.settings.preferences.goals[0].target).toBe(10);
+    expect(bundle.shares).toHaveLength(1);
+    expect(
+      entries.some(
+        (e) =>
+          e.filename.startsWith("datasets/") && e.filename.endsWith(".json.gz"),
+      ),
+    ).toBe(true);
+    await archive.close();
     await button(page, "Revoke link").click();
     await expect(page.getByText("No public links.")).toBeVisible();
     await publicPage.reload();
     await expect(
       publicPage.getByText(/revoked or is unavailable/),
     ).toBeVisible();
-    await button(page, "Sign out").click();
+    await button(page, "Close dialog").click();
+    await button(page, "Publish selected cards").click();
+    const lastShare = await page.getByLabel("Shareable link").inputValue();
+    await button(page, "Close dialog").click();
+    await button(page, "Account and data").click();
+    await page.getByText("Delete account", { exact: true }).click();
+    await button(page, "Confirm permanent deletion").click();
+
     await expect(
       page.getByRole("heading", { name: "Sign in", exact: true }),
     ).toBeVisible();
     await button(page, "Close dialog").click();
     await expect(page.getByText("Demo journal", { exact: true })).toBeVisible();
+    await publicPage.goto(lastShare);
+    await expect(
+      publicPage.getByText(/revoked or is unavailable/),
+    ).toBeVisible();
+    await button(second, "Sign out").click();
+    await expect(
+      second.getByRole("heading", { name: "Sign in", exact: true }),
+    ).toBeVisible();
   } finally {
     await Promise.all([owner.close(), other.close(), reader.close()]);
   }

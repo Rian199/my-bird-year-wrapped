@@ -15,8 +15,10 @@ jobs:
       - run: npm test
       - run: npm run typecheck
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:browser
+      - run: BROWSER_ENGINE=firefox npm run test:browser
+      - run: BROWSER_ENGINE=webkit npm run test:browser
       - name: Start isolated Supabase services
         run: npx supabase start --exclude realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - name: Verify email sign-in, imports and sharing

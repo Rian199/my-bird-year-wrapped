@@ -22,6 +22,10 @@ The source archive, web app and importer ship together. A changed web build-time
 
 ## Retention and recovery
 
-The worker removes raw inputs after validation or terminal failure. A sweep runs every minute and picks up abandoned uploads from 23 hours old. Alert on worker downtime, raw files approaching 24 hours, queued jobs older than ten minutes, repeated failures, and snapshot cleanup backlog. Guest previous versions expire on the next access after seven days. Account previous versions become unreadable when their deadline passes. Object cleanup follows on the next worker sweep.
+The worker removes raw inputs after validation or terminal failure. A sweep runs every minute and picks up abandoned uploads from 23 hours old. The worker emits a `bird_worker_health` log every minute with aggregate queue sizes, age, failures and pending account deletions. Alert on worker downtime, raw files approaching 24 hours, queued jobs older than ten minutes, repeated failures, and snapshot cleanup backlog. Guest previous versions expire on the next access after seven days. Account previous versions become unreadable when their deadline passes. Object cleanup follows on the next worker sweep.
 
 A stale preview cannot replace a newly activated dataset. The Account screen can restore the prior version during the retention window. For disaster recovery, restore a database backup and matching objects to an isolated project. Verify owner-specific reads and token revocation before switching traffic. Invalidate shared links revoked since the backup and refresh Auth and SMTP secrets where required.
+
+Account deletion revokes shares and clears journal and preference rows in one transaction. The worker removes account objects from both private buckets before deleting the Auth identity. Failed Storage or Auth calls retry. Monitor the age of requests in `bird_private.account_deletions` and reconcile account erasures and revoked links before exposing any restored backup.
+
+Set a spending alert in each hosting provider before opening account sign-ups, and review resource usage after large imports. [Railway usage controls](https://docs.railway.com/pricing/cost-control) · [Supabase cost control](https://supabase.com/docs/guides/platform/cost-control)
