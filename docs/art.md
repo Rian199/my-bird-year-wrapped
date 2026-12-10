@@ -2,7 +2,7 @@
 
 ## Recap illustrations
 
-The recap uses a mix of AI-generated bird illustrations and public-domain photographic cutouts. The [illustration catalogue](../packages/core/illustrations.json) records each generated asset's scientific name, prompts, reference links, review date and SHA-256. Generated birds are labelled as illustrations in the canvas description and artwork credits. They are not photographs of an observation, nor identification evidence.
+The recap combines AI-generated bird illustrations with public-domain feather photographs. The [illustration catalogue](../packages/core/illustrations.json) records each generated asset's scientific name, prompts, reference links, review date and SHA-256. Generated birds are labelled as illustrations in the canvas description and artwork credits. They are not photographs of an observation, nor identification evidence.
 
 The December 2026 design repair replaces cropped or incomplete subjects with whole birds, including feet, tail and bill. The review compared the species' head, bill, iris, plumage and anatomy with the linked references. Complete silhouettes sit within transparent margins; the renderer fits each silhouette without cutting it to a rectangular image slot. Number strokes remain visible, including where a feather sits behind the type. Each gallery uses one aligned image column, or a consistent numbered list when artwork is unavailable.
 
@@ -10,7 +10,7 @@ The project dedicates its generated illustrations under CC0 to the extent it hol
 
 ## Recap photography and feathers
 
-The photographic gallery contains images from research-grade iNaturalist observations. Each catalogue entry records the matched scientific name, original photo, observation, licence, source dimensions and SHA-256. Its transparent WebP cutouts isolate pixels from the original photograph. Generated assets take priority for species covered by the illustration catalogue. [Bird photo catalogue](../packages/core/photos.json) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+The photographic gallery contains images from research-grade iNaturalist observations. Each catalogue entry records the matched scientific name, original photo, observation, licence, source dimensions and SHA-256. Its transparent WebP cutouts isolate pixels from the original photograph. Generated assets take priority for species covered by the illustration catalogue. A photographic cutout marked `recapReady: false` is excluded from recap selection and downloads while its replacement is reviewed. Its source record remains available for provenance. [Bird photo catalogue](../packages/core/photos.json) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
 
 Feather photographs have a separate catalogue. The iNaturalist records are identified to species and annotated as feather evidence. A feather card requires a match to a species in the selected records. The photograph depicts a reference feather from that species. [Feather catalogue](../packages/core/feathers.json)
 

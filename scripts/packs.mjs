@@ -36,6 +36,7 @@ for (const country of packs.countries) {
   const countryCutouts = cutouts.filter(
     (photo) =>
       country.species.includes(photo.scientific) &&
+      photo.recapReady !== false &&
       !illustrated.has(photo.scientific),
   );
   const credits = [

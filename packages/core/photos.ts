@@ -34,6 +34,7 @@ export const photos: Readonly<
       sourceWidth: number;
       sourceHeight: number;
       sourceSha256: string;
+      recapReady?: boolean;
       bounds?: { x: number; y: number; width: number; height: number };
     }
   >
@@ -62,7 +63,7 @@ export function birdArtwork(name: string): BirdArtwork | undefined {
       bounds: illustration.bounds,
     };
   const bird = speciesPhoto(name);
-  return bird
+  return bird && bird.recapReady !== false
     ? {
         url: sitePath("/art/cutouts/" + bird.file + ".webp"),
         kind: "photograph",
