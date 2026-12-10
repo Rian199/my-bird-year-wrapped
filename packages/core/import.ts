@@ -136,6 +136,15 @@ function createImporter(hash: string) {
       media = headers.has("mlcatalognumber") && headers.has("format");
       if (!media && !required.every((key) => headers.has(key)))
         throw new Error(fullExportHint);
+      // eBird can omit empty trailing annotation fields from observation rows.
+      return media
+        ? []
+        : [
+            "breedingcode",
+            "observationdetails",
+            "checklistcomments",
+            "mlcatalognumbers",
+          ];
     },
     (row, record) => {
       try {

@@ -12,6 +12,8 @@ Merlin puts the birds you explicitly save into your Cornell account. A Sound ID 
 
 ## What the observation file contains
 
+Current eBird personal exports can omit empty breeding codes, observation details, checklist comments and media references at the end of a row. Import the ZIP as downloaded.
+
 The public reference file has these 23 headers. The order below follows the file. Optional fields can be empty. [Reference observation CSV](https://raw.githubusercontent.com/dtgibson/snowraven/main/website/demo/snowraven-demo-ebird-backup.csv)
 
 | Fields | Meaning for a recap |

@@ -113,6 +113,26 @@ test("overlapping supplemental spreadsheets join only once and WAV has no inferr
 test("partial export offers full-export recovery", async () => {
   await assert.rejects(fixture("partial-life-list.csv"), /Download My Data/);
 });
+test("personal exports may omit empty annotations at the end of observation rows", async () => {
+  const header =
+    "Submission ID,Common Name,Scientific Name,Count,Date,Location,Protocol,All Obs Reported,Breeding Code,Observation Details,Checklist Comments,ML Catalog Numbers";
+  const base = "S1,Black Swan,Cygnus atratus,2,2025-01-01,Park,Stationary,1";
+  const parse = (row: string) => parseCsv(header + "\n" + row, "test");
+  assert.deepEqual(parse(base), parse(base + ",,,,"));
+  const withNote = base + ",,Synthetic bird note";
+  const file = await parseFile(
+    new Blob([header + "\n" + withNote]),
+    "observations.csv",
+  );
+  assert.equal(file.kind, "journal");
+  assert.deepEqual(
+    file,
+    parseCsv(header + "\n" + withNote + ",,", file.data.manifest.hash),
+  );
+  assert.equal(file.data.lists[0].observations[0].note, "Synthetic bird note");
+  assert.throws(() => parse(base.slice(0, -2)), /unexpected number of fields/);
+  assert.throws(() => parse(base + ",,,,,"), /unexpected number of fields/);
+});
 test("undated history suppresses later lifers; zero is absent; malformed dates stop import", () => {
   const header =
     "Submission ID,Common Name,Scientific Name,Count,Date,Location,Protocol,All Obs Reported";

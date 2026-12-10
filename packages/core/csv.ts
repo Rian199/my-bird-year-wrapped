@@ -17,10 +17,11 @@ export function headerName(raw: string) {
 
 export type Row = (field: string) => string;
 export function rowReader(
-  start: (headers: Set<string>) => void,
+  getOptionalTrailingFields: (headers: Set<string>) => readonly string[],
   consume: (row: Row, line: number) => void,
 ) {
   let columns: Map<string, number> | undefined;
+  let minimumFields = 0;
   let rows = 0;
   return {
     accept(cells: string[]) {
@@ -30,12 +31,14 @@ export function rowReader(
         if (names.length > 150 || new Set(names).size !== names.length)
           throw new Error("CSV column names are invalid or repeated.");
         columns = new Map(names.map((name, i) => [name, i]));
-        start(new Set(names));
+        const optional = getOptionalTrailingFields(new Set(names));
+        minimumFields =
+          names.findLastIndex((name) => !optional.includes(name)) + 1;
         return;
       }
       if (++rows > MAX_ROWS)
         throw new Error("The file exceeds 500,000 data rows.");
-      if (cells.length !== columns.size)
+      if (cells.length < minimumFields || cells.length > columns.size)
         throw new Error(
           `CSV record ${rows + 1} has an unexpected number of fields.`,
         );
