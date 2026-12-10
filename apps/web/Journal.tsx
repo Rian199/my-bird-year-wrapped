@@ -26,6 +26,7 @@ import {
   type Preferences,
 } from "../../packages/core/library.ts";
 import type { Story } from "../../packages/core/stories.ts";
+import { birdCutout } from "../../packages/core/photos";
 import Recaps, { StoryPlayer, ThemePicker } from "./Recaps";
 import Explore from "./Explore";
 import Goals from "./Goals";
@@ -80,6 +81,9 @@ export default function Journal({
     () => summarize(data, yearPeriod(selected), media, lib.recordings),
     [data, selected, media, lib.recordings],
   );
+
+  const coverBird = stats.birds.find((b) => birdCutout(b.name));
+  const coverImage = coverBird && birdCutout(coverBird.name);
   const now = new Date(),
     today = [
       now.getFullYear(),
@@ -120,8 +124,11 @@ export default function Journal({
           .catch((e) => setShareError(e.message));
       return;
     }
-    setTab(initialTab());
-    const route = () => setTab(initialTab());
+    const route = () => {
+      setTab(initialTab());
+      if (location.hash === "#import") setModal("Import");
+    };
+    route();
     window.addEventListener("hashchange", route);
     let live = true,
       epoch = 0;
@@ -261,6 +268,9 @@ export default function Journal({
         <a className="brand" href="/">
           My Bird Year Wrapped
         </a>
+        <a className="shared-start" href="/#import">
+          Make my recap
+        </a>
         {shared ? (
           <>
             <h1>{shared.year} bird recap</h1>
@@ -334,7 +344,7 @@ export default function Journal({
             </select>
           </label>
           <button className="link" onClick={() => setModal("Import")}>
-            Import records
+            {lib.active ? "Import records" : "Make my recap"}
           </button>
         </div>
         {tab === "Overview" && (
@@ -345,7 +355,9 @@ export default function Journal({
                   className="cover"
                   role="img"
                   aria-label={
-                    "Galah in flight on a " + selected + " birding poster"
+                    selected +
+                    " birding poster" +
+                    (coverBird ? " with " + coverBird.name : "")
                   }
                 >
                   <strong>My bird year</strong>
@@ -354,7 +366,7 @@ export default function Journal({
                     <br />
                     {String(selected).slice(2)}
                   </div>
-                  <img src="/art/galah.webp" alt="" />
+                  {coverImage && <img src={coverImage || undefined} alt="" />}
                   <b>My Bird Year Wrapped</b>
                 </div>
                 <div className="overview-numbers">
@@ -403,10 +415,7 @@ export default function Journal({
                     {stats.birdingDays === 1 ? "day" : "days"}
                   </p>
                 </div>
-                <img
-                  src="/art/fairywren-plate.webp"
-                  alt="Illustration of a male Splendid Fairywren on eucalyptus"
-                />
+                {coverImage && <img src={coverImage} alt={coverBird!.name} />}
               </section>
             ) : (
               <section className="calendar-hero">
@@ -516,6 +525,13 @@ export default function Journal({
                 </button>
               </section>
             </div>
+            <aside className="photo-call">
+              <div>
+                <h2>Have a bird or feather photo?</h2>
+                <p>Help build a gallery photographed by birders.</p>
+              </div>
+              <a href="/contribute/">Contribute a photo</a>
+            </aside>
             <details>
               <summary>Change overview style</summary>
               <ThemePicker
@@ -564,6 +580,7 @@ export default function Journal({
       </main>
       <footer>
         <button onClick={() => setModal("About")}>Data & credits</button>
+        <a href="/contribute/">Contribute a photo</a>
         <a href="https://github.com/Rian199/my-bird-year-wrapped">GitHub</a>
         <a href="/source.tar.gz" download>
           Download source

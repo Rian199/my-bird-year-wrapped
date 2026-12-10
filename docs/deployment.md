@@ -4,6 +4,8 @@
 
 Run `npm ci && npm run build` with Node 24, then serve `out/` over HTTPS. The web importer uses a dedicated worker and Web Crypto. Self-hosting with `docker compose up --build web` binds the app to localhost on port 8080. Put a TLS reverse proxy in front for public use.
 
+Set `NEXT_PUBLIC_APP_URL` to your public HTTPS origin at build time to send scans, captions and social previews to your own deployment.
+
 ## Enable cloud accounts
 
 1. Create a dedicated Supabase project. In a clean local installation, `npx supabase start` and `npx supabase db reset` apply the tracked migration. Reset is for disposable local databases. For a new hosted project, use `npx supabase link --project-ref YOUR_REF`, review `npx supabase db push --dry-run`, then `npx supabase db push`.

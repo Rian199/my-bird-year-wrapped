@@ -1,0 +1,121 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readBarChart, regionalFinds } from "./rarity.ts";
+import { parseCsv } from "./import.ts";
+import { yearPeriod, summarize } from "./metrics.ts";
+import { makeCards, shareStory } from "./stories.ts";
+import { speciesFeather, speciesPhoto } from "./photos.ts";
+const row = (label: string, first: number, rest = 0) =>
+  [label, first, ...Array(47).fill(rest)].join("\t");
+const source = [
+  row("Sample Size:", 1000, 100),
+  row('Black Swan (<em class="sci">Cygnus atratus</em>)', 0.01),
+  row("Australian Raven (Corvus coronoides)", 0),
+  row("Galah (Eolophus roseicapilla)", 0.1, 0.1),
+].join("\n");
+const csv =
+  "Submission ID,Common Name,Scientific Name,Count,Date,Location,State/Province,Protocol,All Obs Reported\nS1,Black Swan,Cygnus atratus,1,2025-01-01,Lake,AU-WA,Stationary,1\nS2,Australian Raven,Corvus coronoides,1,2025-01-02,Hill,AU-VIC,Stationary,1\nS3,Galah,Eolophus roseicapilla,2,2025-01-02,Hill,AU-VIC,Stationary,1";
+test("regional rarity uses complete checklist sample sizes and matching geography", () => {
+  const ref = readBarChart(source, "AU-WA", "2016–2025");
+  const entry = parseCsv(csv, "test");
+  assert.equal(entry.kind, "journal");
+  assert.equal(ref.samples, 5700);
+  const finds = regionalFinds(entry.data, yearPeriod(2025), ref);
+  assert.deepEqual(
+    finds.map((b) => b.name),
+    ["Black Swan"],
+  );
+  assert.equal(finds[0].rate, 10 / 5700);
+  assert.deepEqual(regionalFinds(entry.data, yearPeriod(2024), ref), []);
+  assert.deepEqual(
+    regionalFinds(entry.data, yearPeriod(2025), { ...ref, region: "AU-VIC" }),
+    [],
+  );
+  assert.throws(
+    () =>
+      readBarChart(
+        source.replace(
+          row("Sample Size:", 1000, 100),
+          row("Sample Size:", 1, 1),
+        ),
+        "AU-WA",
+        "",
+      ),
+    /1,000/,
+  );
+  assert.throws(
+    () => readBarChart(source.replace("0.01", "garbled"), "AU-WA", ""),
+    /invalid/,
+  );
+});
+test("personal highlights use species on the journal and known photographic identities", () => {
+  const entry = parseCsv(csv, "test");
+  assert.equal(entry.kind, "journal");
+  const stats = summarize(entry.data, yearPeriod(2025));
+  const cards = makeCards(stats, yearPeriod(2025));
+  assert.equal(stats.longestStreak, 2);
+  assert.equal(stats.richestCount, 2);
+  assert.equal(stats.richestDay, "2025-01-02");
+  assert.equal(cards.find((c) => c.key === "least")?.figure, "3");
+  for (const c of cards) {
+    if (c.photoSpecies) {
+      assert(stats.birds.some((b) => b.name === c.photoSpecies));
+      assert(speciesPhoto(c.photoSpecies));
+    }
+    if (c.featherSpecies) {
+      assert(stats.birds.some((b) => b.name === c.featherSpecies));
+      assert(speciesFeather(c.featherSpecies));
+    }
+  }
+  const empty = makeCards(
+    summarize(entry.data, yearPeriod(2024)),
+    yearPeriod(2024),
+  );
+  assert(empty.every((c) => !c.photoSpecies && !c.featherSpecies && !c.art));
+  assert.deepEqual(
+    shareStory(cards, 2025, "Poster").cards.map((c) => c.featherSpecies),
+    cards.filter((c) => !c.sensitive).map((c) => c.featherSpecies),
+  );
+});
+
+test("every bundled bird and feather resolves to its documented species", async () => {
+  const { photos, feathers } = await import("./photos.ts");
+  const { resolveTaxon } = await import("../taxonomy/index.ts");
+  const { readdir, readFile } = await import("node:fs/promises");
+  for (const [directory, registry] of [
+    ["cutouts", photos],
+    ["feathers", feathers],
+  ] as const) {
+    for (const [name, photo] of Object.entries(registry)) {
+      assert.equal(resolveTaxon(photo.scientific).commonName, name);
+      assert(["CC0-1.0", "Public domain"].includes(photo.license));
+      assert(
+        /^https:\/\/(www.inaturalist.org|commons.wikimedia.org)\//.test(
+          photo.photo,
+        ),
+      );
+      assert(Math.max(photo.sourceHeight, photo.sourceWidth) >= 1000);
+      assert.match(photo.sourceSha256, /^[a-f0-9]{64}$/);
+      const image = await readFile(
+        new URL(
+          "../../public/art/" + directory + "/" + photo.file + ".webp",
+          import.meta.url,
+        ),
+      );
+      assert.equal(image.toString("ascii", 8, 12), "WEBP");
+      assert(
+        image.includes(Buffer.from("ALPH")),
+        "A released photograph requires transparent edges",
+      );
+    }
+    const files = await readdir(
+      new URL("../../public/art/" + directory + "/", import.meta.url),
+    );
+    assert.deepEqual(
+      files.sort(),
+      Object.values(registry)
+        .map((p) => p.file + ".webp")
+        .sort(),
+    );
+  }
+});

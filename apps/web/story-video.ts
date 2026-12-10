@@ -1,0 +1,56 @@
+import {
+  Output,
+  Mp4OutputFormat,
+  BufferTarget,
+  CanvasSource,
+  canEncodeVideo,
+} from "mediabunny";
+import type { Card, Style } from "../../packages/core/stories";
+import { drawCard } from "./render";
+
+export async function makeMovie(
+  cards: Card[],
+  year: number,
+  style: Style,
+  signal: AbortSignal,
+  progress: (s: string) => void,
+) {
+  const bitrate = 4_000_000;
+  if (!(await canEncodeVideo("avc", { width: 720, height: 1280, bitrate })))
+    throw Error(
+      "This browser can export the recap as images. Choose Images below.",
+    );
+  signal.throwIfAborted();
+  const print = document.createElement("canvas"),
+    frame = document.createElement("canvas");
+  frame.width = 720;
+  frame.height = 1280;
+  const graphics = frame.getContext("2d")!;
+  const output = new Output({
+    format: new Mp4OutputFormat({ fastStart: "in-memory" }),
+    target: new BufferTarget(),
+  });
+  const source = new CanvasSource(frame, { codec: "avc", bitrate });
+  const fps = 24,
+    seconds = 3;
+  output.addVideoTrack(source, { frameRate: fps });
+  await output.start();
+  try {
+    for (const [i, card] of cards.entries()) {
+      signal.throwIfAborted();
+      progress(`Preparing video · ${i + 1} of ${cards.length}`);
+      await drawCard(print, card, year, style, "Story");
+      graphics.drawImage(print, 0, 0, frame.width, frame.height);
+      for (let j = 0; j < fps * seconds; j++) {
+        signal.throwIfAborted();
+        await source.add(i * seconds + j / fps, 1 / fps, { keyFrame: j === 0 });
+      }
+    }
+    await output.finalize();
+    return new File([output.target.buffer!], `my-bird-year-${year}-story.mp4`, {
+      type: "video/mp4",
+    });
+  } finally {
+    if (output.state !== "finalized") await output.cancel();
+  }
+}

@@ -29,6 +29,7 @@ const paths = [
   ".env.example",
   ".gitignore",
   ".github/workflows",
+  ".github/ISSUE_TEMPLATE",
   "supabase/config.toml",
 ];
 for (const path of paths)

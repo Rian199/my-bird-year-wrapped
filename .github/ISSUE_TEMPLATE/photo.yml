@@ -1,0 +1,67 @@
+name: Submit a bird or feather photograph
+description: Offer a CC0 or documented public-domain photograph.
+title: "[Photo] "
+body:
+  - type: markdown
+    attributes:
+      value: "Thank you for helping birders see the birds they recorded. This submission is public. Remove GPS metadata and omit precise locations, especially for nests and sensitive species."
+  - type: input
+    id: species
+    attributes:
+      label: Species
+      description: Give the common name and, if known, the scientific name.
+    validations:
+      required: true
+  - type: dropdown
+    id: subject
+    attributes:
+      label: Subject
+      options:
+        - Bird
+        - Feather
+    validations:
+      required: true
+  - type: textarea
+    id: photograph
+    attributes:
+      label: Your photograph
+      description: Attach the image or paste a link to the original at a resolution suitable for a story card.
+    validations:
+      required: true
+  - type: textarea
+    id: identification
+    attributes:
+      label: Identification evidence
+      description: Describe the field marks or link to a documented observation. For a feather, explain how you established its species.
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: Photographer credit
+      description: Enter the photographer or collection credit to display, and an optional source link.
+    validations:
+      required: true
+  - type: dropdown
+    id: license
+    attributes:
+      label: Reuse permission
+      options:
+        - I dedicate my own photograph to the public domain under CC0 1.0 Universal
+        - The source explicitly identifies this image as public domain or CC0
+    validations:
+      required: true
+  - type: input
+    id: rights_source
+    attributes:
+      label: Rights statement for an existing public-domain image
+      description: Link the exact source record, or enter “my own CC0 dedication” for your original photo.
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Confirmation
+      options:
+        - label: I own and dedicate this photograph under CC0, or have supplied its original public-domain rights statement. I understand the photograph can be cropped, shared and reused.
+          required: true

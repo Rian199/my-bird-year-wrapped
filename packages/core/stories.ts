@@ -1,3 +1,4 @@
+import { speciesPhoto, speciesFeather } from "./photos.ts";
 import type { MetricResult, Period } from "./metrics.ts";
 
 export const styles = ["Poster", "Field Journal", "Calendar"] as const;
@@ -14,6 +15,8 @@ export type Card = {
   figure: string;
   detail: string;
   rows?: string[];
+  photoSpecies?: string;
+  featherSpecies?: string;
   art?: "galah" | "raven" | "plate";
   monthlyDays?: number[];
   periodLabel?: string;
@@ -80,7 +83,6 @@ export function makeCards(
       title,
       figure: String(year),
       detail: `${num(stats.species)} species · ${num(stats.birdingDays)} birding ${stats.birdingDays === 1 ? "day" : "days"}`,
-      art: "galah",
       monthlyDays,
     },
     {
@@ -118,10 +120,6 @@ export function makeCards(
         .slice(0, 3)
         .map((b) => b.name)
         .concat(tied.length > 3 ? [`+ ${tied.length - 3} more tied`] : []),
-      art:
-        tied.length === 1 && top.scientificName === "Corvus coronoides"
-          ? "raven"
-          : undefined,
     });
     const five = stats.birds.slice(0, 5);
     const cutoff = five.at(-1)!.lists,
@@ -137,6 +135,45 @@ export function makeCards(
       rows: five.map((b) => b.name + " · " + b.lists),
     });
   }
+  if (stats.checklists >= 2 && stats.birds.length) {
+    const minimum = stats.birds[stats.birds.length - 1].lists;
+    const least = stats.birds
+      .filter((b) => b.lists === minimum)
+      .sort(
+        (a, b) =>
+          Number(Boolean(speciesPhoto(b.name))) -
+            Number(Boolean(speciesPhoto(a.name))) ||
+          a.name.localeCompare(b.name),
+      );
+    cards.push({
+      key: "least",
+      title:
+        minimum === 1 ? "Birds you recorded once" : "Your least-reported birds",
+      figure: String(least.length),
+      detail: `Each on ${minimum} of your ${stats.checklists} checklists`,
+      rows: least.slice(0, 3).map((b) => b.name),
+    });
+  }
+  if (stats.richestCount > 0 && stats.birdingDays > 1)
+    cards.push({
+      key: "big-day",
+      title: "Your biggest birding day",
+      figure: num(stats.richestCount),
+      detail: "species recorded in one day",
+      rows: [
+        stats.richestDay,
+        ...(stats.richestTies > 1
+          ? [stats.richestTies - 1 + " more days tied"]
+          : []),
+      ],
+    });
+  if (stats.longestStreak >= 2)
+    cards.push({
+      key: "streak",
+      title: "Your longest birding streak",
+      figure: num(stats.longestStreak),
+      detail: "consecutive days with a checklist",
+    });
   cards.push({
     key: "lifers",
     title: "New to your life list",
@@ -289,8 +326,42 @@ export function makeCards(
     title: "See you in the field",
     figure: "",
     detail: "Thanks for counting birds.",
-    art: "galah",
   });
+  const observedPhotos = stats.birds.filter((b) => speciesPhoto(b.name));
+  const observedFeathers = stats.birds.filter((b) => speciesFeather(b.name));
+  let nextFeather = 0;
+  let nextPhoto = observedPhotos.length > 1 ? 1 : 0;
+  for (const card of cards) {
+    if (
+      ["minutes", "recordings", "streak"].includes(card.key) &&
+      observedFeathers.length
+    ) {
+      card.featherSpecies =
+        observedFeathers[nextFeather++ % observedFeathers.length].name;
+      continue;
+    }
+    if (card.key === "top" && tied.length === 1 && speciesPhoto(top.name))
+      card.photoSpecies = top.name;
+    if (
+      [
+        "cover",
+        "thanks",
+        "checklists",
+        "big-day",
+        "streak",
+        "places",
+        "season",
+        "days",
+        "minutes",
+        "recordings",
+      ].includes(card.key) &&
+      observedPhotos.length
+    ) {
+      card.photoSpecies =
+        observedPhotos[nextPhoto % observedPhotos.length].name;
+      nextPhoto++;
+    }
+  }
   if (title !== "Your bird year") {
     const monthName = (date: string) =>
       new Intl.DateTimeFormat("en", {
@@ -329,6 +400,8 @@ export function shareStory(
         ...(c.periodLabel ? { periodLabel: c.periodLabel } : {}),
         ...(c.monthlyDays ? { monthlyDays: [...c.monthlyDays] } : {}),
         ...(c.rows?.length ? { rows: [...c.rows] } : {}),
+        ...(c.featherSpecies ? { featherSpecies: c.featherSpecies } : {}),
+        ...(c.photoSpecies ? { photoSpecies: c.photoSpecies } : {}),
         ...(c.art ? { art: c.art } : {}),
       })),
   };

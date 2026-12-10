@@ -7,7 +7,21 @@ import type {
 import type { MetricResult } from "../../packages/core/metrics.ts";
 import type { RankSnapshot } from "../../packages/core/stories.ts";
 
+import {
+  regionalFinds,
+  frequencyLabel,
+  type RarityReference,
+} from "../../packages/core/rarity";
+
 const definitions: Record<string, string> = {
+  least:
+    "Fewest checklists reporting a species in your selected records. Tied species have equal standing. Up to three illustrated examples appear on the card.",
+  "big-day":
+    "Distinct species across all checklists on each local date. The card shows the earliest tied date.",
+  streak:
+    "The longest run of consecutive local dates with at least one included checklist.",
+  "regional-rarity":
+    "Rare means reported on fewer than 1% of complete checklists in your reference chart. Very rare means below 0.3%. Frequencies are weighted by checklist count across the full year. Species with no reports are omitted.",
   cover:
     "Distinct species and local birding dates in the selected records. Multiple forms of the same species count once.",
   checklists:
@@ -37,6 +51,7 @@ export default function Evidence({
   media,
   recordings,
   ranks,
+  reference,
 }: {
   card: string;
   stats: MetricResult;
@@ -44,6 +59,7 @@ export default function Evidence({
   media: MediaAsset[];
   recordings: RecordingMetadata[];
   ranks: RankSnapshot[];
+  reference?: RarityReference;
 }) {
   const [open, setOpen] = useState(false),
     [limit, setLimit] = useState(20);
@@ -51,7 +67,31 @@ export default function Evidence({
   if (!definitions[key]) return null;
   let records: string[] = [];
   if (open) {
-    if (key === "rank")
+    if (key === "regional-rarity" && reference)
+      records = [
+        reference.region +
+          " · " +
+          (reference.years || "Imported chart") +
+          " · " +
+          reference.samples.toLocaleString() +
+          " complete checklists",
+        ...regionalFinds(data, stats.period, reference).map(
+          (b) => b.name + " · " + frequencyLabel(b.rate),
+        ),
+      ];
+    else if (key === "least")
+      records = stats.birds
+        .filter((b) => b.lists === stats.birds.at(-1)?.lists)
+        .map(
+          (b) =>
+            b.name +
+            " · " +
+            b.lists +
+            " of " +
+            stats.checklists +
+            " checklists",
+        );
+    else if (key === "rank")
       records = ranks
         .filter(
           (r) =>
@@ -95,6 +135,7 @@ export default function Evidence({
             l.date >= stats.period.start &&
             l.date <= stats.period.end &&
             (!locationFilter || (l.place && locationFilter.has(l.place))) &&
+            (key !== "big-day" || l.date === stats.richestDay) &&
             (key !== "minutes" || l.duration !== null) &&
             (!["places", "patches"].includes(key) || l.place) &&
             (!(key === "top" || key === "five") ||

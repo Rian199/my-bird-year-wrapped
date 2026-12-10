@@ -52,3 +52,7 @@ The demo and regression records are synthetic. They can be redistributed with th
 ## Data rights
 
 The public demo uses a fictional journal. Personal imports come from files the birder supplies. The app does not query Cornell’s API or redistribute an eBird bulk dataset. The open-source license covers the app code. Cornell publishes separate rules for its data and requires written permission for commercial use of eBird data. The published terms do not explicitly settle every use of a birder’s own export by an independent service. Confirm the intended use with Cornell before commercial operation. [eBird data terms](https://www.birds.cornell.edu/home/ebird-data-access-terms-of-use/) · [eBird API terms](https://www.birds.cornell.edu/home/ebird-api-terms-of-use/)
+
+## Regional rarity
+
+In Recaps, open **Regional rarity comparison**. Use the full-year eBird Bar Chart for the same state or province as your observations, download the histogram text file, and identify its region and chart years. This optional comparison weights the 48 weekly reporting frequencies by the number of complete checklists in each bin. It requires at least 1,000 reference checklists and a positive species-level reporting rate. Below 1% qualifies as rare in this app and below 0.3% qualifies as very rare. These bands describe reporting frequency. They do not measure population size or conservation status. [eBird’s bar chart guide](https://support.ebird.org/en/support/solutions/articles/48001255130-ebird-bar-charts-and-graphs)

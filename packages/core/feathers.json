@@ -1,0 +1,32 @@
+{
+  "Australian Pelican": {
+    "file": "pelecanus-conspicillatus",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/601077809",
+    "scientific": "Pelecanus conspicillatus",
+    "source": "https://www.inaturalist.org/observations/331348085",
+    "sourceWidth": 1440,
+    "sourceHeight": 1920,
+    "sourceSha256": "5642bdbb782266935e06d7f0340f76f0391a62d4bc0f4ff25e262fc5fbbf99dc"
+  },
+  "Red Wattlebird": {
+    "file": "anthochaera-carunculata",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/113063609",
+    "scientific": "Anthochaera carunculata",
+    "source": "https://www.inaturalist.org/observations/69548775",
+    "sourceWidth": 2048,
+    "sourceHeight": 2048,
+    "sourceSha256": "3de4b519d41e6c035464e98a09056fc7ac4d1c0d5feffd3138da76729782535b"
+  },
+  "Red-tailed Black-Cockatoo": {
+    "file": "calyptorhynchus-banksii",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/106031840",
+    "scientific": "Calyptorhynchus banksii",
+    "source": "https://www.inaturalist.org/observations/65835711",
+    "sourceWidth": 969,
+    "sourceHeight": 2048,
+    "sourceSha256": "af74f44938038d5c373a2ee21b22b7a5876c6f2b0fa8060a9fbc7ea1697e175e"
+  }
+}

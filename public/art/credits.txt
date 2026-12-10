@@ -1,14 +1,86 @@
 My Bird Year Wrapped — photography credits
 
-splendid-fairywren.webp
-“IMGP2140” by butupa
-https://www.flickr.com/photos/25792994@N04/9085421664/
-Licensed under Creative Commons Attribution 2.0 Generic
-https://creativecommons.org/licenses/by/2.0/
-Cropped, mirrored, resized and converted to WebP from the original photograph.
+Each bird or feather was isolated from the linked CC0 photograph. The closing film uses the Galah photograph. The calendar preview uses fictional data. Font licences are in /licenses/.
 
-galah.webp, raven.webp, fairywren-plate.webp and thank-you.mp4
-Original project artwork generated with OpenAI ImageGen. The closing animation uses the galah artwork and contains no audio. Released with the application under AGPL-3.0-or-later.
-calendar-preview.png visualizes the synthetic demo journal.
 
-Font license texts are available at /licenses/dm-sans.txt, /licenses/barlow-condensed.txt and /licenses/instrument-serif.txt. Cornell-derived taxonomy license: /licenses/auk.txt. Corresponding data and code: /source.tar.gz.
+Birds
+Australasian Grebe (Tachybaptus novaehollandiae) · CC0-1.0
+https://www.inaturalist.org/photos/268388596
+https://www.inaturalist.org/observations/155277678
+Australian Magpie (Gymnorhina tibicen) · CC0-1.0
+https://www.inaturalist.org/photos/333650184
+https://www.inaturalist.org/observations/190344344
+Australian Pelican (Pelecanus conspicillatus) · CC0-1.0
+https://www.inaturalist.org/photos/195760870
+https://www.inaturalist.org/observations/115993432
+Australian Raven (Corvus coronoides) · CC0-1.0
+https://www.inaturalist.org/photos/519206204
+https://www.inaturalist.org/observations/288696628
+Black Swan (Cygnus atratus) · CC0-1.0
+https://www.inaturalist.org/photos/310591138
+https://www.inaturalist.org/observations/178484813
+Blue Jay (Cyanocitta cristata) · CC0-1.0
+https://www.inaturalist.org/photos/275667341
+https://www.inaturalist.org/observations/159550857
+Common Kingfisher (Alcedo atthis) · CC0-1.0
+https://www.inaturalist.org/photos/4172736
+https://www.inaturalist.org/observations/3614281
+Dark-eyed Junco (Junco hyemalis) · CC0-1.0
+https://www.inaturalist.org/photos/769934258
+https://www.inaturalist.org/observations/417937009
+Eurasian Blue Tit (Cyanistes caeruleus) · CC0-1.0
+https://www.inaturalist.org/photos/287890672
+https://www.inaturalist.org/observations/166259201
+Galah (Eolophus roseicapilla) · CC0-1.0
+https://www.inaturalist.org/photos/178387951
+https://www.inaturalist.org/observations/106213793
+Gray Teal (Anas gracilis) · CC0-1.0
+https://www.inaturalist.org/photos/341867546
+https://www.inaturalist.org/observations/194481006
+House Sparrow (Passer domesticus) · CC0-1.0
+https://www.inaturalist.org/photos/457100849
+https://www.inaturalist.org/observations/255108840
+Little Pied Cormorant (Microcarbo melanoleucos) · CC0-1.0
+https://www.inaturalist.org/photos/294626699
+https://www.inaturalist.org/observations/169912834
+Maned Duck (Chenonetta jubata) · CC0-1.0
+https://www.inaturalist.org/photos/90083208
+https://www.inaturalist.org/observations/56524616
+New Holland Honeyeater (Phylidonyris novaehollandiae) · CC0-1.0
+https://www.inaturalist.org/photos/228370845
+https://www.inaturalist.org/observations/134018345
+Northern Cardinal (Cardinalis cardinalis) · CC0-1.0
+https://www.inaturalist.org/photos/458931669
+https://www.inaturalist.org/observations/256022747
+Pacific Black Duck (Anas superciliosa) · CC0-1.0
+https://www.inaturalist.org/photos/337790678
+https://www.inaturalist.org/observations/192423715
+Sacred Kingfisher (Todiramphus sanctus) · CC0-1.0
+https://www.inaturalist.org/photos/434367157
+https://www.inaturalist.org/observations/243584211
+Silver Gull (Chroicocephalus novaehollandiae) · CC0-1.0
+https://www.inaturalist.org/photos/300078875
+https://www.inaturalist.org/observations/172833142
+Singing Honeyeater (Gavicalis virescens) · CC0-1.0
+https://www.inaturalist.org/photos/162612293
+https://www.inaturalist.org/observations/97745618
+Splendid Fairywren (Malurus splendens) · CC0-1.0
+https://www.inaturalist.org/photos/749377248
+https://www.inaturalist.org/observations/407751161
+Western Gerygone (Gerygone fusca) · CC0-1.0
+https://www.inaturalist.org/photos/519206179
+https://www.inaturalist.org/observations/288696627
+Willie-wagtail (Rhipidura leucophrys) · CC0-1.0
+https://www.inaturalist.org/photos/281200739
+https://www.inaturalist.org/observations/162619032
+
+Feathers
+Australian Pelican (Pelecanus conspicillatus) · CC0-1.0
+https://www.inaturalist.org/photos/601077809
+https://www.inaturalist.org/observations/331348085
+Red Wattlebird (Anthochaera carunculata) · CC0-1.0
+https://www.inaturalist.org/photos/113063609
+https://www.inaturalist.org/observations/69548775
+Red-tailed Black-Cockatoo (Calyptorhynchus banksii) · CC0-1.0
+https://www.inaturalist.org/photos/106031840
+https://www.inaturalist.org/observations/65835711

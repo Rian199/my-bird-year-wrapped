@@ -6,8 +6,28 @@ import "@fontsource/barlow-condensed/latin-700.css";
 import "@fontsource/barlow-condensed/latin-800.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 import "./style.css";
+import { appURL } from "../packages/core/app-address";
 export const metadata: Metadata = {
   title: "My Bird Year Wrapped",
+  metadataBase: new URL(appURL),
+  openGraph: {
+    title: "My Bird Year Wrapped",
+    description: "Make your own birding recap from your eBird records.",
+    type: "website",
+    images: [
+      {
+        url: "/art/share-preview.png",
+        width: 1200,
+        height: 630,
+        alt: "Australian Raven on a My Bird Year Wrapped poster",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "My Bird Year Wrapped",
+    images: ["/art/share-preview.png"],
+  },
   description:
     "Turn your birding records into a personal, shareable year in birds.",
 };

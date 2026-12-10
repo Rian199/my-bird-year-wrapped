@@ -12,3 +12,7 @@
 | Recovery | Restored a PostgreSQL dump and an independent backup of the file-backed Supabase Storage volume into a separate database and Storage service. The owner downloaded a byte-identical snapshot. A revoked link stayed revoked. |
 
 Hosted Google OAuth, production mail delivery, real iPhone Safari and Android Chrome, phone hardware timings, Merlin-only and mixed-account exports, and participant beta feedback require field verification. [Field beta guide](../beta.md)
+
+The recap viewer was exercised in Chromium, Firefox and WebKit for file-sharing handoff, transient user activation, current card selection, multi-image order and the download fallback. Native platform target selection and final posting require a compatible device with the social app installed. A locally generated H.264 story was inspected separately. Photographs are matched against the selected journal species and feather records are checked separately from bird portraits.
+
+Export checks decoded the public HTTPS homepage from all 13 original story PNGs, 13 half-size JPEGs after compression, and 13 sampled H.264 frames. Browser regression tests also decode Story, Portrait and Square downloads and exercise the clipboard fallback and new-visitor import action.

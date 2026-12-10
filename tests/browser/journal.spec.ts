@@ -3,6 +3,8 @@ import { ZipReader, Uint8ArrayReader } from "@zip.js/zip.js";
 import AxeBuilder from "@axe-core/playwright";
 import { readFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
+import { createRequire } from "node:module";
+import { appURL } from "../../packages/core/app-address.ts";
 const fixtures = resolve("tests/fixtures");
 async function importFile(
   page: Page,
@@ -32,6 +34,11 @@ test("poster overview, story navigation, theme and social PNG dimensions", async
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  const portraits = new Set<string>();
+  page.on("response", (response) => {
+    const path = new URL(response.url()).pathname;
+    if (response.ok() && path.startsWith("/art/cutouts/")) portraits.add(path);
+  });
   await page.goto("/");
   await expect(
     page.getByRole("heading", { name: "Your 2026 recap" }),
@@ -52,7 +59,16 @@ test("poster overview, story navigation, theme and social PNG dimensions", async
     page.getByRole("button", { name: "Save this card" }),
   ).toBeEnabled();
   await expect(page.locator("canvas")).toHaveAttribute("data-card", "top");
+  expect(portraits.has("/art/cutouts/corvus-coronoides.webp")).toBe(true);
+  await page.getByText("Photo sources", { exact: true }).click();
+  await expect(
+    page.getByRole("link", { name: "Australian Raven", exact: true }),
+  ).toHaveAttribute("href", /^https:\/\/www\.inaturalist\.org\/photos\/\d+$/);
+  await page.getByText("Photo sources", { exact: true }).click();
   await page.screenshot({ path: "test-results/screens/story.png" });
+  await page.addScriptTag({
+    path: createRequire(import.meta.url).resolve("jsqr"),
+  });
   for (const [name, height] of [
     ["Story", 1920],
     ["Portrait", 1350],
@@ -68,6 +84,22 @@ test("poster overview, story navigation, theme and social PNG dimensions", async
     const event = page.waitForEvent("download");
     await page.getByRole("button", { name: "Save this card" }).click();
     const png = await readFile((await (await event).path())!);
+    const destination = await page.evaluate(async (encoded) => {
+      const image = new Image();
+      image.src = "data:image/png;base64," + encoded;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = image.width / 2;
+      canvas.height = image.height / 2;
+      const ctx = canvas.getContext("2d")!;
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const reader = (
+        window as unknown as { jsQR: typeof import("jsqr").default }
+      ).jsQR;
+      return reader(pixels.data, pixels.width, pixels.height)?.data;
+    }, png.toString("base64"));
+    expect(destination).toBe(appURL);
     expect(png.readUint32BE(16)).toEqual(1080);
     expect(png.readUint32BE(20)).toEqual(height);
   }
@@ -282,4 +314,165 @@ test("patch goals, private species history, reimport differences and source reco
   function buttonByName(name: string) {
     return page.getByRole("button", { name, exact: true });
   }
+});
+
+test("share hands the current image or ordered image deck to the device on a user gesture", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "canShare", {
+      configurable: true,
+      value: (data: ShareData) => Boolean(data.files?.length),
+    });
+    Object.defineProperty(navigator, "share", {
+      configurable: true,
+      value: async (data: ShareData) => {
+        document.body.dataset.caption = data.text;
+        document.body.dataset.shareFiles = JSON.stringify(
+          data.files?.map((f) => [f.name, f.type, f.size]),
+        );
+        document.body.dataset.shareActive = String(
+          navigator.userActivation?.isActive ?? true,
+        );
+      },
+    });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open my recap" }).click();
+  await page.getByRole("button", { name: "Share card", exact: true }).click();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-share-files",
+    /01-cover.png/,
+  );
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-share-active",
+    "true",
+  );
+  await page.getByRole("button", { name: "Next card" }).click();
+  await page.getByRole("button", { name: "Share card", exact: true }).click();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-share-files",
+    /02-checklists.png/,
+  );
+  await page.getByRole("button", { name: "Share recap", exact: true }).click();
+  await page.getByRole("button", { name: "Images", exact: true }).click();
+  await page.getByRole("button", { name: "Choose an app" }).click();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-caption",
+    "Make your own bird recap: " + appURL,
+  );
+  const files = JSON.parse(
+    (await page.locator("body").getAttribute("data-share-files"))!,
+  ) as Array<[string, string, number]>;
+  expect(files[0][0]).toContain("01-cover.png");
+  expect(files.length).toBeGreaterThan(6);
+  expect(
+    files.every(
+      ([name, type, size]) =>
+        !name.includes("patches") && type === "image/png" && size > 1000,
+    ),
+  ).toBe(true);
+});
+
+test("a browser without native sharing can save the current card for Stories", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "canShare", {
+      configurable: true,
+      value: () => false,
+    }),
+  );
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open my recap" }).click();
+  await page.getByRole("button", { name: "Share card", exact: true }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Share your recap" }),
+  ).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save image", exact: true }).click();
+  expect((await download).suggestedFilename()).toContain("01-cover.png");
+  await page.getByRole("button", { name: "Close sharing" }).click();
+});
+
+test("region comparison and community photo intake are reachable from the journal", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("link", { name: "Contribute a photo", exact: true })
+    .first()
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Your photos belong here." }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Submit a photo on GitHub" }),
+  ).toHaveAttribute("href", /issues\/new\?template=photo\.yml$/);
+  await page
+    .getByRole("link", { name: "My Bird Year Wrapped", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Open my recap" }).click();
+  await page.getByText("Regional rarity comparison", { exact: true }).click();
+  const line = (name: string, n: number) =>
+    [name, ...Array(48).fill(n)].join("\t");
+  await page.getByLabel("Chart years").fill("2016–2025");
+  await page.getByLabel("Import regional chart").setInputFiles({
+    name: "BarChart.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from(
+      line("Sample Size:", 1000) +
+        "\n" +
+        line("Australian Raven (Corvus coronoides)", 0.002),
+    ),
+  });
+  await expect(page.getByText("Regional comparison ready.")).toBeVisible();
+  await page.getByText("Choose period and cards").click();
+  await expect(
+    page.getByRole("checkbox", { name: "Rare in your reference region" }),
+  ).toBeChecked();
+  await page.getByRole("button", { name: "Remove chart" }).click();
+  await expect(
+    page.getByRole("checkbox", { name: "Rare in your reference region" }),
+  ).toHaveCount(0);
+});
+
+test("a viewer can copy the public app address and a new visitor can start their own recap", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (text: string) => {
+          document.body.dataset.copied = text;
+        },
+      },
+    }),
+  );
+  await page.goto("/#recaps");
+  await page
+    .getByRole("button", { name: "Copy app link", exact: true })
+    .click();
+  await expect(
+    page.getByText("App link copied.", { exact: true }),
+  ).toBeVisible();
+  await expect(page.locator("body")).toHaveAttribute("data-copied", appURL);
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: undefined,
+    }),
+  );
+  await page
+    .getByRole("button", { name: "Copy app link", exact: true })
+    .click();
+  await expect(
+    page.getByRole("link", { name: appURL, exact: true }),
+  ).toHaveAttribute("href", appURL);
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Make my recap", exact: true })
+    .click();
+  await expect(page.getByLabel("Choose import file")).toBeVisible();
 });

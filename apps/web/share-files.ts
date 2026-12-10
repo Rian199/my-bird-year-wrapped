@@ -1,0 +1,57 @@
+import type { Card, Style, Format } from "../../packages/core/stories";
+import { drawCard, savePng } from "./render";
+
+export function imageName(card: Card, year: number, index: number) {
+  const slug = card.key.startsWith("rank") ? "standing" : card.key;
+  return `my-bird-year-${year}-${String(index + 1).padStart(2, "0")}-${slug}.png`;
+}
+
+export function canShareFiles(files: File[]) {
+  try {
+    return (
+      files.length > 0 &&
+      typeof navigator.share === "function" &&
+      navigator.canShare?.({ files }) === true
+    );
+  } catch {
+    return false;
+  }
+}
+
+export async function makeShareFiles(
+  cards: Card[],
+  year: number,
+  style: Style,
+  format: Format,
+  signal: AbortSignal,
+  progress: (text: string) => void,
+  video: boolean,
+) {
+  const canvas = document.createElement("canvas");
+  if (video) {
+    const { makeMovie } = await import("./story-video");
+    return [await makeMovie(cards, year, style, signal, progress)];
+  }
+  const files: File[] = [];
+  for (const [i, card] of cards.entries()) {
+    signal.throwIfAborted();
+    progress(`Preparing image ${i + 1} of ${cards.length}…`);
+    await drawCard(canvas, card, year, style, format);
+    files.push(await savePng(canvas, imageName(card, year, i)));
+  }
+  return files;
+}
+
+export async function zipFiles(files: File[], filename: string) {
+  const { ZipWriter, BlobWriter, BlobReader } = await import("@zip.js/zip.js");
+  const zip = new ZipWriter(new BlobWriter("application/zip"), {
+    useWebWorkers: false,
+    level: 0,
+  });
+  for (const file of files)
+    await zip.add(
+      file.name.replace(/^my-bird-year-\d{4}-/, ""),
+      new BlobReader(file),
+    );
+  return new File([await zip.close()], filename, { type: "application/zip" });
+}

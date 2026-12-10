@@ -38,7 +38,8 @@ export default function StoryCanvas({
         output.getContext("2d")!.drawImage(buffer, 0, 0);
         output.dataset.renderKey = renderKey ?? card.key;
         output.dataset.card = card.key;
-        onReady?.(output);
+        buffer.dataset.renderKey = output.dataset.renderKey;
+        onReady?.(buffer);
       })
       .catch((e) => {
         if (live) setError(e.message);
@@ -56,7 +57,16 @@ export default function StoryCanvas({
         ref={ref}
         style={{ aspectRatio: w + "/" + h }}
         role="img"
-        aria-label={[card.title, card.figure, ...(card.rows ?? []), card.detail]
+        aria-label={[
+          card.title,
+          card.figure,
+          ...(card.rows ?? []),
+          card.detail,
+          card.photoSpecies ? "Photograph: " + card.photoSpecies : "",
+          card.featherSpecies
+            ? "Feather photograph: " + card.featherSpecies
+            : "",
+        ]
           .filter(Boolean)
           .join(". ")}
       />

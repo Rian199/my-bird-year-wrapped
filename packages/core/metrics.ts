@@ -97,6 +97,7 @@ export function summarize(
     presenceOnly = 0;
   const birds = new Map<string, BirdStat>();
   const dates = new Map<string, number>();
+  const dailySpecies = new Map<string, Set<string>>();
   const visits = new Map<
     string,
     { lists: number; days: Set<string>; species: Set<string> }
@@ -143,7 +144,10 @@ export function summarize(
       else presenceOnly++;
       checklistBirds.add(obs.species);
     }
+    const onDate = dailySpecies.get(date) ?? new Set<string>();
+    dailySpecies.set(date, onDate);
     for (const key of checklistBirds) {
+      onDate.add(key);
       visit?.species.add(key);
       const s = species.get(key)!;
       const bird = birds.get(key) ?? {
@@ -239,6 +243,25 @@ export function summarize(
     period.end === year + "-12-31" &&
     !allowed;
   const recorded = wholeYear ? recordings.filter((r) => r.year === year) : [];
+  const daysSorted = [...dates.keys()].sort();
+  let currentStreak = 0,
+    longestStreak = 0,
+    previousDay = NaN,
+    richestDay = "",
+    richestCount = 0,
+    richestTies = 0;
+  for (const date of daysSorted) {
+    const day = Date.parse(date + "T00:00:00Z") / 86400000;
+    currentStreak = day === previousDay + 1 ? currentStreak + 1 : 1;
+    longestStreak = Math.max(longestStreak, currentStreak);
+    previousDay = day;
+    const count = dailySpecies.get(date)?.size ?? 0;
+    if (count > richestCount) {
+      richestCount = count;
+      richestDay = date;
+      richestTies = 1;
+    } else if (count === richestCount) richestTies++;
+  }
   return {
     version: 1 as const,
     period,
@@ -260,6 +283,10 @@ export function summarize(
     individuals,
     presenceOnly,
     birds: birdRows,
+    longestStreak,
+    richestDay,
+    richestCount,
+    richestTies,
     lifers,
     placeRows,
     calendar: [...dates].sort(([a], [b]) => a.localeCompare(b)),

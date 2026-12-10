@@ -3,8 +3,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CaretLeftIcon,
   CaretRightIcon,
-  DownloadSimpleIcon,
-  ExportIcon,
   ArrowUpIcon,
   ArrowDownIcon,
   CheckIcon,
@@ -30,8 +28,13 @@ import type {
   RecordingMetadata,
 } from "../../packages/core/types.ts";
 import type { Preferences } from "../../packages/core/library.ts";
+import { speciesPhoto, speciesFeather } from "../../packages/core/photos";
 import Evidence from "./Evidence";
-import { drawCard, download, savePng } from "./render";
+import RarityReference from "./RarityReference";
+import { regionalFinds, frequencyLabel } from "../../packages/core/rarity";
+import { download } from "./render";
+import ShareCards from "./ShareCards";
+import { makeShareFiles, zipFiles } from "./share-files";
 import StoryCanvas from "./StoryCanvas";
 export function ThemePicker({
   value,
@@ -50,10 +53,10 @@ export function ThemePicker({
               {i === 0 ? (
                 <>
                   <b>26</b>
-                  <img src="/art/galah.webp" alt="" />
+                  <img src="/art/cutouts/eolophus-roseicapilla.webp" alt="" />
                 </>
               ) : i === 1 ? (
-                <img src="/art/fairywren-plate.webp" alt="" />
+                <img src="/art/cutouts/malurus-splendens.webp" alt="" />
               ) : (
                 <img src="/art/calendar-preview.png" alt="" />
               )}
@@ -77,8 +80,6 @@ export function StoryPlayer({
   format,
   index,
   setIndex,
-  onReady,
-  renderKey,
 }: {
   cards: Card[];
   year: number;
@@ -86,13 +87,33 @@ export function StoryPlayer({
   format: Format;
   index: number;
   setIndex: (i: number) => void;
-  onReady?: (el: HTMLCanvasElement | null) => void;
-  renderKey?: string;
 }) {
   const touch = useRef<{ x: number; y: number } | null>(null);
   const current = Math.min(index, cards.length - 1),
     card = cards[current];
+  const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
+  const renderKey = JSON.stringify([card, style, format, year]);
   if (!card) return <p>Choose a card to preview.</p>;
+  const imageSources = new Map<string, { label: string; url: string }>();
+  const birdNames = [
+    card.photoSpecies,
+    ...(["five", "lifers", "least", "regional-rarity"].includes(card.key)
+      ? (card.rows ?? []).map((row) => row.split(" · ")[0])
+      : []),
+  ];
+  for (const name of birdNames) {
+    if (name) {
+      const photo = speciesPhoto(name);
+      if (photo)
+        imageSources.set(photo.photo, { label: name, url: photo.photo });
+    }
+  }
+  const feather = card.featherSpecies && speciesFeather(card.featherSpecies);
+  if (feather)
+    imageSources.set(feather.photo, {
+      label: card.featherSpecies + " feather",
+      url: feather.photo,
+    });
   function move(n: number) {
     setIndex(Math.max(0, Math.min(cards.length - 1, current + n)));
   }
@@ -103,6 +124,7 @@ export function StoryPlayer({
       tabIndex={0}
       aria-label="Recap viewer"
       onKeyDown={(e) => {
+        if ((e.target as Element).closest("dialog")) return;
         if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
           e.preventDefault();
           move(e.key === "ArrowRight" ? 1 : -1);
@@ -146,7 +168,7 @@ export function StoryPlayer({
             year={year}
             style={style}
             format={format}
-            onReady={onReady}
+            onReady={setCanvas}
           />
         </div>
         <button
@@ -161,6 +183,29 @@ export function StoryPlayer({
       <p className="card-position" aria-live="polite">
         {current + 1} of {cards.length} <span className="sr">{card.title}</span>
       </p>
+      <ShareCards
+        cards={cards}
+        index={current}
+        year={year}
+        style={style}
+        format={format}
+        canvas={canvas?.dataset.renderKey === renderKey ? canvas : null}
+      />
+      {imageSources.size > 0 && (
+        <details className="photo-sources">
+          <summary>Photo sources</summary>
+          {[...imageSources.values()].map((source) => (
+            <a
+              href={source.url}
+              key={source.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {source.label}
+            </a>
+          ))}
+        </details>
+      )}
       {card.key === "thanks" && (
         <video
           aria-label="A closing thank-you from My Bird Year Wrapped"
@@ -219,25 +264,54 @@ export default function Recaps({
     () => summarize(data, period, media, recordings),
     [data, period, media, recordings],
   );
-  const all = useMemo(
-    () =>
-      makeCards(
-        stats,
-        period,
-        prefs.ranks,
-        scope === "trip"
-          ? "Your birding trip"
-          : scope === "month"
-            ? "Your bird month"
-            : "Your bird year",
-      ),
-    [stats, period, prefs.ranks, scope],
-  );
+  const all = useMemo(() => {
+    const cards = makeCards(
+      stats,
+      period,
+      prefs.ranks,
+      scope === "trip"
+        ? "Your birding trip"
+        : scope === "month"
+          ? "Your bird month"
+          : "Your bird year",
+    );
+    const ref = prefs.rarityReference;
+    if (ref) {
+      const finds = regionalFinds(data, period, ref);
+      if (finds.length) {
+        const rare = finds.filter((b) => b.rate < 0.003).length;
+        cards.splice(
+          cards.findIndex((c) => c.key === "lifers"),
+          0,
+          {
+            key: "regional-rarity",
+            title: "Rare in your reference region",
+            figure: String(finds.length),
+            rows: finds
+              .slice(0, 3)
+              .map(
+                (b) =>
+                  b.name +
+                  " · " +
+                  frequencyLabel(b.rate) +
+                  (b.rate < 0.003 ? " (very rare)" : " (rare)"),
+              ),
+            detail:
+              rare +
+              " very rare · " +
+              ref.samples.toLocaleString() +
+              " reference checklists",
+            periodLabel: cards[0]?.periodLabel,
+          },
+        );
+      }
+    }
+    return cards;
+  }, [stats, period, prefs.ranks, prefs.rarityReference, scope, data]);
   const [order, setOrder] = useState<string[]>([]),
     [hidden, setHidden] = useState<string[]>([]),
     [places, setPlaces] = useState(false),
-    [index, setIndex] = useState(0),
-    [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
+    [index, setIndex] = useState(0);
   const ordered = useMemo(
     () =>
       [...all].sort((a, b) => {
@@ -255,18 +329,6 @@ export default function Recaps({
     [ordered, hidden, places],
   );
   const ix = Math.min(index, cards.length - 1);
-  const renderKey = [
-    cards[ix]?.key,
-    storyYear,
-    prefs.style,
-    prefs.format,
-    scope,
-    period.start,
-    period.end,
-    tripId,
-    data.manifest.hash,
-  ].join("|");
-  const printable = canvas?.dataset.renderKey === renderKey;
   useEffect(() => {
     setIndex(0);
   }, [scope, year, month, tripId]);
@@ -283,30 +345,19 @@ export default function Recaps({
     if (!cards.length || exportProgress) return;
     setExportProgress("Preparing images…");
     try {
-      const { ZipWriter, BlobWriter, BlobReader } =
-        await import("@zip.js/zip.js");
-      const zip = new ZipWriter(new BlobWriter("application/zip"), {
-        useWebWorkers: false,
-        level: 0,
-      });
-      const page = document.createElement("canvas");
-      for (const [i, card] of cards.entries()) {
-        setExportProgress(
-          "Saving card " + (i + 1) + " of " + cards.length + "…",
-        );
-        await drawCard(page, card, storyYear, style, format);
-        const name =
-          String(i + 1).padStart(2, "0") +
-          "-" +
-          (card.key.startsWith("rank-") ? "standing" : card.key) +
-          ".png";
-        await zip.add(name, new BlobReader(await savePng(page, name)));
-      }
+      const files = await makeShareFiles(
+        cards,
+        storyYear,
+        style,
+        format,
+        new AbortController().signal,
+        setExportProgress,
+        false,
+      );
       download(
-        new File(
-          [await zip.close()],
+        await zipFiles(
+          files,
           "my-bird-year-" + storyYear + "-" + format.toLowerCase() + ".zip",
-          { type: "application/zip" },
         ),
       );
       notify("Recap images saved.");
@@ -314,23 +365,6 @@ export default function Recaps({
       notify((e as Error).message);
     } finally {
       setExportProgress(null);
-    }
-  }
-  async function save(share = false) {
-    try {
-      if (!canvas || !cards[ix]) return;
-      const file = await savePng(
-        canvas,
-        "my-bird-year-" + storyYear + "-" + cards[ix].key + ".png",
-      );
-      if (share && navigator.canShare?.({ files: [file] }))
-        await navigator.share({ files: [file], title: "My Bird Year Wrapped" });
-      else {
-        download(file);
-        notify("PNG saved.");
-      }
-    } catch (e) {
-      if ((e as Error).name !== "AbortError") notify((e as Error).message);
     }
   }
   return (
@@ -361,22 +395,7 @@ export default function Recaps({
             ))}
           </div>
         </fieldset>
-        <div className="actions">
-          <button
-            className="primary"
-            disabled={!canvas || !printable}
-            onClick={() => void save()}
-          >
-            <DownloadSimpleIcon /> Save this card
-          </button>
-          <button
-            className="plain"
-            disabled={!canvas || !printable}
-            onClick={() => void save(true)}
-          >
-            <ExportIcon /> Share image
-          </button>
-        </div>
+
         <details>
           <summary>Choose period and cards</summary>
           <div className="detail-body">
@@ -477,6 +496,14 @@ export default function Recaps({
             {exportProgress ?? "Download selected cards as ZIP"}
           </button>
         </details>
+        <RarityReference
+          key={data.manifest.hash}
+          regions={[
+            ...new Set(data.places.map((p) => p.region).filter(Boolean)),
+          ].sort()}
+          value={prefs.rarityReference}
+          onChange={(ref) => savePrefs({ ...prefs, rarityReference: ref })}
+        />
         {publish && (
           <button
             className="secondary"
@@ -498,8 +525,6 @@ export default function Recaps({
         format={format}
         index={index}
         setIndex={setIndex}
-        onReady={setCanvas}
-        renderKey={renderKey}
       />
       {cards[ix] && (
         <Evidence
@@ -509,6 +534,7 @@ export default function Recaps({
           data={data}
           media={media}
           recordings={recordings}
+          reference={prefs.rarityReference}
           ranks={prefs.ranks}
         />
       )}

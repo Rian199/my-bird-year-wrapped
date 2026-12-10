@@ -37,6 +37,12 @@ To use an installed Chromium-family browser, set `BROWSER_EXECUTABLE` to its exe
 
 ## Licensing and data sources
 
-The application and its synthetic journal are available under AGPL-3.0-or-later. The offline Cornell-derived taxonomy is GPL-3.0-only. The photograph and fonts carry their own licenses. See the [license](LICENSE), [taxonomy provenance](packages/taxonomy/README.md) and [art credits](docs/art.md). My Bird Year Wrapped is an independent project.
+The application and its synthetic journal are available under AGPL-3.0-or-later. The offline Cornell-derived taxonomy is GPL-3.0-only. The real bird and feather cutouts come from photographs marked CC0. Each entry links to its original photograph. The bundled fonts use the SIL Open Font License. See the [license](LICENSE), [taxonomy provenance](packages/taxonomy/README.md) and [art credits](docs/art.md). My Bird Year Wrapped is an independent project.
 
 [Import formats](docs/imports.md) · [Self-host and deploy](docs/deployment.md) · [Contribute](CONTRIBUTING.md)
+
+## Share your recap
+
+Every exported image includes a QR code and readable app address. **Copy app link** copies the public homepage for a caption or a Story link sticker.
+
+**Share card** opens the device share sheet when it accepts image files. **Share recap** prepares ordered images or a vertical H.264 MP4 on browsers with a compatible encoder. Choose a destination in the share sheet, or save the files and import them into your social app’s Story composer. The device and installed apps determine which destinations appear. [Web Share API](https://www.w3.org/TR/web-share/)

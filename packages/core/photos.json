@@ -1,0 +1,232 @@
+{
+  "Australasian Grebe": {
+    "file": "tachybaptus-novaehollandiae",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/268388596",
+    "scientific": "Tachybaptus novaehollandiae",
+    "source": "https://www.inaturalist.org/observations/155277678",
+    "sourceWidth": 2048,
+    "sourceHeight": 1565,
+    "sourceSha256": "997dbad464d82997b2fe1dabe5aca5bb2df010d8f3a146af4f60e3456b961252"
+  },
+  "Australian Magpie": {
+    "file": "gymnorhina-tibicen",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/333650184",
+    "scientific": "Gymnorhina tibicen",
+    "source": "https://www.inaturalist.org/observations/190344344",
+    "sourceWidth": 2048,
+    "sourceHeight": 1751,
+    "sourceSha256": "5b883fd2dfd465f46b564a21d9c31763ab54eb837eb95109122694ce6327609a"
+  },
+  "Australian Pelican": {
+    "file": "pelecanus-conspicillatus",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/195760870",
+    "scientific": "Pelecanus conspicillatus",
+    "source": "https://www.inaturalist.org/observations/115993432",
+    "sourceWidth": 2048,
+    "sourceHeight": 1533,
+    "sourceSha256": "bd3888c95c7ef99b0d543874071f7213503d0647491f156766ca5522fb9352b4"
+  },
+  "Australian Raven": {
+    "file": "corvus-coronoides",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/519206204",
+    "scientific": "Corvus coronoides",
+    "source": "https://www.inaturalist.org/observations/288696628",
+    "sourceWidth": 2048,
+    "sourceHeight": 1365,
+    "sourceSha256": "bc54fa06ac92fc6d1edb080b958c6525a837fe604e565f030640c305328dc25a"
+  },
+  "Black Swan": {
+    "file": "cygnus-atratus",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/310591138",
+    "scientific": "Cygnus atratus",
+    "source": "https://www.inaturalist.org/observations/178484813",
+    "sourceWidth": 2048,
+    "sourceHeight": 1532,
+    "sourceSha256": "498e030d17358ec2dae0121b6fd69e5d6dcb0bb547c820cafbe1812929f438a9"
+  },
+  "Blue Jay": {
+    "file": "cyanocitta-cristata",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/275667341",
+    "scientific": "Cyanocitta cristata",
+    "source": "https://www.inaturalist.org/observations/159550857",
+    "sourceWidth": 2048,
+    "sourceHeight": 1366,
+    "sourceSha256": "41c984cc2318eb93d3a83d2e9a4494d3d9a45ffd2013ecb662f3432cb5c8be44"
+  },
+  "Common Kingfisher": {
+    "file": "alcedo-atthis",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/4172736",
+    "scientific": "Alcedo atthis",
+    "source": "https://www.inaturalist.org/observations/3614281",
+    "sourceWidth": 2048,
+    "sourceHeight": 1476,
+    "sourceSha256": "ea4b3187a1e43e99240bf66674bfaa4e65e3a41278f07b38afa32d0dd2945949"
+  },
+  "Dark-eyed Junco": {
+    "file": "junco-hyemalis",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/769934258",
+    "scientific": "Junco hyemalis",
+    "source": "https://www.inaturalist.org/observations/417937009",
+    "sourceWidth": 2048,
+    "sourceHeight": 2048,
+    "sourceSha256": "fd340b504472fb5b90db9e0e44ece1b408ae48a52d91cbddc7eed8ca3ef69c88"
+  },
+  "Eurasian Blue Tit": {
+    "file": "cyanistes-caeruleus",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/287890672",
+    "scientific": "Cyanistes caeruleus",
+    "source": "https://www.inaturalist.org/observations/166259201",
+    "sourceWidth": 1588,
+    "sourceHeight": 1059,
+    "sourceSha256": "c0fc0b0ea50154def197c7755472dfaa0e33859436a791b79c3aee4ec56c0482"
+  },
+  "Galah": {
+    "file": "eolophus-roseicapilla",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/178387951",
+    "scientific": "Eolophus roseicapilla",
+    "source": "https://www.inaturalist.org/observations/106213793",
+    "sourceWidth": 2048,
+    "sourceHeight": 1365,
+    "sourceSha256": "0f5d83d5b3dff3e8c01b8d96ac2f91e53cbc8e4a4e2872bdc572a4f8fd311c13"
+  },
+  "Gray Teal": {
+    "file": "anas-gracilis",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/341867546",
+    "scientific": "Anas gracilis",
+    "source": "https://www.inaturalist.org/observations/194481006",
+    "sourceWidth": 2048,
+    "sourceHeight": 1689,
+    "sourceSha256": "18dced38fa294023646edfa7ab39fa1cfe1a85938a8aa10134ea98bc40ae67eb"
+  },
+  "House Sparrow": {
+    "file": "passer-domesticus",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/457100849",
+    "scientific": "Passer domesticus",
+    "source": "https://www.inaturalist.org/observations/255108840",
+    "sourceWidth": 1881,
+    "sourceHeight": 2048,
+    "sourceSha256": "f6ad18b7a814eb7e6d12924f93c51da4f127dc3393d01539a453a0aa92214e3d"
+  },
+  "Little Pied Cormorant": {
+    "file": "microcarbo-melanoleucos",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/294626699",
+    "scientific": "Microcarbo melanoleucos",
+    "source": "https://www.inaturalist.org/observations/169912834",
+    "sourceWidth": 2048,
+    "sourceHeight": 1335,
+    "sourceSha256": "68c7e08b0c4264dd77e90e79c24024cec6333f3b590bf5b23c75ceec929bf4d7"
+  },
+  "Maned Duck": {
+    "file": "chenonetta-jubata",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/90083208",
+    "scientific": "Chenonetta jubata",
+    "source": "https://www.inaturalist.org/observations/56524616",
+    "sourceWidth": 2048,
+    "sourceHeight": 1365,
+    "sourceSha256": "cb1408a695ce4460d4ffd311cf6521ef6d43689c0bffb41d4cce626e44ee9d04"
+  },
+  "New Holland Honeyeater": {
+    "file": "phylidonyris-novaehollandiae",
+    "scientific": "Phylidonyris novaehollandiae",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/228370845",
+    "source": "https://www.inaturalist.org/observations/134018345",
+    "sourceWidth": 2048,
+    "sourceHeight": 1686,
+    "sourceSha256": "b3377fed2fc768974e3585ddcae086e917da2c862234ef5cdd0ce23d9c9c5db5"
+  },
+  "Northern Cardinal": {
+    "file": "cardinalis-cardinalis",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/458931669",
+    "scientific": "Cardinalis cardinalis",
+    "source": "https://www.inaturalist.org/observations/256022747",
+    "sourceWidth": 2048,
+    "sourceHeight": 1150,
+    "sourceSha256": "af6e9234bb3456499578fdc58ca50d8a59317c5c5bcf98a976131558faccddb9"
+  },
+  "Pacific Black Duck": {
+    "file": "anas-superciliosa",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/337790678",
+    "scientific": "Anas superciliosa",
+    "source": "https://www.inaturalist.org/observations/192423715",
+    "sourceWidth": 2048,
+    "sourceHeight": 1366,
+    "sourceSha256": "6c5c36b9abf03dc09b372e568f64979108be18e95b4b94f280b7ae77c07b7c41"
+  },
+  "Sacred Kingfisher": {
+    "file": "todiramphus-sanctus",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/434367157",
+    "scientific": "Todiramphus sanctus",
+    "source": "https://www.inaturalist.org/observations/243584211",
+    "sourceWidth": 2048,
+    "sourceHeight": 1364,
+    "sourceSha256": "76243d0a1d240a54926549895fc5faf1bc87b40a4bcbc52fa94ea2bbcf47242c"
+  },
+  "Silver Gull": {
+    "file": "chroicocephalus-novaehollandiae",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/300078875",
+    "scientific": "Chroicocephalus novaehollandiae",
+    "source": "https://www.inaturalist.org/observations/172833142",
+    "sourceWidth": 2048,
+    "sourceHeight": 1365,
+    "sourceSha256": "c9004b058dce8888b52382cc469650744873619c9317c32dacb1b99a4c576d6d"
+  },
+  "Singing Honeyeater": {
+    "file": "gavicalis-virescens",
+    "scientific": "Gavicalis virescens",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/162612293",
+    "source": "https://www.inaturalist.org/observations/97745618",
+    "sourceWidth": 2048,
+    "sourceHeight": 1366,
+    "sourceSha256": "08dea8cf84d365b66d293a43188088d497fb2959b09b2183a55f5d6322526129"
+  },
+  "Splendid Fairywren": {
+    "file": "malurus-splendens",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/749377248",
+    "scientific": "Malurus splendens",
+    "source": "https://www.inaturalist.org/observations/407751161",
+    "sourceWidth": 2048,
+    "sourceHeight": 1366,
+    "sourceSha256": "6d4dbb46db993c6b0dde3dfefe50f4d261e2233dface0e7b878df6b1e6cc7224"
+  },
+  "Western Gerygone": {
+    "file": "gerygone-fusca",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/519206179",
+    "scientific": "Gerygone fusca",
+    "source": "https://www.inaturalist.org/observations/288696627",
+    "sourceWidth": 2048,
+    "sourceHeight": 1365,
+    "sourceSha256": "0dab5abb8757d42ff4b539975d9bdb122bfc3fe044ddd9178e3343c8cb394f90"
+  },
+  "Willie-wagtail": {
+    "file": "rhipidura-leucophrys",
+    "license": "CC0-1.0",
+    "photo": "https://www.inaturalist.org/photos/281200739",
+    "scientific": "Rhipidura leucophrys",
+    "source": "https://www.inaturalist.org/observations/162619032",
+    "sourceWidth": 2048,
+    "sourceHeight": 1365,
+    "sourceSha256": "2c3d0566528744cd638b68b50067a0274562cb42ada83e819f37a04324bb7a31"
+  }
+}

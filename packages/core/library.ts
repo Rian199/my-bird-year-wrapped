@@ -20,6 +20,7 @@ export type Trip = {
 };
 export type Patch = { id: string; name: string; places: string[] };
 export type Preferences = {
+  rarityReference?: import("./rarity.ts").RarityReference;
   patches?: Patch[];
   favourites?: string[];
   notes?: Record<string, string>;
