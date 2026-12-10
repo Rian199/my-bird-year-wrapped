@@ -1,6 +1,6 @@
 # Country bird packs
 
-Each of the 20 country ZIPs contains eight photographs of native species, including regular seasonal visitors where relevant. The set covers 74 distinct species across 160 country entries. Photographs retain their natural backgrounds. Available transparent illustrations and photographic cutouts are supplied separately, with their own provenance. The download page shows the current illustration count for each country.
+Each of the 20 country ZIPs contains eight photographs of native species, including regular seasonal visitors where relevant. The set covers 74 distinct species across 160 country entries. Photographs retain their natural backgrounds. Each archive also contains eight complete transparent AI illustrations with separate provenance. All 74 selected species are covered; the download page shows eight photographs and eight illustrations for every country.
 
 ## Country selection
 
@@ -41,12 +41,12 @@ Each selected photograph is checked visually for a visible bird; a research-grad
 
 The photo manifest records the original photograph, observation, scientific name, photographer, source dimensions, hashes, range page and available native-country checklist records. Native-country checklist tags are supporting evidence with incomplete geographic coverage. Country membership also uses manual range curation. The app continues to choose recap artwork from imported species.
 
-AI illustrations are complete birds with transparent margins, reviewed against the documented species references. The illustration catalogue records the exact prompts, scientific identity, reference URLs, review date, alpha bounds and file hash. These are illustrations, not photographs of a birder's observation. Where an illustration is available, the pack supplies it instead of an older photographic cutout for that species. The original source photograph remains in the pack. A country can have fewer than eight illustrations while the gallery is being extended.
+AI illustrations are complete birds with transparent margins, reviewed against the documented species references. The illustration catalogue records the exact prompts, scientific identity, reference URLs, review date, alpha bounds and file hash. These are illustrations, not photographs of a birder's observation. All selected species now have an illustration, so none of the current country packs needs a legacy photographic cutout. The original source photograph remains in the pack. Review is reference-based visual checking, not independent specialist certification.
 
 ## Build and distribution
 
 `npm run build` runs `scripts/packs.mjs` before creating the source archive and website. The script creates `public/packs/{country-code}.zip` from the checked-in photographs and manifests. No external download occurs during builds. The generated ZIPs stay out of Git. The public source archive includes the shared photographs and script needed to reproduce the packs.
 
-Each archive has `README.txt`, `manifest.json`, eight WebP photographs, available PNG illustrations in `illustrations/` and any remaining photographic cutouts in `cutouts/`. The manifest distinguishes all three asset kinds. Illustration file hashes are verified during the pack build. The website lists the twenty downloads under **Bird art packs**.
+Each archive has `README.txt`, `manifest.json`, eight WebP photographs in `photographs/` and eight PNG illustrations in `illustrations/`. The manifest distinguishes photographs, illustrations and the supported legacy cutout kind; no legacy cutouts are needed in the current twenty packs. Illustration file hashes are verified during the pack build. The website lists the twenty downloads under **Bird art packs**.
 
 [Photo manifest](../packages/core/country-photos.json) · [Country manifest](../packages/core/country-packs.json) · [CC0 dedication](https://creativecommons.org/publicdomain/zero/1.0/)
