@@ -53,9 +53,11 @@ function initialTab(): Tab {
 export default function Journal({
   demo,
   demoMedia,
+  initialToday,
 }: {
   demo: Dataset;
   demoMedia: MediaAsset[];
+  initialToday: string;
 }) {
   const [lib, setLib] = useState(emptyLibrary),
     state = useRef(lib),
@@ -64,7 +66,8 @@ export default function Journal({
     [year, setYear] = useState(2026),
     [modal, setModal] = useState<Modal>(null),
     [toast, setToast] = useState(""),
-    [remember, setRemember] = useState(false);
+    [remember, setRemember] = useState(false),
+    [clientReady, setClientReady] = useState(false);
   const [account, setAccount] = useState<{
       id: string;
       email: string | null;
@@ -115,11 +118,13 @@ export default function Journal({
   const coverBird = stats.birds.find((b) => birdCutout(b.name));
   const coverImage = coverBird && birdCutout(coverBird.name);
   const now = new Date(),
-    today = [
-      now.getFullYear(),
-      String(now.getMonth() + 1).padStart(2, "0"),
-      String(now.getDate()).padStart(2, "0"),
-    ].join("-");
+    today = clientReady
+      ? [
+          now.getFullYear(),
+          String(now.getMonth() + 1).padStart(2, "0"),
+          String(now.getDate()).padStart(2, "0"),
+        ].join("-")
+      : initialToday;
   const comp = useMemo(() => {
     const p = yearPeriod(selected, today);
     return {
@@ -133,6 +138,7 @@ export default function Journal({
     setLib(value);
   }, []);
   const notify = useCallback((s: string) => setToast(s), []);
+  useEffect(() => setClientReady(true), []);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(""), 5500);

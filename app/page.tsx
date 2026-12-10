@@ -12,5 +12,11 @@ export default async function Home() {
   );
   if (demo.kind !== "journal" || media.kind !== "media")
     throw new Error("Demo fixtures are invalid.");
-  return <Journal demo={demo.data} demoMedia={media.assets} />;
+  return (
+    <Journal
+      demo={demo.data}
+      demoMedia={media.assets}
+      initialToday={new Date().toISOString().slice(0, 10)}
+    />
+  );
 }

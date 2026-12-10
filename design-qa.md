@@ -46,9 +46,11 @@ The final brand-asset pass found the same P2 obscured-text defect in the old fou
 
 ## Functional validation and limits
 
-The core/database suite passes 25 tests. The production build and TypeScript check pass. The browser suite passes 16 tests in each of Chromium, Firefox and WebKit, including mobile accessibility, touch/keyboard navigation, CSV/ZIP imports, standalone recording/list imports, ordered PNG downloads, share-file handoff and app-link copy/fallback.
+The core/database suite passes 25 tests. The production build and TypeScript check pass. The browser suite passes 18 tests in each of Chromium, Firefox and WebKit, including mobile accessibility, touch/keyboard navigation, CSV/ZIP imports, standalone recording/list imports, ordered PNG downloads, share-file handoff and app-link copy/fallback.
 
 The new composition regression renders 162 cases per browser: fourteen public demo cards and four stress cases across nine design/format combinations. It independently captures the actual headline glyphs and checks that at least 98% of solid strokes remain visible, rather than mistaking whitespace inside a numeral for hidden text. It also checks required artwork, text collisions, export bounds and each QR destination after 50% scaling. The additional cases include a six-digit figure, four tied-month labels, a partially unavailable gallery and recording minutes.
+
+The first live check loaded all fourteen cards and thirteen illustrated assets, verified the four release-asset hashes, and decoded the downloaded checklist PNG. It also caught React hydration error 418 when the browser and static build were on different calendar dates. A regression reproduced that failure in Honolulu against the local build. The fix passes the build date as a stable initial prop, then uses the visitor’s local date after hydration. New checks exercise both the overview and direct recap links in Kiritimati and Honolulu.
 
 A real UI export produced a 720 × 1280 H.264 story video, 42 seconds for fourteen cards. QR codes were decoded from a frame of every card. Physical-device social composers and cameras remain field checks. Generated species artwork has received reference-based visual review, not independent specialist certification.
 
