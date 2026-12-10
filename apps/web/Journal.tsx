@@ -564,8 +564,9 @@ export default function Journal({
       </main>
       <footer>
         <button onClick={() => setModal("About")}>Data & credits</button>
+        <a href="https://github.com/Rian199/my-bird-year-wrapped">GitHub</a>
         <a href="/source.tar.gz" download>
-          Open source
+          Download source
         </a>
       </footer>
       <dialog

@@ -4,15 +4,17 @@ Turn your personal eBird history into a birding recap you can flick through and 
 
 ## Run locally
 
-Use Node.js 24 and npm. Run these commands from the project root.
+Use Node.js 24 and npm.
 
 ```sh
+git clone https://github.com/Rian199/my-bird-year-wrapped.git
+cd my-bird-year-wrapped
 npm ci
 npm run build
 npm start
 ```
 
-Open [the local app](http://localhost:4173). For live editing run `npm run dev`. Both modes work with the bundled demo. Every release includes a downloadable source archive under **Open source**.
+Open [the local app](http://localhost:4173). For live editing run `npm run dev`. Both modes work with the bundled demo. Every release includes a source archive under **Download source**. [Try the live app](https://my-bird-year-wrapped.riangouws.chatgpt.site).
 
 ## Import and privacy
 
