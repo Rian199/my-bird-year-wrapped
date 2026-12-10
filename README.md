@@ -31,7 +31,7 @@ npm run build
 npm run test:browser
 ```
 
-To use an installed Chromium-family browser, set `BROWSER_EXECUTABLE` to its executable path. The database suite starts an isolated PostgreSQL 17 cluster. It checks the release migration, account isolation, import processing, source cleanup, stale previews, restoration and share revocation. It supplies a local storage adapter and test identities. A full Supabase deployment additionally requires Auth and Storage service checks.
+To use an installed Chromium-family browser, set `BROWSER_EXECUTABLE` to its executable path. The database suite starts an isolated PostgreSQL 17 cluster. It checks the release migration, account isolation, import processing, source cleanup, stale previews, restoration and share revocation. It supplies a local storage adapter and test identities. The account browser suite signs in two synthetic users through a local Mailpit inbox, uploads and restores a private journal through Supabase Storage and the worker, saves a goal, and publishes and revokes a recap. CI runs it against a disposable Supabase stack. For a running local account build, set `ACCOUNT_TEST_URL` to its web address and `MAILPIT_URL` to the inbox address, then run `npm run test:browser`.
 
 ## Licensing and data sources
 

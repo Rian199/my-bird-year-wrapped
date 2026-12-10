@@ -9,7 +9,7 @@ export default function Account({
 }: {
   email: string | null;
   notify: (s: string) => void;
-  load: (data: Dataset) => Promise<void>;
+  load: (data: Dataset) => void;
 }) {
   const [address, setAddress] = useState(""),
     [list, setList] = useState<Job[]>([]),
@@ -150,9 +150,7 @@ export default function Account({
                         });
                         target = (await jobs()).find((n) => n.id === id)!;
                       }
-                      await load(await getSnapshot(target));
-                      await refresh();
-                      notify("Cloud journal opened.");
+                      load(await getSnapshot(target));
                     })
                   }
                 >

@@ -53,10 +53,14 @@ export default function Journal({
     [modal, setModal] = useState<Modal>(null),
     [toast, setToast] = useState(""),
     [remember, setRemember] = useState(false);
-  const [email, setEmail] = useState<string | null>(null),
+  const [account, setAccount] = useState<{
+      id: string;
+      email: string | null;
+    } | null>(null),
     user = useRef<string | null>(null),
     cloudRevision = useRef(0),
     queue = useRef<Promise<unknown>>(Promise.resolve());
+  const email = account?.email ?? null;
   const [publicMode, setPublicMode] = useState(false),
     [shared, setShared] = useState<Story | null>(null),
     [shareError, setShareError] = useState(""),
@@ -119,8 +123,12 @@ export default function Journal({
       epoch = 0;
     async function sync(uid: string | null, address: string | null) {
       const local = ++epoch;
+      if (user.current !== uid) {
+        setPublicUrl("");
+        setModal((current) => (current === "Account" ? current : null));
+      }
       user.current = uid;
-      setEmail(address);
+      setAccount(uid ? { id: uid, email: address } : null);
       setState(emptyLibrary());
       cloudRevision.current = 0;
       try {
@@ -192,7 +200,7 @@ export default function Journal({
             owner &&
             ["recording", "media", "preferences"].includes(change.type)
           ) {
-            cloudRevision.current = await rpc<number>("bird_save_settings", {
+            const revision = await rpc<number>("bird_save_settings", {
               expected: cloudRevision.current,
               settings: {
                 preferences: next.preferences,
@@ -200,6 +208,8 @@ export default function Journal({
                 recordings: next.recordings,
               },
             });
+            if (user.current !== owner) return;
+            cloudRevision.current = revision;
           }
           if (user.current !== owner) return;
           setState(next);
@@ -234,7 +244,9 @@ export default function Journal({
     }
   }
   async function share(story: Story) {
+    const owner = user.current;
     const url = await publish(story);
+    if (!owner || user.current !== owner) return;
     setPublicUrl(url);
     setModal("Share");
   }
@@ -566,12 +578,15 @@ export default function Journal({
         {modal === "Account" && (
           <>
             <Account
+              key={account?.id ?? "guest"}
               email={email}
               notify={notify}
-              load={async (active) => {
+              load={(active) => {
+                if (!account || user.current !== account.id) return;
                 setState({ ...state.current, active, prior: null });
                 setYear(availableYears(active)[0] ?? selected);
                 setModal(null);
+                notify("Cloud journal opened.");
               }}
             />
             {!email && lib.prior && lib.prior.until > Date.now() && (

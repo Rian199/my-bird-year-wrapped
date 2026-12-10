@@ -17,3 +17,25 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
+      - name: Start isolated Supabase services
+        run: npx supabase start --exclude realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Verify email sign-in, imports and sharing
+        shell: bash
+        run: |
+          set -euo pipefail
+          config=$(npx supabase status -o json)
+          export SUPABASE_URL=$(jq -er '.API_URL' <<<"$config")
+          export DATABASE_URL=$(jq -er '.DB_URL' <<<"$config")
+          export SUPABASE_SECRET_KEY=$(jq -er '.SECRET_KEY // .SERVICE_ROLE_KEY' <<<"$config")
+          export NEXT_PUBLIC_SUPABASE_URL="$SUPABASE_URL"
+          export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$(jq -er '.PUBLISHABLE_KEY // .ANON_KEY' <<<"$config")
+          export MAILPIT_URL=$(jq -er '.MAILPIT_URL' <<<"$config")
+          npm run build
+          node apps/worker/index.ts &
+          worker=$!
+          HOST=127.0.0.1 PORT=4173 node scripts/serve.mjs &
+          web=$!
+          trap 'kill "$worker" "$web" 2>/dev/null || true' EXIT
+          export ACCOUNT_TEST_URL=http://127.0.0.1:4173
+          curl --silent --fail --retry 20 --retry-delay 1 --retry-connrefused "$ACCOUNT_TEST_URL" -o /dev/null
+          npm run test:browser
