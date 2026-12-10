@@ -67,6 +67,9 @@ export function summarize(
     date !== null && date >= period.start && date <= period.end;
   const lists: Checklist[] = [];
   const seenIds = new Set<string>();
+  const knownListsWithMedia = assets.length
+    ? new Set(data.lists.map((l) => l.id))
+    : new Set<string>();
   for (const list of data.lists) {
     if (list.place) updateFirst(firstPlace, list.place, list.date);
     for (const obs of list.observations)
@@ -187,7 +190,12 @@ export function summarize(
     const joined =
       catalog.has(asset.id) ||
       Boolean(asset.checklist && seenIds.has(asset.checklist));
-    if (joined || (!allowed && !asset.checklist && inPeriod(asset.date))) {
+    if (
+      joined ||
+      (!allowed &&
+        !knownListsWithMedia.has(asset.checklist ?? "") &&
+        inPeriod(asset.date))
+    ) {
       counted.add(asset.id);
       media[asset.format]++;
       if (joined) linked.add(asset.id);

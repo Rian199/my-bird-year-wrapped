@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { execFileSync } from "node:child_process";
 import { createServer } from "node:net";
 import pg from "pg";
 import EmbeddedPostgres from "embedded-postgres";
@@ -269,6 +270,60 @@ test("PostgreSQL ownership, queue leases, staging, rollback, cleanup and revocab
       (await as(null, "select bird_read_share($1) story", [token]))[0].story,
       null,
     );
+    // The release check can exercise the production backup utilities against this isolated cluster.
+    if (process.env.PG_BACKUP_BIN) {
+      const env = {
+        ...process.env,
+        PGHOST: "127.0.0.1",
+        PGPORT: String(port),
+        PGUSER: "postgres",
+        PGPASSWORD: password,
+      };
+      const archive = join(dir, "verify.dump");
+      execFileSync(
+        join(process.env.PG_BACKUP_BIN, "pg_dump"),
+        ["-Fc", "-f", archive, "postgres"],
+        { env },
+      );
+      await db.query("create database restored_bird");
+      execFileSync(
+        join(process.env.PG_BACKUP_BIN, "pg_restore"),
+        ["--exit-on-error", "-d", "restored_bird", archive],
+        { env },
+      );
+      const restored = new pg.Client({
+        host: "127.0.0.1",
+        port,
+        user: "postgres",
+        password,
+        database: "restored_bird",
+      });
+      await restored.connect();
+      try {
+        const {
+          rows: [active],
+        } = await restored.query(
+          "select id,object_path,source_hash from bird_imports where status='active' and owner_id=$1",
+          [owner],
+        );
+        assert.equal(active.id, a);
+        assert.equal(active.source_hash, browser.data.manifest.hash);
+        const snapshot = objects.get("bird-snapshots/" + active.object_path)!;
+        assert.deepEqual(
+          JSON.parse(
+            gunzipSync(Buffer.from(await snapshot.arrayBuffer())).toString(),
+          ),
+          browser.data,
+        );
+        assert.equal(
+          (await restored.query("select bird_read_share($1) as story", [token]))
+            .rows[0].story,
+          null,
+        );
+      } finally {
+        await restored.end();
+      }
+    }
   } finally {
     await db?.end();
     await cluster.stop().catch(() => {});

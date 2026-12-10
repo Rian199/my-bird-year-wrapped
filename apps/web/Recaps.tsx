@@ -30,7 +30,7 @@ import type {
   RecordingMetadata,
 } from "../../packages/core/types.ts";
 import type { Preferences } from "../../packages/core/library.ts";
-import { download, savePng } from "./render";
+import { drawCard, download, savePng } from "./render";
 import StoryCanvas from "./StoryCanvas";
 export function ThemePicker({
   value,
@@ -271,6 +271,44 @@ export default function Recaps({
     [keys[i], keys[i + d]] = [keys[i + d], keys[i]];
     setOrder(keys);
   }
+  const [exportProgress, setExportProgress] = useState<string | null>(null);
+  async function saveDeck() {
+    if (!cards.length || exportProgress) return;
+    setExportProgress("Preparing images…");
+    try {
+      const { ZipWriter, BlobWriter, BlobReader } =
+        await import("@zip.js/zip.js");
+      const zip = new ZipWriter(new BlobWriter("application/zip"), {
+        useWebWorkers: false,
+        level: 0,
+      });
+      const page = document.createElement("canvas");
+      for (const [i, card] of cards.entries()) {
+        setExportProgress(
+          "Saving card " + (i + 1) + " of " + cards.length + "…",
+        );
+        await drawCard(page, card, storyYear, style, format);
+        const name =
+          String(i + 1).padStart(2, "0") +
+          "-" +
+          (card.key.startsWith("rank-") ? "standing" : card.key) +
+          ".png";
+        await zip.add(name, new BlobReader(await savePng(page, name)));
+      }
+      download(
+        new File(
+          [await zip.close()],
+          "my-bird-year-" + storyYear + "-" + format.toLowerCase() + ".zip",
+          { type: "application/zip" },
+        ),
+      );
+      notify("Recap images saved.");
+    } catch (e) {
+      notify((e as Error).message);
+    } finally {
+      setExportProgress(null);
+    }
+  }
   async function save(share = false) {
     try {
       if (!canvas || !cards[ix]) return;
@@ -425,6 +463,12 @@ export default function Recaps({
                 );
               })}
           </div>
+          <button
+            disabled={!cards.length || Boolean(exportProgress)}
+            onClick={() => void saveDeck()}
+          >
+            {exportProgress ?? "Download selected cards as ZIP"}
+          </button>
         </details>
         {publish && (
           <button

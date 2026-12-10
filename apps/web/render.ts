@@ -172,7 +172,14 @@ export async function drawCard(
   }
   g.fillStyle = colored ? ink : poster ? coral : teal;
   g.fillRect(pad, h * 0.905, 64, 6);
-  line("My Bird Year Wrapped  ·  " + year, pad, h * 0.945, 38, fg, sans);
+  line(
+    "My Bird Year Wrapped  ·  " + (card.periodLabel ?? year),
+    pad,
+    h * 0.945,
+    38,
+    fg,
+    sans,
+  );
 }
 export async function savePng(canvas: HTMLCanvasElement, filename: string) {
   const blob = await new Promise<Blob>((resolve, reject) =>

@@ -27,10 +27,30 @@ export async function jobs() {
   const { data, error } = await cloud
     .from("bird_imports")
     .select("id,status,object_path,created_at,expires_at,error_message,preview")
+    .in("status", [
+      "active",
+      "previous",
+      "preview",
+      "processing",
+      "queued",
+      "uploading",
+      "failed",
+    ])
     .order("created_at", { ascending: false })
     .limit(80);
   if (error) throw Error(error.message);
-  return (data ?? []) as Job[];
+  const visible = (data ?? []) as Job[];
+  if (visible.length < 80) return visible;
+  const history = await cloud
+    .from("bird_imports")
+    .select("id,status,object_path,created_at,expires_at,error_message,preview")
+    .in("status", ["active", "previous"]);
+  if (history.error) throw Error(history.error.message);
+  const found = new Set(visible.map((j) => j.id));
+  return [
+    ...visible,
+    ...(history.data as Job[]).filter((j) => !found.has(j.id)),
+  ];
 }
 export async function startCloudImport(file: File) {
   if (!cloud) throw Error("Sign in first.");

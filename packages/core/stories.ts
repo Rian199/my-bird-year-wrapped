@@ -16,6 +16,7 @@ export type Card = {
   rows?: string[];
   art?: "galah" | "raven" | "plate";
   monthlyDays?: number[];
+  periodLabel?: string;
   sensitive?: boolean;
 };
 export type RankSnapshot = {
@@ -78,7 +79,7 @@ export function makeCards(
       key: "cover",
       title,
       figure: String(year),
-      detail: `${num(stats.species)} species · ${num(stats.birdingDays)} birding days`,
+      detail: `${num(stats.species)} species · ${num(stats.birdingDays)} birding ${stats.birdingDays === 1 ? "day" : "days"}`,
       art: "galah",
       monthlyDays,
     },
@@ -147,6 +148,7 @@ export function makeCards(
     });
   if (
     stats.birdingDays &&
+    period.start.slice(0, 4) === period.end.slice(0, 4) &&
     period.start.slice(0, 7) !== period.end.slice(0, 7)
   ) {
     const peak = Math.max(...monthlyDays),
@@ -214,6 +216,7 @@ export function makeCards(
       ],
     });
   const annual =
+    title === "Your bird year" &&
     period.start === year + "-01-01" &&
     period.end.startsWith(year + "-") &&
     !period.places;
@@ -266,6 +269,20 @@ export function makeCards(
     detail: "Thanks for counting birds.",
     art: "galah",
   });
+  if (title !== "Your bird year") {
+    const monthName = (date: string) =>
+      new Intl.DateTimeFormat("en", {
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(new Date(date + "T12:00:00Z"));
+    const from = monthName(period.start),
+      to = monthName(period.end);
+    const label =
+      (title === "Your birding trip" ? "Trip · " : "") +
+      (from === to ? from : from + " – " + to);
+    return cards.map((card) => ({ ...card, periodLabel: label }));
+  }
   return cards;
 }
 
@@ -287,6 +304,7 @@ export function shareStory(
         title: c.title,
         figure: c.figure,
         detail: c.detail,
+        ...(c.periodLabel ? { periodLabel: c.periodLabel } : {}),
         ...(c.monthlyDays ? { monthlyDays: [...c.monthlyDays] } : {}),
         ...(c.rows?.length ? { rows: [...c.rows] } : {}),
         ...(c.art ? { art: c.art } : {}),

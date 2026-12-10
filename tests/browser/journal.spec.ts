@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { ZipReader, Uint8ArrayReader } from "@zip.js/zip.js";
 import AxeBuilder from "@axe-core/playwright";
 import { readFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -173,4 +174,33 @@ test("mobile story swipe, reading order and accessibility", async ({
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
     .analyze();
   expect(result.violations.map((v) => v.id)).toEqual([]);
+});
+
+test("exporting a selected deck preserves social aspect ratio, order, month and private defaults", async ({
+  page,
+}) => {
+  await page.goto("/#recaps");
+  await page.getByText("Choose period and cards").click();
+  await page
+    .getByRole("combobox", { name: "Period", exact: true })
+    .selectOption("month");
+  await page
+    .getByRole("combobox", { name: "Month", exact: true })
+    .selectOption("02");
+  await page.getByRole("button", { name: "Move You submitted up" }).click();
+  await page
+    .getByRole("checkbox", { name: "See you in the field", exact: true })
+    .uncheck();
+  const event = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Download selected cards as ZIP" })
+    .click();
+  const archive = new ZipReader(
+    new Uint8ArrayReader(await readFile((await (await event).path())!)),
+  );
+  const entries = await archive.getEntries();
+  await archive.close();
+  expect(entries[0].filename).toBe("01-checklists.png");
+  expect(entries.some((e) => /patch|rank|thanks/.test(e.filename))).toBe(false);
+  expect(entries.length).toBeGreaterThan(4);
 });

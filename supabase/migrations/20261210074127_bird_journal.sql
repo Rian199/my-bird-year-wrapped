@@ -95,7 +95,7 @@ begin
  perform pg_advisory_xact_lock(hashtextextended(who::text,0));
  if (select count(*) from bird_private.shares where owner_id=who)>=100 then raise exception 'Revoke an older recap first'; end if;
  for card in select value from jsonb_array_elements(story->'cards') loop
-   if not (card ?& array['key','title','figure','detail']) or card-array['key','title','figure','detail','rows','art','monthlyDays']<>'{}'::jsonb or card->>'key' not in('cover','checklists','top','five','lifers','minutes','days','places','patches','recordings','media','rank','season','thanks') or (card?'art' and card->>'art' not in('galah','raven','plate')) then raise exception 'Unexpected card fields'; end if;
+   if not (card ?& array['key','title','figure','detail']) or card-array['key','title','figure','detail','rows','art','monthlyDays','periodLabel']<>'{}'::jsonb or card->>'key' not in('cover','checklists','top','five','lifers','minutes','days','places','patches','recordings','media','rank','season','thanks') or (card?'art' and card->>'art' not in('galah','raven','plate')) then raise exception 'Unexpected card fields'; end if;
    for item in select value from jsonb_each(card-array['rows','monthlyDays']) loop
      if jsonb_typeof(item)<>'string' or length(item::text)>250 then raise exception 'Invalid card text'; end if;
    end loop;

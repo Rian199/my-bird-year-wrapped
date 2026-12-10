@@ -347,10 +347,12 @@ export default function Journal({
                       <b>{stats.species}</b> species
                     </p>
                     <p>
-                      <b>{stats.firstRecordedSpecies}</b> lifers
+                      <b>{stats.firstRecordedSpecies}</b>{" "}
+                      {stats.firstRecordedSpecies === 1 ? "lifer" : "lifers"}
                     </p>
                     <p>
-                      <b>{stats.birdingDays}</b> birding days
+                      <b>{stats.birdingDays}</b> birding{" "}
+                      {stats.birdingDays === 1 ? "day" : "days"}
                     </p>
                   </div>
                   <button
@@ -380,7 +382,8 @@ export default function Journal({
                   </button>
                   <p className="journal-stats">
                     {stats.species} species · {stats.firstRecordedSpecies}{" "}
-                    lifers · {stats.birdingDays} birding days
+                    lifers · {stats.birdingDays} birding{" "}
+                    {stats.birdingDays === 1 ? "day" : "days"}
                   </p>
                 </div>
                 <img
@@ -402,7 +405,8 @@ export default function Journal({
                 <Calendar year={selected} entries={stats.calendar} />
                 <p className="journal-stats">
                   {stats.species} species · {stats.firstRecordedSpecies} lifers
-                  · {stats.birdingDays} birding days
+                  · {stats.birdingDays} birding{" "}
+                  {stats.birdingDays === 1 ? "day" : "days"}
                 </p>
               </section>
             )}
@@ -454,6 +458,46 @@ export default function Journal({
               </h2>
               <Calendar year={selected} entries={stats.calendar} />
             </section>
+            <div className="dash-grid">
+              <section>
+                <h2>Favourite places</h2>
+                {stats.placeRows.slice(0, 3).map((p) => (
+                  <p className="list-row" key={p.key}>
+                    <b>{p.name}</b>
+                    <span>
+                      {p.lists} {p.lists === 1 ? "visit" : "visits"}
+                    </span>
+                  </p>
+                ))}
+                {!stats.places && <p>No places in this period.</p>}
+              </section>
+              <section>
+                <h2>Goal progress</h2>
+                {prefs.goals
+                  .filter((g) => g.year === selected)
+                  .map((g) => (
+                    <p className="list-row" key={g.id}>
+                      <b>
+                        {
+                          {
+                            species: "Species",
+                            placesFirstVisited: "New places",
+                            birdingDays: "Birding days",
+                          }[g.metric]
+                        }
+                      </b>
+                      <span>
+                        {stats[g.metric]} of {g.target}
+                      </span>
+                    </p>
+                  ))}
+                <button className="under" onClick={() => navigate("Goals")}>
+                  {prefs.goals.some((g) => g.year === selected)
+                    ? "Manage goals"
+                    : "Set a goal"}
+                </button>
+              </section>
+            </div>
             <details>
               <summary>Change overview style</summary>
               <ThemePicker
