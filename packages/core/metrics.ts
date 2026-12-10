@@ -36,14 +36,35 @@ export function previousYear(period: Period): Period {
   }
   return { ...period, start: shift(period.start), end: shift(period.end) };
 }
-export function availableYears(data: Dataset) {
+export function availableYears(
+  data: Dataset,
+  assets: MediaAsset[] = [],
+  recordings: RecordingMetadata[] = [],
+) {
+  const years = new Set<number>();
+  for (const list of data.lists)
+    if (list.date) years.add(Number(list.date.slice(0, 4)));
+  if (assets.length) {
+    const known = new Set(data.lists.map((list) => list.id));
+    for (const asset of assets)
+      if (asset.date && !known.has(asset.checklist ?? ""))
+        years.add(Number(asset.date.slice(0, 4)));
+  }
+  for (const recording of recordings)
+    if (recording.year) years.add(recording.year);
+  return [...years].sort((a, b) => b - a);
+}
+
+export function supplementalSummary(stats: MetricResult) {
+  const media = stats.media.photo + stats.media.audio + stats.media.video;
   return [
-    ...new Set(
-      data.lists.flatMap((list) =>
-        list.date ? [Number(list.date.slice(0, 4))] : [],
-      ),
-    ),
-  ].sort((a, b) => b - a);
+    stats.recordingCount &&
+      stats.recordingCount +
+        (stats.recordingCount === 1 ? " recording" : " recordings"),
+    media && media + (media === 1 ? " media asset" : " media assets"),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 function updateFirst(
   map: Map<string, string | null>,

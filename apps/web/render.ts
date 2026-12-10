@@ -59,7 +59,13 @@ export async function drawCard(
   ]);
   const rows = card.rows ?? [];
   const rowNames = rows.map((r) => r.split(" · ")[0]);
-  const photoKeys = ["least", "five", "lifers", "regional-rarity"];
+  const photoKeys = [
+    "least",
+    "five",
+    "lifers",
+    "regional-rarity",
+    "list-birds",
+  ];
   const gallery = photoKeys.includes(card.key);
   const photoFor = (name: string) => {
     const url = birdCutout(name);
@@ -89,12 +95,15 @@ export async function drawCard(
   canvas.width = w;
   canvas.height = exportHeight;
   const g = canvas.getContext("2d")!;
-  const colored = poster && ["checklists", "lifers", "days"].includes(card.key);
+  const colored =
+    poster && ["checklists", "lifers", "days", "list-birds"].includes(card.key);
   const fg = poster && !colored ? paper : ink,
     accent = poster && !colored ? teal : ink,
     pad = 74;
   g.fillStyle = colored
-    ? ({ checklists: teal, lifers: lime, days: coral }[card.key] ?? teal)
+    ? ({ checklists: teal, lifers: lime, days: coral, "list-birds": lime }[
+        card.key
+      ] ?? teal)
     : poster
       ? ink
       : journal

@@ -16,6 +16,7 @@ import type {
   Dataset,
   ImportReport,
   MediaAsset,
+  ListSighting,
   Observation,
   Place,
   Species,
@@ -33,6 +34,44 @@ const required = [
 ];
 const fullExportHint =
   "Choose MyEBirdData.csv from eBird → Download My Data. A filtered list lacks the checklist history needed for a recap.";
+
+const months = [
+  "jan",
+  "feb",
+  "mar",
+  "apr",
+  "may",
+  "jun",
+  "jul",
+  "aug",
+  "sep",
+  "oct",
+  "nov",
+  "dec",
+];
+function listSighting(row: Row): ListSighting | null {
+  if (row("countable") === "0") return null;
+  if (row("countable") !== "1")
+    throw Error("Unknown eBird countability value.");
+  const scientificName = row("scientificname");
+  if (!scientificName) throw Error("A countable row needs a scientific name.");
+  let date = row("date");
+  const parts = /^(\d{1,2}) ([a-z]{3}) (\d{4})$/i.exec(date);
+  if (parts) {
+    const month = months.indexOf(parts[2].toLowerCase()) + 1;
+    date = [
+      parts[3],
+      String(month).padStart(2, "0"),
+      parts[1].padStart(2, "0"),
+    ].join("-");
+  }
+  return {
+    scientificName,
+    name: row("commonname") || scientificName,
+    date: localDate(date),
+    region: row("sp"),
+  };
+}
 
 function checklist(row: Row, place: string | null): Checklist {
   const rawComplete = row("allobsreported").toLowerCase();
@@ -130,14 +169,29 @@ function createImporter(hash: string) {
     unresolved: 0,
     undatedLists: 0,
   };
-  let media = false;
+  let media = false,
+    sightingsList = false;
+  const sightings: ListSighting[] = [];
   const rows = rowReader(
     (headers) => {
       media = headers.has("mlcatalognumber") && headers.has("format");
-      if (!media && !required.every((key) => headers.has(key)))
+      sightingsList = [
+        "subid",
+        "sp",
+        "category",
+        "countable",
+        "date",
+        "scientificname",
+        "commonname",
+      ].every((key) => headers.has(key));
+      if (
+        !sightingsList &&
+        !media &&
+        !required.every((key) => headers.has(key))
+      )
         throw new Error(fullExportHint);
       // eBird can omit empty trailing annotation fields from observation rows.
-      return media
+      return media || sightingsList
         ? []
         : [
             "breedingcode",
@@ -148,6 +202,12 @@ function createImporter(hash: string) {
     },
     (row, record) => {
       try {
+        if (sightingsList) {
+          const sighting = listSighting(row);
+          if (sighting) sightings.push(sighting);
+          else report.excluded++;
+          return;
+        }
         if (media) {
           const asset = mediaAsset(row);
           assets.set(asset.id, asset);
@@ -254,6 +314,8 @@ function createImporter(hash: string) {
   );
   function finish(): Exclude<CommunityImport, { kind: "recording" }> {
     const sourceRows = rows.finish();
+    if (sightingsList)
+      return { kind: "sightings-list", sightings, excluded: report.excluded };
     if (media) return { kind: "media", assets: [...assets.values()] };
     const data: Dataset = {
       manifest: { version: 3, taxonomy: taxonomyVersion, hash, sourceRows },

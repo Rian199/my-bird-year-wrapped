@@ -1,5 +1,9 @@
 import { speciesPhoto, speciesFeather } from "./photos.ts";
-import type { MetricResult, Period } from "./metrics.ts";
+import {
+  supplementalSummary,
+  type MetricResult,
+  type Period,
+} from "./metrics.ts";
 
 export const styles = ["Poster", "Field Journal", "Calendar"] as const;
 export type Style = (typeof styles)[number];
@@ -77,21 +81,25 @@ export function makeCards(
   const monthlyDays = Array<number>(12).fill(0);
   for (const [day] of stats.calendar)
     monthlyDays[Number(String(day).slice(5, 7)) - 1]++;
+  const supplemental = stats.checklists ? "" : supplementalSummary(stats);
   const cards: Card[] = [
     {
       key: "cover",
       title,
       figure: String(year),
-      detail: `${num(stats.species)} species · ${num(stats.birdingDays)} birding ${stats.birdingDays === 1 ? "day" : "days"}`,
+      detail:
+        supplemental ||
+        `${num(stats.species)} species · ${num(stats.birdingDays)} birding ${stats.birdingDays === 1 ? "day" : "days"}`,
       monthlyDays,
     },
-    {
+  ];
+  if (!supplemental)
+    cards.push({
       key: "checklists",
       title: "You submitted",
       figure: num(stats.checklists),
       detail: stats.checklists === 1 ? "checklist" : "checklists",
-    },
-  ];
+    });
   const threshold = [1000, 500, 250, 100, 50, 25, 10].find(
     (n) => stats.checklists >= n,
   );
@@ -174,13 +182,14 @@ export function makeCards(
       figure: num(stats.longestStreak),
       detail: "consecutive days with a checklist",
     });
-  cards.push({
-    key: "lifers",
-    title: "New to your life list",
-    figure: num(stats.firstRecordedSpecies),
-    detail: "First records in your imported history",
-    rows: stats.lifers.slice(0, 3).map((b) => b.name),
-  });
+  if (!supplemental)
+    cards.push({
+      key: "lifers",
+      title: "New to your life list",
+      figure: num(stats.firstRecordedSpecies),
+      detail: "First records in your imported history",
+      rows: stats.lifers.slice(0, 3).map((b) => b.name),
+    });
   if (stats.checklistsWithDuration)
     cards.push({
       key: "minutes",

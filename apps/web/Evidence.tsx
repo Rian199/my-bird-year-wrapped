@@ -4,7 +4,10 @@ import type {
   MediaAsset,
   RecordingMetadata,
 } from "../../packages/core/types.ts";
-import type { MetricResult } from "../../packages/core/metrics.ts";
+import {
+  supplementalSummary,
+  type MetricResult,
+} from "../../packages/core/metrics.ts";
 import type { RankSnapshot } from "../../packages/core/stories.ts";
 
 import {
@@ -166,7 +169,11 @@ export default function Evidence({
       <summary>How this was calculated</summary>
       {open && (
         <>
-          <p>{definitions[key]}</p>
+          <p>
+            {key === "cover" && !stats.checklists && supplementalSummary(stats)
+              ? "Totals from dated media and saved WAV files in the selected period."
+              : definitions[key]}
+          </p>
           <p>
             {stats.period.start} to {stats.period.end} · Calculation v
             {stats.version} · {data.manifest.taxonomy}

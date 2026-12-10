@@ -4,6 +4,8 @@
 | --- | --- |
 | Import accuracy | The core and database suites passed using synthetic ledgers with independently calculated totals. Long UTF-8 CSV fields, embedded CRLF and edited, reordered, added and removed checklists have regression coverage. |
 | Personal eBird export | Imported a consented, unedited eBird ZIP in guest mode. Reconciled species, checklist frequency, active days and recorded minutes against independent CSV counts. Verified a story deck with place names disabled. The regression test uses invented records. |
+| Sightings List CSV | Checked the original list privately against an independent CSV reader. The recap matched eBird countability, distinct species, listed dates and regional totals. The five-card Story ZIP and H.264 video passed local export checks. |
+| Merlin WAV | Three contributor-identified Merlin recordings in 16- and 24-bit PCM matched independent audio durations. The standalone journal offered the two recording years. |
 | Guest browsers | Tested desktop Brave, Firefox 159 and Playwright WebKit 27.2 on Linux. The browser suite exercises local ZIP import, persistence, replacement, restore, three card sizes, deck export and private journal features. |
 | Accessibility | Automated axe checks returned zero violations in the tested narrow-screen Overview, Goals, Explore tabs, Recaps, import and account views. Keyboard navigation, touch navigation and reduced motion have targeted tests. |
 | Private account flow | Two synthetic users signed in through genuine Supabase Auth email links delivered to Mailpit. The browser suite exercised Storage, PostgREST and the worker, account isolation, private export, restore, public viewing, revocation and account deletion. |

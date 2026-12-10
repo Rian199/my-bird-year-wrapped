@@ -67,7 +67,19 @@ export type RecordingMetadata = {
   year: number | null;
   yearSource: "metadata" | "assigned" | null;
 };
+export type ListSighting = {
+  scientificName: string;
+  name: string;
+  date: string | null;
+  region: string;
+};
+export type SightingsList = {
+  kind: "sightings-list";
+  sightings: ListSighting[];
+  excluded: number;
+};
 export type CommunityImport =
+  | SightingsList
   | { kind: "journal"; data: Dataset }
   | { kind: "media"; assets: MediaAsset[] }
   | { kind: "recording"; recording: RecordingMetadata };

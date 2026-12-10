@@ -1,3 +1,5 @@
+import { makeCards } from "./stories.ts";
+import { sightingsCards } from "./sightings-list.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -212,4 +214,57 @@ test("checklist area and group outings use the available effort once per submiss
   assert.equal(stats.checklistsWithArea, 1);
   assert.equal(stats.groupChecklists, 1);
   assert.equal(stats.checklistsWithObservers, 2);
+});
+
+test("sightings lists respect source countability, years and shared-region choice", async () => {
+  const list = await fixture("sightings-list.csv");
+  assert.equal(list.kind, "sightings-list");
+  assert.equal(list.excluded, 2);
+  assert.equal(list.sightings.length, 3);
+  const cards = sightingsCards(list.sightings, 2023, false);
+  assert.equal(cards[0].detail, "2 species on your list");
+  assert.ok(!JSON.stringify(cards).includes("AU-"));
+  assert.deepEqual(cards.find((c) => c.key === "list-birds")?.rows, [
+    "Black Swan",
+    "Sacred Kingfisher",
+  ]);
+  const expanded = sightingsCards(
+    [...list.sightings, list.sightings[0]],
+    2023,
+    true,
+  );
+  assert.deepEqual(expanded.find((c) => c.key === "list-regions")?.rows, [
+    "AU-QLD · 1",
+    "AU-SA · 1",
+  ]);
+  assert.equal(expanded.find((c) => c.key === "list-day")?.figure, "2");
+  assert.equal(
+    sightingsCards(list.sightings, 2021, false)[0].detail,
+    "1 species on your list",
+  );
+});
+
+test("standalone media years follow the same checklist and date rules as the recap", async () => {
+  const data = await journal("mixed.csv");
+  const linked = {
+    id: "900",
+    format: "photo" as const,
+    checklist: data.lists[0].id,
+    species: null,
+    date: "1987-02-03",
+  };
+  const dated = {
+    ...linked,
+    id: "901",
+    format: "audio" as const,
+    checklist: null,
+    date: "2018-09-07",
+  };
+  assert.deepEqual(availableYears(data, [linked, dated]), [2026, 2025, 2018]);
+  const stats = summarize(data, yearPeriod(2018), [linked, dated]);
+  assert.equal(stats.media.audio, 1);
+  assert.deepEqual(
+    makeCards(stats, yearPeriod(2018)).map((c) => c.key),
+    ["cover", "media", "thanks"],
+  );
 });

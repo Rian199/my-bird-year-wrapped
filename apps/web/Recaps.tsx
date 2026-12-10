@@ -104,7 +104,9 @@ export function StoryPlayer({
   const imageSources = new Map<string, { label: string; url: string }>();
   const birdNames = [
     card.photoSpecies,
-    ...(["five", "lifers", "least", "regional-rarity"].includes(card.key)
+    ...(["five", "lifers", "least", "regional-rarity", "list-birds"].includes(
+      card.key,
+    )
       ? (card.rows ?? []).map((row) => row.split(" · ")[0])
       : []),
   ];

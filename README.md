@@ -18,7 +18,7 @@ Open [the local app](http://localhost:4173). For live editing run `npm run dev`.
 
 ## Import and privacy
 
-Open **Import records**, choose the original eBird ZIP or CSV, review its coverage and activate the journal. Uploading a new observation export replaces that history. Supplemental Macaulay CSVs and Merlin WAV metadata merge separately. Guests can choose device storage, restore their previous import for seven days and clear their journal. The browser handles guests’ files locally.
+Open **Import records**, choose the original eBird ZIP or CSV, review its coverage and activate the journal. Uploading a new observation export replaces that history. Supplemental Macaulay CSVs and Merlin WAV metadata merge separately. Guests can choose device storage, restore their previous import for seven days and clear their journal. The browser handles guests’ files locally. An eBird Sightings List CSV opens a separate recap of the countable species and dates in that list. Checklist frequency and field time require the full observation export.
 
 Signed-in users can explicitly upload an observation export for private server validation, review the result and activate it in **Account**. Account preferences and supplemental metadata sync to that account. Checklist and species notes stay in the private journal. Raw WAV audio stays in the browser. Download a private account archive or request permanent deletion from **Account**. Deletion revokes published links immediately. The worker removes retained files and the login. Published recaps contain the selected card fields. Place names and regional standings require an additional opt-in. Revoke a public link in **Account**. Downloaded images and previously saved copies remain with their recipients.
 

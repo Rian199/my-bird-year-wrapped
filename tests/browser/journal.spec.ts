@@ -476,3 +476,60 @@ test("a viewer can copy the public app address and a new visitor can start their
     .click();
   await expect(page.getByLabel("Choose import file")).toBeVisible();
 });
+
+test("a standalone recording owns its year and recap until the journal is cleared", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Import records", exact: true })
+    .first()
+    .click();
+  await page
+    .getByLabel("Choose import file")
+    .setInputFiles(resolve(fixtures, "sample.wav"));
+  await page.getByLabel("Recording year").fill("2019");
+  await page.getByRole("button", { name: "Add to my journal" }).click();
+  await expect(page.getByText("My journal", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Journal year").locator("option")).toHaveText([
+    "2019",
+  ]);
+  await expect(page.getByText("1 recording", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Open my recap" }).click();
+  await expect(page.locator("canvas")).toHaveAccessibleName(/1 recording/);
+  await page.getByRole("button", { name: "Next card" }).click();
+  await expect(page.locator("canvas")).toHaveAccessibleName(
+    /Your Merlin recordings/,
+  );
+  await page.getByRole("button", { name: "Account and data" }).click();
+  await page.getByText("Clear device data", { exact: true }).click();
+  await page.getByRole("button", { name: "Confirm clear journal" }).click();
+  await expect(page.getByText("Demo journal", { exact: true })).toBeVisible();
+});
+
+test("sightings-list recap opens separately from an existing observation journal", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await importFile(page, "MyEBirdData.zip");
+  await page
+    .getByRole("button", { name: "Import records", exact: true })
+    .first()
+    .click();
+  await page
+    .getByLabel("Choose import file")
+    .setInputFiles(resolve(fixtures, "sightings-list.csv"));
+  await expect(
+    page.getByText(/3 countable species · 2 uncountable rows/),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Open list recap" }).click();
+  await expect(page.locator("canvas")).toHaveAccessibleName(
+    /2 species on your list/,
+  );
+  await page.getByLabel("List year").selectOption("2021");
+  await expect(page.locator("canvas")).toHaveAccessibleName(
+    /1 species on your list/,
+  );
+  await page.getByRole("button", { name: "Back to journal" }).click();
+  await expect(page.locator(".totals")).toContainText("4 species");
+});

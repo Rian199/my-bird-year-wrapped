@@ -9,12 +9,18 @@ import {
   UserCircleIcon,
   XIcon,
 } from "@phosphor-icons/react";
-import type { Dataset, MediaAsset } from "../../packages/core/types.ts";
+import ListRecap from "./ListRecap";
+import type {
+  Dataset,
+  MediaAsset,
+  SightingsList,
+} from "../../packages/core/types.ts";
 import {
   availableYears,
   goalProgress,
   previousYear,
   summarize,
+  supplementalSummary,
   yearPeriod,
 } from "../../packages/core/metrics.ts";
 import {
@@ -73,10 +79,33 @@ export default function Journal({
     [index, setIndex] = useState(0),
     [publicUrl, setPublicUrl] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
-  const data = lib.active ?? demo,
-    media = lib.active ? lib.media : demoMedia;
+  const [sightingsList, setSightingsList] = useState<SightingsList | null>(
+    null,
+  );
+  const emptyData = useMemo<Dataset>(
+    () => ({
+      manifest: { ...demo.manifest, hash: "", sourceRows: 0 },
+      report: {
+        duplicates: 0,
+        conflictingCounts: 0,
+        excluded: 0,
+        unresolved: 0,
+        undatedLists: 0,
+      },
+      lists: [],
+      species: [],
+      places: [],
+    }),
+    [demo],
+  );
+  const isDemo = !lib.active && !lib.media.length && !lib.recordings.length;
+  const data = lib.active ?? (isDemo ? demo : emptyData),
+    media = isDemo ? demoMedia : lib.media;
   const prefs = lib.preferences,
-    years = useMemo(() => availableYears(data), [data]),
+    years = useMemo(
+      () => availableYears(data, media, lib.recordings),
+      [data, media, lib.recordings],
+    ),
     selected = years.includes(year) ? year : (years[0] ?? year);
   const stats = useMemo(
     () => summarize(data, yearPeriod(selected), media, lib.recordings),
@@ -289,7 +318,20 @@ export default function Journal({
         )}
       </main>
     );
+  if (sightingsList)
+    return (
+      <ListRecap
+        list={sightingsList}
+        initialStyle={prefs.style}
+        initialFormat={prefs.format}
+        close={() => setSightingsList(null)}
+      />
+    );
   const last = stats.lifers.slice(0, 3);
+  const supplementalOnly =
+    !isDemo &&
+    !stats.checklists &&
+    (!lib.active || Boolean(supplementalSummary(stats)));
   return (
     <>
       <a href="#main" className="skip">
@@ -332,7 +374,7 @@ export default function Journal({
       </header>
       <main id="main" className="main">
         <div className="journal-tools">
-          <span>{lib.active ? "My journal" : "Demo journal"}</span>
+          <span>{isDemo ? "Demo journal" : "My journal"}</span>
           <label className="year">
             <span className="sr">Journal year</span>
             <select
@@ -345,10 +387,28 @@ export default function Journal({
             </select>
           </label>
           <button className="link" onClick={() => setModal("Import")}>
-            {lib.active ? "Import records" : "Make my recap"}
+            {isDemo ? "Make my recap" : "Import records"}
           </button>
         </div>
-        {tab === "Overview" && (
+        {tab === "Overview" && supplementalOnly && (
+          <section className="journal-hero">
+            <div>
+              <h1>Your {selected} recap</h1>
+              <p className="journal-stats">
+                {supplementalSummary(stats) || "No dated media for this year."}
+              </p>
+              {supplementalSummary(stats) && (
+                <button className="primary" onClick={() => navigate("Recaps")}>
+                  Open my recap
+                </button>
+              )}
+              <button className="under" onClick={() => setModal("Import")}>
+                Add observation export
+              </button>
+            </div>
+          </section>
+        )}
+        {tab === "Overview" && !supplementalOnly && (
           <>
             {prefs.style === "Poster" ? (
               <section className="poster-overview">
@@ -603,6 +663,7 @@ export default function Journal({
         {modal === "Import" && (
           <Imports
             library={lib}
+            onList={setSightingsList}
             apply={apply}
             account={Boolean(email)}
             remember={remember}
@@ -625,7 +686,7 @@ export default function Journal({
                 notify("Cloud journal opened.");
               }}
             />
-            {!email && lib.active && (
+            {!email && !isDemo && (
               <button
                 onClick={() =>
                   download(
@@ -664,7 +725,7 @@ export default function Journal({
                 Restore previous journal
               </button>
             )}
-            {!email && lib.active && (
+            {!email && !isDemo && (
               <details>
                 <summary>Clear device data</summary>
                 <button

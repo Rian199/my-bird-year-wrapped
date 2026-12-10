@@ -3,7 +3,11 @@ import { sitePath } from "../../packages/core/app-address";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { UploadSimpleIcon } from "@phosphor-icons/react";
 import { availableYears } from "../../packages/core/metrics.ts";
-import type { CommunityImport } from "../../packages/core/types.ts";
+import { listSpecies } from "../../packages/core/sightings-list";
+import type {
+  CommunityImport,
+  SightingsList,
+} from "../../packages/core/types.ts";
 import type { Change, Library } from "../../packages/core/library.ts";
 import { checklistChanges } from "../../packages/core/changes.ts";
 import { startCloudImport } from "./cloud";
@@ -14,6 +18,7 @@ export default function Imports({
   setRemember,
   account,
   notify,
+  onList,
   onClose,
 }: {
   library: Library;
@@ -22,6 +27,7 @@ export default function Imports({
   setRemember: (b: boolean) => void;
   account: boolean;
   notify: (s: string) => void;
+  onList: (list: SightingsList) => void;
   onClose: () => void;
 }) {
   const [entry, setEntry] = useState<CommunityImport | null>(null),
@@ -76,6 +82,11 @@ export default function Imports({
     if (!entry || !file) return;
     setBusy(true);
     try {
+      if (entry.kind === "sightings-list") {
+        onList(entry);
+        onClose();
+        return;
+      }
       if (entry.kind === "journal" && cloudSave && account) {
         await startCloudImport(file);
         notify("Uploaded. Review the validated journal in Account.");
@@ -179,6 +190,21 @@ export default function Imports({
               )}
             </>
           )}
+          {entry.kind === "sightings-list" && (
+            <>
+              <p>
+                eBird sightings list · {listSpecies(entry.sightings).size}{" "}
+                countable species · {entry.excluded} uncountable rows
+              </p>
+              <p>
+                The recap uses the dates on this list. For checklist totals and
+                field time, use Download My Data.
+              </p>
+              {!entry.sightings.some((r) => r.date) && (
+                <p>No dated countable records for an annual recap.</p>
+              )}
+            </>
+          )}
           {entry.kind === "media" && (
             <p>
               {entry.assets.length} media assets · Overlapping catalog IDs merge
@@ -207,7 +233,7 @@ export default function Imports({
               )}
             </>
           )}
-          {!account && (
+          {!account && entry.kind !== "sightings-list" && (
             <label className="check">
               <input
                 type="checkbox"
@@ -219,14 +245,20 @@ export default function Imports({
           )}
           <button
             className="primary"
-            disabled={busy}
+            disabled={
+              busy ||
+              (entry.kind === "sightings-list" &&
+                !entry.sightings.some((r) => r.date))
+            }
             onClick={() => void confirm()}
           >
-            {entry.kind === "journal"
-              ? cloudSave
-                ? "Upload for validation"
-                : "Use this journal"
-              : "Add to my journal"}
+            {entry.kind === "sightings-list"
+              ? "Open list recap"
+              : entry.kind === "journal"
+                ? cloudSave
+                  ? "Upload for validation"
+                  : "Use this journal"
+                : "Add to my journal"}
           </button>
         </div>
       )}
