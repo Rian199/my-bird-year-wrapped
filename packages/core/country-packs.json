@@ -1,0 +1,336 @@
+{
+  "version": 1,
+  "ranking": {
+    "metric": "eBird users recorded in each country",
+    "period": "All records through February 2025",
+    "retrieved": "2026-12-10",
+    "paper": "https://doi.org/10.1002/ece3.73461",
+    "data": "https://github.com/Olene/CitSci-in-World/blob/main/CitSci_TOP5_Fig.4_Fig.5.xlsx",
+    "dataSha256": "93085f3cef8a50df96374ce4243d896386fd82b07258242a43ea2f3a05764e88",
+    "sheet": "CS data_eBird",
+    "column": "Number od users on eBird",
+    "caveat": "Users who recorded birds in a country, including visitors. Countries can share contributors."
+  },
+  "countries": [
+    {
+      "rank": 1,
+      "name": "United States",
+      "users": 733700,
+      "code": "US",
+      "species": [
+        "Cardinalis cardinalis",
+        "Junco hyemalis",
+        "Cyanocitta cristata",
+        "Turdus migratorius",
+        "Poecile atricapillus",
+        "Agelaius phoeniceus",
+        "Dryobates pubescens",
+        "Zenaida macroura"
+      ]
+    },
+    {
+      "rank": 2,
+      "name": "Canada",
+      "users": 118700,
+      "code": "CA",
+      "species": [
+        "Cardinalis cardinalis",
+        "Junco hyemalis",
+        "Cyanocitta cristata",
+        "Turdus migratorius",
+        "Poecile atricapillus",
+        "Agelaius phoeniceus",
+        "Branta canadensis",
+        "Spinus tristis"
+      ]
+    },
+    {
+      "rank": 3,
+      "name": "India",
+      "users": 54035,
+      "code": "IN",
+      "species": [
+        "Acridotheres tristis",
+        "Pycnonotus cafer",
+        "Psittacula krameri",
+        "Pavo cristatus",
+        "Halcyon smyrnensis",
+        "Copsychus saularis",
+        "Eudynamys scolopaceus",
+        "Dicrurus macrocercus"
+      ]
+    },
+    {
+      "rank": 4,
+      "name": "United Kingdom",
+      "users": 39393,
+      "code": "GB",
+      "species": [
+        "Erithacus rubecula",
+        "Parus major",
+        "Cyanistes caeruleus",
+        "Turdus merula",
+        "Carduelis carduelis",
+        "Fringilla coelebs",
+        "Dendrocopos major",
+        "Alcedo atthis"
+      ]
+    },
+    {
+      "rank": 5,
+      "name": "Mexico",
+      "users": 36426,
+      "code": "MX",
+      "species": [
+        "Cardinalis cardinalis",
+        "Zenaida macroura",
+        "Pitangus sulphuratus",
+        "Turdus rufopalliatus",
+        "Columbina inca",
+        "Quiscalus mexicanus",
+        "Myiozetetes similis",
+        "Cynanthus latirostris"
+      ]
+    },
+    {
+      "rank": 6,
+      "name": "Costa Rica",
+      "users": 34610,
+      "code": "CR",
+      "species": [
+        "Pitangus sulphuratus",
+        "Myiozetetes similis",
+        "Amazilia tzacatl",
+        "Turdus grayi",
+        "Thraupis episcopus",
+        "Cathartes aura",
+        "Melanerpes hoffmannii",
+        "Ara macao"
+      ]
+    },
+    {
+      "rank": 7,
+      "name": "Australia",
+      "users": 30071,
+      "code": "AU",
+      "species": [
+        "Gymnorhina tibicen",
+        "Eolophus roseicapilla",
+        "Cygnus atratus",
+        "Corvus coronoides",
+        "Malurus splendens",
+        "Rhipidura leucophrys",
+        "Phylidonyris novaehollandiae",
+        "Pelecanus conspicillatus"
+      ]
+    },
+    {
+      "rank": 8,
+      "name": "Spain",
+      "users": 27845,
+      "code": "ES",
+      "species": [
+        "Erithacus rubecula",
+        "Parus major",
+        "Cyanistes caeruleus",
+        "Turdus merula",
+        "Carduelis carduelis",
+        "Cyanopica cooki",
+        "Upupa epops",
+        "Curruca melanocephala"
+      ]
+    },
+    {
+      "rank": 9,
+      "name": "Colombia",
+      "users": 27507,
+      "code": "CO",
+      "species": [
+        "Pitangus sulphuratus",
+        "Myiozetetes similis",
+        "Thraupis episcopus",
+        "Cathartes aura",
+        "Tyrannus melancholicus",
+        "Zonotrichia capensis",
+        "Coereba flaveola",
+        "Sicalis flaveola"
+      ]
+    },
+    {
+      "rank": 10,
+      "name": "France",
+      "users": 18888,
+      "code": "FR",
+      "species": [
+        "Erithacus rubecula",
+        "Parus major",
+        "Cyanistes caeruleus",
+        "Turdus merula",
+        "Carduelis carduelis",
+        "Fringilla coelebs",
+        "Dendrocopos major",
+        "Picus viridis"
+      ]
+    },
+    {
+      "rank": 11,
+      "name": "Ecuador",
+      "users": 17218,
+      "code": "EC",
+      "species": [
+        "Pitangus sulphuratus",
+        "Myiozetetes similis",
+        "Thraupis episcopus",
+        "Cathartes aura",
+        "Tyrannus melancholicus",
+        "Zonotrichia capensis",
+        "Coereba flaveola",
+        "Sicalis flaveola"
+      ]
+    },
+    {
+      "rank": 12,
+      "name": "Germany",
+      "users": 17177,
+      "code": "DE",
+      "species": [
+        "Erithacus rubecula",
+        "Parus major",
+        "Cyanistes caeruleus",
+        "Turdus merula",
+        "Carduelis carduelis",
+        "Fringilla coelebs",
+        "Dendrocopos major",
+        "Picus viridis"
+      ]
+    },
+    {
+      "rank": 13,
+      "name": "Brazil",
+      "users": 16821,
+      "code": "BR",
+      "species": [
+        "Sicalis flaveola",
+        "Pitangus sulphuratus",
+        "Zonotrichia capensis",
+        "Thraupis episcopus",
+        "Turdus rufiventris",
+        "Paroaria coronata",
+        "Vanellus chilensis",
+        "Caracara plancus"
+      ]
+    },
+    {
+      "rank": 14,
+      "name": "Chile",
+      "users": 15903,
+      "code": "CL",
+      "species": [
+        "Zonotrichia capensis",
+        "Vanellus chilensis",
+        "Daptrius chimango",
+        "Turdus falcklandii",
+        "Mimus thenca",
+        "Leistes loyca",
+        "Pyrope pyrope",
+        "Curaeus curaeus"
+      ]
+    },
+    {
+      "rank": 15,
+      "name": "Argentina",
+      "users": 15148,
+      "code": "AR",
+      "species": [
+        "Zonotrichia capensis",
+        "Vanellus chilensis",
+        "Daptrius chimango",
+        "Pitangus sulphuratus",
+        "Sicalis flaveola",
+        "Turdus rufiventris",
+        "Paroaria coronata",
+        "Furnarius rufus"
+      ]
+    },
+    {
+      "rank": 16,
+      "name": "Italy",
+      "users": 14129,
+      "code": "IT",
+      "species": [
+        "Erithacus rubecula",
+        "Parus major",
+        "Cyanistes caeruleus",
+        "Turdus merula",
+        "Carduelis carduelis",
+        "Upupa epops",
+        "Curruca melanocephala",
+        "Picus viridis"
+      ]
+    },
+    {
+      "rank": 17,
+      "name": "Peru",
+      "users": 13883,
+      "code": "PE",
+      "species": [
+        "Pitangus sulphuratus",
+        "Myiozetetes similis",
+        "Thraupis episcopus",
+        "Cathartes aura",
+        "Tyrannus melancholicus",
+        "Zonotrichia capensis",
+        "Coereba flaveola",
+        "Ara macao"
+      ]
+    },
+    {
+      "rank": 18,
+      "name": "Panama",
+      "users": 13814,
+      "code": "PA",
+      "species": [
+        "Pitangus sulphuratus",
+        "Myiozetetes similis",
+        "Thraupis episcopus",
+        "Cathartes aura",
+        "Tyrannus melancholicus",
+        "Coereba flaveola",
+        "Amazilia tzacatl",
+        "Ramphastos sulfuratus"
+      ]
+    },
+    {
+      "rank": 19,
+      "name": "New Zealand",
+      "users": 12890,
+      "code": "NZ",
+      "species": [
+        "Prosthemadera novaeseelandiae",
+        "Rhipidura fuliginosa",
+        "Zosterops lateralis",
+        "Anthornis melanura",
+        "Porphyrio melanotus",
+        "Hemiphaga novaeseelandiae",
+        "Egretta novaehollandiae",
+        "Todiramphus sanctus"
+      ]
+    },
+    {
+      "rank": 20,
+      "name": "Portugal",
+      "users": 11938,
+      "code": "PT",
+      "species": [
+        "Erithacus rubecula",
+        "Parus major",
+        "Cyanistes caeruleus",
+        "Turdus merula",
+        "Carduelis carduelis",
+        "Cyanopica cooki",
+        "Upupa epops",
+        "Curruca melanocephala"
+      ]
+    }
+  ]
+}

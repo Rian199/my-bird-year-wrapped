@@ -533,3 +533,51 @@ test("sightings-list recap opens separately from an existing observation journal
   await page.getByRole("button", { name: "Back to journal" }).click();
   await expect(page.locator(".totals")).toContainText("4 species");
 });
+
+test("country photo packs list twenty countries and download eight labelled bird photographs", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("link", { name: "Bird photo packs", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Bird photo packs", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".country-packs article")).toHaveCount(20);
+  const country = page
+    .locator(".country-packs article")
+    .filter({ has: page.getByRole("heading", { name: "India", exact: true }) });
+  await country.getByText("View birds", { exact: true }).click();
+  await expect(country.getByRole("img")).toHaveCount(8);
+  await expect(
+    country.getByRole("img", { name: "Common Myna", exact: true }),
+  ).toBeVisible();
+  const transfer = page.waitForEvent("download");
+  await country
+    .getByRole("link", { name: "Download pack", exact: true })
+    .click();
+  const archive = await transfer;
+  const bytes = new Uint8Array(await readFile((await archive.path())!));
+  const zip = new ZipReader(new Uint8ArrayReader(bytes));
+  try {
+    const entries = await zip.getEntries();
+    expect(
+      entries.filter((entry) => entry.filename.startsWith("photographs/")),
+    ).toHaveLength(8);
+    expect(entries.some((entry) => entry.filename === "manifest.json")).toBe(
+      true,
+    );
+    expect(entries.some((entry) => entry.filename === "README.txt")).toBe(true);
+  } finally {
+    await zip.close();
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  const accessibility = await new AxeBuilder({ page }).analyze();
+  expect(accessibility.violations).toEqual([]);
+});

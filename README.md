@@ -39,7 +39,7 @@ To use an installed Chromium-family browser, set `BROWSER_EXECUTABLE` to its exe
 
 The application and its synthetic journal are available under AGPL-3.0-or-later. The offline Cornell-derived taxonomy is GPL-3.0-only. The real bird and feather cutouts come from photographs marked CC0. Each entry links to its original photograph. The bundled fonts use the SIL Open Font License. See the [license](LICENSE), [taxonomy provenance](packages/taxonomy/README.md) and [art credits](docs/art.md). My Bird Year Wrapped is an independent project.
 
-[Import formats](docs/imports.md) · [Self-host and deploy](docs/deployment.md) · [Contribute](CONTRIBUTING.md)
+[Country photo packs](docs/country-packs.md) · [Import formats](docs/imports.md) · [Self-host and deploy](docs/deployment.md) · [Contribute](CONTRIBUTING.md)
 
 ## Share your recap
 

@@ -1202,3 +1202,15 @@ caption {
 .copy-result { text-align:center; font-size:.9rem; overflow-wrap:anywhere; }
 .sharing-dialog .copy-result { text-align:left; }
 .shared-start { float:right; font-weight:700; }
+
+.country-packs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; margin-top:32px; }
+.country-packs article { border:1px solid var(--teal); border-radius:16px; padding:24px; }
+.country-packs h2 { margin:0 0 16px; }
+.pack-download { display:inline-block; margin-bottom:20px; font-weight:700; }
+.pack-birds { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:16px; }
+.pack-birds figure { margin:0; min-width:0; }
+.pack-birds img { display:block; width:100%; aspect-ratio:4/3; object-fit:contain; background:var(--ink); }
+.pack-birds figcaption { margin-top:8px; font-size:.9rem; }
+.pack-birds figcaption span { display:block; font-size:.75rem; font-style:italic; overflow-wrap:anywhere; }
+.pack-method { margin-top:24px; }
+@media (max-width:700px) { .country-packs { grid-template-columns:1fr; } }

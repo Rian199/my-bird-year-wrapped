@@ -13,3 +13,5 @@ supabase/.branches/
 *.tsbuildinfo
 public/runtime/
 public/source.tar.gz
+
+/public/packs/
