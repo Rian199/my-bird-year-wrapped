@@ -10,6 +10,8 @@ Set `NEXT_PUBLIC_APP_URL` to your public HTTPS website URL at build time to send
 
 The Pages workflow publishes the static guest app from this repository. It takes the public URL and base path from GitHub Pages settings, including a configured custom domain. To publish after changing the domain or DNS, rerun the workflow. The printed URL, QR codes, social preview and static assets use those build settings. Direct imports stay on the visitor’s device.
 
+For cloud accounts, set the repository Actions variables `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the dedicated project's URL and publishable key, then rerun **Publish website**. These two values are included in the public browser build. Configure the worker's database connection and server secret in its hosting service. With both public variables empty, the Pages build provides guest journals.
+
 ## Enable cloud accounts
 
 1. Create a dedicated Supabase project. In a clean local installation, `npx supabase start` and `npx supabase db reset` apply the tracked migration. Reset is for disposable local databases. For a new hosted project, use `npx supabase link --project-ref YOUR_REF`, review `npx supabase db push --dry-run`, then `npx supabase db push`.
