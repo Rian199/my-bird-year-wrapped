@@ -102,3 +102,18 @@ The 108 additional recap cases (eleven new specimens plus a withheld-grebe galle
 The catalogue at this checkpoint has 54 illustrations, covering 39 of the 74 country-pack species. Australia, US, Canada, UK, France, Germany and New Zealand each have eight. The core/database suite passes 25 tests and the production build passes. The full Chromium browser suite passes 19 tests with the new selection gate. A synthetic grebe-only import was also exercised through the real UI to confirm that its statistics remain available and the rejected cutout is never requested.
 
 Release `63a2b1a` passed its full Verify workflow and its live check covered four complete pack downloads (Australia, US, Canada, UK), all twenty truthful counts, 43 matching illustration hashes, the AI-labelled contribution hero and no browser errors. The seven complete packs above belong to this later local release and require their own live verification after deployment. Production accounts and the owned domain remain separate incomplete launch requirements.
+
+
+Release `37d53f5` was subsequently verified live: all seven complete-country ZIPs downloaded with eight photographs and eight illustrations; all twenty counts matched the release; all 54 illustration file hashes matched; the contribution hero remained correctly labelled; and mobile had no horizontal overflow or browser errors. A fresh synthetic grebe-only import retained one species and two checklists across thirteen recap cards, requested no rejected cutout and produced no browser errors.
+
+
+The full Verify workflow for `37d53f5` also passed, including Chromium, Firefox, WebKit and the isolated account-flow checks.
+
+
+### Europe and India completion batch
+
+Final result: passed for nine further reviewed bird illustrations: Common Hoopoe, Iberian Magpie, Sardinian Warbler, Red-vented Bulbul, Rose-ringed Parakeet, White-throated Kingfisher, Oriental Magpie-Robin, Black Drongo and Asian Koel. Each specimen was compared to its documented CC0 source and primary species descriptions on ink and paper. Full tails, bill/crest tips and feet remain intact. Sex/form differences follow the actual reference. The drongo's pale underpart feather tips required an additional age review: its image matches immature-type plumage, so a separate catalogue review note corrects the source's Adult annotation without changing the actual historical prompts. No confirmed age, moult or sex is claimed for that specimen.
+
+All 81 additional actual recap compositions passed headline-glyph visibility, export bounds, text collision and half-size QR checks across three styles and three formats. The [European trio](docs/qa/country-art-2026-12-11/batch-4/poster-0.png), [bulbul, parakeet and kingfisher](docs/qa/country-art-2026-12-11/batch-4/poster-1.png) and [magpie-robin, drongo and koel](docs/qa/country-art-2026-12-11/batch-4/poster-2.png) Story sheets were visually opened and reviewed. The approved typography, spacing, solid palette and concise content remain intact. No new actionable P0/P1/P2 finding remains in these checked specimens.
+
+The core/database suite passes 25 tests; TypeScript and the production build pass. The catalogue now contains 63 complete illustrations, covering 48 of the 74 selected country-pack species. Eleven country packs have all eight illustrations: US, Canada, India, UK, Australia, Spain, France, Germany, Italy, New Zealand and Portugal. The remaining 26 selected species are in the Latin American packs and are still being reviewed. This is a coverage checkpoint, not completion of the wider launch.

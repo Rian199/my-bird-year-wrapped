@@ -1468,5 +1468,275 @@
       "Use case: photorealistic-natural.\nAsset type: one complete isolated natural photographic White-faced Heron cutout for My Bird Year Wrapped NZ/world packs, usable at320x240 gallery and600x700 hero.\nPrimary request: NEW accurate adult White-faced Heron, Egretta novaehollandiae, matching supplied source phenotype. Whole bird naturally standing alert, body side/slightly three-quarter facing RIGHT, long neck in a gentle relaxed S-curve, both folded wings, full tail/wing tips and both entire feet visible. Natural anatomically balanced heron posture, not a squat duck or rigid crane.\nInput image: verified CC0 exact country-pack photograph379093291, documenting an adult on dry ground. Use for precise white face/upper throat boundary, pale eye, long slim dark bill, blue-gray feather pattern, subtle brown-grey neck/chest plumes, yellowish long legs and long separate heron toes. Do not preserve gravel, grass, background, shadows or pose's leg overlap; create a new coherent complete bird with both feet readable.\nSpecies diagnostics: slim medium-sized heron, light-to-medium blue-gray crown, sides/back of neck, body and folded upperwings. Characteristic WHITE FACE, forehead, cheek, chin and limited upper front throat, with the rest of the long neck primarily grey; do NOT turn the entire neck white like White-necked Heron. Pale yellow/ivory iris with round dark pupil. Long slender pointed dagger-like grey-black bill, mainly dark, subtle dull pale base only as source. Chest and underside subtle warmer brown-gray, with natural long fine gray/pinkish-brown chest feathers as in source, not huge exaggerated breeding frills. Dark gray/blackish flight feather tips contrast with paler grey folded wing. Tail short and fully visible, long back/scapular feathers natural. No broad white wing panels, no all-white egret body, no black crown plumes, no red eye, yellow bill, invented black chest spots or streaked White-necked Heron neck.\nCritical feet/legs: exactly TWO long slim dull yellow/olive-yellow scaly heron legs, accurately proportioned and slightly staggered in a natural balanced stance. TWO whole long-toed heron feet, all toes/claw tips visible. Each foot has three long slender forward toes and one long rear toe, spread naturally with small dark curved claw tips. Distinct separate UNWEBBED toes, no duck webbing, paddle lobes, raptor talons, short passerine legs, missing toes or amputated feet. Do not unnaturally force the legs apart; use a small natural stagger.\nStyle/lighting: rich coherent premium natural wildlife photograph, very sharp fine feather detail, clean blue-gray tonal separation, controlled detailed white face, subtle warm chest and leg tones. Neutral daylight and defined natural contrast. No washed-out lighting, blue haze, bleached whites, excessive saturation, painting, cartoon, plastic feathers, artificial rim glow or halo.\nComposition/framing: landscape4:3 true-alpha canvas at least1448x1086. Center complete bird moderate-sized within central65% width/height. Leave at least15% completely empty transparent margin on ALL four edges beyond full crown, long bill, tail/wingtips and every long toe. No crop.\nBackdrop: genuine transparent alpha outside the bird silhouette. Bird only; no water, reflection, ground, gravel, floor, grass, tree, branch, perch, props, scenery, cast shadow, floor shadow, text, logo, watermark, frame, opaque rectangle, gradient or checkerboard.",
       "Framing-only edit: keep this exact adult White-faced Heron unchanged in natural proportions, gentle S-neck posture, blue-grey plumage, restricted white face/upper throat, dark bill, pale eye, subtle warm chest plumes, complete folded wing/tail tips and both long yellowish legs with all separate toes/claws. Uniformly shrink the entire complete bird by30% and center it on a genuine transparent4:3 canvas at least1448x1086, so at least15% completely empty alpha margin remains on ALL four sides beyond crown, full bill, tail/wingtips and every long toe. Do not alter anatomy, pose, details, natural colours or sharp photographic neutral lighting. No crop, new objects, scenery, water, floor, ground, shadow, branch, perch, text, halo or frame."
     ]
+  },
+  "Common Hoopoe": {
+    "file": "upupa-epops.png",
+    "scientific": "Upupa epops",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "19c6e9b99e0a913191364e5598c597e96059513fa1bb8af9bb588a402569f393",
+    "bounds": {
+      "x": 219,
+      "y": 205,
+      "width": 985,
+      "height": 695
+    },
+    "references": [
+      "https://www.rspb.org.uk/birds-and-wildlife/hoopoe",
+      "https://www.bto.org/learn/about-birds/birdfacts/hoopoe",
+      "https://inpn.mnhn.fr/docs/cahab/fiches/Huppe-fasciee.pdf",
+      "https://paca.lpo.fr/images/mediatheque/fichiers/section_actualite/2014/02/tous_les_oiseaux_de_france2web.pdf",
+      "https://cdnfiles2.biolovision.net/www.faune-loire.org/userfiles/Articles/Publications/Remigesn2/HuppeFascieRmigesn2.pdf",
+      "https://www.inaturalist.org/observations/87172510",
+      "https://www.inaturalist.org/photos/143676412",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/143676412/original.jpeg",
+      "https://www.inaturalist.org/taxa/20969",
+      "https://www.inaturalist.org/listed_taxa/12735",
+      "https://www.inaturalist.org/listed_taxa/186410",
+      "https://www.inaturalist.org/listed_taxa/201651",
+      "https://api.inaturalist.org/v1/observations/87172510",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/143676412/square.jpeg"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural.\nAsset type: one accurate transparent whole-bird cutout for My Bird Year Wrapped European bird pack.\nGenerate ONE complete adult COMMON / EURASIAN HOOPOE (Upupa epops), standard European form for Spain/Italy/Portugal. Natural calm right-facing side/three-quarter standingpose, foldedwings, darkbill closed, crest mostly folded and gently sweptback with a little natural separation of its black-tipped feathers.\nInput image1 is exact verified CC0 adult CommonHoopoe photo, APPEARANCE reference ONLY. Generate a NEW complete standing bird from this flying reference, with normal complete feet and foldedwings; no background/scenery retained.\nSpecies diagnostics: warm SANDY PINKISH-ORANGE/BUFF head, neck, upperbreast and uppermantle, pale creamywhite lowerbelly/undertail with a few fine dark flank/lowerbreast streaks. LONG SLENDER gently DOWNCURVED dark gray-black bill, slight paler pinkish base, very fine complete tip; dark brown eye. Authentic narrow backward-sweeping erectile crest is orangebuff with BLACK terminal patches and subtle pale subterminal areas, anatomically attached to crown; in this relaxed pose it is mostly closed, not a huge cockatoo spike, halo, featherheadress or dozens of floatingfeathers. Distinctive closed black/white BARRED WINGS and back, with correctly layered broad alternating paleandblack transverse bands. Complete black slightlyroundedtail with ONE broad WHITE CROSSBAND and intactblacktip, no multiple tailbars or fork. This is the European Upupa epops, not darkrusset AfricanHoopoe or MadagascarHoopoe: keep source's sandy buff/pink upperparts and authenticcontrastpattern.\nWhole anatomy: completecrest, bill, head, foldedwings, body and whole tail; BOTH complete normal short duskygray/pink-brown legs and BOTH complete natural feet, THREE forwardtoes and ONE reartoe each, slender joints, dark gentlycurvedclaws. Toes relaxed/spreadforgroundstanding with alltipsclear; no hiddenfarfoot, extra/fusedtoes or amputatedclaws, no branchgrip.\nStyle: extremely sharp NATURAL PHOTOGRAPHIC wildlife cutout matching accepted raven/magpie/cardinal assets. Fine real featherbarbs and layered blackwhite wingtexture, rich true buff/orange, defined black, controlledwhitehighlights and neutralclean daylight, naturaleyecatchlight. No washedoutlighting, cartoon/painting/plasticCG, excesssaturation, glow or artificialoutline.\nBackdrop: actual TRANSPARENT alpha, BIRD ONLY. No ground/grass/floor/rock/perch/branch/scenery/props/shadow, fakecheckerboard, text/logo/watermark.\nFraming: horizontal4:3 >=1448x1086, center whole silhouette in generous emptyalpha. Full height ONLY60–65%canvasheight, width including long bill and full tail at most65%canvaswidth. At least17% fullyemptytransparentmargin beyond everyextremity on EVERY side. Never crop, zoomtofill or trimtransparentcanvas. Intended containfit320x240gallery/600x700hero."
+    ]
+  },
+  "Iberian Magpie": {
+    "file": "cyanopica-cooki.png",
+    "scientific": "Cyanopica cooki",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "7244adc6bddcd400a5c60f639e7dd13059f900f2228336a0050521e1abe49b4d",
+    "bounds": {
+      "x": 274,
+      "y": 209,
+      "width": 936,
+      "height": 708
+    },
+    "references": [
+      "https://www.inaturalist.org/photos/524309253",
+      "https://www.inaturalist.org/observations/291407351",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/524309253/original.jpg",
+      "https://api.inaturalist.org/v1/observations/291407351",
+      "https://seo.org/ave/rabilargo-iberico/",
+      "https://www.vertebradosibericos.org/aves/identificacion/cyacooid.html",
+      "https://museubiodiversidade.uevora.pt/elenco-de-especies/biodiversidade-actual/animais/cordados/aves/cyanopica-cyanus/",
+      "https://www.andaluciabirdsociety.org/article-library/about-birds/bird-of-the-month-november-2021/"
+    ],
+    "prompts": [
+      "Create ONE meticulous PHOTOREAL adult IBERIAN MAGPIE (Cyanopica cooki), whole standalone transparent bird cutout for My Bird Year Wrapped. TRUE TRANSPARENT ALPHA PNG; landscape4:3 canvas at least1448x1086. Full body and entire LONG GRADUATED TAIL plus BOTH complete feet/bill must fit comfortably inside central65–70% canvas with15–18% CLEAR EMPTY TRANSPARENT padding on EACH edge. Never cut or shorten tail tips to fit.\n\nThe attached verifiedCC0 photo is an actual Iberian Magpie from Soria, Spain; use exact species plumage/proportions/tail colours as reference ONLY. Generate a new natural calm RIGHT-facing THREE-QUARTER SIDE standing pose, sleek small corvid body, smoothly rounded blackcap, folded wings, both whole feet visible in slightly staggered natural standing position, full LONG tail extending backward/down diagonally to LEFT. NO perch or ground shown. Entire graduated tail with naturally overlapping long central and shorter outer feathers, all individual terminal tips intact, about16–20cm actualtail in a31–35cm bird: tail approximatelyhalf total bird length, not stubby jaytail, deep fork, narrow ribbon or featherstreamers. Keep full natural tail reasonably compact through diagonal pose rather than cropping it.\n\nExact IBERIAN C.cooki adult: glossy TRUE BLACK cap from billbase/crown through eyearea/nape, small darkbrown eye/blackpupil, shortish strong BLACK slim-corvid bill with natural taper, no crowgiantbill or parrotcurve. Pale WHITISH/CREAM throat below cap, dusky soft GRAY-FAWN/BUFF upperbody/mantle/back with subtle natural pinkish-fawn tone, paler cream/buff-gray underparts. Folded wings and full long graduated tail authentic AZURE/PALE SKY-BLUE, fine natural blue feather shading, dark/black inner flightfeather edges with only narrow natural pale edging as appropriate. Tail tip stays blue/gray-blue with at most tiny natural worn pale edge, NO broad WHITE terminal tail patches/bands of the ASIAN Azure-winged Magpie C.cyanus. Source-style warm body and plain long bluetail, not a bluejay, Eurasian black-and-white Magpie, entirely blue body or exoticgreenjay. No invented black breastband, white wingbars, eyecrest, polkadots or strong iridescent rainbow body. Adult sex unspecified.\n\nBOTH entire black/darkcharcoal scaly legs and both COMPLETE PASSERINE ANISODACTYL feet clearly visible: THREE separate forward toes plus ONE backward hallux per foot, realistic joints and tapering curved darkclaws. Normal smallcorvid proportions, slightly separated feet, no missing/clipped toes, extra digits, fused feet, webbing or invisibleperchgripping. Entire bill/head/tail/claws within generous clear margins.\n\nPremium sharp NATURAL wildlife-photography cutout, genuine fine feather microtexture, sharp eye/bill/legs, NEUTRAL soft daylight and rich but realistic colour. Head retains deep black with feather detail; warm subtle fawn/gray body and real soft azurewings/tail, not washed-out whitehaze or over-saturated electriccyan. Coherent contrast for teal/ink/coral/cream app cards. No plastic CGI, illustration/painting, halo/outline or theatrical rimlight. Bird ONLY isolated on genuine alpha0 all around: NO tree/stump/branch/perch,ground/floor,rock,vegetation,water,scenery,props,shadow/contactshadow/reflection/glow,text/logo/watermark/labels/checkerboard/coloured backdrop.",
+      "Refine this SAME complete photoreal adult IBERIAN MAGPIE (Cyanopica cooki), changing ONLY framing. Keep natural right-facing standing pose, trueblackcap/blackbill/darkeye, palecreamthroat, warmsoftgray-fawnbuffbody, azurebluefoldedwings and ENTIRE LONG GRADUATED BLUE TAIL with all feather tips intact and NO broadwhiteendpatches. Preserve both entireblacklegs and completeanisodactylfeet,3forwardtoes+1rearhalluxeach andnaturalcurvedclaws. Do not change species, clip or shorten the long tail.\n\nMANDATORY: landscape4:3 canvas at least1448x1086 with TRUE TRANSPARENT ALPHA. UNIFORMLY SHRINK THE WHOLE EXISTING BIRD INCLUDING FULL TAIL to about74%current size and CENTRE combinedsilhouette. Leave at least15%EMPTY CLEAR TRANSPARENT PADDING on ALL FOUR SIDES, preferably18%, every bill/head/tail/clawtip comfortablyinside. No cropping, no stretching, no head-onlyrepositioning. Keep authentic sharplydetailednaturalfeathers and balancedneutraldaylight, naturalsoftazure ratherthanelectriccyan, richblackcap andsubtlefawnbuffbody. BirdONLY on alpha0 allaround: no perch/branch/stump/ground/floor,scenery,vegetation,water,props,shadow/reflection,halo/glow,background,text/logo/checkerboard."
+    ]
+  },
+  "Sardinian Warbler": {
+    "file": "curruca-melanocephala.png",
+    "scientific": "Curruca melanocephala",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "2307c701d3965dc859744ed8687cba6fe7d52209f84cd138f99d02127feba018",
+    "bounds": {
+      "x": 315,
+      "y": 257,
+      "width": 802,
+      "height": 592
+    },
+    "references": [
+      "https://www.inaturalist.org/observations/254378722",
+      "https://www.inaturalist.org/photos/455627294",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/455627294/original.jpeg",
+      "https://api.inaturalist.org/v1/observations/254378722",
+      "https://birdlifemalta.org/2021/04/normal-can-be-fascinating/",
+      "https://birds-europe.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/taxon.php?id=130908",
+      "https://www.miteco.gob.es/es/parques-nacionales-oapn/red-parques-nacionales/parques-nacionales/islas-atlanticas/visita-virtual/fauna/curruca-cabecinegra.html"
+    ],
+    "prompts": [
+      "Create one scientifically faithful full-body photographic cutout of an ADULT MALE SARDINIAN WARBLER (Curruca melanocephala, formerly Sylvia melanocephala). The attached photograph is verified CC0 photo 455627294 by Julia Ariadna. Use it as the exact species/sex/plumage reference, not its obstructing twigs or photographic background. This is a Mediterranean Sardinian Warbler, NOT a Eurasian Blackcap, Ruppell's Warbler or Subalpine Warbler. Natural near-side profile facing right, body three-quarter enough that BOTH legs and all toes of BOTH feet can be seen, closed wings, relaxed alert posture, the whole fine slender pointed dark grey bill, entire head, complete long narrow tail and all toes/claws inside canvas. Correct compact warbler proportions: jet-black entire crown and hood extending across cheek/ear-coverts below eye, clean white chin and throat sharply contrasting with black hood; grey nape/back and folded wings with narrow pale-grey feather edges, pale grey breast and belly, darker grey flanks; long dark charcoal tail, restrained white outer-tail feather edges/tips where visible. Red-orange bare orbital eye ring surrounding the reddish-brown iris and black pupil, not a red painted patch on the feathers; capture the exact head/eye/bill anatomy from the reference. Slender reddish-brown legs, natural dark claws; exactly 3 forward-facing toes and 1 rear hallux on EACH foot, properly joined joints and distinct toes. Natural balanced perching-type foot posture with no physical perch in the picture: both feet complete, slightly separated and readable, no dramatic spread or floating paddles. No wing bars, no orange breast, no black throat, no white eyebrow. Rich yet neutral natural daylight with crisp fine feather structure and photographic contrast, deep black retaining fine detail, clean white throat, absolutely no washed-out haze, no painterly brushstrokes, no toy/stylized cartoon anatomy. Match a premium natural bird photograph carefully isolated for colourful Wrapped story cards. Landscape4:3 transparent PNG at least1448x1086. Place the COMPLETE bird only in the central65% of the canvas and leave AT LEAST15% completely empty transparent margin on ALL FOUR edges, from the farthest bill tip/tail tip/toe/claw/head feather. Transparent background must be actual alpha. No branch, perch, leaves, twig, scenery, ground, floor, shadow, reflection, water, border, vignette, text or extra object. One bird only. Do not crop any feather, tail, bill or foot.",
+      "Framing-only revision of the supplied generated ADULT MALE SARDINIAN WARBLER cutout. Preserve this exact bird's complete anatomy, accurate plumage, red eye-ring, fine bill, full tail, closed wings, both complete feet with three forward toes and one rear toe EACH, crisp photographic detail, pose and rich neutral lighting. Do not redesign, recolour or crop the bird. Make the WHOLE bird uniformly about 20% smaller than currently and recenter it on the SAME 4:3 transparent landscape canvas at 1448x1086 or larger. Leave at least15% completely empty transparent alpha margin on ALL FOUR sides including below every claw, left of tail tip and right of bill. No additional object, no floor, no shadow, no opaque background, no text. Genuine alpha PNG. Framing and uniform scale only."
+    ]
+  },
+  "Red-vented Bulbul": {
+    "file": "pycnonotus-cafer.png",
+    "scientific": "Pycnonotus cafer",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "8bf87f8bd06452c08014bdb71f4fcde308d5334e6af0d5032abbed7e2010f485",
+    "bounds": {
+      "x": 301,
+      "y": 173,
+      "width": 820,
+      "height": 750
+    },
+    "references": [
+      "https://www.npcil.nic.in/WriteReadData/CMS/201712250515294735715Birds_of_Kaiga.pdf",
+      "https://tgfa.telangana.gov.in/Sharepath/TSFA/Whispers%20of%20the%20Wild-25.06.2025.pdf",
+      "https://www.ignfa.gov.in/publications/img-4251423-bird-book.pdf",
+      "https://www.allaboutbirds.org/guide/Red-vented_Bulbul/id/",
+      "https://www.inaturalist.org/observations/419394888",
+      "https://www.inaturalist.org/photos/772898136",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/772898136/original.jpg",
+      "https://www.inaturalist.org/taxa/14593",
+      "https://api.inaturalist.org/v1/observations/419394888",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/772898136/square.jpg"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural.\nAsset type: one accurate transparent complete-bird cutout for My Bird Year Wrapped India pack.\nGenerate ONE adult RED-VENTED BULBUL (Pycnonotus cafer) in a calm natural right-facing side/three-quarter standingpose, wingsfolded, billclosed, fulltail slightly lifted just enough to show the small red vent patch naturally beneath tailbase.\nInput image1 is the exact verified CC0 adult Red-ventedBulbul, APPEARANCE reference ONLY. Generate a new complete bird with both feet and fulltail; do not retain/extract the branches/leaves or source's hidden appendages.\nSpecies diagnostics: medium-sized slightly slender longtailed songbird, BLACK head/throat with a SHORT POINTED triangular blackcrest, darkeye, fine shortslender dark gray-black bill with gentledecurve. Match source's small subdued brownish earcovert patch appropriate to eastern-form Red-ventedBulbul, surrounded by black head/throat; absolutely no WHITE cheek or RED face/whiskers. Brown/dark gray-brown breast/back/flanks with fine WHITE/PALE featherfringes making characteristic SCALED plumage, paler creamygray/whitish lowerbelly. Conspicuous WHITE RUMP just above tailbase. Bright CRIMSON-RED small VENT/undertail-covert patch under tailroot, not a red belly/breast/face. Long intact BLACKISH TAIL with a clean WHITE TERMINAL band/tips, naturally closed or very slightly fanned; no missingtailtip or fork. Darkbrown-gray foldedwings with paleedged feathers. This is Red-ventedBulbul, NOT Red-whiskeredBulbul: modestshortcrest, darkface, no tallspike/whitecheek/redwhisker.\nWhole anatomy: completecrest, bill, head/body/wing/fulltail, BOTH complete normal darkslate-graylegs and BOTH complete small passerinefeet. Each foot with THREE forwardtoes and ONE reartoe, fine normaljoints and darkcurvedclaws, relaxedstandingtoespread and alltipsclear. No hiddenfarfoot, fused/extra toes, amputation or invisiblebranchgrip.\nStyle: verysharp NATURAL PHOTOGRAPHIC wildlife cutout matching accepted raven/magpie/cardinal assets. Rich true browns/defined blacks/clean palefeatheredges and redvent, real fine featherbarbs and layeredwingtexture, neutralclean daylight with darkfeatherdetail and naturaleyecatchlight. No washedoutlighting, neoncolour/excessbluegloss, illustration/painting/cartoon/plasticCG, halo/glow/outline.\nBackdrop: actual TRANSPARENT alpha, BIRD ONLY, no perch/branch/leaves/ground/floor/grass/rock/water/scenery/props/castshadow, fakecheckerboard/text/logo/watermark.\nFraming: horizontal4:3>=1448x1086. Center COMPLETE silhouette within generous emptyalpha. Whole heightONLY60–65%canvasheight, wholewidthatmost65%canvaswidth. Atleast17% fullyemptytransparentmargin beyond everyextremityonEVERYedge, particularly crest/tailtip/feet. Never crop, zoomtofill or trimtransparentcanvas. Intended containfit320x240gallery/600x700hero."
+    ]
+  },
+  "Rose-ringed Parakeet": {
+    "file": "psittacula-krameri.png",
+    "scientific": "Psittacula krameri",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "661c072c95303f7f9051f7aba40560cdcb9c06a49a179c67698f7473f3081d51",
+    "bounds": {
+      "x": 249,
+      "y": 281,
+      "width": 913,
+      "height": 577
+    },
+    "references": [
+      "https://www.ignfa.gov.in/publications/img-4251423-bird-book.pdf",
+      "https://heritage.iitm.ac.in/photographs/rose-ringed-parakeet-psittacula-krameri",
+      "https://parrots.org/encyclopedia/rose-ringed-parakeet/",
+      "https://www.allaboutbirds.org/guide/Rose-ringed_Parakeet/id",
+      "https://www.environment.nsw.gov.au/topics/animals-and-plants/native-animals/native-animal-facts/birds/parrots",
+      "https://www.inaturalist.org/observations/79747102",
+      "https://www.inaturalist.org/photos/130644558",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/130644558/original.jpg",
+      "https://www.inaturalist.org/taxa/18911",
+      "https://api.inaturalist.org/v1/observations/79747102",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/130644558/square.jpg"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural.\nAsset type: one accurate transparent complete-bird cutout for My Bird Year Wrapped India pack.\nGenerate ONE complete adult FEMALE-PLUMAGED ROSE-RINGED PARAKEET (Psittacula krameri), native Asian green phenotype matching reference1. Natural right-facing side/three-quarter standing pose with slight forward lean, wings folded, red bill closed, extremely long tapered tail extending naturally down/behind toward lower left, all tips visible.\nInput image1 is the exact verified CC0 ringless appearance reference, not an extraction/edit target. Generate a NEW complete standing bird without its metal perch, hangingfeeder, background or hidden toes.\nSex/plumage: the source lacks the adultmale black-and-pink neckring. Match an ADULT FEMALE phenotype: plain GREEN head/chin/neck with at most a faint emerald green shadowcollar, NO blackchinstripe, NO rosepinkcollar, NO pale-blue male head markings. Natural leafgreen body/head with slightly paler green underparts, darker emerald foldedwings, blue-green upper longtail feathers and subtle yellow-green underside. Rich real green, not a yellow/blue captive colourmutation. Bright RED hooked uppermandible with a subtly darker tip, darker gray-black lowermandible mostly hidden by upperbill, proportionate modest billsize, pale buff/yellowishiris with darkpupil and warm narrow bareorbitalring as reference.\nSpecies anatomy: slim elegant longtailed Indian ringneck, not heavy AlexandrineParakeet. NO maroon/red SHOULDERPATCH and no huge Alexandrinebill. Full complete long graduated taperedtail, paired verylong narrow central blue-green feathers extending well beyond shorter outer feathers; tail normally around or above half overall birdlength, not a stub or cutstreamer. All feathertips intact insidecanvas, no broken/jagged tails or doubledtails.\nFeet CRITICAL: BOTH complete normal short gray-brown legs and BOTH correct PARROT ZYGODACTYL feet, FOUR toes EACH arranged TWO pointing FORWARD and TWO pointing BACKWARD. Clearly readable naturally separated toe/claw tips, normal scaled joints and curveddarkclaws. Do NOT use passerine three-forward/one-back anatomy. Feet relaxed/spread for standing at a slight three-quarter angle, not gripping an invisible branch. No amputations, fused/extra digits or hiddenfarfoot.\nStyle: extremelysharp NATURAL PHOTOGRAPHIC wildlife cutout matching accepted raven/magpie/cardinal assets. Actual fine featherbarbs and layeredwingtexture, rich truegreen/red, controlled palehighlights, defineddarkfeathers, neutralclean daylight and naturaleyecatchlight. No washedoutlight, fluorescentgreen, oversaturation, painting/cartoon/plasticCG, artificialoutline/glow.\nBackdrop: actual TRANSPARENT alpha, BIRD ONLY. No metal/perch/branch/ground/floor/grass/rock/water/scenery/props/shadow, fakecheckerboard, text/logo/watermark.\nFraming: horizontal4:3>=1448x1086. Center ENTIRE silhouette including longesttailtip and alltoes in generous emptyalpha. WholebirdheightONLY60–65%canvasheight; fullwidthatmost65%canvaswidth. Minimum17% fullytransparentmargin beyond EVERY extremity on EVERY edge, especially longtailstreamers. Do not crop, zoomtofill or trimtransparentcanvas. Intended containfit320x240gallery/600x700hero.",
+      "Use case: precise-object-edit.\nEdit target: supplied complete female-plumaged Rose-ringed Parakeet transparent cutout.\nChange ONLY FRAMING: shrink the SAME entire bird including longest tailstreamers to85% current displayedsize, center the WHOLE silhouette horizontally/vertically in the SAME1448x1086 horizontal4:3canvas. Whole bill-to-tailtip width should be about945pixels, leaving approximately250pixels emptyalpha to BOTH left/right. Generous fullytransparent padding abovehead/belowlowesttailtip/claws aswell. Do not zoomtofill, trimcanvas or crop/shorten longtail.\nKeep exact ringlessfemale-plumaged AsianRose-ringedParakeet identity, pose/feathertexture/lighting/truegreen, modestredhookedupperbill/darklowerbill, paleiris, plainneck withfaintgreen shadowcollar and NO male blackpinknecklace. No maroonshoulderpatch. Preserve full paired narrow blue-green longesttailfeathers and shorter graduatedoutertail.\nBoth normalgraylegs and bothcomplete PARROT ZYGODACTYLfeet must remain correct: exactlyTWOforward and TWObackwardtoes perfoot with intactnaturalclaws, no passerine3forward1backfeet, fuseddigits or missingtips.\nPreserve actual transparentalpha; no ground/perch/props/scenery/shadow/glow/text or colourchanges."
+    ]
+  },
+  "White-throated Kingfisher": {
+    "file": "halcyon-smyrnensis.png",
+    "scientific": "Halcyon smyrnensis",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "b870430ed89fd01e22dbe6d0f6f2465ce3f8b282b8e107857eb0ec0807fadffc",
+    "bounds": {
+      "x": 355,
+      "y": 183,
+      "width": 776,
+      "height": 721
+    },
+    "references": [
+      "https://www.inaturalist.org/photos/715046305",
+      "https://www.inaturalist.org/observations/390308328",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/715046305/original.jpg",
+      "https://api.inaturalist.org/v1/observations/390308328",
+      "https://cutn.ac.in/wp-content/uploads/2020/01/Fauna_Final_13012020_upload.pdf",
+      "https://www.npcil.nic.in/WriteReadData/CMS/201712250515294735715Birds_of_Kaiga.pdf",
+      "https://animaldiversity.org/accounts/Halcyon_smyrnensis/",
+      "https://www.nparks.gov.sg/florafaunaweb/fauna/4/6/460",
+      "https://biodiversitysg.nparks.gov.sg/our-biodiversity/birds/kingfishers/white-throated-kingfisher/",
+      "https://www.animaldiversity.org/accounts/Alcedinidae/"
+    ],
+    "prompts": [
+      "Create ONE meticulous PHOTOREAL adult WHITE-THROATED KINGFISHER (Halcyon smyrnensis), typical INDIAN/SOUTH ASIAN adult plumage, as a whole standalone bird cutout for My Bird Year Wrapped. TRUE TRANSPARENT ALPHA PNG, landscape4:3 canvas at least1448x1086. Entire bird must fit central65–70% canvas with15–18% CLEAR EMPTY TRANSPARENT margin from EVERY bill/head/tail/toe tip to EACH edge. Never crop or shorten appendages.\n\nAttached verifiedCC0 photograph is a real White-throated Kingfisher from Thailand, use its actual species head/chestnut plumage/red bill/blue wings as anatomical reference ONLY. Generate a new complete natural calm RIGHT-facing THREE-QUARTER SIDE pose with chest turned slightly toward viewer to show the characteristic clean white throat/central breast patch. Both whole small feet/legs clearly present and separated, bill CLOSED, folded wings, full natural moderately short blue tail intact. No wire/perch or ground shown. Natural medium-large28cm tree-kingfisher proportions: large rounded head, compact short-necked body, long thick straight pointed daggerbill, very short legs. Not a heron, small Common Kingfisher, large Stork-billed Kingfisher or parrot.\n\nEXACT adult pattern appropriate to India: rich dark CHOCOLATE/CHESTNUT-BROWN crown/head/neck-sides/shoulders, chestnut-brown flanks/lower belly/vent. A CLEAN WHITE throat and large white CENTRAL BREAST PANEL ending above the chestnut lower belly; not a full white belly, not a thin white collar around nape, not whiteface. Brilliant but natural BLUE/TURQUOISE-BLUE back/rump/foldedwingcoverts and tail, darker brown-black wingareas/tips naturally visible and tiny white base-of-primary marking only if naturally glimpsed folded; no huge invented white wingstripe. Brown shoulders retained where natural, not an entirely blue body/head. Strong large long STRAIGHT thick RED/CORAL-RED bill, natural tapered daggertip/slight wear, small proper nostril, no blackbill, yellowbill, orangefemaleCommonKingfisherbill, parrotcurve or downcurvedbill. Darkbrown iris and blackpupil with narrow plain darkeyeedge, no eyering or blackcap. No Collared/Sacred Kingfisher creamcollar, Common Kingfisher orangebreast/bluehead, or Black-capped Kingfisher blackcrown. Adult sex unspecified, similar sexes.\n\nBOTH whole very small RED/REDDISH-BROWN legs and COMPLETE SYND ACTYL kingfisher feet: three forward toes with outer/middle naturally partly joined at BASE plus one short rear toe per foot, tiny dark claws and fine scales. Believable small-foot quiet stance, no large passerine/raptortalons, no duckwebbing or woodpecker2front2back, no extra toes, hidden/missing feet, severed ankles or invisible-thick-polegrip. All toe tips and full tail included.\n\nPremium crisp NATURAL wildlife-photography cutout, authentic fine feather microstructure and real eye/bill/scales, NEUTRAL soft directional daylight. Rich true chestnut/chocolate, structural blue/turquoise and coralred with textured whites, coherent natural contrast on teal/ink/coral/cream app cards. No washed-out skycast or palehaze, fluorescent neonblue, harshflash, plasticchrome CGI, painting/illustration, halo/outline or theatrical rimlight. Bird ONLY on genuine alpha0 all around with amplepadding: NO cable/wire/perch/branch,ground/floor,plants,fish/prey,rock,water/scenery,props,shadow/reflection/glow,text/logo/watermark/labels/checkerboard/coloured backdrop.",
+      "Refine this SAME complete photoreal adult WHITE-THROATED KINGFISHER (Halcyon smyrnensis) by changing ONLY framing. Keep natural right-facing compact tree-kingfisher pose, full large straight redbill, darkbrown eye, chestnut/chocolatehead/shoulders/belly, clean WHITE THROAT+CENTRALBREAST panel, brilliantnaturalblue/turquoiseback/wings andwholemoderatelyshortbluetail. Both entire smallredlegs/syndactylfeet with3forwarddigits/partlyjoinedbases+1shortreartoeperfoot andtinyclaws remainintact. No missing/extraappendages, no change tobill/tail lengths, no branch.\n\nMANDATORY: landscape4:3 TRUE TRANSPARENT ALPHA canvas at least1448x1086. SHRINK the WHOLE EXISTING BIRD uniformly to about75%current size then CENTRE it. At least15%CLEAR EMPTY TRANSPARENTpadding on ALLFOURSIDES, preferably18%, everybill/head/tail/clawtip comfortablyinside. No cropping orstretching. Retain sharplydetailedrealfeathers/neutralsoftdaylight/richnaturalchestnut+blue+red+texturedwhite, no neonsaturationorwashedhaze. BirdONLYonalpha0aroundit: no perch/wire/branch,floor/ground,water,scenery,vegetation,prey,props,shadow/reflection,halo/glow,background,text/logo/checkerboard."
+    ]
+  },
+  "Oriental Magpie-Robin": {
+    "file": "copsychus-saularis.png",
+    "scientific": "Copsychus saularis",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "d90828ceefc921f2a88e20c24afe1039cd9f14d4ae4a34e36879559866b5c2be",
+    "bounds": {
+      "x": 277,
+      "y": 241,
+      "width": 851,
+      "height": 694
+    },
+    "references": [
+      "https://www.ignfa.gov.in/publications/img-4251423-bird-book.pdf",
+      "https://www.npcil.nic.in/WriteReadData/CMS/201712250515294735715Birds_of_Kaiga.pdf",
+      "https://link.springer.com/content/pdf/10.1007/s12045-020-1033-8.pdf",
+      "https://avifauna.hkbws.org.hk/species/0400/047400",
+      "https://www.nparks.gov.sg/-/media/nparks-real-content/about-us/publications/garden_bird_watch_lowres.pdf",
+      "https://www.inaturalist.org/observations/345261500",
+      "https://www.inaturalist.org/photos/629188894",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/629188894/original.jpg",
+      "https://www.inaturalist.org/taxa/204491",
+      "https://api.inaturalist.org/v1/observations/345261500",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/629188894/square.jpg"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural.\nAsset type: accurate transparent complete bird cutout for My Bird Year Wrapped India pack.\nGenerate ONE adult FEMALE ORIENTAL MAGPIE-ROBIN (Copsychus saularis) matching the exact adultfemale appearance in CC0 reference1. Natural smallsongbird upright standing side/three-quarter pose facing right, wingsfolded and slenderbill closed, longtail modestlycocked behind body at a natural low-to-moderate upwardangle, not curled.\nInput image1 is an APPEARANCE reference ONLY, exact verified CC0 photograph. Generate a NEW complete bird with the full hiddentail and both complete feet visible. Remove all source branches/scenery, not an extraction/crop.\nSex/speciesdiagnostics: petite medium-sized longtailed robin/chat around20cm, adult FEMALE soft SLATE-GRAY head/throat/upperbreast/back, not glossyblack adultmale. A subtle coolslatecast is natural, not vividblue. Sharp boundary to clean WHITE belly/lowerbreast/vent, source's dark charcoal foldedwings with a prominent clean WHITE wingstripe/patch from shoulder along wing. Complete longish GRADUATED darkgray-black tail with WHITE OUTER FEATHERS/sides, blackcenter, normal rounded-squaretips; slighttailcock credible for species, no impossiblecurve/fan. Darkbrown/blackeye with smallnaturalcatchlight, fine short darkslate/black pointed insectivorebill with modestdecurve. Gray/darklegs. No crest, red/orangebelly, whitehead, EuropeanMagpie proportions or massivebill; do not confuse with White-rumpedShama (no white rump/rufousbelly) or IndianRobin (no chestnutvent).\nWholeanatomy: completehead/bill/body/wings/entiretail, BOTH whole normal slender darkslategraylegs and BOTH complete passerinefeet, eachTHREEforwardtoes and ONEbackwardtoe, naturalfinejoints/darkcurvedclaws, relaxedstandingtoespread, everytipinsideframe. No invisiblebranchgrip, hiddenfoot, extra/fusedtoes or croppedclaws.\nStyle: SHARP NATURAL PHOTOGRAPHIC wildlife cutout matching accepted raven/magpie/cardinal assets. Realfinefeatherbarbs/layeredwingtexture, accurate richneutralgrays/defineddarkwings/cleanwhitebody, controlledwhitehighlights, balancedneutraldaylight and naturaleyecatchlight. No washedoutlighting, overbluegloss/neon, painting/cartoon/plasticCG, artificialoutline/glow.\nBackdrop: actual TRANSPARENT alpha, BIRD ONLY, no perch/branch/ground/floor/grass/rock/water/scenery/props/castshadow, fakecheckerboard/text/logo/watermark.\nFraming: horizontal4:3>=1448x1086. Center complete silhouetteincludingtail/claws in generous fullyemptytransparent margins. WholeheightONLY60–65%canvasheight, fullwidthatmost65%canvaswidth. Atleast17% emptyalpha beyond EVERY extremityonEVERYedge. Do not crop, zoomtofill or trimcanvas. Intendedcontainfit320x240gallery/600x700hero."
+    ]
+  },
+  "Black Drongo": {
+    "file": "dicrurus-macrocercus.png",
+    "scientific": "Dicrurus macrocercus",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "32b356c09a6989cae4525bfe0ebf4fa8f5976fdb3030a8132143eedcecedf55f",
+    "bounds": {
+      "x": 374,
+      "y": 195,
+      "width": 645,
+      "height": 717
+    },
+    "references": [
+      "https://www.inaturalist.org/observations/264077757",
+      "https://www.inaturalist.org/photos/474501864",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/474501864/original.jpeg",
+      "https://api.inaturalist.org/v1/observations/264077757",
+      "https://www.igcar.gov.in/newsletter/igc125.pdf",
+      "https://heritage.iitm.ac.in/photographs/black-drongo-dicrurus-macrocercus-perched-spotted-deer",
+      "https://www.ignfa.gov.in/publications/img-4251423-bird-book.pdf",
+      "https://avifauna.hkbws.org.hk/species/0250/032800",
+      "https://library.ignfa.gov.in/wp-content/uploads/2026/03/POCKET-GUIDE-TO-THE-BIRDS-OF-THE-INDIAN-SUBCONTINENT-18617.pdf#page=110",
+      "https://upload.wikimedia.org/wikipedia/commons/6/63/The_vertebrate_zoology_of_Sind._A_systematic_account%2C_with_descriptions_of_all_the_known_species_of_mammals%2C_birds%2C_and_reptiles_inhabiting_the_province_.._%28IA_cu31924003681479%29.pdf#page=162"
+    ],
+    "prompts": [
+      "Create ONE scientifically faithful complete ADULT BLACK DRONGO (Dicrurus macrocercus), an Indian bird, in a natural detailed PHOTOGRAPHIC cutout style. The attached reference is verified CC0 photo474501864 by Harsha Chandu, an Indian research-grade observation annotated Adult; sex is not determined and do not assign sex. Use the photo for exact head/eye/bill/feather shape and characteristic long forked tail. Show the entire bird in a natural relaxed upright near-side/three-quarter profile facing RIGHT, CLOSED wings, both legs and BOTH complete small passerine feet visible. The long tail trails diagonally down-left and is slightly opened just enough to show its authentic deep symmetrical fork: two long tapered slightly outward-curving outer tail feathers extend beyond shorter central rectrices, BOTH entire outer tips visible, clear deep V notch. Real drongo tail feathers form a complete feathered tail, NOT two bare wires, NOT racket/spatula tips and NOT a generic straight crow tail. Tail is approximately the head-plus-body length, as a natural adult Black Drongo, not an exaggerated swallow streamer. Slender sleek songbird build; entire stout dark bill, subtly hooked tip and delicate rictal bristles where visible; tiny white rictal spot at base of bill/gape; dark reddish-brown iris with black pupil as in this reference, not bright scarlet Ashy Drongo eyes. Rich black plumage with subtle local blue-black gloss on head/throat/mantle and individually readable dark flight feathers, fine natural texture. Adult body black, not a white-bellied or heavily spotted juvenile; no white breast, no wing bars, no ornamental crest. Natural black-scaled legs and feet, exactly3forward-facing toes and1backward hallux on EACH foot, each complete toe with natural small curved claw; feet distinct and readable in a balanced natural perching-type posture with no visible supporting object. Sharp photographic feather detail and rich neutral daylight contrast, soft directional highlights, natural deep blacks with enough tonal detail; absolutely no pale/milky blue wash, no dramatic artificial blue lighting, no cartoon or painting. This cutout should match premium real wildlife photography isolated for colourful Wrapped recap cards. Landscape4:3 true-alpha PNG, at least1448x1086. Compose the COMPLETE bird within central65% of canvas with a MINIMUM15% fully transparent clear margin from every farthest tail tip, bill, claw, head feather on ALL FOUR sides. No scenery, branch, perch, wire, leaves, props, ground, floor, cast shadow, reflection, vignette, frame, label, text, or other bird. Genuine empty alpha background, preserve every feather tip, bill tip and both complete feet.",
+      "Framing-only revision of this accurate generated Black Drongo (Dicrurus macrocercus) photographic cutout. Preserve the exact bird, glossy detailed black plumage, red-brown eye, bill/rictal bristles, natural pose, closed wings, long deeply forked tail with BOTH entire outer feather tips, and BOTH complete feet with three forward toes and one rear toe EACH. Do not redesign, recolour, shorten or change the tail shape or anatomy. Make the COMPLETE bird uniformly 30% smaller than it currently appears and CENTER the whole silhouette on a landscape4:3 true-transparent PNG canvas at1448x1086 or larger. Keep at least15% COMPLETELY CLEAR TRANSPARENT MARGIN above the crown, below both tail tips, beyond bill, feet and all feathers on ALL FOUR sides. Real alpha background, no props, branch, perch, ground, floor, shadow, reflection, text, or extra objects. Uniform scale and framing only.",
+      "Exact original prompts remain recorded verbatim for reproducibility. Their ADULT language reflected reliance on the source annotation and is superseded by this age review."
+    ],
+    "reviewNotes": "The source Adult annotation is not confirmed by visible plumage. Pale crescent feather tips across the chest and belly match immature-type Black Drongo descriptions in the primary HKBWS species account and regional field references. The illustration preserves the source phenotype; exact age, moult and sex are uncertain. This review supersedes adult wording in the original generation prompts."
+  },
+  "Asian Koel": {
+    "file": "eudynamys-scolopaceus.png",
+    "scientific": "Eudynamys scolopaceus",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "b8ed01690ab380915aa5ce630a2a3d9246484cc345f725166d0717f162d3f58e",
+    "bounds": {
+      "x": 278,
+      "y": 213,
+      "width": 933,
+      "height": 684
+    },
+    "references": [
+      "https://www.inaturalist.org/observations/377374053",
+      "https://www.inaturalist.org/photos/690088705",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/690088705/original.jpg",
+      "https://api.inaturalist.org/v1/observations/377374053",
+      "https://www.ignfa.gov.in/publications/img-4251423-bird-book.pdf#page=75",
+      "https://avs.nparks.gov.sg/wildlife/encountering-wildlife/other-birds/asian-koels/",
+      "https://www.nparks.gov.sg/florafaunaweb/fauna/6/7/6767",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC4083792/"
+    ],
+    "prompts": [
+      "Create exactly one adult MALE Asian Koel (Eudynamys scolopaceus), a scientifically careful, natural photographic bird cutout for an international birding recap. Use the supplied verified CC0 photograph as a species/sex/feather reference only; replace its obstructed pose with a new complete natural standing/resting pose. The male is entirely unmarked rich glossy black, subtle blue-green sheen only in feather highlights, crimson-red iris with black pupil and small natural catchlight, pale gray-green/ivory stout slightly convex cuckoo bill with modestly downcurved tip, small rounded head, slim-necked cuckoo proportions, folded dark wings and an especially LONG graduated full tail. Match the mature male in the photograph, not a crow, drongo, female koel or mixed male/female; NO brown bars, white spots, white rump, throat bib, bright painted blue body, or milky gray black plumage. Bird faces left in a relaxed three-quarter side profile, head gently lifted, whole tail extends to the right diagonally down but comfortably inside canvas; tail remains naturally long relative to body, never cropped or shortened. Both short gray legs and BOTH whole scaly gray ZYGODACTYL CUCKOO FEET visible and separated, each foot anatomically FOUR toes: TWO forward (digits II and III) and TWO backward (digits I and IV), small curved dark claws, no extra/missing/fused toes. Feet naturally support the bird, gently spread and not tightly curled around anything, with all toe tips visible; no perch or ground is drawn. Sharp lifelike feather microstructure and realistic layered wing/tail feathers, true neutral-daylight colour, rich blacks with enough detail to show feather relief. Consistent with high-quality natural photographic bird cutouts over deep ink/teal/coral story backgrounds. No atmospheric wash, blue haze, oversharpening halo, artificial rim light, hard rectangle, background or silhouette shadow. ONE whole bird isolated on GENUINE TRANSPARENT RGBA ALPHA canvas, no scenery, floor, ground, branch, post, water, shadow, props, text, border or checkerboard baked in. Landscape 4:3 canvas at least 1448 by 1086 pixels. Essential composition: the ENTIRE bird including bill, head, every tail feather tip, both feet and every claw stays within the central 70% of canvas width AND central 70% of height. At least 15% truly empty transparent margin on EACH of all four edges. Bird may be smaller to preserve this exact clearance and its naturally long tail. Produce only the final transparent bird PNG.",
+      "Complete good male and long tail with true alpha and sufficient margins. Rear toe pairs were insufficiently distinct, so not selected as final.",
+      "Refine the supplied newly generated adult MALE Asian Koel transparent cutout. Preserve its excellent entire bird, naturally long tail, exact bill and crimson iris, rich neutral black feather texture, composition, 1448x1086 landscape 4:3 canvas, at least 16% empty transparent margins on ALL edges and complete genuine RGBA transparency. Make only the two FEET easier to read and anatomically correct for a CUCKOO. The bird faces LEFT. Both complete gray scaly zygodactyl feet must show exactly FOUR separate toes each: TWO toes point FORWARD toward the left (digits II and III), TWO toes point BACKWARD toward the right (digits I and IV). On BOTH feet, clearly separate the two rear-facing toes as a shallow naturally splayed V, each with its own visible terminal curved claw, not a single rear toe or one thick fused appendage. View the feet from slightly above and at three-quarter angle so all four toe tips are readable on each foot. Preserve natural small cuckoo feet, modest short gray legs, plausible joints and scales; do not enlarge, add five toes, use passerine three-forward/one-back feet, create extra limbs, or draw a branch. All eight toe/claw tips completely inside canvas. The feet may be set slightly apart naturally to make their digits clear. Preserve the rest of the bird as closely as possible, male all-black with restrained blue-green highlights, no spots/bars. Nothing but the bird: no ground, floor, perch, props, shadow, text, background or checkerboard pixels. True transparent alpha background.",
+      "Selected. Both feet now show two forward and two rear-directed toes. Complete tail and bill, red iris, pale gray-green bill, male unmarked black plumage and natural restrained sheen retained."
+    ]
   }
 }

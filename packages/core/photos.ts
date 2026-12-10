@@ -18,6 +18,7 @@ export type BirdIllustration = {
   reviewed: string;
   method: string;
   prompts: string[];
+  reviewNotes?: string;
 };
 export const illustrations: Readonly<Record<string, BirdIllustration>> =
   illustrationCatalogue;
