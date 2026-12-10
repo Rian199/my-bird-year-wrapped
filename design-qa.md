@@ -54,4 +54,6 @@ The first live check loaded all fourteen cards and thirteen illustrated assets, 
 
 A real UI export produced a 720 × 1280 H.264 story video, 42 seconds for fourteen cards. QR codes were decoded from a frame of every card. Physical-device social composers and cameras remain field checks. Generated species artwork has received reference-based visual review, not independent specialist certification.
 
+The follow-up live check passed with all fourteen cards, thirteen illustrated assets, matching release-asset hashes, the correct downloaded PNG/QR and no browser errors. The initial artwork commit's full Verify workflow also passed. A later runner selected Ubuntu 26.04 and failed to install the browser system packages before tests began; the Verify job now pins the available Ubuntu 24.04 image, preserving the complete test suite. [GitHub runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+
 The current app runs on its published web host. `mybirdyear.com` is not configured; it must not be printed or encoded as though it were live. Domain registration, account authentication and hosted launch dependencies are outside this visual-repair pass.
