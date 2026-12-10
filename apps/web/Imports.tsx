@@ -1,4 +1,5 @@
 "use client";
+import { sitePath } from "../../packages/core/app-address";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { UploadSimpleIcon } from "@phosphor-icons/react";
 import { availableYears } from "../../packages/core/metrics.ts";
@@ -51,7 +52,7 @@ export default function Imports({
     setBusy(true);
     let w: Worker;
     try {
-      w = new Worker("/runtime/import-worker.js", { type: "module" });
+      w = new Worker(sitePath("/runtime/import-worker.js"), { type: "module" });
     } catch {
       setBusy(false);
       setMessage("Your browser could not start the importer.");

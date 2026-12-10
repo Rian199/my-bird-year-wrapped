@@ -8,7 +8,7 @@ import {
 import { birdCutout, speciesFeather } from "../../packages/core/photos";
 
 import { drawAppQR, qrSize } from "./recap-qr";
-import { appHost } from "../../packages/core/app-address";
+import { appAddressLabel, sitePath } from "../../packages/core/app-address";
 
 const ink = "#091D25",
   teal = "#35C8BB",
@@ -81,7 +81,9 @@ export async function drawCard(
     photoName ? photoFor(photoName) : null,
     gallery ? Promise.all(rowNames.map(photoFor)) : [],
     specimen
-      ? loadArt("/art/feathers/" + specimen.file + ".webp").catch(() => null)
+      ? loadArt(sitePath("/art/feathers/" + specimen.file + ".webp")).catch(
+          () => null,
+        )
       : null,
   ]);
   canvas.width = w;
@@ -322,7 +324,7 @@ export async function drawCard(
     footerWidth,
   );
   line(
-    appHost,
+    appAddressLabel,
     footerX,
     middle + 52 * footerScale,
     36 * footerScale,

@@ -1,4 +1,5 @@
 "use client";
+import { sitePath } from "../../packages/core/app-address";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CaretLeftIcon,
@@ -53,12 +54,18 @@ export function ThemePicker({
               {i === 0 ? (
                 <>
                   <b>26</b>
-                  <img src="/art/cutouts/eolophus-roseicapilla.webp" alt="" />
+                  <img
+                    src={sitePath("/art/cutouts/eolophus-roseicapilla.webp")}
+                    alt=""
+                  />
                 </>
               ) : i === 1 ? (
-                <img src="/art/cutouts/malurus-splendens.webp" alt="" />
+                <img
+                  src={sitePath("/art/cutouts/malurus-splendens.webp")}
+                  alt=""
+                />
               ) : (
-                <img src="/art/calendar-preview.png" alt="" />
+                <img src={sitePath("/art/calendar-preview.png")} alt="" />
               )}
               {s === value && (
                 <i>
@@ -213,7 +220,7 @@ export function StoryPlayer({
           playsInline
           preload="none"
           className="closing-video"
-          src="/art/thank-you.mp4"
+          src={sitePath("/art/thank-you.mp4")}
         />
       )}
     </div>

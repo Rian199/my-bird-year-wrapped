@@ -4,7 +4,11 @@
 
 Run `npm ci && npm run build` with Node 24, then serve `out/` over HTTPS. The web importer uses a dedicated worker and Web Crypto. Self-hosting with `docker compose up --build web` binds the app to localhost on port 8080. Put a TLS reverse proxy in front for public use.
 
-Set `NEXT_PUBLIC_APP_URL` to your public HTTPS origin at build time to send scans, captions and social previews to your own deployment.
+Set `NEXT_PUBLIC_APP_URL` to your public HTTPS website URL at build time to send scans, captions and social previews to your own deployment.
+
+## GitHub Pages
+
+The Pages workflow publishes the static guest app from this repository. It takes the public URL and base path from GitHub Pages settings, including a configured custom domain. To publish after changing the domain or DNS, rerun the workflow. The printed URL, QR codes, social preview and static assets use those build settings. Direct imports stay on the visitor’s device.
 
 ## Enable cloud accounts
 

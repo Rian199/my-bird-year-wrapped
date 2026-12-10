@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/art/share-preview.png",
+        url: new URL("art/share-preview.png", appURL).href,
         width: 1200,
         height: 630,
         alt: "Australian Raven on a My Bird Year Wrapped poster",
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "My Bird Year Wrapped",
-    images: ["/art/share-preview.png"],
+    images: [new URL("art/share-preview.png", appURL).href],
   },
   description:
     "Turn your birding records into a personal, shareable year in birds.",

@@ -1,3 +1,4 @@
+import { sitePath } from "../../packages/core/app-address";
 import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Contribute a photo · My Bird Year Wrapped",
@@ -9,14 +10,14 @@ export default function ContributePhotos() {
   return (
     <>
       <header className="mast">
-        <a className="brand" href="/">
+        <a className="brand" href={sitePath("/")}>
           My Bird Year Wrapped
         </a>
       </header>
       <main className="photo-invitation">
         <figure>
           <img
-            src="/art/cutouts/cardinalis-cardinalis.webp"
+            src={sitePath("/art/cutouts/cardinalis-cardinalis.webp")}
             alt="A Northern Cardinal in profile, showing its crest and heavy red bill"
           />
           <figcaption>

@@ -14,7 +14,7 @@ npm run build
 npm start
 ```
 
-Open [the local app](http://localhost:4173). For live editing run `npm run dev`. Both modes work with the bundled demo. Every release includes a source archive under **Download source**. [Try the live app](https://my-bird-year-wrapped.riangouws.chatgpt.site).
+Open [the local app](http://localhost:4173). For live editing run `npm run dev`. Both modes work with the bundled demo. Every release includes a source archive under **Download source**. [Try the live app](https://rian199.github.io/my-bird-year-wrapped/).
 
 ## Import and privacy
 

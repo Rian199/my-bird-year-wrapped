@@ -1,3 +1,4 @@
+import { sitePath } from "./app-address.ts";
 import catalogue from "./photos.json" with { type: "json" };
 import featherCatalogue from "./feathers.json" with { type: "json" };
 export const feathers: typeof photos = featherCatalogue;
@@ -26,5 +27,5 @@ export function speciesFeather(name: string) {
 
 export function birdCutout(name: string) {
   const bird = speciesPhoto(name);
-  return bird ? "/art/cutouts/" + bird.file + ".webp" : undefined;
+  return bird ? sitePath("/art/cutouts/" + bird.file + ".webp") : undefined;
 }

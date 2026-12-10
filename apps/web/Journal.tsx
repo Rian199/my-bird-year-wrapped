@@ -1,4 +1,5 @@
 "use client";
+import { sitePath } from "../../packages/core/app-address";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BirdIcon,
@@ -265,10 +266,10 @@ export default function Journal({
   if (publicMode)
     return (
       <main className="shared">
-        <a className="brand" href="/">
+        <a className="brand" href={sitePath("/")}>
           My Bird Year Wrapped
         </a>
-        <a className="shared-start" href="/#import">
+        <a className="shared-start" href={sitePath("/#import")}>
           Make my recap
         </a>
         {shared ? (
@@ -530,7 +531,7 @@ export default function Journal({
                 <h2>Have a bird or feather photo?</h2>
                 <p>Help build a gallery photographed by birders.</p>
               </div>
-              <a href="/contribute/">Contribute a photo</a>
+              <a href={sitePath("/contribute/")}>Contribute a photo</a>
             </aside>
             <details>
               <summary>Change overview style</summary>
@@ -580,9 +581,9 @@ export default function Journal({
       </main>
       <footer>
         <button onClick={() => setModal("About")}>Data & credits</button>
-        <a href="/contribute/">Contribute a photo</a>
+        <a href={sitePath("/contribute/")}>Contribute a photo</a>
         <a href="https://github.com/Rian199/my-bird-year-wrapped">GitHub</a>
-        <a href="/source.tar.gz" download>
+        <a href={sitePath("/source.tar.gz")} download>
           Download source
         </a>
       </footer>
@@ -721,8 +722,10 @@ export default function Journal({
                 eBird data terms
               </a>
             </p>
-            <a href="/art/credits.txt">Artwork credits</a> ·{" "}
-            <a href="/source.tar.gz">AGPL source and self-hosting guide</a>
+            <a href={sitePath("/art/credits.txt")}>Artwork credits</a> ·{" "}
+            <a href={sitePath("/source.tar.gz")}>
+              AGPL source and self-hosting guide
+            </a>
           </>
         )}
       </dialog>
