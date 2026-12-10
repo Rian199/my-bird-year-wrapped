@@ -37,7 +37,7 @@ The source worksheet is `CS data_eBird`. Sort column C, `Number od users on eBir
 
 Country membership is curated for native range. Common introduced populations, such as Eurasian Blackbird in New Zealand and Rose-ringed Parakeet in the United Kingdom, are excluded from those packs. A country pack covers eight selected species.
 
-Each selected photograph was checked visually. The source is a research-grade iNaturalist observation with a CC0 photo licence. The verification retrieves the selected photograph and its observation together, checks the licence and source identification, and hashes the original download. The packaged WebP preserves the image aspect ratio, removes metadata and uses up to 2048 pixels on the long edge. Every source has a long edge of at least 1600 pixels.
+Each selected photograph is checked visually for a visible bird; a research-grade observation can contain ancillary nest photographs, which do not qualify as bird portraits. The source is a research-grade iNaturalist observation with a CC0 photo licence. The verification retrieves the selected photograph and its observation together, checks the licence and source identification, and hashes the original download. The packaged WebP preserves the image aspect ratio, removes metadata and uses up to 2048 pixels on the long edge. Every source has a long edge of at least 1600 pixels.
 
 The photo manifest records the original photograph, observation, scientific name, photographer, source dimensions, hashes, range page and available native-country checklist records. Native-country checklist tags are supporting evidence with incomplete geographic coverage. Country membership also uses manual range curation. The app continues to choose recap artwork from imported species.
 

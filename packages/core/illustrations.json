@@ -1738,5 +1738,277 @@
       "Refine the supplied newly generated adult MALE Asian Koel transparent cutout. Preserve its excellent entire bird, naturally long tail, exact bill and crimson iris, rich neutral black feather texture, composition, 1448x1086 landscape 4:3 canvas, at least 16% empty transparent margins on ALL edges and complete genuine RGBA transparency. Make only the two FEET easier to read and anatomically correct for a CUCKOO. The bird faces LEFT. Both complete gray scaly zygodactyl feet must show exactly FOUR separate toes each: TWO toes point FORWARD toward the left (digits II and III), TWO toes point BACKWARD toward the right (digits I and IV). On BOTH feet, clearly separate the two rear-facing toes as a shallow naturally splayed V, each with its own visible terminal curved claw, not a single rear toe or one thick fused appendage. View the feet from slightly above and at three-quarter angle so all four toe tips are readable on each foot. Preserve natural small cuckoo feet, modest short gray legs, plausible joints and scales; do not enlarge, add five toes, use passerine three-forward/one-back feet, create extra limbs, or draw a branch. All eight toe/claw tips completely inside canvas. The feet may be set slightly apart naturally to make their digits clear. Preserve the rest of the bird as closely as possible, male all-black with restrained blue-green highlights, no spots/bars. Nothing but the bird: no ground, floor, perch, props, shadow, text, background or checkerboard pixels. True transparent alpha background.",
       "Selected. Both feet now show two forward and two rear-directed toes. Complete tail and bill, red iris, pale gray-green bill, male unmarked black plumage and natural restrained sheen retained."
     ]
+  },
+  "Great-tailed Grackle": {
+    "file": "quiscalus-mexicanus.png",
+    "scientific": "Quiscalus mexicanus",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "915c250110274de9d0d07381f64c9cc069e0528a64cd6df967f60d2b7c0fb688",
+    "bounds": {
+      "x": 202,
+      "y": 219,
+      "width": 1011,
+      "height": 691
+    },
+    "references": [
+      "https://www.allaboutbirds.org/guide/Great-tailed_Grackle/id",
+      "https://www.allaboutbirds.org/guide/Boat-tailed_Grackle/id/",
+      "https://www.wildlifedepartment.com/wildlife/field-guide/birds/great-tailed-grackle",
+      "https://www.audubon.org/field-guide/bird/great-tailed-grackle",
+      "https://txtbba.tamu.edu/species-accounts/great-tailed-grackle/",
+      "https://www.inaturalist.org/observations/193327633",
+      "https://www.inaturalist.org/photos/339601192",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/339601192/original.jpg",
+      "https://www.inaturalist.org/taxa/9607",
+      "https://www.inaturalist.org/listed_taxa/3279088",
+      "https://api.inaturalist.org/v1/observations/193327633",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/339601192/square.jpg"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural.\nAsset type: one accurate transparent completebird cutout for My Bird Year Wrapped Mexico/CentralAmerica pack.\nGenerate ONE adult MALE GREAT-TAILED GRACKLE (Quiscalus mexicanus), matching exactCC0 source1. Calm alert right-facing side/three-quarter STANDING pose, wingsfolded, billclosed, whole longtail behindand slightlydownward.\nInput image1 is verified CC0 adultmale appearance reference ONLY. Generate a new wholebird; do not retain/extract source concrete/stone or sourcefootocclusion.\nSpecies diagnostics: large but slender/lanky LONG-LEGGED BLACKBIRD with distinct FLAT-TOPPED HEAD/profile, piercing PALEYELLOW IRIS around blackpupil, stout fairlylong straight pointed BLACK BILL, blacklegs. Entireadultmale body deepBLACK with natural restrained bluish-purple iridescence over head/body/wings, subtle angledependent feather sheen. Keep black featherdetail readable in neutralcleanlight without turning it flatgray/washedout or brightneonblue. No bronze/brown back and sides of CommonGrackle, no female brownplumage, no rounded puffy Boat-tailedGrackle crown.\nTAIL is diagnostic: complete VERYLONG, BROAD, TAPERED GRADUATED BLACKTAIL nearly as long as rest ofbody, naturally folded into a V/KEEL CROSS-SECTION like reference. This means longitudinal boatlike fold, NOT a deeplyforked swallow/drongo tail. Fullrounded/slightlygraduated featherends, natural smallseparation of rectrices, no pinthinstreamers, giantdecorativefan, shortenedtail or missingtips. All layeredtailfeathers attached to normalrump.\nWholeanatomy: fullhead/bill/wings/entiretail, BOTH entirelongnormal blacklegs and BOTH complete normalpasserinefeet, THREEforwardtoes and ONEreartoe EACH, longslim scaledtoes with naturaldarkclaws, clear relaxedstandingtoespread. Both feet distinguishable, everytipvisible, no extra/fusedtoes, hiddenfarfoot, amputations or invisibleperchgrasp.\nStyle: exceptionallysharp NATURAL PHOTOGRAPHIC wildlife cutout matching approved raven/magpie/cardinal assets. Real finefeatherbarbs and layeredwing/tailtexture, richdefinedblack with controlledsubtleiridescence, naturaleyecatchlight, neutralbalanceddaylight. No washedlight, excessivebluegloss, cartoon/painting/plasticCG, rimglow or artificialoutline.\nBackdrop: actual TRANSPARENT alpha, BIRD ONLY. No rock/concrete/ground/floor/grass/perch/water/scenery/props/castshadow, fakecheckerboard/text/logo/watermark.\nFraming: horizontal4:3>=1448x1086. CenterENTIREsilhouette includinglongtail and alltoes in generous emptyalpha. FullheightONLY60–65%canvasheight; fullbill-to-tailwidthatmost65%canvaswidth. Minimum17% fullyemptytransparentmargin beyondEVERYextremityonEVERYedge. Nevercrop, zoomtofill or trimtransparentcanvas. Intendedcontainfit320x240gallery/600x700hero."
+    ]
+  },
+  "Rufous-collared Sparrow": {
+    "file": "zonotrichia-capensis.png",
+    "scientific": "Zonotrichia capensis",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "e6077e39fd78d5bc748b5da2a6b5947e666e68e53b640652007980c82852b8e0",
+    "bounds": {
+      "x": 298,
+      "y": 203,
+      "width": 788,
+      "height": 691
+    },
+    "references": [
+      "https://www.inaturalist.org/observations/253125521",
+      "https://www.inaturalist.org/photos/453179381",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/453179381/original.jpeg",
+      "https://api.inaturalist.org/v1/observations/253125521",
+      "https://arboretum.ufm.edu/animales/zonotrichia-capensis/",
+      "https://sib.gob.ar/especies/zonotrichia-capensis-subsp.-australis",
+      "https://www.nationalzoo.si.edu/animals/rufous-collared-sparrow"
+    ],
+    "prompts": [
+      "Create ONE scientifically faithful complete Rufous-collared Sparrow (Zonotrichia capensis), a natural photographic cutout matching this exact verified CC0 reference photo453179381 by Hugo Hulsberg from Jujuy, Argentina. Reproduce this bird's ADULT-TYPE grey-and-black striped head, clear rufous collar and pale unstreaked underparts; sex and exact subspecies are not known and must not be invented. Natural relaxed near-side three-quarter profile facing RIGHT, wings CLOSED, short crown feathers slightly raised into the small peaked crest visible in the reference. Keep full entire short conical horn-grey bill with paler lower mandible and darker tip, all crown feathers, complete medium-length brown tail, both slender pinkish-brown legs and BOTH complete small passerine feet fully inside the canvas. Precise adult head pattern from the reference: grey crown/face with dark longitudinal crown stripes, dark narrow eyeline and dark malar/cheek boundary; interrupted fine pale orbital ring around dark reddish-brown eye. Bright natural chestnut-rufous patch across back/sides of neck forming a partial collar, not an orange bib or full red breast. White/pale throat, small black patches at sides of lower throat/upper breast, grey-white breast and pale buff-white belly, warmer brownish flanks. Strong blackish streaking on warm brown mantle/back, rich buff/rufous-brown edging to dark folded wing feathers and two narrow whitish/buff-white wingbars exactly as source; plain brownish tail with subtle light feather edges, no decorative streamers, no fork, no yellow plumage. Natural compact sparrow build, not generic House Sparrow black bib/head pattern, not White-crowned Sparrow, no giant crest. Both feet slightly separated so every toe/claw is readable: EACH foot has exactly3forward toes and1rear hallux, properly joined fine scales and natural small dark claws, balanced natural perching-type foot posture without any supporting object visible. Premium real wildlife photographic detail, fine layered feathers, rich natural neutral daylight and good contrast with clean pale underside and true dark markings, no washed-out haze, no hard flash, no painting/cartoon/illustration texture. Landscape4:3 TRUE alpha PNG at least1448x1086. Place the COMPLETE bird within the central65% of the canvas; at least15% fully empty transparent margin on ALL FOUR sides from farthest tail, bill, crown and each toe/claw. No perch, twig, wire, branch, vegetation, ground/floor, cast shadow, reflection, props, scenery, frame, label, text or other birds. No crop anywhere; one complete bird only.",
+      "Framing-only revision of the supplied Rufous-collared Sparrow (Zonotrichia capensis) photographic cutout. Preserve the exact bird's source-matched adult-type grey/black striped head and short peaked crest, rufous neck collar, narrow wing bars, streaked brown back, pale unstreaked belly, conical bill, full tail, closed wings and BOTH complete anisodactyl feet. Do not alter plumage, anatomy, pose, lighting or proportions. UNIFORMLY shrink the entire bird by24% and recenter the COMPLETE silhouette on the SAME landscape4:3 true-alpha transparent PNG canvas at1448x1086 or larger. Leave at least15% fully empty transparent margin on ALL FOUR sides including every crest feather, bill tip, tail tip, toe and claw. Both feet retain exactly3forward toes and1rear hallux each. No perch, branch, floor, ground, shadow, reflection, background, text or extra object. Uniform framing and scale only, no cropping."
+    ]
+  },
+  "Blue-gray Tanager": {
+    "file": "thraupis-episcopus.png",
+    "scientific": "Thraupis episcopus",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "d4f7fe7c54d62bb41c446f8ed20e6839b4f81b544d2966f43b67fe38333528e2",
+    "bounds": {
+      "x": 211,
+      "y": 216,
+      "width": 957,
+      "height": 742
+    },
+    "references": [
+      "https://www.inaturalist.org/observations/88331608",
+      "https://www.inaturalist.org/photos/145724427",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/145724427/original.jpg",
+      "https://api.inaturalist.org/v1/observations/88331608",
+      "https://nationalzoo.si.edu/animals/tanagers",
+      "https://arboretum.ufm.edu/animales/thraupis-episcopus/",
+      "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0270892"
+    ],
+    "prompts": [
+      "Create exactly ONE adult Blue-gray Tanager (Thraupis episcopus), scientifically careful natural photographic transparent bird cutout for a birding recap. Use the supplied verified CC0 photograph of a bird from Turrialba, Costa Rica as the exact regional PLUMAGE reference, NOT as a background. Preserve this Central American BLUE-SHOULDERED phenotype: pale delicate blue-gray head, throat and breast; gray-blue back a little darker; natural deeper sky-blue shoulder coverts and wing panels with darker blue-gray primary feather centres and fine azure edging; blue-gray tail with muted blue outer edging. NO bright WHITE shoulder patch, no white wing bar, no turquoise/neon ultramarine entire body, no yellow anywhere, no black hood, no Blue-and-yellow Tanager confusion. Slight natural lighter belly but not stark white; honest fine feather detail. Compact typical tanager proportions, short stout pointed bill with subtly hooked upper tip, dark blackish upper mandible and blue-gray lower mandible, dark brown-black iris with modest natural catchlight, subtle dark eyering, no large eye-ring or eye stripe. Do not invent a sex difference; this is an adult of unspecified sex. New natural standing/resting three-quarter side pose facing right, relaxed folded wings, complete modest tail extending down-left, both whole bluish-dark-gray legs and BOTH complete fine scaly anisodactyl feet visible. Each foot exactly FOUR toes: THREE forward and ONE back, with small dark curved claws, anatomically natural joints and all toe tips readable. Feet are gently spread in a plausible resting stance, no branch or prop. Whole head, bill, both wings, complete tail and all toes fully visible and uncut. Sharp lifelike photographic feather microtexture with clean natural daylight, true moderate blue saturation, strong detail and coherent neutral contrast for deep ink/teal/coral story backgrounds. This bird is naturally PALE blue-gray, preserve its correct pale plumage but not blown-out white highlights or an atmospheric milky wash. No haze, plastic illustration look, harsh cutout fringe, artificial rimlight or shadow. ONE bird only isolated on GENUINE transparent RGBA alpha background. No ground, floor, perch, branch, scenery, foliage, water, props, shadow, text, border or baked-in checkerboard. Landscape 4:3 canvas at least 1448 by 1086 pixels. Essential generous framing: entire bird including every toe/claw/tail tip occupies no more than central 70% width AND central 70% height, with at least FIFTEEN PERCENT empty transparent space on EACH of all four edges. Centre complete bird within those margins, never crop or shorten appendages. Output only final transparent PNG.",
+      "Selected. Natural pale blue-gray adult with blue shoulder coverts matching source, complete tail and bill, both four-toed passerine feet. Transparent framing exceeds 12% clear margin on each edge."
+    ]
+  },
+  "Crested Caracara": {
+    "file": "caracara-plancus.png",
+    "scientific": "Caracara plancus",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "80299d97065f1329a37595d82ffb3ba8f74185ad70df7b1937577667bbf72cc4",
+    "bounds": {
+      "x": 375,
+      "y": 162,
+      "width": 780,
+      "height": 801
+    },
+    "references": [
+      "https://www.allaboutbirds.org/guide/Crested_Caracara/id",
+      "https://www.audubon.org/field-guide/bird/crested-caracara",
+      "https://musave.org/guia-de-aves/detalle.php?ID=241",
+      "https://simec.conanp.gob.mx/Publicaciones2020/Publicaciones%20CONANP/Parte%202/Guias/2014%20Guia%20Aves%20rapaces%20RB%20La%20Michilia.pdf",
+      "https://www.biodiversidad.gob.mx/media/1/planeta/cites/files/CITES_aves_12.pdf",
+      "https://myfwc.com/wildlifehabitats/profiles/birds/raptors-and-vultures/audubons-crested-caracara/",
+      "https://www.inaturalist.org/observations/147025438",
+      "https://www.inaturalist.org/photos/252914936",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/252914936/original.jpg",
+      "https://www.inaturalist.org/taxa/4715",
+      "https://api.inaturalist.org/v1/observations/147025438",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/252914936/square.jpg"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural.\nAsset type: scientifically careful whole-bird transparent cutout for My Bird Year Wrapped country gallery and hero.\nGenerate ONE complete adult Crested Caracara, Caracara plancus cheriway (the northern form, historically Caracara cheriway), matching the supplied verified CC0 photograph's adult phenotype. Sex is unspecified; do not invent sex-specific features. Adult age class, not juvenile, exact year unknown.\nInput image 1 is an appearance reference ONLY: black flat cap and modest shaggy backward crest, bare orange face, pale strongly hooked bill, cream-white long neck, finely barred breast and dark body. Do not extract or reproduce source branches, sky, occlusion or awkward perch stance.\nNatural standing, relaxed alert three-quarter side profile facing LEFT, closed folded wings, head upright, entire tail extending naturally behind toward right. Real medium-large bulky long-necked, LONG-LEGGED terrestrial falcon proportions, not a Bald Eagle or generic short-legged falcon.\nAccurate adult field marks: flat BLACK cap continuing into short black nape crest; dark brown eye; extensive finely textured ORANGE bare facial skin around eye and cere. Thick pale blue-gray/ivory bill with a strongly downcurved pointed hooked upper tip, matching source; not an all-yellow eagle bill. Clean cream-white cheeks, throat and upper neck. Lower neck and breast have fine horizontal dark barring across pale feathers, progressively merging into dark black-brown belly. Folded wings and most body very dark brown-black with natural layered feather detail and subtly paler feather edges, not blue metallic shine. Pale rump/undertail as naturally visible. Entire long tail off to right: cream-white with narrow dark crossbars and a broad dark terminal band, all attached feather tips visible. No all-black grackle tail or all-white eagle tail.\nTwo complete long yellow-orange scaled legs, both complete unwebbed raptor feet: three forward toes and one rear hallux EACH, naturally spread standing toes and dark curved talons, all toe tips inside canvas. Correct normal caracara feet, not huge eagle mitts, poultry feet, ducks, hidden/fused toes or a gripping invisible branch. Every foot, bill, crest and tail feather complete.\nStyle: crisp natural high-resolution PHOTOGRAPHIC wildlife cutout, as rich and clear as the project's approved raven/magpie assets. True colors, defined dark feather texture, controlled cream highlights, neutral balanced daylight, tiny natural eye catchlight, genuine layered feather barbs. Not washed out, overlit, plasticky, illustrated or CG. No rim glow or painted outline.\nBackground: genuine transparent ALPHA. Bird ONLY. NO branches, rock, perch, scenery, grass, floor, ground, water, props, cast shadow, fake checkerboard, text, typography, logo or watermark.\nFraming: horizontal 4:3 canvas at least 1448 by 1086 pixels. Center the complete bird including longest tail and every toe, with generous empty alpha on all FOUR sides. Full bird height ONLY 60–65% of canvas height, width at most 65%; minimum 17% completely empty transparent margin beyond EVERY extremity on EVERY edge. Do not zoom, crop, clip, trim canvas or enlarge to fill. Will use contain at 320x240 and 600x700."
+    ]
+  },
+  "Southern Lapwing": {
+    "file": "vanellus-chilensis.png",
+    "scientific": "Vanellus chilensis",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "730c70570dd12ab729a979756a6aff706248d88fe0ec7fc2bee26f7d11dcd535",
+    "bounds": {
+      "x": 374,
+      "y": 185,
+      "width": 625,
+      "height": 715
+    },
+    "references": [
+      "https://www.inaturalist.org/observations/310913393",
+      "https://www.inaturalist.org/photos/561176373",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/561176373/original.jpg",
+      "https://api.inaturalist.org/v1/observations/310913393",
+      "https://www.inaturalist.org/observations/104388000",
+      "https://www.inaturalist.org/photos/174901378",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/174901378/original.jpeg",
+      "https://api.inaturalist.org/v1/observations/104388000",
+      "https://sib.gob.ar/especies/vanellus-chilensis",
+      "https://florayfauna.udec.cl/vanellus-chilensis/",
+      "https://catalogo.biodiversidad.co/fichas/4605",
+      "https://www.birds.cornell.edu/latam/wp-content/uploads/2023/09/Aves-de-sibundoy-2014-1.pdf#page=111",
+      "https://www.inaturalist.org/photos/423769771"
+    ],
+    "prompts": [
+      "Create ONE complete scientifically faithful SOUTHERN LAPWING (Vanellus chilensis) in a natural rich PHOTOGRAPHIC cutout style. First attached image is the exact verifiedCC0 photo561176373 by Adam Jackson from Costa Rica; match that bird's mature/adult-type phenotype, head markings, colour and proportions. Second image is verifiedCC0 photo174901378 by Dario Taraborelli from Panama of the same species northern form; use only to clarify narrow black forehead/chin/breast pattern and slender trailing crest, not scenery. Exact sex/subspecies are not asserted. Full bird in relaxed natural standing near-side/three-quarter profile facing RIGHT, both CLOSED wings, complete long pinkish-red legs and both COMPLETE FEET clearly visible and gently separated. Preserve natural plover/lapwing shape: horizontal rounded body, compact neck, gently grey-brown head, stout short straight pink/red bill with black distal tip, bright ruby-red iris and red-pink fleshy eye-ring around black pupil. Exact dark pattern as reference: black forehead/lores directly above bill bordered by fine white facial area, small dark chin/throat with narrow dark front-neck marking, broad solid black breast/bib, clean WHITE belly and undertail contrasting with black breast. The neck sides/crown/nape are pale grey-brown, not black. Fine narrow pointed black occipital crest feathers trail BACKWARD, relatively restrained as in source, not the Northern Lapwing's large tall curving plume. Soft grey-brown mantle and folded wings with localized rich natural green/bronze iridescence on shoulder/wing coverts, dark flight-feather edges and subtle white where exposed, exactly reference pattern; not an all-over metallic green back, no huge invented coloured wing patches. Whole short tail and folded primary tips complete, no cropping. Long slender pink legs with realistic scaly tarsi. Feet are SHOREBIRD feet: THREE moderately long slender forward toes spread naturally with small dark toenails, plus a TINY short rear toe/hallux placed higher and not weight-bearing; both feet anatomically complete. No broad connecting webs/paddles and no large grasping passerine hallux or raptor claws. Do not hide toes behind belly, no toe duplication/fusing. Natural balanced standing pose on an invisible flat support; absolutely no visible ground or shadow. Fine real wildlife photographic feather detail with rich neutral daylight, clean whites and detailed dark breast, natural saturated red bare parts and restrained feather iridescence, no blue/milky washed-out lighting, no painterly/cartoon texture. Landscape4:3 true-transparent PNG at least1448x1086. Compose the ENTIRE silhouette inside central65% of canvas and leave at least15% completely EMPTY ALPHA margin on ALL FOUR edges beyond bill/crest/tail/wingtips/every toe and toenail. No water, shoreline, reflection, grass, stones, ground, floor, perch, branch, props, cast shadow, label, text, scenery or second bird. One completely isolated bird only, genuine alpha background, full complete anatomy.",
+      "Framing-only revision of this supplied complete SOUTHERN LAPWING (Vanellus chilensis) photographic cutout. Preserve the exact reference-matched bird's anatomy and proportions, thin trailing black crest, red eye, pink dark-tipped bill, precise black forehead/throat/breast pattern, grey-brown body, local bronze-green wing sheen, white belly, full closed wing/tail tips, long pink legs and BOTH full unwebbed shorebird feet. Do not redesign, recolour, change the pose or shorten any part. Uniformly shrink the WHOLE bird by25% and recenter its entire silhouette on the SAME landscape4:3 genuine-alpha transparent PNG at1448x1086 or larger. Leave at least15% completely empty transparent margin ALL FOUR edges above head and crest, below every toe/claw and beyond bill/tail. Feet retain3front toes with a tiny short raised rear toe each, no broad webs or large passerine hallux. No scenery, ground, floor, water, reflection, perch, props, cast shadow, text or opaque background. Scale and framing only, no cropping."
+    ]
+  },
+  "Rufous-tailed Hummingbird": {
+    "file": "amazilia-tzacatl.png",
+    "scientific": "Amazilia tzacatl",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "a6d7501155b3a5a21c8a3d067eeac33b1c58745ed3d8d04e7681f9f7de8660d9",
+    "bounds": {
+      "x": 466,
+      "y": 160,
+      "width": 658,
+      "height": 777
+    },
+    "references": [
+      "https://www.inaturalist.org/observations/265727464",
+      "https://www.inaturalist.org/photos/477349125",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/477349125/original.jpeg",
+      "https://api.inaturalist.org/v1/observations/265727464",
+      "https://repositorio.iiarte.ucr.ac.cr/handle/123456789/10990",
+      "https://ecopedia.cvc.gov.co/sites/default/files/archivosAdjuntos/0996_0.pdf#page=37",
+      "https://animaldiversity.org/accounts/Amazilia_tzacatl/"
+    ],
+    "prompts": [
+      "Create exactly ONE adult Rufous-tailed Hummingbird (Amazilia tzacatl), an anatomically accurate natural photographic bird cutout. The supplied verified CC0 photo is the exact species/plumage reference: green to bronze-green head and back, glittering green throat/upper breast, appropriate muted grayish-brown lower breast and belly, copper-rufous rump and entire chestnut-rufous tail with subtle darker bronzy edges/tips, narrow dark-brown folded wings, medium-length slender nearly straight fleshy pink-red bill with a modest dark distal tip and a darker upper cutting edge, dark eye. Match this bird's natural colours without inventing a sex or exact subspecies. NOT the orange-bodied Rufous Hummingbird (Selasphorus rufus), NOT an all-green tail, NOT a male ruby gorget, NOT a white-bellied hummingbird, no white eye stripe/large eye ring, no neon green or oversaturated chrome. Show a complete bird facing right in a quiet, natural RESTING/PERCHED POSTURE based on the source: upright slightly inclined compact body, relaxed wings fully folded at the sides, full tail descending behind, head level with entire narrow bill visible. Change from the source rear view to a gentle three-quarter SIDE view so green throat and muted gray-brown lower belly are naturally visible. Hummingbird legs must be EXTREMELY SHORT, mostly covered by belly feathers. BOTH complete tiny dark gray feet visible immediately beneath the belly, close to body, separated just enough to read, loosely curled in a natural perching grip with small curved claws. Tiny anisodactyl feet, three forward toes and one back toe each, appropriate tiny-to-body scale. No long exposed tarsi, long shins, oversized generic standing passerine feet or planted walking stance. It is a bird cutout of a resting pose, not a claim that it can stand tall or walk. Do NOT draw the perch or any prop beneath its feet. Preserve complete wing tips, tail tips, all tiny toes/claws and long bill with generous clearance. Lifelike photographic feather microdetail, rich natural neutral daylight and coherent contrast over ink/teal/coral backgrounds, subtle angle-dependent green/bronze sheen with real feather texture, dark wings retain detail; no washed-out haze, artificial rimlight, sharp colour fringe, illustration/plastic finish or shadow. Genuine transparent RGBA ALPHA background, bird only. No branch, perch, ground, floor, rock, flower, feeder, foliage, scenery, other bird, motion blur, shadow, text, rectangle, border or baked-in checkerboard. Landscape4:3 canvas at least1448x1086 pixels. ENTIRE bird within central70%width and70%height: at least FIFTEEN PERCENT genuinely EMPTY transparent margin on EACH of all four edges, including full bill and tail. Do not crop, enlarge feet for visibility, shorten tail or bill to fit; make whole bird smaller if needed. Output final transparent PNG only.",
+      "Correct complete resting hummingbird with tiny feet. Not selected because bottom margin measured only 11.0%, below requested minimum. Refined with ImageGen for smaller framing and clearer tiny toe tips.",
+      "Refine this generated adult Rufous-tailed Hummingbird transparent cutout. Preserve its source-matched green/bronze plumage, glittering green throat, gray-brown lower belly, rufous complete tail, narrow brown folded wings, realistic red/pink dark-tipped slender bill, eye, natural short-legged RESTING pose and lifelike feather detail. Main correction is framing: on the SAME landscape4:3 1448x1086 canvas, make the ENTIRE bird uniformly about85%of its current size, then recenter its full bill-to-tail bounding box both horizontally and vertically so there is at least17%clear genuinely empty transparent margin at top,bottom,left ANDright. Full bill and full tail must remain visible, do not shorten or trim feathers. Preserve both tiny feet close beneath the belly with legs hidden by feathers; gently loosen the tiny naturally curled perching toes just enough to distinguish their curved tips. Do not make closed doughnut/ring shapes or fuse toes into solid lumps. Correct tiny hummingbird anisodactyl anatomy,3front1back each foot with minute pointed claws; realistic feet at same tiny proportion to body, no long exposed legs, no generic oversized standing feet. No perch, branch, floor, ground, props or shadow. Avoid generating any new plumage markings or changing adult sex. Rich natural photographic contrast and moderate real feather iridescence, not neon or milky washed out. Output bird alone on genuine RGBA TRANSPARENT alpha canvas, no coloured background, checkerboard, border, scenery, motionblur or text.",
+      "Selected. Whole bird, red bill and full rufous tail; green throat and gray-brown belly; both tiny resting feet near body. All measured margins exceed 14.4%, true RGBA alpha."
+    ]
+  },
+  "Turkey Vulture": {
+    "file": "cathartes-aura.png",
+    "scientific": "Cathartes aura",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "df6efafa3919c99c61a60b93881e700c9b2ab9cc23098c2aac50cfebfd104ca8",
+    "bounds": {
+      "x": 308,
+      "y": 175,
+      "width": 809,
+      "height": 764
+    },
+    "references": [
+      "https://www.allaboutbirds.org/guide/Turkey_Vulture/id",
+      "https://www.audubon.org/field-guide/bird/turkey-vulture",
+      "https://www.nps.gov/bica/learn/nature/turkey-vulture.htm",
+      "https://dnr.illinois.gov/education/wildaboutpages/wildaboutbirds/wildaboutbirdsvultures/wabturkeyvulture.html",
+      "https://hawkwatch.org/raptor-id/raptor-id-fact-sheets/turkey-vulture/",
+      "https://www.blm.gov/sites/blm.gov/files/documents/files/Morley-Nelson-Snake-River-Birds-of-Prey_Meet-The-Raptors.pdf",
+      "https://irma.nps.gov/DataStore/FileSource/Get/2238854?filename=KLMN_Featured_Creature_Feb_2017_Turkey_Vulture.pdf",
+      "https://www.inaturalist.org/observations/258172232",
+      "https://www.inaturalist.org/photos/463162622",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/463162622/original.jpeg",
+      "https://www.inaturalist.org/taxa/4756",
+      "https://www.inaturalist.org/listed_taxa/84465",
+      "https://www.inaturalist.org/listed_taxa/211723",
+      "https://www.inaturalist.org/listed_taxa/42457",
+      "https://api.inaturalist.org/v1/observations/258172232",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/463162622/square.jpeg"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural.\nAsset type: precise whole-bird transparent cutout for My Bird Year Wrapped country packs.\nGenerate ONE complete ADULT Turkey Vulture, Cathartes aura, matching the supplied verified CC0 source adults' phenotype: small bare red head, pale ivory hooked bill, dark chocolate brown-black body with naturally browner layered wing feathers, gray-pink legs. Sex unspecified and exact age unknown.\nInput image1 is appearance reference ONLY. It contains two adults and a feeding scene; output exactly ONE clean whole healthy adult in a new natural standing pose, without reproducing either carcass, rock, background, feather disturbance or feeding behavior.\nPose: alert relaxed full side/three-quarter profile facing RIGHT, folded CLOSED wings, head raised naturally above black feathered neck. Real Turkey Vulture proportions: small featherless wrinkled RED head relative to large bulky body, modest slender hooked PALEIVORY bill with visible normal oval nostril and narrow downcurved tip, dark gray-brown eye. Not a Wild Turkey, eagle, condor, Black Vulture or yellow-headed vulture. NO wattle/snood/comb, huge head, giant eagle beak, feathered head, white neck ruff, yellow or black juvenile head.\nFeather color and structure: rich dark CHOCOLATE BROWN to almost BLACK; softly warmer brown edges and layered coverts matching source, finely resolved real feather barbs, long dark primaries folded correctly, slightly grayer long tail complete behind toward LEFT, rounded/squared tail tips with natural slight graduation. No all-blue metallic plumage, exaggerated raptor patterns or pale shoulder patch. No washed gray body or pure black textureless silhouette.\nAnatomy: entire head, bill, body, both folded wings and ENTIRE attached tail; both complete modest-length bare scaled GRAY-PINK legs and both COMPLETE natural vulture feet, three forward toes and small rear hallux on each. Feet suited to walking with long natural toes and short gently curved dark claws, NOT giant eagle talons or yellow raptor feet. Clearly separate feet in relaxed standing toe spread, all toe tips visible and anatomically sensible. No duck paddle/webbing, gripping invisible perch, missing foot, extra/fused toes.\nStyle: remarkably sharp NATURAL PHOTOGRAPHIC bird cutout, same rich faithful wildlife detail as approved raven/magpie assets. Neutral balanced daylight, clean natural contrast, readable dark feather texture, natural small eye catchlight, accurate red skin texture and controlled subtle highlights. No washed-out light, artificial glow, painted outline, plastic CG or illustration.\nBackground: genuine TRANSPARENT alpha; BIRD ONLY. No rock, ground, floor, scenery, perch, branch, grass, water, prey/carcass/food, props, cast shadow, fake checkerboard, text, logo or watermark.\nFraming: landscape 4:3 at least1448x1086. Center ENTIRE silhouette including tail and every toe. Bird height only60–65% canvas height, width at most65%; keep minimum17% completely EMPTY transparent margin beyond every extremity on ALL FOUR sides. Do not zoom to fill, trim transparent canvas, clip or crop. Intended contain at320x240 gallery and600x700 hero.",
+      "Insufficient bottom transparent margin8.47%, alpha128 bounds[242,133,1167,994]. Adult phenotype otherwise retained.",
+      "Use case: precise-object-edit.\nReframe this exact complete adult Turkey Vulture cutout ONLY. Keep its anatomy, identity, pose, adult bare red head, ivory bill, eye, layered dark chocolate-brown wing feathers, folded wings, full tail, gray-pink legs and complete feet/toes/claws unchanged.\nThe existing subject is too large on the canvas: bottom margin is only8.47%. Make the ENTIRE bird uniformly 80% of its current size and CENTER its full silhouette horizontally and vertically in the same landscape4:3 canvas at least1448x1086. Preserve the aspect ratio of the bird, don't distort or crop. Give at least15% completely EMPTY transparent alpha beyond every extremity on ALL FOUR sides, including feet and head. Do not zoom to fill or trim transparent margins.\nPreserve original naturally sharp photographic feather/skin detail, true colours and contrast. NO new elements or cast shadow, ground, perch, props, outline, glow, text, watermark or fake checkerboard. Background must remain genuinely TRANSPARENT. This is a framing-only edit, no restyling or bird changes."
+    ]
+  },
+  "Keel-billed Toucan": {
+    "file": "ramphastos-sulfuratus.png",
+    "scientific": "Ramphastos sulfuratus",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "1a8aab6e7157d46ee7a42181a22ba63d2728da2d97922623832cc7e8eaa35293",
+    "bounds": {
+      "x": 308,
+      "y": 202,
+      "width": 789,
+      "height": 716
+    },
+    "references": [
+      "https://www.inaturalist.org/observations/337829425",
+      "https://www.inaturalist.org/photos/614219889",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/614219889/original.jpg",
+      "https://api.inaturalist.org/v1/observations/337829425",
+      "https://birdsoftheworld.org/bow/species/kebtou1/cur/introduction",
+      "https://zoo.belizing.com/places/keel-billed-toucan",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC4083792/",
+      "https://www.lamar.edu/arts-sciences/biology/study-abroad-belize/jungle-critters/jungle-critters-2/keel-billed-toucan.html"
+    ],
+    "prompts": [
+      "Create exactly ONE complete adult Keel-billed Toucan (Ramphastos sulfuratus), scientifically careful high-quality natural photographic transparent bird cutout. Use the supplied verified CC0 photo from Upala, Costa Rica as exact species and regional plumage reference, not as background. Natural adult huge canoe-shaped KEELED bill with high arched upper ridge, gently decurved red distal tip, predominantly fresh yellow-green upper surface, source-matched broad orange oval/lateral panel, green lower mandible with blue/turquoise along lower edge, fine dark basal boundary, subtle real keratin surface texture. Match the anatomical bill silhouette and source pattern precisely; CLOSED bill or a tiny natural gape, no exaggerated open-mouth cartoon, no food stuck on it. No huge black bill spot or plain orange Toco Toucan bill. Yellow face, throat and upper breast, small dark iris within greenish/turquoise bare orbital skin, NOT orange orbital ring; black crown/nape/body and folded wings, narrow red lower border of yellow bib as visible in Costa Rican source; modest red undertail coverts visible only naturally; entire black tail. No white throat or white cheek. Sex unspecified, no invented sex difference. New complete natural RESTING/PERCHED posture in three-quarter side view facing left, upright compact chest/body and full tail trailing down-right, folded wings, head/bill in clean side profile so exact diagnostic bill colours show. BOTH sturdy BLUE legs and BOTH complete BLUE scaly ZYGODACTYL feet visible under body, no missing toe tips. Each foot exactly FOUR toes, TWO forward toward left (digitsII/III), TWO rearward toward right (digitsI/IV), realistic curved dark claws, natural slightly curled resting grip with toe pairs distinguishable. Feet remain proportionate and no long generic walking-bird legs. Pose based on source resting on branch, but omit branch and all props entirely. Whole complete head, bill, body, tail, both feet and all claws visible within frame, no cropping. Sharp natural feather microtexture, real rich black feathers with restrained feather relief instead of washed gray, neutral daylight, warm genuine yellow/orange/red and natural green bill saturation with realistic matte keratin highlights. Photograph-like, no cartoon, plastic toy, fluorescent rainbow coating, artificial rimlight, milky haze, hard edge rectangle or cast shadow. GENUINE transparent RGBA alpha background, ONE bird only, no perch, branch, food, banana, floor, ground, scenery, foliage, other animal, shadow, typography, border or baked-in checkerboard. Landscape4:3 canvas at least1448x1086. Frame with at least15%clear truly empty TRANSPARENT margin on EACH of all four edges: entire bird's bounding box including long bill, all tail tips and every claw within central70%width and70%height. Centre whole subject, reduce overall bird if necessary without shortening tail or bill. Output only final transparent PNG.",
+      "Good source-matched bill and plumage, complete bird. Not selected: rear toe pairs insufficiently distinct, so corrected by ImageGen refinement.",
+      "Refine the supplied new Keel-billed Toucan transparent PNG, preserving its accurate source-matched green/orange/red/blue KEELED bill, green bare eye skin, yellow face/throat, narrow red bib edge, rich black body/feather detail, red undertail and full black tail. Make two precise corrections. FIRST, correct both complete BLUE feet to clearly legible ZYGODACTYL toucan anatomy: exactly FOUR toes PERfoot, TWO point forward toward LEFT (digitsII/III), TWO point backward toward RIGHT (digitsI/IV), each with its own visible curved dark terminal claw. Separate the two rear toes as a natural small V so they do not merge into one rear toe; both back-facing claw tips must be visible on BOTH feet. Gently curl toes in natural resting/perching posture, blue scaly legs/feet proportionate, not long walking legs; no extra toes, no three-front/one-back passerine feet, no fused toe lumps. BOTH feet fully inside canvas, no branch or ground. SECOND, uniformly reduce entire bird to92%of current size and center complete bill-to-tail/feet bounding box on same1448x1086 landscape4:3 canvas. At least16%truly empty transparent clearance to ALL FOUR edges, full bill/tail/claws uncut; no shortening appendages. Do not change pose, bird identity, bill pattern, head/body ratio or natural colours. Sharp photoreal feather and keratin texture, no plastic/cartoon look or milky wash, rich natural contrast. Bird alone on genuine transparent RGBAalpha background with no props, perch, branch, scenery, floor, ground, shadow, typography or checkerboard.",
+      "Selected. Both blue feet show two forward and two rear toes, complete full bill and tail, rich black body and source-matched multicoloured keel bill, true alpha and generous margins."
+    ]
+  },
+  "Rufous Hornero": {
+    "file": "furnarius-rufus.png",
+    "scientific": "Furnarius rufus",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-11",
+    "sha256": "c6bde2cce840226a375c63fe73d64cb4820211bbebb2a4ce925d4a4ca8c70209",
+    "bounds": {
+      "x": 384,
+      "y": 216,
+      "width": 681,
+      "height": 659
+    },
+    "references": [
+      "https://www.inaturalist.org/observations/261770208",
+      "https://www.inaturalist.org/photos/470347263",
+      "https://inaturalist-open-data.s3.amazonaws.com/photos/470347263/original.jpeg",
+      "https://api.inaturalist.org/v1/observations/261770208",
+      "https://sib.gob.ar/especies/Furnarius-rufus",
+      "https://www.avesargentinas.org.ar/sites/default/files/guia_de_campo_aves_y_plantas_de_los_pastizales_naturales_del_cono_sur_de_sudamerica___.pdf#page=36",
+      "https://museunacional.ufrj.br/hortobotanico/aves/frnariusrufus.html"
+    ],
+    "prompts": [
+      "Create ONE complete scientifically faithful RUFOUS HORNERO (Furnarius rufus), a natural detailed PHOTOGRAPHIC cutout for a premium birding recap app. The attached reference is verified CC0 actual-bird photo470347263 by Frank Thomas Sautter, a research-grade observation from Santa Maria, Brazil. Match this individual phenotype and proportions. It is fully feathered and mature-sized but exact age, sex, moult and subspecies are NOT established; do not invent sex or exaggerate an age-specific trait. Whole bird in relaxed natural standing near-side THREE-QUARTER profile facing RIGHT with head very slightly inclined as in source, both wings CLOSED, full entire tail, head/bill, both moderately strong legs and BOTH entire passerine feet visible. Exact Furnarius rufus morphology: plain warm reddish/rufous-brown crown, back and medium square-ended tail; subtly darker brown folded flight feathers with natural low-contrast warm edges, NO bold white wing bars, NO black sparrow streaks, NO breast spots; paler buff-brown breast/flanks and creamy pale throat/belly, gently darker face/ear-coverts; a subtle narrow pale eyebrow around eye only as seen in this exact photo, not a dramatic broad white stripe of a different hornero. Small dark brown eye with delicate light surrounding feather margin. Bill is relatively long, slender, pointed horn-brown/dusky, paler at lower mandibular base, subtly downcurved as source, NOT a short conical seed bill and NOT a long sickle bill. Preserve correct hornero compact round body and strong neck, not a wren with cocked tail or generic House Sparrow. Fine earthy natural colours: rich russet back/tail, pale warm buff underside without making bird bright orange, fine readable individual feathers and real dark eye detail. Dark horn/slate-brown scaly legs and feet matching the source, with natural passerine foot anatomy: exactly3front toes and1rear hallux on EACH foot, each complete toe and small curved claw visible, slightly separated feet, balanced standing/perching-type foot posture with no visible supporting object. Match premium natural wildlife PHOTOGRAPHY with crisp feathers, rich neutral daylight and controlled natural contrast; no washed-out haze, no blue lighting, no painterly/cartoon texture, no dramatic studio gloss. Landscape4:3 TRUE alpha PNG at least1448x1086. Compose the COMPLETE bird in central65% of canvas with at least15% totally empty transparent margin beyond ALL tips on ALL FOUR edges: head/bill/tail/wingtips/every toe and claw. No post, branch, perch, nest, mud, twigs, ground, floor, cast shadow, reflection, scenery, props, label, text or other bird. One entirely isolated bird only, genuine empty transparent background, no cropped anatomy.",
+      "Framing-only revision of this supplied complete source-matched Rufous Hornero (Furnarius rufus) photographic cutout. Preserve the exact bird's anatomy, warm rufous-brown head/back/tail, paler throat/plain buff underparts, subtle eye detail, slender slightly downcurved pointed bill, closed plain wings, full medium tail and BOTH complete anisodactyl feet with3front toes and1rear hallux each. No new markings, no age or sex inference. Do not redesign, recolour, lengthen or crop any part. Make the WHOLE bird UNIFORMLY30% smaller than currently and recenter the entire silhouette on the SAME landscape4:3 transparent PNG canvas at1448x1086 or larger. Leave at least15% FULLY EMPTY ALPHA margin above the head, below ALL toes/claws/tail and on BOTH side edges beyond bill/tail. No visible branch, post, perch, nest, ground, floor, reflection, shadow, props, text or scenery. Real transparent background, scale and framing only."
+    ]
   }
 }
