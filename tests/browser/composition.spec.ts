@@ -294,6 +294,7 @@ for (const style of styles)
                 x: number;
                 y: number;
                 font: string;
+                letterSpacing: string;
                 baseline: CanvasTextBaseline;
                 align: CanvasTextAlign;
               }[] = [];
@@ -305,6 +306,7 @@ for (const style of styles)
                   x,
                   y,
                   font: base.font,
+                  letterSpacing: base.letterSpacing,
                   baseline: base.textBaseline,
                   align: base.textAlign,
                 });
@@ -321,26 +323,37 @@ for (const style of styles)
               const value = ["cover", "thanks"].includes(card.key)
                 ? "2026"
                 : card.figure;
-              const call = calls
-                .filter(
-                  (c) => c.value === value || c.value === value + " species",
-                )
-                .sort(
-                  (a, b) =>
-                    parseFloat(b.font.match(/[\d.]+px/)![0]) -
-                    parseFloat(a.font.match(/[\d.]+px/)![0]),
-                )[0];
-              if (!call) errors.push("Missing headline");
+              // Watercolour leads with the bird name or peak month on these
+              // cards. Check every line of that headline at its actual tracking.
+              const namedHeadline =
+                style === "Watercolour" &&
+                (card.key === "season" ||
+                  (card.key === "top" && card.rows?.length === 1));
+              const expected = namedHeadline ? card.rows!.join(" · ") : value;
+              const figure = layout.figure;
+              const headline = calls.filter(
+                (c) => c.y >= figure.y && c.y <= figure.y + figure.height + 1,
+              );
+              const actualText = headline.map((c) => c.value).join(" ");
+              if (
+                !headline.length ||
+                (actualText !== expected &&
+                  actualText !== expected + " species")
+              )
+                errors.push("Missing headline");
               else {
                 const mask = document.createElement("canvas");
                 mask.width = canvas.width;
                 mask.height = canvas.height;
                 const m = mask.getContext("2d")!;
-                m.font = call.font;
-                m.textBaseline = call.baseline;
-                m.textAlign = call.align;
                 m.fillStyle = "white";
-                m.fillText(call.value, call.x, call.y);
+                for (const call of headline) {
+                  m.font = call.font;
+                  m.letterSpacing = call.letterSpacing;
+                  m.textBaseline = call.baseline;
+                  m.textAlign = call.align;
+                  m.fillText(call.value, call.x, call.y);
+                }
                 const original = base.getImageData(
                     0,
                     0,

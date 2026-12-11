@@ -25,31 +25,51 @@
     const wait = () =>
       ready(() => current() && button("Save this card")?.disabled === false);
     await wait();
-    const style = document
-      .querySelector(".themes [aria-pressed=true]")
-      .textContent.trim();
+    const selectedStyle = () =>
+      document.querySelector(".themes [aria-pressed=true] .theme-art").dataset
+        .style;
+    const style = selectedStyle();
     if (style !== "Field Journal") throw Error("Unexpected default " + style);
-    for (let n = 0; n < 30; n++) {
-      await wait();
-      const c = current(),
-        key = c.dataset.card;
+
+    async function capture(key) {
+      const canvas = current();
       if (
         document.documentElement.scrollWidth > innerWidth ||
-        c.width !== 1080 ||
-        c.height !== 1920
+        canvas.width !== 1080 ||
+        canvas.height !== 1920
       )
         throw Error("Layout " + key);
-      c.scrollIntoView({ block: "center", behavior: "instant" });
+      canvas.scrollIntoView({ block: "center", behavior: "instant" });
       await delay(350);
       send({
         key,
-        style,
+        style: selectedStyle(),
         width: innerWidth,
         height: innerHeight,
-        label: c.getAttribute("aria-label"),
-        png: c.toDataURL(),
+        label: canvas.getAttribute("aria-label"),
+        png: canvas.toDataURL(),
       });
       await ready(() => window.lastSnapshot === key);
+    }
+
+    for (const theme of ["Leafy Journal", "Watercolour", style]) {
+      document
+        .querySelector(`.themes [data-style="${theme}"]`)
+        .closest("button")
+        .click();
+      await ready(
+        () => JSON.parse(current()?.dataset.renderKey ?? "[]")[1] === theme,
+      );
+      await wait();
+      if (theme !== style)
+        await capture(
+          theme === "Leafy Journal" ? "leafy-cover" : "watercolour-cover",
+        );
+    }
+    for (let n = 0; n < 30; n++) {
+      await wait();
+      const key = current().dataset.card;
+      await capture(key);
       const next = document.querySelector(".next");
       if (next.disabled) break;
       next.click();

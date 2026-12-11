@@ -5,6 +5,8 @@ Recaps combine AI-generated bird illustrations and public-domain photographic cu
 The photographs and real feather images below were isolated from their linked CC0 photographs. The closing film and link preview use the generated Galah and Australian Raven illustrations. The calendar preview uses fictional data. Font licences are in /licenses/.
 
 
+Leafy Journal and Watercolour use original AI-generated eucalyptus, fern and paper artwork. Fraunces is by the Fraunces Project Authors and is distributed under the SIL Open Font License in /licenses/fraunces.txt.
+
 Birds
 Australasian Grebe (Tachybaptus novaehollandiae) · CC0-1.0
 https://www.inaturalist.org/photos/268388596

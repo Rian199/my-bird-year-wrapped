@@ -457,8 +457,8 @@ export default function Journal({
                   </button>
                 </div>
               </section>
-            ) : prefs.style === "Field Journal" ? (
-              <section className="journal-hero">
+            ) : prefs.style !== "Calendar" ? (
+              <section className="journal-hero" data-style={prefs.style}>
                 <div>
                   <h1>
                     Your bird year

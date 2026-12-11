@@ -2,7 +2,7 @@
 
 Use this standard for every recap card, supporting web page and exported share asset. Judge each card individually, then review the deck together. Preserve the selected design's character and the existing palette. Intentional overlap is welcome when every number and word remains unambiguous.
 
-Field Journal is the default style for a new journal. Keep an existing user's saved choice; Poster and Calendar remain available.
+Field Journal is the default style for a new journal. Respect each saved choice across all five styles, including Poster, Calendar, Leafy Journal and Watercolour.
 
 ## Scoring and acceptance
 
@@ -73,7 +73,7 @@ Original photographs in reference galleries retain their natural framing. Their 
 ## Review procedure and evidence
 
 1. Record page/card ID, build, dataset, period, style, format, viewport, reviewer and date. Keep personal data out of public evidence.
-2. Inspect native exports and phone-size views, plus the live interface on narrow mobile and desktop. Check the three themes separately; they need coherent principles rather than identical layouts.
+2. Inspect native exports and phone-size views, plus the live interface on narrow mobile and desktop. Review each of the five themes separately for a coherent layout.
 3. Put the approved reference or previous capture beside the new implementation at the same viewport, scale and state. Inspect image edges, small labels, numeral strokes and anatomy in focused views.
 4. Exercise long names, large counts, ties, sparse data and unavailable artwork. Review every generated card across Story 1080 × 1920, Portrait 1080 × 1350 and Square 1080 × 1080. Check interface zoom and wrapping separately from raster export scaling.
 5. Open the actual saved images/video and verify links/QRs. Physical-phone and social-composer checks require physical-device evidence; desktop emulation alone does not complete them. Recheck those placements after material changes to composition, footer or export behaviour.

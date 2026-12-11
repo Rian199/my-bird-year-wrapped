@@ -9,6 +9,7 @@ import {
   speciesFeather,
   type BirdArtwork,
 } from "../../packages/core/photos";
+import { drawLeafyJournal, loadBotanicals, drawWatercolour } from "./botanical";
 import { drawAppQR, qrSize } from "./recap-qr";
 import {
   appAddressLabel,
@@ -22,8 +23,21 @@ const ink = "#091D25",
   sea = "#EAF5F3",
   lime = "#B4D67B",
   coral = "#E58B73";
-type Box = { x: number; y: number; width: number; height: number };
-type Art = { image: HTMLImageElement; bounds?: Box };
+export type Box = { x: number; y: number; width: number; height: number };
+export type Art = { image: HTMLImageElement; bounds?: Box };
+export type DrawText = (
+  value: string,
+  x: number,
+  y: number,
+  size: number,
+  width?: number,
+  color?: string,
+  family?: string,
+  maxLines?: number,
+  paint?: boolean,
+  maxHeight?: number,
+  align?: "left" | "center" | "right",
+) => Box;
 export type CardComposition = {
   figure?: Box;
   artwork: Box[];
@@ -83,18 +97,25 @@ export async function drawCard(
   const story = format === "Story",
     square = format === "Square",
     closing = card.key === "thanks",
-    journal = style === "Field Journal",
+    journal = style === "Field Journal" || style === "Leafy Journal",
     poster = style === "Poster",
     calendar = style === "Calendar";
-  const display = journal
-    ? 'italic 400 SIZEpx "Instrument Serif"'
-    : '800 SIZEpx "Barlow Condensed"';
+  const display =
+    journal || style === "Watercolour"
+      ? 'italic 400 SIZEpx "Instrument Serif"'
+      : '800 SIZEpx "Barlow Condensed"';
   const sans = '700 SIZEpx "DM Sans"';
   const captionFont = 'italic 500 SIZEpx "DM Sans"';
   await Promise.all([
     document.fonts.load(display.replace("SIZE", "100")),
     document.fonts.load(sans.replace("SIZE", "100")),
     document.fonts.load(captionFont.replace("SIZE", "35")),
+    ...(style === "Watercolour"
+      ? [
+          document.fonts.load('400 100px "Fraunces"'),
+          document.fonts.load('600 40px "DM Sans"'),
+        ]
+      : []),
   ]);
   const rows = card.rows ?? [];
   const gallery =
@@ -114,7 +135,7 @@ export async function drawCard(
   const specimen = card.featherSpecies
     ? speciesFeather(card.featherSpecies)
     : undefined;
-  const [mainPhoto, rowPhotos, featherImage] = await Promise.all([
+  const [mainPhoto, rowPhotos, featherImage, botanicals] = await Promise.all([
     photoName ? loadBird(photoName) : null,
     gallery
       ? Promise.all(
@@ -139,6 +160,9 @@ export async function drawCard(
           () => null,
         )
       : null,
+    style === "Leafy Journal" || style === "Watercolour"
+      ? loadBotanicals(loadArt, style)
+      : null,
   ]);
   const feather: Art | null = featherImage
     ? { image: featherImage, bounds: specimen?.bounds }
@@ -161,6 +185,9 @@ export async function drawCard(
         : sea;
   g.fillStyle = bg;
   g.fillRect(0, 0, w, h);
+  if (style === "Leafy Journal" && botanicals) {
+    drawLeafyJournal(g, card, format, botanicals);
+  }
   // Keep Story controls clear of the core content. The outer edges are
   // reserved for the viewer, with extra space below the scan invitation.
   const pad = story ? 92 : 74,
@@ -194,19 +221,19 @@ export async function drawCard(
     return lines;
   }
   // Fit the actual ink, including ascenders and the italic overhang.
-  function text(
-    value: string,
-    x: number,
-    y: number,
-    size: number,
+  const text: DrawText = (
+    value,
+    x,
+    y,
+    size,
     width = w - x - pad,
     color = fg,
     family = display,
     maxLines = 2,
     paint = true,
     maxHeight = Infinity,
-    align: "left" | "center" | "right" = "left",
-  ): Box {
+    align = "left",
+  ) => {
     font(size, family);
     let lines = wrap(value, width);
     const measure = (s: string) => {
@@ -264,7 +291,7 @@ export async function drawCard(
       composition.text.push(box);
     }
     return box;
-  }
+  };
   function picture(art: Art, box: Box) {
     const source = art.bounds ?? {
       x: 0,
@@ -365,6 +392,21 @@ export async function drawCard(
             : "#137b72";
       g.fillRect(x + step * 0.17, base - bar, step * 0.66, bar);
       text(months[i], x, base + 18, 35, step, fg, sans, 1, true, 36, "center");
+    });
+  }
+  if (style === "Watercolour" && botanicals) {
+    return drawWatercolour({
+      g,
+      card,
+      year,
+      format,
+      botanicals,
+      composition,
+      text,
+      picture,
+      subject: mainPhoto ?? feather,
+      name: feather ? card.featherSpecies + " feather" : photoName,
+      rowPhotos,
     });
   }
   const heading = text(

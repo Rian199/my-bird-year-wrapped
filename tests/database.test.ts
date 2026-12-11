@@ -249,6 +249,19 @@ test("PostgreSQL ownership, queue leases, staging, rollback, cleanup and revocab
         figure: "5",
         detail: "km walked",
       });
+    for (const style of ["Leafy Journal", "Watercolour"]) {
+      const themed = { ...story, style };
+      const [{ id }] = await as(owner, "select bird_publish($1) id", [themed]);
+      assert.deepEqual(
+        (await as(null, "select bird_read_share($1) story", [id]))[0].story,
+        themed,
+      );
+      await as(owner, "select bird_revoke_share($1)", [id]);
+    }
+    await assert.rejects(
+      as(owner, "select bird_publish($1)", [{ ...story, style: "Other" }]),
+      /Invalid recap/,
+    );
     const [{ token }] = await as(owner, "select bird_publish($1) token", [
       story,
     ]);

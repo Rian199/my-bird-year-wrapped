@@ -1,3 +1,10 @@
+@font-face {
+  font-family: "Fraunces";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/fraunces.ttf") format("truetype");
+}
+
 * {
   box-sizing: border-box;
 }
@@ -317,6 +324,30 @@ footer button {
   max-height: 640px;
   object-fit: contain;
 }
+.journal-hero[data-style="Leafy Journal"],
+.theme-art[data-style="Leafy Journal"] {
+  background:
+    var(--botanical-silver) right -3% top -14% / 15% auto no-repeat,
+    var(--botanical-gum) right 32% bottom -8% / 23% auto no-repeat;
+}
+.journal-hero[data-style="Watercolour"],
+.theme-art[data-style="Watercolour"] {
+  color: #173c33;
+  background:
+    var(--botanical-silver) right -3% top -18% / 16% auto no-repeat,
+    var(--botanical-gum) right 36% bottom -5% / 24% auto no-repeat,
+    var(--botanical-paper) center / cover no-repeat;
+}
+.journal-hero[data-style="Watercolour"] {
+  border-radius: 1rem;
+  padding: clamp(0.75rem, 3vw, 3rem);
+}
+.journal-hero[data-style="Watercolour"] h1 {
+  font-family: "Fraunces", serif;
+  font-style: normal;
+  font-size: clamp(3.1rem, 6.8vw, 7rem);
+  line-height: 1;
+}
 .journal-stats {
   margin: 1.8rem 0;
   font-size: clamp(1.2rem, 2.1vw, 2rem);
@@ -412,11 +443,15 @@ caption {
 .recap-panel fieldset {
   margin-bottom: 1.7rem;
 }
+.theme-picker {
+  container-type: inline-size;
+}
 .themes {
   gap: 0.75rem;
   align-items: stretch;
 }
 .themes button {
+  min-width: 0;
   flex: 1;
   max-width: 145px;
   padding: 0;
@@ -442,22 +477,59 @@ caption {
   object-fit: contain;
   border-radius: inherit;
 }
-.theme-0 {
+.theme-art[data-style="Poster"] {
   background: var(--ink);
   color: var(--teal);
 }
-.theme-0 b {
+.theme-art[data-style="Poster"] b {
   position: absolute;
   inset: 5%;
   font: 800 clamp(2.2rem, 4vw, 4rem)/1 var(--display);
   text-align: left;
 }
-.theme-0 img {
+.theme-art[data-style="Poster"] img {
   position: absolute;
   right: 0;
   top: 0;
   width: 58%;
   height: 100%;
+}
+.theme-art[data-style="Leafy Journal"],
+.theme-art[data-style="Watercolour"] {
+  background-position:
+    right -15% top -35%,
+    left -22% bottom -4%,
+    center;
+  background-size:
+    45% auto,
+    68% auto,
+    cover;
+  padding: 0.5rem;
+}
+.theme-art[data-style="Watercolour"] {
+  background-position:
+    right -19% top -58%,
+    left -19% bottom -10%,
+    center;
+  background-size:
+    50% auto,
+    66% auto,
+    cover;
+}
+.theme-art[data-style="Watercolour"] b {
+  position: absolute;
+  top: 6%;
+  left: 9%;
+  font:
+    400 clamp(1.7rem, 5.5cqw, 2.35rem)/1 "Fraunces",
+    serif;
+}
+.theme-art[data-style="Watercolour"] img {
+  position: absolute;
+  bottom: 5%;
+  right: 6%;
+  width: 62%;
+  height: 64%;
 }
 .theme-art i {
   position: absolute;
@@ -937,7 +1009,7 @@ caption {
   .themes {
     gap: 0.8rem;
   }
-  .theme-0 b {
+  .theme-art[data-style="Poster"] b {
     font-size: 2.2rem;
   }
   .player {
@@ -1084,12 +1156,12 @@ caption {
   }
   .themes button {
     max-width: 165px;
-    font-size: 1.05rem;
+    font-size: clamp(0.85rem, 2.65cqw, 1rem);
   }
   .theme-art {
-    height: clamp(110px, 13vw, 190px);
+    height: clamp(102px, 10vw, 134px);
   }
-  .theme-0 b {
+  .theme-art[data-style="Poster"] b {
     font-size: 4rem;
   }
   .recap-panel legend {
@@ -1443,7 +1515,7 @@ button,
   width: 100%;
 }
 .themes {
-  max-width: 32rem;
+  max-width: 40rem;
 }
 .header-tools {
   flex-shrink: 0;
@@ -1542,7 +1614,7 @@ button,
   }
   .recap-panel .themes {
     display: grid;
-    grid-template-columns: 1fr 1.46fr 1.08fr;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 0.2rem;
     padding: 0.22rem;
     background: var(--sea);
@@ -1550,10 +1622,15 @@ button,
     margin: auto;
   }
   .recap-panel .themes button {
+    grid-column: span 2;
+    min-height: 44px;
     justify-content: center;
     border-radius: 0.6rem;
     white-space: nowrap;
     max-width: none;
+  }
+  .recap-panel .themes button:nth-child(n + 4) {
+    grid-column: span 3;
   }
   .recap-panel .themes button[aria-pressed="true"] {
     background: var(--ink);
@@ -1703,4 +1780,58 @@ button,
 .regional-reference label,
 .regional-reference input {
   min-width: 0;
+}
+@container (width < 525px) {
+  .themes {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .themes button {
+    grid-column: span 2;
+    max-width: none;
+    font-size: 0.84rem;
+  }
+  .themes button:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .theme-art {
+    height: clamp(66px, 20cqw, 88px);
+  }
+  .theme-art[data-style="Poster"] b {
+    font-size: 2.5rem;
+  }
+  .theme-art[data-style="Leafy Journal"],
+  .theme-art[data-style="Watercolour"] {
+    background-position:
+      right -5% top -15%,
+      left -10% bottom -5%,
+      center;
+    background-size:
+      auto 82%,
+      auto 64%,
+      cover;
+    padding: 0.25rem;
+  }
+  .theme-art[data-style="Watercolour"] img {
+    right: 16%;
+    height: 87%;
+    width: 49%;
+  }
+}
+@media (max-width: 760px) {
+  .journal-hero[data-style="Watercolour"] h1 {
+    font-size: clamp(1.8rem, 8vw, 3.6rem);
+  }
+  .journal-hero[data-style="Watercolour"],
+  .journal-hero[data-style="Leafy Journal"] {
+    background-position:
+      right -1% top -10%,
+      right -5% bottom 23%,
+      center;
+    background-size:
+      14% auto,
+      16% auto,
+      cover;
+  }
 }

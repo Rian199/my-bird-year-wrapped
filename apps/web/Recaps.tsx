@@ -150,18 +150,23 @@ export function ThemePicker({
     <fieldset className="theme-picker">
       <legend>Style</legend>
       <div className="themes">
-        {styles.map((s, i) => (
+        {styles.map((s) => (
           <button key={s} aria-pressed={s === value} onClick={() => change(s)}>
-            <span aria-hidden="true" className={"theme-art theme-" + i}>
-              {i === 0 ? (
+            <span aria-hidden="true" className="theme-art" data-style={s}>
+              {s === "Poster" ? (
                 <>
                   <b>26</b>
                   <img src={birdArtwork("Galah")?.url} alt="" />
                 </>
-              ) : i === 1 ? (
-                <img src={birdArtwork("Splendid Fairywren")?.url} alt="" />
-              ) : (
+              ) : s === "Watercolour" ? (
+                <>
+                  <b>26</b>
+                  <img src={birdArtwork("Australian Magpie")?.url} alt="" />
+                </>
+              ) : s === "Calendar" ? (
                 <img src={sitePath("/art/calendar-preview.png")} alt="" />
+              ) : (
+                <img src={birdArtwork("Splendid Fairywren")?.url} alt="" />
               )}
               {s === value && (
                 <i>

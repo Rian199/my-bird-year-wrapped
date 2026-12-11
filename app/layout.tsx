@@ -7,7 +7,7 @@ import "@fontsource/barlow-condensed/latin-700.css";
 import "@fontsource/barlow-condensed/latin-800.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 import "./style.css";
-import { appURL } from "../packages/core/app-address";
+import { appURL, sitePath } from "../packages/core/app-address";
 export const metadata: Metadata = {
   title: "My Bird Year Wrapped",
   metadataBase: new URL(appURL),
@@ -39,7 +39,17 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body
+        style={
+          {
+            "--botanical-gum": `url("${sitePath("/art/botanical/gum.webp")}")`,
+            "--botanical-silver": `url("${sitePath("/art/botanical/silver.webp")}")`,
+            "--botanical-paper": `url("${sitePath("/art/botanical/paper.webp")}")`,
+          } as React.CSSProperties
+        }
+      >
+        {children}
+      </body>
     </html>
   );
 }

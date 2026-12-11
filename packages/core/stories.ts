@@ -5,7 +5,13 @@ import {
   type Period,
 } from "./metrics.ts";
 
-export const styles = ["Poster", "Field Journal", "Calendar"] as const;
+export const styles = [
+  "Poster",
+  "Field Journal",
+  "Calendar",
+  "Leafy Journal",
+  "Watercolour",
+] as const;
 export type Style = (typeof styles)[number];
 export const formats = {
   Story: [1080, 1920],

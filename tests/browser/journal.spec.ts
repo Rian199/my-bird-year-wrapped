@@ -111,7 +111,13 @@ test("Field Journal default, story navigation, theme and social PNG dimensions",
     expect(png.readUint32BE(16)).toEqual(1080);
     expect(png.readUint32BE(20)).toEqual(height);
   }
-  for (const theme of ["Field Journal", "Calendar", "Poster"]) {
+  for (const theme of [
+    "Field Journal",
+    "Leafy Journal",
+    "Watercolour",
+    "Calendar",
+    "Poster",
+  ]) {
     await page.getByRole("button", { name: theme, exact: true }).click();
     await expect(
       page.getByRole("button", { name: theme, exact: true }),
@@ -245,6 +251,7 @@ test("exporting a selected deck preserves social aspect ratio, order, month and 
   page,
 }) => {
   await page.goto("/#recaps");
+  await page.getByRole("button", { name: "Watercolour", exact: true }).click();
   await page.getByText("Choose period and cards").click();
   await page
     .getByRole("combobox", { name: "Period", exact: true })
@@ -534,7 +541,19 @@ test("sightings-list recap opens separately from an existing observation journal
   await expect(page.locator("canvas")).toHaveAccessibleName(
     /2 species on your list/,
   );
+  await page
+    .getByRole("button", { name: "Leafy Journal", exact: true })
+    .click();
+  await expect(page.locator("canvas")).toHaveAttribute(
+    "data-render-key",
+    /Leafy Journal/,
+  );
   await page.getByLabel("List year").selectOption("2021");
+  await page.getByRole("button", { name: "Watercolour", exact: true }).click();
+  await expect(page.locator("canvas")).toHaveAttribute(
+    "data-render-key",
+    /Watercolour/,
+  );
   await expect(page.locator("canvas")).toHaveAccessibleName(
     /1 species on your list/,
   );
@@ -596,7 +615,13 @@ test("compact recap controls fit the journal and expose calendar values", async 
   const byName = (name: string) =>
     page.getByRole("button", { name, exact: true });
   await expect(byName("Save this card")).toBeEnabled();
-  for (const style of ["Field Journal", "Poster", "Calendar"]) {
+  for (const style of [
+    "Field Journal",
+    "Leafy Journal",
+    "Watercolour",
+    "Poster",
+    "Calendar",
+  ]) {
     await byName(style).click();
     await expect(byName(style)).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 320);

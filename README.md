@@ -1,6 +1,6 @@
 # My Bird Year Wrapped
 
-Turn your personal eBird history into a birding recap you can flick through and share. Open the demo to explore a fictional Perth journal. Choose Poster, Field Journal or Calendar, pick a year, month or trip, then export individual cards or a ZIP of your selected deck in story, portrait or square format. Explore includes private species notes, favourites, media coverage, cumulative year comparisons, local patches, and trip summaries. Goals can cover a year, a selected date range, or a patch. The annual standings card accepts a dated entry from an eBird regional leaderboard.
+Turn your personal eBird history into a birding recap you can flick through and share. Open the demo to explore a fictional Perth journal. Choose Poster, Field Journal, Calendar, Leafy Journal or Watercolour, pick a year, month or trip, then export individual cards or a ZIP of your selected deck in story, portrait or square format. Explore includes private species notes, favourites, media coverage, cumulative year comparisons, local patches, and trip summaries. Goals can cover a year, a selected date range, or a patch. The annual standings card accepts a dated entry from an eBird regional leaderboard.
 
 ## Run locally
 

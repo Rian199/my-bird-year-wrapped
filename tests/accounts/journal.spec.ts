@@ -91,6 +91,11 @@ test("two email accounts, private import, restore and public recap revocation", 
     await page.reload();
     await expect(page.getByText(/4 of 10/)).toBeVisible();
     await button(page, "Recaps").click();
+    await button(page, "Watercolour").click();
+    await expect(page.locator("canvas")).toHaveAttribute(
+      "data-render-key",
+      /Watercolour/,
+    );
     await button(page, "Publish selected cards").click();
     const url = await page.getByLabel("Shareable link").inputValue();
     const publicPage = await reader.newPage();
@@ -99,6 +104,7 @@ test("two email accounts, private import, restore and public recap revocation", 
     );
     await publicPage.goto(url);
     const publicStory = await (await sharedPayload).json();
+    expect(publicStory.style).toBe("Watercolour");
     expect(
       publicStory.cards.map((card: { key: string }) => card.key),
     ).not.toContain("patches");
@@ -108,7 +114,10 @@ test("two email accounts, private import, restore and public recap revocation", 
     await expect(
       publicPage.getByRole("heading", { name: "2026 bird recap" }),
     ).toBeVisible();
-    await expect(publicPage.locator("canvas")).toBeVisible();
+    await expect(publicPage.locator("canvas")).toHaveAttribute(
+      "data-render-key",
+      /Watercolour/,
+    );
 
     const second = await other.newPage();
     await signIn(second);
@@ -153,6 +162,11 @@ test("two email accounts, private import, restore and public recap revocation", 
       publicPage.getByText(/revoked or is unavailable/),
     ).toBeVisible();
     await button(page, "Close dialog").click();
+    await button(page, "Leafy Journal").click();
+    await expect(page.locator("canvas")).toHaveAttribute(
+      "data-render-key",
+      /Leafy Journal/,
+    );
     await button(page, "Publish selected cards").click();
     const lastShare = await page.getByLabel("Shareable link").inputValue();
     await button(page, "Close dialog").click();
