@@ -35,6 +35,8 @@ Codex visually reviewed 15 cards in three styles and three aspect ratios, plus 1
 
 **Mandatory checks.** In the reviewed evidence the figures are legible, silhouettes complete, galleries consistent, exports in bounds, return links working, displayed data scoped and primary controls operable. In-app placement on a physical device is pending. The compact layout model used [Meta's placement guidance](https://en-gb.facebook.com/business/ads-guide/update/carousel/facebook-story/outcome-leads). [Other overlays vary](https://ads.tiktok.com/resources/help/article/tiktok-auction-in-feed-ads?redirected=2). No social post was made.
 
+**iPhone Simulator.** Checked [Balanced](public/design-review/iphone-balanced.png) and [Revised](public/design-review/iphone-revised.png) in an iPhone 17 Pro simulator running iOS 26.2 on a hosted Mac. All 15 Field Journal cards in each version rendered at 1080 × 1920. The QR codes in all 15 screenshots and 15 saved images per version decoded to the app.
+
 **Reproduction.** The 27 data and database tests passed, including publishing with the new migration in isolated PostgreSQL. All 23 browser tests passed separately in Brave, Firefox and WebKit. Composition tests include the 15-card demo and 12 stress cases, in nine combinations each. On five additional browser device profiles, eight Field Journal Story downloads per profile decoded at their respective display widths. A full journal and a sightings list were reviewed privately on this machine. Neither is in the public material. The comparison presents reduced WebP previews of actual output. Its 600 previews, 231 image files and CSV download were checked separately.
 
 ## Historical review before the rubric
