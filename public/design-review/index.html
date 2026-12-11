@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>Design review · My Bird Year</title>
-    <link rel="stylesheet" href="review.css?v=3" />
-    <script defer src="review.js?v=3"></script>
+    <link rel="stylesheet" href="review.css?v=4" />
+    <script defer src="review.js?v=4"></script>
   </head>
   <body>
     <main>
@@ -51,13 +51,14 @@
       </div>
       <label id="pair-control"
         >Compare<select id="pair">
+          <option value="0">All three</option>
           <option value="1">Revised and Balanced</option>
           <option value="2">Before and Balanced</option>
           <option value="3">Before and Revised</option>
         </select></label
       >
       <div class="workspace">
-        <section id="compare" aria-label="Design versions" data-pair="1">
+        <section id="compare" aria-label="Design versions" data-pair="0">
           <figure>
             <figcaption>Before <span id="total0"></span></figcaption>
             <button id="before" class="frame"></button>
@@ -99,13 +100,14 @@
         <summary>How the scores work</summary>
         <p>
           Before preserves the original 2026 demo (5776ef7). Revised is the
-          compact layout (a292ea4). Balanced (608216e) gives the rows more space
-          and centres captions under standalone artwork. Its fifth card ranks
-          the three lowest regional reporting rates. The earlier versions show
-          personal frequency. Select any image to enlarge it. Each row shows one
-          visual assessment across the nine exports of a card or the four widths
-          of a page. Switching view changes the evidence. The score reflects the
-          weakest reviewed layout for each criterion.
+          compact layout (a292ea4). Balanced (ca77681) gives rows more space and
+          centres small italic captions under individual birds and feathers. Its
+          fifth card ranks the three lowest regional reporting rates. The
+          earlier versions show personal frequency. Select any image to enlarge
+          it. Each row shows one visual assessment across the nine exports of a
+          card or the four widths of a page. Switching view changes the
+          evidence. The score reflects the weakest reviewed layout for each
+          criterion.
         </p>
         <p>
           The design target is 4/5 or higher on each applicable criterion and at

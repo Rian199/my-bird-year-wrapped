@@ -60,7 +60,7 @@ const criteria = [
 const cards = [
   [
     "Cover",
-    "The year reads in one sweep. A small caption sits directly under the magpie, away from the personal totals.",
+    "The year reads in one sweep. A small italic caption sits under the magpie, clear of the totals.",
     "43343443340",
     "45544554450",
     "45544554550",
@@ -95,7 +95,7 @@ const cards = [
   ],
   [
     "Biggest day",
-    "The day total leads. The date and tie count sit together, clear of the pelican’s bill.",
+    "The date and tie count sit clear of the bill. A small italic caption identifies the pelican.",
     "44343343340",
     "45444554550",
     "45544554550",
@@ -116,7 +116,7 @@ const cards = [
   ],
   [
     "Time in the field",
-    "The feather clears the last digit. Its species label sits directly below the tip, separate from the timed checklist count.",
+    "The feather clears the last digit. The species name sits in italics just below the tip.",
     "43343443340",
     "45544554550",
     "45544554550",
@@ -331,7 +331,7 @@ function refresh() {
     if (mode) {
       const img = new Image();
       img.src =
-        stage + "-page-" + i + "-" + width + ".webp" + (k === 2 ? "?v=3" : "");
+        stage + "-page-" + i + "-" + width + ".webp" + (k === 2 ? "?v=4" : "");
       img.alt = label;
       frame.append(img);
       frame.scrollTop = 0;
@@ -348,7 +348,7 @@ function refresh() {
           "-" +
           format +
           ".webp" +
-          (k === 2 ? "?v=3" : "") +
+          (k === 2 ? "?v=4" : "") +
           ")";
         frame.style.backgroundSize = "200% " + rows * 100 + "%";
         frame.style.backgroundPosition =
@@ -485,7 +485,7 @@ el("download").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 };
 const [view, no, variant, ratio, pair] = location.hash.slice(1).split("/");
-if (["1", "2", "3"].includes(pair)) el("pair").value = pair;
+if (["0", "1", "2", "3"].includes(pair)) el("pair").value = pair;
 if (view === "pages")
   el("width").selectedIndex = Math.max(
     0,

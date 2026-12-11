@@ -457,7 +457,7 @@ td {
     max-width: 78%;
     padding-inline: 8px;
   }
-  #compare:not(.wide) {
+  #compare:not(.wide):not([data-pair="0"]) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   #compare[data-pair="1"] figure:first-child,
@@ -506,4 +506,24 @@ td {
   font-weight: 700;
   color: var(--teal);
   text-underline-offset: 4px;
+}
+
+@media (max-width: 690px) {
+  #compare[data-pair="0"]:not(.wide) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  #compare[data-pair="0"] figcaption {
+    display: grid;
+    gap: 2px;
+    padding-inline: 0;
+    padding-bottom: 8px;
+    font-size: clamp(0.77rem, 3.8vw, 0.95rem);
+  }
+  #compare[data-pair="0"] figcaption span {
+    font-size: 0.76rem;
+  }
+  #compare[data-pair="0"] .frame:disabled {
+    font-size: 0.83rem;
+  }
 }
