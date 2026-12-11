@@ -50,11 +50,13 @@ dest=pathlib.Path(sys.argv[2])
 device=sys.argv[3]
 found={}
 start=time.time()
-while time.time()-start<145:
+while time.time()-start<420:
     time.sleep(.2)
     if not path.exists():continue
     info=json.loads(path.read_text())
-    if 'error' in info:raise Exception(info['error'])
+    if 'error' in info:
+        subprocess.run(['xcrun','simctl','io',device,'screenshot',str(dest/'error.png')])
+        raise Exception(info['error'])
     if 'done' in info:break
     key=info['key']
     if key in found:continue

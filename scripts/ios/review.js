@@ -3,11 +3,18 @@
     window.webkit.messageHandlers.review.postMessage(JSON.stringify(x));
   const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   async function ready(fn) {
-    for (let n = 0; n < 200; n++) {
+    for (let n = 0; n < 1200; n++) {
       if (fn()) return;
       await delay(100);
     }
-    throw Error(document.body.innerText.slice(0, 350));
+    throw Error(
+      "Timed out waiting for " +
+        fn.toString() +
+        " on " +
+        (document.querySelector("canvas")?.dataset.card ?? "first render") +
+        " " +
+        document.body.innerText.slice(0, 500),
+    );
   }
   try {
     const current = () => document.querySelector("canvas[data-card]");

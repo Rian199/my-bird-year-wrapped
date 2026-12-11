@@ -90,9 +90,11 @@ export async function drawCard(
     ? 'italic 400 SIZEpx "Instrument Serif"'
     : '800 SIZEpx "Barlow Condensed"';
   const sans = '700 SIZEpx "DM Sans"';
+  const captionFont = 'italic 500 SIZEpx "DM Sans"';
   await Promise.all([
     document.fonts.load(display.replace("SIZE", "100")),
     document.fonts.load(sans.replace("SIZE", "100")),
+    document.fonts.load(captionFont.replace("SIZE", "35")),
   ]);
   const rows = card.rows ?? [];
   const gallery =
@@ -218,7 +220,8 @@ export async function drawCard(
     };
     const layout = () => {
       const metrics = lines.map(measure);
-      const step = size * (family === sans ? 1.2 : 1.02);
+      const step =
+        size * (family === sans || family === captionFont ? 1.2 : 1.02);
       const height = Math.max(0, ...metrics.map((m, i) => i * step + m.height));
       return {
         metrics,
@@ -303,7 +306,7 @@ export async function drawCard(
     return actual;
   }
   function captionedPicture(art: Art, slot: Box, name: string) {
-    const size = story ? 39 : square ? 32 : 35;
+    const size = story ? 35 : square ? 29 : 32;
     const gap = story ? 19 : 15;
     const labelHeight = Math.min(slot.height * 0.3, size * 2.28);
     const measure = text(
@@ -313,7 +316,7 @@ export async function drawCard(
       size,
       slot.width,
       fg,
-      sans,
+      captionFont,
       2,
       false,
       labelHeight,
@@ -330,7 +333,7 @@ export async function drawCard(
       size,
       slot.width,
       fg,
-      sans,
+      captionFont,
       2,
       true,
       labelHeight,
