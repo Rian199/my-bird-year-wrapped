@@ -45,7 +45,7 @@ final class Review: UIResponder, UIApplicationDelegate, WKNavigationDelegate, WK
 
     func waitForSnapshot(_ key: String, in file: URL) {
         if (try? String(contentsOf: file, encoding: .utf8)) == key {
-            web.callAsyncJavaScript("window.lastSnapshot = key", arguments: ["key": key], in: nil, contentWorld: .page, completionHandler: nil)
+            web.callAsyncJavaScript("window.lastSnapshot = key", arguments: ["key": key], in: nil, in: .page, completionHandler: nil)
         } else {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
                 self?.waitForSnapshot(key, in: file)
