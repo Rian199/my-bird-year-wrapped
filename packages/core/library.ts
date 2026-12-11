@@ -31,7 +31,13 @@ export type Preferences = {
   format: Format;
 };
 export function defaults(): Preferences {
-  return { goals: [], trips: [], ranks: [], style: "Poster", format: "Story" };
+  return {
+    goals: [],
+    trips: [],
+    ranks: [],
+    style: "Field Journal",
+    format: "Story",
+  };
 }
 export type Library = {
   active: Dataset | null;

@@ -29,7 +29,7 @@ async function importFile(
   await page.getByRole("button", { name: label, exact: true }).click();
   await expect(page.getByRole("dialog")).not.toBeVisible();
 }
-test("poster overview, story navigation, theme and social PNG dimensions", async ({
+test("Field Journal default, story navigation, theme and social PNG dimensions", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -42,14 +42,14 @@ test("poster overview, story navigation, theme and social PNG dimensions", async
   });
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Your 2026 recap" }),
+    page.getByRole("heading", { name: /Your bird year\s*2026/ }),
   ).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await mkdir("test-results/screens", { recursive: true });
   await page.screenshot({ path: "test-results/screens/overview.png" });
   await page.getByRole("button", { name: "Open my recap" }).click();
   await expect(
-    page.getByRole("button", { name: "Poster", exact: true }),
+    page.getByRole("button", { name: "Field Journal", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Next card" }).click();
   await page.getByRole("button", { name: "Next card" }).click();
@@ -133,9 +133,9 @@ test("guest ZIP preview, cancellation, device persistence, supplemental file, un
     /FIELD_PRIVATE|Banksia Loop|S990000001|MyEBirdData.zip/,
   );
   await expect(page.getByText("My journal", { exact: true })).toBeVisible();
-  await expect(page.locator(".totals")).toContainText("4 species");
+  await expect(page.locator(".journal-stats")).toContainText("4 species");
   await page.reload();
-  await expect(page.locator(".totals")).toContainText("4 species");
+  await expect(page.locator(".journal-stats")).toContainText("4 species");
   await page
     .getByRole("button", { name: "Import records", exact: true })
     .first()
@@ -148,11 +148,11 @@ test("guest ZIP preview, cancellation, device persistence, supplemental file, un
   );
   await page.getByRole("button", { name: "Close dialog" }).click();
   await importFile(page, "replacement.csv");
-  await expect(page.locator(".totals")).toContainText("2 birding days");
+  await expect(page.locator(".journal-stats")).toContainText("2 birding days");
   await page.getByRole("button", { name: "Account and data" }).click();
   await page.getByRole("button", { name: "Restore previous journal" }).click();
   await page.getByRole("button", { name: "Close dialog" }).click();
-  await expect(page.locator(".totals")).toContainText("3 birding days");
+  await expect(page.locator(".journal-stats")).toContainText("3 birding days");
   await importFile(page, "media.csv", false, "Add to my journal");
   await page.getByRole("button", { name: "Account and data" }).click();
   await page.getByText("Clear device data", { exact: true }).click();
@@ -539,7 +539,7 @@ test("sightings-list recap opens separately from an existing observation journal
     /1 species on your list/,
   );
   await page.getByRole("button", { name: "Back to journal" }).click();
-  await expect(page.locator(".totals")).toContainText("4 species");
+  await expect(page.locator(".journal-stats")).toContainText("4 species");
 });
 
 test("country bird packs list twenty countries and download eight labelled bird photographs", async ({

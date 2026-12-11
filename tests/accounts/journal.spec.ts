@@ -76,14 +76,14 @@ test("two email accounts, private import, restore and public recap revocation", 
     await signIn(page);
     await button(page, "Close dialog").click();
     await activate(page, "MyEBirdData.zip");
-    await expect(page.locator(".totals")).toContainText("3 birding days");
+    await expect(page.locator(".journal-stats")).toContainText("3 birding days");
     await page.reload();
-    await expect(page.locator(".totals")).toContainText("4 species");
+    await expect(page.locator(".journal-stats")).toContainText("4 species");
     await activate(page, "replacement.csv");
-    await expect(page.locator(".totals")).toContainText("2 birding days");
+    await expect(page.locator(".journal-stats")).toContainText("2 birding days");
     await button(page, "Account and data").click();
     await button(page, "Restore previous journal").click();
-    await expect(page.locator(".totals")).toContainText("3 birding days");
+    await expect(page.locator(".journal-stats")).toContainText("3 birding days");
     await button(page, "Goals").click();
     await page.getByLabel("Target").fill("10");
     await button(page, "Save goal").click();
