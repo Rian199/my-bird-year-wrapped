@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>Design review · My Bird Year</title>
-    <link rel="stylesheet" href="review.css" />
-    <script defer src="review.js"></script>
+    <link rel="stylesheet" href="review.css?v=3" />
+    <script defer src="review.js?v=3"></script>
   </head>
   <body>
     <main>
@@ -49,14 +49,25 @@
           >
         </div>
       </div>
+      <label id="pair-control"
+        >Compare<select id="pair">
+          <option value="1">Revised and Balanced</option>
+          <option value="2">Before and Balanced</option>
+          <option value="3">Before and Revised</option>
+        </select></label
+      >
       <div class="workspace">
-        <section id="compare" aria-label="Before and after">
+        <section id="compare" aria-label="Design versions" data-pair="1">
           <figure>
             <figcaption>Before <span id="total0"></span></figcaption>
             <button id="before" class="frame"></button>
           </figure>
           <figure>
             <figcaption>Revised <span id="total1"></span></figcaption>
+            <button id="revised" class="frame"></button>
+          </figure>
+          <figure>
+            <figcaption>Balanced <span id="total2"></span></figcaption>
             <button id="final" class="frame"></button>
           </figure>
         </section>
@@ -70,7 +81,8 @@
               <tr>
                 <th scope="col">Criterion</th>
                 <th scope="col">Before</th>
-                <th scope="col">Now</th>
+                <th scope="col">Revised</th>
+                <th scope="col">Balanced</th>
               </tr>
             </thead>
             <tbody id="scores"></tbody>
@@ -79,17 +91,21 @@
         </aside>
       </div>
       <p id="safe" hidden>
-        Guides reserve 14% at the top, 20% at the bottom and 10% on each side.
-        Actual app controls vary.
+        Balanced reserves 11% at the top, 14% at the bottom and 8% on each side.
+        The guides show these margins across all versions. Actual app controls
+        vary.
       </p>
       <details>
         <summary>How the scores work</summary>
         <p>
-          Codex reviewed the public 2026 demo at builds 5776ef7 and a292ea4.
-          Select any image to enlarge it. Each row shows one visual assessment
-          across the nine exports of a card or the four widths of a page.
-          Switching view changes the evidence. The score reflects the weakest
-          reviewed layout for each criterion.
+          Before preserves the original 2026 demo (5776ef7). Revised is the
+          compact layout (a292ea4). Balanced (608216e) gives the rows more space
+          and centres captions under standalone artwork. Its fifth card ranks
+          the three lowest regional reporting rates. The earlier versions show
+          personal frequency. Select any image to enlarge it. Each row shows one
+          visual assessment across the nine exports of a card or the four widths
+          of a page. Switching view changes the evidence. The score reflects the
+          weakest reviewed layout for each criterion.
         </p>
         <p>
           The design target is 4/5 or higher on each applicable criterion and at
@@ -107,7 +123,17 @@
         </p>
         <div id="method"></div>
       </details>
-      <footer>Public demo · 15 cards · 17 web views</footer>
+      <details id="iphone">
+        <summary>iPhone Simulator captures</summary>
+        <p>
+          Field Journal on an iPhone 17 Pro running iOS 26.2. Each image shows
+          the public demo in an Apple WebKit test window on a hosted Mac.
+        </p>
+        <p class="screens">
+          <a href="iphone-revised.png">Revised · 15 screens</a>
+        </p>
+      </details>
+      <footer>Public demo · 3 versions · 15 cards · 17 web views</footer>
     </main>
     <dialog id="zoom">
       <form method="dialog">

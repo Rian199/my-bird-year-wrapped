@@ -60,14 +60,16 @@ const criteria = [
 const cards = [
   [
     "Cover",
-    "The year reads in one sweep. The magpie sits below or beside it, with the two totals grouped together.",
+    "The year reads in one sweep. A small caption sits directly under the magpie, away from the personal totals.",
     "43343443340",
     "45544554450",
+    "45544554550",
   ],
   [
     "Checklists",
     "The count and unit stay together. The milestone now has a short, readable date.",
     "44343433340",
+    "45545554550",
     "45545554550",
   ],
   [
@@ -75,41 +77,48 @@ const cards = [
     "The species and checklist frequency read as one result. The raven has its own space.",
     "44343443340",
     "45444554550",
+    "45444554550",
   ],
   [
     "Top five",
-    "One column for names and another for counts replaces five repeated checklist labels.",
+    "Larger illustrations and taller rows keep the five counts aligned without repeating the unit.",
     "43343343340",
+    "45545554550",
     "45545554550",
   ],
   [
-    "Rarest birds",
-    "Five counts show personal frequency and ties. With incomplete artwork coverage, every row uses the same text treatment.",
+    "Hardest to find",
+    "Balanced ranks the three lowest regional reporting rates with a picture for each bird. The two earlier layouts used personal counts. These demo rates are fictional.",
     "44343443340",
     "05504554450",
+    "45444554450",
   ],
   [
     "Biggest day",
     "The day total leads. The date and tie count sit together, clear of the pelican’s bill.",
     "44343343340",
     "45444554550",
+    "45544554550",
   ],
   [
     "Longest streak",
-    "A shorter unit sits beside the pelican feather. The caption identifies its source species.",
+    "The two-line unit flanks the feather. The caption sits directly under its tip.",
     "44343443340",
     "45544554450",
+    "45544554550",
   ],
   [
     "Life list",
     "The total and three examples are distinct. Each species has a full illustration and an aligned label.",
     "44443443340",
     "45545554550",
+    "45545554550",
   ],
   [
     "Time in the field",
-    "The feather clears the last digit. The unit and timed checklist count fit together below the total.",
+    "The feather clears the last digit. Its species label sits directly below the tip, separate from the timed checklist count.",
     "43343443340",
+    "45544554550",
     "45544554550",
   ],
   [
@@ -117,17 +126,20 @@ const cards = [
     "A new card shows recorded kilometres. Mark routes as walked to show only the distance on foot.",
     null,
     "45444554550",
+    "45544554550",
   ],
   [
     "Birding days",
-    "The number and unit lead into the honeyeater. The caption stays aligned with the lower margin.",
+    "The number and unit stay together. The honeyeater’s caption follows the bird’s silhouette.",
     "44343443340",
     "45544554450",
+    "45544554550",
   ],
   [
     "Busiest months",
-    "Three-letter month labels distinguish June and July. Both peak months are named and highlighted.",
+    "The heron is labelled underneath. Both peaks and their three-letter month names line up with the bars.",
     "43343343340",
+    "45444554450",
     "45444554450",
   ],
   [
@@ -135,11 +147,13 @@ const cards = [
     "The location count has an explicit unit. The first-visit note stays clear of the Galah.",
     "43343343340",
     "45544554450",
+    "45544554550",
   ],
   [
     "Media",
     "Three aligned counts replace the dense list. The recording tie is visible below the totals.",
     "03303343340",
+    "05504554550",
     "05504554550",
   ],
   [
@@ -147,6 +161,7 @@ const cards = [
     "The year and thanks read separately from the cormorant. One invitation sits beside the QR.",
     "43343443340",
     "45544554450",
+    "45544554550",
   ],
 ];
 const pages = [
@@ -273,8 +288,13 @@ const total = (grades) => {
   return Math.round((200 * points) / weight) / 10;
 };
 const sections = [cards, pages];
+const versions = ["Before", "Revised", "Balanced"];
+// Screen grades did not change in the spacing pass. Cards have three separate reviews.
+function scores(row) {
+  return row.length === 5 ? row.slice(2) : [row[2], row[3], row[3]];
+}
 let mode = 0;
-const ui = ["style", "format", "width", "item", "zones"];
+const ui = ["style", "format", "width", "item", "zones", "pair"];
 function refresh() {
   const i = el("item").selectedIndex,
     row = sections[mode][i],
@@ -289,15 +309,16 @@ function refresh() {
   el("compare").classList.toggle("wide", !!mode && width >= 768);
   el("heading").textContent = row[0];
   el("note").textContent = row[1];
-  for (const [k, stage] of ["before", "final"].entries()) {
+  el("compare").dataset.pair = el("pair").value;
+  for (const [k, stage] of ["before", "revised", "final"].entries()) {
     const frame = el(stage),
-      grades = row[2 + k];
+      grades = scores(row)[k];
     frame.replaceChildren();
     frame.removeAttribute("style");
     frame.disabled = !grades;
     frame.classList.toggle("guides", guides && !!grades);
     const label =
-      (k ? "Revised" : "Before") +
+      versions[k] +
       " · " +
       row[0] +
       " · " +
@@ -309,7 +330,8 @@ function refresh() {
     el("total" + k).textContent = grades ? total(grades) + " / 100" : "New";
     if (mode) {
       const img = new Image();
-      img.src = stage + "-page-" + i + "-" + width + ".webp";
+      img.src =
+        stage + "-page-" + i + "-" + width + ".webp" + (k === 2 ? "?v=3" : "");
       img.alt = label;
       frame.append(img);
       frame.scrollTop = 0;
@@ -319,7 +341,15 @@ function refresh() {
         const offset = k || i < 9 ? i : i - 1,
           rows = k ? 8 : 7;
         frame.style.backgroundImage =
-          "url(" + stage + "-" + style + "-" + format + ".webp)";
+          "url(" +
+          stage +
+          "-" +
+          style +
+          "-" +
+          format +
+          ".webp" +
+          (k === 2 ? "?v=3" : "") +
+          ")";
         frame.style.backgroundSize = "200% " + rows * 100 + "%";
         frame.style.backgroundPosition =
           (offset % 2) * 100 +
@@ -352,7 +382,7 @@ function refresh() {
       th = make("th", name);
     th.scope = "row";
     tr.append(th);
-    for (const grades of row.slice(2)) {
+    for (const grades of scores(row)) {
       const n = Number(grades?.[j]) || 0,
         cell = make("td", n || "—");
       if (n && n < 4) cell.className = "low";
@@ -365,6 +395,7 @@ function refresh() {
     i + 1,
     mode ? width : style,
     mode ? 0 : format,
+    el("pair").value,
   ].join("/");
   if (location.hash !== "#" + hash) history.replaceState(null, "", "#" + hash);
 }
@@ -424,13 +455,14 @@ el("download").onclick = () => {
     ],
   ];
   sections.forEach((items, k) =>
-    items.forEach(([title, note, old, current]) =>
-      [old, current].forEach((s, i) => {
+    items.forEach((row) =>
+      scores(row).forEach((s, i) => {
+        const [title, note] = row;
         if (s)
           lines.push([
             k ? "Page" : "Card",
             title,
-            i ? "Revised" : "Before",
+            versions[i],
             ...Array.from(s, (c) => (c === "0" ? "N/A" : c)),
             total(s),
             note,
@@ -452,7 +484,8 @@ el("download").onclick = () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 };
-const [view, no, variant, ratio] = location.hash.slice(1).split("/");
+const [view, no, variant, ratio, pair] = location.hash.slice(1).split("/");
+if (["1", "2", "3"].includes(pair)) el("pair").value = pair;
 if (view === "pages")
   el("width").selectedIndex = Math.max(
     0,

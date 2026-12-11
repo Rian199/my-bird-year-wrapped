@@ -2,7 +2,7 @@
 
 ## 11 December 2026 · visual scores reached, social placement pending
 
-[Open the before and after review](https://rian199.github.io/my-bird-year-wrapped/design-review/) for each card and screen, its weighted score, the criterion matrix and a CSV download. Select a preview for a larger view. The preserved baseline is `5776ef7`, tagged `design-before-rubric-20261211`. The reviewed interface is `a292ea4`. The public comparison contains only synthetic 2026 demo data.
+[Compare Before, Revised and Balanced](https://rian199.github.io/my-bird-year-wrapped/design-review/) for each card and screen, its weighted score, the criterion matrix and a CSV download. Select a preview for a larger view. The preserved baseline is `5776ef7`, tagged `design-before-rubric-20261211`. The compact Revised interface is `a292ea4`, preserved in the report at tag `design-revised-20261211`. Balanced is `608216e`. It is the current layout, with Field Journal still the default style. The public comparison contains only synthetic 2026 demo data.
 
 Codex visually reviewed 15 cards in three styles and three aspect ratios, plus 17 interface states at 320, 390, 768 and 1440 CSS pixels. Each item has one conservative set of grades covering its variants. The lowest card score was 87.2/100 for busiest months. The lowest screen score was 86/100 for photo contribution and the card editor. Every applicable visual criterion reached at least 4/5. The physical-phone and social-composer check in the [rubric](docs/design-rubric.md) remains open. These are reviewer judgements, separate from automated results.
 
@@ -12,6 +12,9 @@ Codex visually reviewed 15 cards in three styles and three aspect ratios, plus 1
 2. Recaptured phone and desktop controls. Reworked theme selection, focus, touch areas, status, credits and narrow tab wrapping. Added accessible month values and checked keyboard and touch actions.
 3. The Poster overview still overlapped the totals at tablet widths. Constrained the art to its own grid column and added viewport regression coverage.
 4. Reserved Story margins, retested the gallery and removed a stranded tie label. Added a five-row personal or regional frequency card and a travel card that only uses the walking label for confirmed routes. Rechecked totals, sparse journals and cutoffs.
+
+5. Retained both previous captures. In Balanced, the top margin moves from 278 to 222 pixels and the lower margin from 396 to 280 in the 1920-pixel Story. That adds 172 pixels of vertical room. The inset on each side changes from 112 to 92 pixels. Rows have more space, captions follow the actual bottom edge of each standalone subject, and the gallery keeps its ranked columns.
+6. Removed the personal-frequency substitute. Three pictured birds now rank by the lowest positive regional reporting rates in an imported eBird chart. The demo chart is fictional and labelled. If artwork is missing, the factual result remains in the comparison panel until a suitable cutout is supplied. Tested a local picture, a failed image decode and an exported PNG without network uploads.
 
 ### Evidence by criterion
 
@@ -24,14 +27,14 @@ Codex visually reviewed 15 cards in three styles and three aspect ratios, plus 1
 | Typography | 4 | Aligned numeric columns, abbreviated month names, readable dates and explicit tied outcomes replace crowded small copy. |
 | Consistency | 4 | Artwork is present for all gallery rows or omitted across that gallery. The footer uses the same return action. |
 | Contrast | 4 | Solid fills retained. Selection uses checks, outlines or an underline. Reviewed foreground colours against rubric thresholds and ran automated accessibility scans. |
-| Responsive fit | 4 | Successful PNG, video and browser checks. Story reserves 14% above, 20% below and 10% on each side as a model. Actual composer controls vary. |
+| Responsive fit | 4 | Successful PNG, video and browser checks. Balanced keeps at least 11% above, 14% below and 8% at the sides. Revised retains its larger 14%, 20% and 10% margins. Actual composer controls vary. |
 | Story and copy | 4 | Counts state scope, ties and timing. Confirmed walks are separate from general travel. Regional frequencies require a matching chart. |
 | Brand and link | 4 | All 135 revised and 126 baseline saved PNGs decoded to the public app at 540 px width. The same website decoded from all 15 sampled video scenes. |
 | Accessibility | 4 | Controls work with keyboard and touch, the canvas has text equivalents, and the 390 px review found no axe violations in the eleven main states. Saved images have no interactive controls. |
 
-**Mandatory checks.** In the reviewed evidence the figures are legible, silhouettes complete, galleries consistent, exports in bounds, return links working, displayed data scoped and primary controls operable. In-app placement on a physical device is pending. The blank Story bands are conservative guides based on [Meta's placement guidance](https://en-gb.facebook.com/business/ads-guide/update/carousel/facebook-story/outcome-leads). [Other overlays vary](https://ads.tiktok.com/resources/help/article/tiktok-auction-in-feed-ads?redirected=2). No social post was made.
+**Mandatory checks.** In the reviewed evidence the figures are legible, silhouettes complete, galleries consistent, exports in bounds, return links working, displayed data scoped and primary controls operable. In-app placement on a physical device is pending. The compact layout model used [Meta's placement guidance](https://en-gb.facebook.com/business/ads-guide/update/carousel/facebook-story/outcome-leads). [Other overlays vary](https://ads.tiktok.com/resources/help/article/tiktok-auction-in-feed-ads?redirected=2). No social post was made.
 
-**Reproduction.** The 27 data and database tests passed, including publishing with the new migration in isolated PostgreSQL. All 22 browser tests passed separately in Brave, Firefox and WebKit. Composition tests include the 15-card demo and 12 stress cases, in nine combinations each. On five additional browser device profiles, eight Field Journal Story downloads per profile decoded at their respective display widths. A full journal and a sightings list were reviewed privately on this machine. Neither is in the public material. The comparison presents reduced WebP previews of actual output. Its 397 previews, 154 image files and CSV download were checked separately.
+**Reproduction.** The 27 data and database tests passed, including publishing with the new migration in isolated PostgreSQL. All 23 browser tests passed separately in Brave, Firefox and WebKit. Composition tests include the 15-card demo and 12 stress cases, in nine combinations each. On five additional browser device profiles, eight Field Journal Story downloads per profile decoded at their respective display widths. A full journal and a sightings list were reviewed privately on this machine. Neither is in the public material. The comparison presents reduced WebP previews of actual output. Its 600 previews, 231 image files and CSV download were checked separately.
 
 ## Historical review before the rubric
 
