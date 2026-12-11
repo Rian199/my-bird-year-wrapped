@@ -68,11 +68,9 @@ test("personal highlights use species on the journal and documented artwork iden
     },
     yearPeriod(2025),
   );
-  assert.deepEqual(
-    partial
-      .find((c) => c.key === "least")
-      ?.rows?.map((row) => row.split(" · ")[1]),
-    ["1", "1", "2"],
+  assert(
+    !partial.some((c) => c.key === "least" || c.key === "regional-rarity"),
+    "Personal counts cannot establish difficulty",
   );
   for (const c of cards) {
     if (c.photoSpecies) {
@@ -176,7 +174,7 @@ test("generated illustrations have matched identities, documented references and
   );
 });
 
-test("regional card ranks the five lowest positive rates, reports ties and never shares a location", async () => {
+test("regional card ranks the three lowest positive rates, reports ties and never shares a location", async () => {
   const { regionalCard } = await import("./rarity.ts");
   const { readFile } = await import("node:fs/promises");
   const journal = parseCsv(
@@ -186,7 +184,7 @@ test("regional card ranks the five lowest positive rates, reports ties and never
   assert.equal(journal.kind, "journal");
   const year = yearPeriod(2026);
   const birds = summarize(journal.data, year).birds;
-  const rates = [0.014, 0.01, 0.2, 0.003, 0.00001, 0, 0.001, 0.014];
+  const rates = [0.014, 0.01, 0.2, 0.003, 0.00001, 0, 0.001, 0.003];
   const chart = readBarChart(
     [
       row("Sample Size:", 1000, 1000),
@@ -200,7 +198,7 @@ test("regional card ranks the five lowest positive rates, reports ties and never
   const ranked = regionalCard(journal.data, year, chart)!;
   assert.deepEqual(
     ranked.rows?.map((r) => r.split(" · ")[1]),
-    ["<0.01%", "0.1%", "0.3%", "1%", "1.4%"],
+    ["<0.01%", "0.1%", "0.3%"],
   );
   assert.match(ranked.detail, /1 more tied/);
   assert(!JSON.stringify(ranked).includes("AU-WA"));
@@ -212,11 +210,15 @@ test("regional card ranks the five lowest positive rates, reports ties and never
     regionalCard(journal.data, year, { ...chart, region: "AU-VIC" }),
     undefined,
   );
-  const personal = makeCards(summarize(journal.data, year), year).find(
-    (c) => c.key === "least",
-  )!;
-  assert.equal(personal.rows?.length, 5);
-  assert.match(personal.detail, /your 47 checklists/);
+  assert.equal(
+    regionalCard(journal.data, year, { ...chart, allRates: undefined }),
+    undefined,
+  );
+  assert(
+    !makeCards(summarize(journal.data, year), year).some(
+      (c) => c.key === "least" || c.key === "regional-rarity",
+    ),
+  );
 });
 
 test("walking uses selected positive routes once, scoped to the current period", () => {

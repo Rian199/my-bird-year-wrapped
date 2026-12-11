@@ -32,8 +32,8 @@ import type { Preferences } from "../../packages/core/library.ts";
 import { birdArtwork, speciesFeather } from "../../packages/core/photos";
 import Evidence from "./Evidence";
 import RarityReference from "./RarityReference";
-import { regionalCard } from "../../packages/core/rarity";
-import { download } from "./render";
+import { regionalCard, demoReference } from "../../packages/core/rarity";
+import { download, withLocalPictures, localPicturesFor } from "./render";
 import ShareCards from "./ShareCards";
 import { makeShareFiles, zipFiles } from "./share-files";
 import StoryCanvas from "./StoryCanvas";
@@ -214,7 +214,9 @@ export function StoryPlayer({
         )
         .map((row) => row.split(" · ")[0])
     : [];
-  const birdNames = examples.every(birdArtwork)
+  const birdNames = examples.every(
+    (name) => birdArtwork(name) || localPicturesFor(card)?.has(name),
+  )
     ? [card.photoSpecies, ...examples]
     : [card.photoSpecies];
   for (const name of birdNames) {
@@ -319,6 +321,11 @@ export function StoryPlayer({
         format={format}
         canvas={canvas?.dataset.renderKey === renderKey ? canvas : null}
       />
+      {!!localPicturesFor(card)?.size && (
+        <small>
+          Personal pictures are included in downloaded images and video only.
+        </small>
+      )}
       {imageSources.size > 0 && (
         <details className="photo-sources">
           <summary>Artwork credits</summary>
@@ -348,6 +355,7 @@ export function StoryPlayer({
   );
 }
 export default function Recaps({
+  isDemo,
   initialTrip,
   data,
   media,
@@ -358,6 +366,7 @@ export default function Recaps({
   notify,
   publish,
 }: {
+  isDemo: boolean;
   initialTrip: string;
   data: Dataset;
   media: MediaAsset[];
@@ -395,12 +404,19 @@ export default function Recaps({
   const selectionKey = JSON.stringify([data.manifest.hash, scope, period]);
   const [walking, setWalking] = useState<{ key: string; ids: Set<string> }>();
   const walked = walking?.key === selectionKey ? walking.ids : undefined;
+  const reference =
+    prefs.rarityReference ?? (isDemo ? demoReference : undefined);
   const regional = useMemo(
-    () =>
-      prefs.rarityReference &&
-      regionalCard(data, period, prefs.rarityReference),
-    [data, period, prefs.rarityReference],
+    () => reference && regionalCard(data, period, reference),
+    [data, period, reference],
   );
+  const [localArt, setLocalArt] = useState<Map<string, HTMLImageElement>>(
+    new Map(),
+  );
+  const unillustrated = (regional?.rows ?? [])
+    .map((row) => row.split(" · ")[0])
+    .filter((name) => !birdArtwork(name));
+  const readyForGallery = unillustrated.every((name) => localArt.has(name));
   const all = useMemo(() => {
     const cards = makeCards(
       stats,
@@ -413,16 +429,29 @@ export default function Recaps({
           : "Your bird year",
       walked,
     );
-    if (regional) {
-      const i = cards.findIndex((c) => c.key === "least");
-      cards.splice(
-        i < 0 ? cards.findIndex((c) => c.key === "lifers") : i,
-        i < 0 ? 0 : 1,
-        { ...regional, periodLabel: cards[0]?.periodLabel },
-      );
+    if (regional && readyForGallery) {
+      const after = cards.findIndex((c) => c.key === "five");
+      if (after >= 0)
+        cards.splice(
+          after + 1,
+          0,
+          withLocalPictures(
+            { ...regional, periodLabel: cards[0]?.periodLabel },
+            localArt,
+          ),
+        );
     }
     return cards;
-  }, [stats, period, prefs.ranks, regional, scope, walked]);
+  }, [
+    stats,
+    period,
+    prefs.ranks,
+    regional,
+    scope,
+    walked,
+    localArt,
+    readyForGallery,
+  ]);
   const [order, setOrder] = useState<string[]>([]),
     [hidden, setHidden] = useState<string[]>([]),
     [places, setPlaces] = useState(false),
@@ -626,7 +655,28 @@ export default function Recaps({
           />
         )}
         <RarityReference
-          matched={Boolean(regional)}
+          rows={regional?.rows}
+          missing={unillustrated}
+          pictures={localArt}
+          setPicture={(name, image) =>
+            setLocalArt((old) => {
+              const result = new Map(old);
+              if (image) result.set(name, image);
+              else result.delete(name);
+              return result;
+            })
+          }
+          preview={
+            cards.some((c) => c.key === "regional-rarity")
+              ? () => {
+                  setIndex(cards.findIndex((c) => c.key === "regional-rarity"));
+                  document
+                    .querySelector(".story-print")
+                    ?.scrollIntoView({ block: "center" });
+                }
+              : undefined
+          }
+          demo={reference?.demo === true}
           key={data.manifest.hash}
           regions={[
             ...new Set(data.places.map((p) => p.region).filter(Boolean)),
@@ -634,7 +684,7 @@ export default function Recaps({
           value={prefs.rarityReference}
           onChange={(ref) => savePrefs({ ...prefs, rarityReference: ref })}
         />
-        {publish && (
+        {publish && !cards.some((c) => localPicturesFor(c)?.size) && (
           <button
             className="secondary"
             disabled={!cards.length}
@@ -665,7 +715,7 @@ export default function Recaps({
           media={media}
           recordings={recordings}
           walked={walked}
-          reference={prefs.rarityReference}
+          reference={reference}
           ranks={prefs.ranks}
         />
       )}

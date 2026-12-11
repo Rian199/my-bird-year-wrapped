@@ -421,7 +421,7 @@ test("region comparison and community photo intake are reachable from the journa
     .getByRole("link", { name: "My Bird Year Wrapped", exact: true })
     .click();
   await page.getByRole("button", { name: "Open my recap" }).click();
-  await page.getByText("Regional rarity comparison", { exact: true }).click();
+  await page.locator(".regional-reference > summary").click();
   const line = (name: string, n: number) =>
     [name, ...Array(48).fill(n)].join("\t");
   await page.getByLabel("Chart years").fill("2016–2025");
@@ -657,4 +657,62 @@ test("walking totals require confirmation and update the accessible card", async
   await page.getByText("Walking distance", { exact: true }).click();
   await page.getByRole("button", { name: "Preview distance" }).click();
   await expect(card).toHaveAccessibleName(/km travelled/);
+});
+
+test("three illustrated finds follow regional encounter rates and stay out of an unreferenced journal", async ({
+  page,
+}) => {
+  await page.goto("/#recaps");
+  const next = page.getByRole("button", { name: "Next card", exact: true });
+  for (let n = 0; n < 4; n++) await next.click();
+  const canvas = page.locator("canvas");
+  await expect(canvas).toHaveAttribute("data-card", "regional-rarity");
+  await expect(canvas).toHaveAccessibleName(
+    /Sooty Oystercatcher.*0.25%.*Sacred Kingfisher.*0.5%.*Splendid Fairywren.*0.8%.*Demo data/,
+  );
+  await page.locator(".regional-reference > summary").click();
+  const line = (name: string, n: number) =>
+    [name, ...Array(48).fill(n)].join("\t");
+  const upload = async (rare: string) =>
+    page.getByLabel("Import regional chart").setInputFiles({
+      name: "BarChart.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from(
+        [
+          line("Sample Size:", 250),
+          line("Australian Magpie", 0.07),
+          line("Australian Raven", 0.04),
+          line("Galah", 0.02),
+          line(rare, 0.001),
+          line("Western Gerygone", 0),
+        ].join("\n"),
+      ),
+    });
+  await upload("Australian Shelduck");
+  await page.getByRole("button", { name: "Preview rare birds" }).click();
+  await expect(canvas).toHaveAccessibleName(
+    /Australian Shelduck.*0.1%.*Galah.*2%.*Australian Raven.*4%.*12,000/,
+  );
+  await expect(canvas).not.toHaveAccessibleName(/Demo data|Magpie|Gerygone/);
+  await expect(page.locator(".finds > div")).toHaveCount(3);
+  await page.getByText("Artwork credits", { exact: true }).click();
+  await expect(page.locator(".photo-sources a")).toHaveCount(3);
+  await upload("Australian Ringneck");
+  await expect(page.getByLabel("Picture of Australian Ringneck")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Preview rare birds" }),
+  ).toHaveCount(0);
+  await expect(page.locator(".finds > div").first()).toHaveText(
+    /Australian Ringneck/,
+  );
+  await page.getByRole("button", { name: "Remove chart" }).click();
+  await importFile(page, "MyEBirdData.zip");
+  await expect(page.locator(".regional-reference > summary")).toHaveText(
+    "Add your three hardest finds",
+  );
+  await expect(page.locator(".finds")).toHaveCount(0);
+  await page.getByText("Choose period and cards").click();
+  await expect(
+    page.getByRole("checkbox", { name: /rare|hardest|least.reported/i }),
+  ).toHaveCount(0);
 });

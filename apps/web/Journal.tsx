@@ -614,6 +614,8 @@ export default function Journal({
         )}
         {tab === "Recaps" && (
           <Recaps
+            key={data.manifest.hash}
+            isDemo={isDemo}
             initialTrip={recapTrip}
             data={data}
             media={media}

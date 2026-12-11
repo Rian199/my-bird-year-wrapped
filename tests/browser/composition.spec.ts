@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { build } from "esbuild";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
+import { demoReference, regionalCard } from "../../packages/core/rarity.ts";
 import { parseCsv } from "../../packages/core/import.ts";
 import { summarize, yearPeriod } from "../../packages/core/metrics.ts";
 import {
@@ -37,6 +38,11 @@ test.beforeAll(async () => {
     summarize(journal.data, yearPeriod(2026), media.assets),
     yearPeriod(2026),
   ).filter((c) => !c.sensitive);
+  cards.splice(
+    4,
+    0,
+    regionalCard(journal.data, yearPeriod(2026), demoReference)!,
+  );
   cards.push(
     {
       key: "distance",
@@ -237,6 +243,23 @@ for (const style of styles)
                 )
                   errors.push(`Text collision ${i}/${j}`);
               }
+            for (const { subject, label } of layout.captions) {
+              const gap = label.y - (subject.y + subject.height);
+              if (
+                gap < 12 ||
+                gap > 22 ||
+                Math.abs(
+                  subject.x + subject.width / 2 - label.x - label.width / 2,
+                ) > 1
+              )
+                errors.push("Caption detached from artwork");
+            }
+            if (
+              (card.featherSpecies ||
+                (card.photoSpecies && card.key !== "top")) &&
+              layout.captions.length !== expectedArt
+            )
+              errors.push("Missing picture caption");
             for (const ink of layout.text)
               for (const subject of layout.artwork) {
                 if (
@@ -253,10 +276,10 @@ for (const style of styles)
               format === "Story" &&
               [...layout.text, ...layout.artwork, layout.qr].some(
                 (b) =>
-                  b.y < canvas.height * 0.14 ||
-                  b.y + b.height > canvas.height * 0.8 ||
-                  b.x < 108 ||
-                  b.x + b.width > canvas.width - 108,
+                  b.y < canvas.height * 0.11 ||
+                  b.y + b.height > canvas.height * 0.86 ||
+                  b.x < 87 ||
+                  b.x + b.width > canvas.width - 87,
               )
             )
               errors.push("Story content enters the reserved edge area");

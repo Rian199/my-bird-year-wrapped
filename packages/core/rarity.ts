@@ -9,6 +9,7 @@ export type RarityReference = {
   samples: number;
   rates: Record<string, number>;
   allRates?: true;
+  demo?: true;
 };
 
 export function readBarChart(
@@ -105,6 +106,7 @@ export function regionalFinds(
       if (
         obs.species &&
         chart.rates[obs.species] > 0 &&
+        chart.rates[obs.species] <= 1 &&
         (includeCommon || chart.rates[obs.species] < 0.01)
       )
         found.add(obs.species);
@@ -114,33 +116,48 @@ export function regionalFinds(
     .map((b) => ({ name: b.name, rate: chart.rates[b.key] }))
     .sort((a, b) => a.rate - b.rate || a.name.localeCompare(b.name));
 }
+// Fictional comparison for the bundled sample journal only. Never use for an import.
+export const demoReference: RarityReference = {
+  region: "AU-WA",
+  years: "Demo data",
+  samples: 10000,
+  allRates: true,
+  demo: true,
+  rates: {
+    "avibase-D89E4A2C": 0.0025, // Sooty Oystercatcher
+    "avibase-D3BC0A03": 0.005, // Sacred Kingfisher
+    "avibase-A334276B": 0.008, // Splendid Fairywren
+    "avibase-747BFF64": 0.024,
+    "avibase-FF1439E4": 0.035,
+    "avibase-21044CEC": 0.14,
+    "avibase-1D45897E": 0.32,
+    "avibase-3CE2F51F": 0.36,
+    "avibase-155F5285": 0.42,
+  },
+};
 export function regionalCard(
   data: Dataset,
   period: Period,
   chart: RarityReference,
 ): Card | undefined {
+  if (!chart.allRates || chart.samples < 1000) return;
   const finds = regionalFinds(data, period, chart, true);
   if (!finds.length) return;
-  const shown = finds.slice(0, 5);
+  const shown = finds.slice(0, 3);
   const tied = finds
-    .slice(5)
+    .slice(3)
     .filter((b) => b.rate === shown.at(-1)?.rate).length;
   return {
     key: "regional-rarity",
-    title: !chart.allRates
-      ? "Rare in your reference region"
-      : shown.length === 5
-        ? "Your five rarest birds"
-        : shown.length === 1
-          ? "Regional reporting rate"
-          : "Regional reporting rates",
+    title: shown.length === 1 ? "Regional reporting rate" : "Hardest to find",
     figure: "",
     rows: shown.map((b) => b.name + " · " + frequencyLabel(b.rate)),
     detail:
-      "On " +
-      chart.samples.toLocaleString("en") +
-      " regional checklists" +
-      (tied ? " · " + tied + " more tied" : ""),
+      (chart.demo
+        ? "Regional reporting rate · Demo data"
+        : "Regional rate · " +
+          chart.samples.toLocaleString("en") +
+          " checklists") + (tied ? " · " + tied + " more tied" : ""),
   };
 }
 

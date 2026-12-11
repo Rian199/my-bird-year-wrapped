@@ -29,7 +29,22 @@ export type CardComposition = {
   artwork: Box[];
   text: Box[];
   qr: Box;
+  captions: { subject: Box; label: Box }[];
 };
+// Session-only cutouts never enter the serialized story or a network request.
+const personal = new WeakMap<Card, ReadonlyMap<string, HTMLImageElement>>();
+export function withLocalPictures(
+  card: Card,
+  pictures: ReadonlyMap<string, HTMLImageElement>,
+) {
+  const names = new Set(card.rows?.map((row) => row.split(" · ")[0]));
+  const matched = new Map([...pictures].filter(([name]) => names.has(name)));
+  if (matched.size) personal.set(card, matched);
+  return card;
+}
+export function localPicturesFor(card: Card) {
+  return personal.get(card);
+}
 const images = new Map<string, Promise<HTMLImageElement>>();
 function loadArt(url: string) {
   if (!images.has(url))
@@ -110,7 +125,11 @@ export async function drawCard(
                 ? 5
                 : 3,
             )
-            .map((row) => loadBird(row.split(" · ")[0])),
+            .map((row) => {
+              const name = row.split(" · ")[0],
+                image = personal.get(card)?.get(name);
+              return image ? ({ image } as Art) : loadBird(name);
+            }),
         )
       : [],
     specimen
@@ -140,19 +159,20 @@ export async function drawCard(
         : sea;
   g.fillStyle = bg;
   g.fillRect(0, 0, w, h);
-  // Use a conservative 14% / 20% Story mask. Leave side room for swipes
-  // and controls, without shrinking the shorter feed formats.
-  const pad = story ? 112 : 74,
+  // Keep Story controls clear of the core content. The outer edges are
+  // reserved for the viewer, with extra space below the scan invitation.
+  const pad = story ? 92 : 74,
     codeSize = qrSize(story || closing ? 210 : 178);
-  const footerY = h - (story ? 396 : 50) - codeSize;
+  const footerY = h - (story ? 280 : 50) - codeSize;
   const composition: CardComposition = {
     artwork: [],
+    captions: [],
     text: [],
     qr: { x: pad, y: footerY, width: codeSize, height: codeSize },
   };
   const usable = w - 2 * pad;
-  const bottom = footerY - (story ? 74 : square ? 54 : 66);
-  const top = story ? 278 : square ? 62 : 80;
+  const bottom = footerY - (story ? 88 : square ? 54 : 66);
+  const top = story ? 222 : square ? 62 : 80;
   function font(size: number, family: string) {
     g.font = family.replace("SIZE", String(size));
   }
@@ -282,6 +302,42 @@ export async function drawCard(
     composition.artwork.push(actual);
     return actual;
   }
+  function captionedPicture(art: Art, slot: Box, name: string) {
+    const size = story ? 39 : square ? 32 : 35;
+    const gap = story ? 19 : 15;
+    const labelHeight = Math.min(slot.height * 0.3, size * 2.28);
+    const measure = text(
+      name,
+      slot.x,
+      0,
+      size,
+      slot.width,
+      fg,
+      sans,
+      2,
+      false,
+      labelHeight,
+      "center",
+    );
+    const subject = picture(art, {
+      ...slot,
+      height: slot.height - gap - measure.height,
+    });
+    const label = text(
+      name,
+      slot.x,
+      subject.y + subject.height + gap,
+      size,
+      slot.width,
+      fg,
+      sans,
+      2,
+      true,
+      labelHeight,
+      "center",
+    );
+    composition.captions.push({ subject, label });
+  }
   function rule(y: number) {
     g.fillStyle =
       poster && !colored ? "#466168" : colored ? "#091d2566" : "#96b5af";
@@ -312,13 +368,13 @@ export async function drawCard(
     card.title,
     pad,
     top,
-    story ? 104 : square ? 79 : 92,
+    story ? 112 : square ? 79 : 92,
     usable,
     fg,
     display,
     1,
   );
-  const start = heading.y + heading.height + (story ? 56 : square ? 42 : 54);
+  const start = heading.y + heading.height + (story ? 62 : square ? 42 : 54);
   const body = bottom - start;
   const heightOf = (b: Box) => b.y + b.height;
   const small = story ? 45 : square ? 37 : 40;
@@ -331,8 +387,12 @@ export async function drawCard(
       card.key === "five" ||
       byPlace ||
       (!card.figure && ["least", "regional-rarity"].includes(card.key));
+    const illustratedRarity =
+      card.key === "regional-rarity" && !card.figure && rows.length <= 3;
     const show = rows.slice(0, ranked ? 5 : 3);
     const complete = !byPlace && show.every((_, i) => Boolean(rowPhotos[i]));
+    if (illustratedRarity && !complete)
+      throw Error("A bird picture could not load. Try again before sharing.");
     let listTop = start;
     if (card.figure) {
       const count = text(
@@ -367,8 +427,14 @@ export async function drawCard(
       square ? 74 : 110,
     );
     const noteY = bottom - noteBox.height;
-    const step = (noteY - (story ? 42 : 24) - listTop) / show.length;
-    const artWidth = ranked ? Math.min(step * 1.18, 196) : square ? 210 : 274;
+    const step = (noteY - (story ? 48 : 24) - listTop) / show.length;
+    const artWidth = illustratedRarity
+      ? Math.min(step * 1.2, story ? 270 : 214)
+      : ranked
+        ? Math.min(step * 1.18, story ? 218 : 196)
+        : square
+          ? 210
+          : 274;
     const textX = complete ? pad + artWidth + 32 : pad + (ranked ? 0 : 48);
     const table = show.map((row) => {
       const split = row.lastIndexOf(" · ");
@@ -473,7 +539,7 @@ export async function drawCard(
       String(year),
       pad,
       start,
-      tall ? 492 : 394,
+      tall ? 518 : 394,
       yearWidth,
       accent,
       display,
@@ -484,28 +550,12 @@ export async function drawCard(
     composition.figure = number;
     const lower = heightOf(number) + (story ? 54 : 32);
     const labelWidth = !mainPhoto ? usable : tall ? usable * 0.45 : yearWidth;
-    const caption =
-      mainPhoto && photoName
-        ? text(
-            photoName,
-            pad,
-            0,
-            small,
-            labelWidth,
-            fg,
-            sans,
-            3,
-            false,
-            (end - lower) * 0.32,
-          )
-        : null;
     const detail =
       closing && card.detail === "Thanks for counting birds."
         ? "Thanks for\ncounting birds."
         : card.detail.split(" · ").join("\n");
     const summaryLines = detail.includes("\n") ? 2 : 3;
-    const available =
-      end - lower - (caption ? caption.height + (story ? 54 : 28) : 0);
+    const available = end - lower;
     const size = tall ? 81 : detailSize;
     const summary = text(
       detail,
@@ -531,28 +581,19 @@ export async function drawCard(
       true,
       available,
     );
-    if (caption && photoName)
-      text(
-        photoName,
-        pad,
-        end - caption.height,
-        small,
-        labelWidth,
-        fg,
-        sans,
-        3,
-        true,
-        (end - lower) * 0.32,
-      );
     if (mainPhoto) {
       const x = pad + labelWidth + 30;
       const artTop = tall ? lower - 16 : start;
-      picture(mainPhoto, {
-        x,
-        y: artTop,
-        width: w - pad - x,
-        height: end - artTop,
-      });
+      captionedPicture(
+        mainPhoto,
+        {
+          x,
+          y: artTop,
+          width: w - pad - x,
+          height: end - artTop,
+        },
+        photoName!,
+      );
     }
     if (hasChart) chart(card.monthlyDays!);
   } else if (card.key === "media" && rows.length >= 3) {
@@ -652,7 +693,8 @@ export async function drawCard(
     const height = end - start;
     const maxFigure = Math.min(story ? 670 : square ? 395 : 506, height * 0.67);
     const artLabel =
-      feature && (feather ? card.featherSpecies + " feather" : photoName);
+      card.key !== "top" &&
+      (feather ? card.featherSpecies + " feather" : photoName);
     const number = text(
       card.figure,
       pad,
@@ -699,10 +741,7 @@ export async function drawCard(
       primary = "species in\none day";
     if (card.key === "streak" && primary === "birding days in a row" && !square)
       primary = "birding days\nin a row";
-    const caption = artLabel
-      ? text(artLabel, pad, 0, small, column, fg, sans, 2, false, 104)
-      : undefined;
-    const block = end - labelTop - (caption ? caption.height + 44 : 0);
+    const block = end - labelTop;
     const gap = notes.length ? (story ? 36 : 22) : 0;
     const note = notes.join("\n");
     const noteHeight = block * (primary.length < 12 ? 0.56 : 0.43);
@@ -726,7 +765,11 @@ export async function drawCard(
       column,
       fg,
       display,
-      Math.max(3, rows.length),
+      card.key === "distance"
+        ? 1
+        : ["streak", "big-day"].includes(card.key)
+          ? 2
+          : Math.max(3, rows.length),
       true,
       block - gap - noteBox.height,
     );
@@ -744,19 +787,6 @@ export async function drawCard(
         noteHeight,
       );
     if (art) {
-      if (artLabel && caption)
-        text(
-          artLabel,
-          pad,
-          end - caption.height,
-          small,
-          column,
-          fg,
-          sans,
-          2,
-          true,
-          104,
-        );
       const x = pad + column + 32;
       const y = fullWidth ? labelTop : start;
       // Align a short, wide bird with the text block, leaving enough room for the caption.
@@ -768,16 +798,18 @@ export async function drawCard(
         feature && !feather
           ? Math.min(Math.max(0, end - y - artHeight), height * 0.29)
           : 0;
-      picture(art, {
+      const slot = {
         x,
         y: y + inset,
         width: w - pad - x,
         height: end - y - inset,
-      });
+      };
+      if (artLabel) captionedPicture(art, slot, artLabel);
+      else picture(art, slot);
     }
     if (hasChart) chart(card.monthlyDays!);
   }
-  rule(footerY - (story ? 37 : 28));
+  rule(footerY - (story ? 44 : 28));
   drawAppQR(g, pad, footerY, codeSize);
   const footerX = pad + codeSize + 32,
     footerWidth = w - pad - footerX;

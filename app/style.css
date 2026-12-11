@@ -1692,3 +1692,15 @@ button,
 .route-list small {
   display: block;
 }
+.finds > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0.55rem 0;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+.regional-reference label,
+.regional-reference input {
+  min-width: 0;
+}

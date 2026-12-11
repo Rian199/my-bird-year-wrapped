@@ -70,16 +70,6 @@ export function validRank(rank: RankSnapshot) {
   );
 }
 
-export function personalRarest(stats: MetricResult) {
-  return [...stats.birds].sort(
-    (a, b) =>
-      a.lists - b.lists ||
-      Number(Boolean(birdArtwork(b.name))) -
-        Number(Boolean(birdArtwork(a.name))) ||
-      a.name.localeCompare(b.name),
-  );
-}
-
 export function makeCards(
   stats: MetricResult,
   period: Period,
@@ -159,31 +149,6 @@ export function makeCards(
         ? `By checklists · ${extra} more tied at ${cutoff}`
         : "By number of checklists",
       rows: five.map((b) => b.name + " · " + b.lists),
-    });
-  }
-  if (
-    stats.checklists >= 2 &&
-    stats.birds.length &&
-    tied.length !== stats.birds.length
-  ) {
-    const rarest = personalRarest(stats);
-    const shown = rarest.slice(0, 5);
-    const ties = rarest
-      .slice(5)
-      .filter((b) => b.lists === shown.at(-1)?.lists).length;
-    cards.push({
-      key: "least",
-      title:
-        shown.length === 5
-          ? "Five rarest on your lists"
-          : "Your least-reported birds",
-      figure: "",
-      detail:
-        "Across your " +
-        num(stats.checklists) +
-        " checklists" +
-        (ties ? " · " + num(ties) + " more tied" : ""),
-      rows: shown.map((b) => b.name + " · " + num(b.lists)),
     });
   }
   if (stats.richestCount > 0 && stats.birdingDays > 1)

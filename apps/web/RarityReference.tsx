@@ -2,22 +2,96 @@ import { useState } from "react";
 import { readBarChart, type RarityReference } from "../../packages/core/rarity";
 export default function RegionalReference({
   regions,
-  matched,
+  rows,
+  missing,
+  pictures,
+  setPicture,
+  preview,
+  demo,
   value,
   onChange,
 }: {
   regions: string[];
-  matched: boolean;
+  rows?: string[];
+  missing: string[];
+  pictures: ReadonlyMap<string, HTMLImageElement>;
+  setPicture: (name: string, img?: HTMLImageElement) => void;
+  preview?: () => void;
+  demo: boolean;
   value?: RarityReference;
   onChange: (r: RarityReference | undefined) => void;
 }) {
   const [region, setRegion] = useState(value?.region ?? regions[0] ?? "");
   const [years, setYears] = useState(value?.years ?? "");
   const [message, setMessage] = useState("");
+  const [pictureError, setPictureError] = useState("");
   return (
     <details className="regional-reference">
-      <summary>Regional rarity comparison</summary>
+      <summary>
+        {!value && !demo ? "Add your three hardest finds" : "Hardest to find"}
+      </summary>
       <div className="detail-body">
+        {rows && (
+          <div className="finds">
+            <strong>
+              {demo ? "Demo reporting rates" : "Regional reporting rates"}
+            </strong>
+            {rows.map((row) => {
+              const [name, rate] = row.split(" · ");
+              return (
+                <div key={name}>
+                  <span>{name}</span>
+                  <b>{rate}</b>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {missing.length > 0 && (
+          <>
+            <p>
+              Add your own full-bird cutouts to complete the card. Use
+              transparent PNG or WebP files. Pictures stay in this tab.
+            </p>
+            {missing.map((name) => (
+              <label key={name}>
+                {name}
+                {pictures.has(name) ? (
+                  <button
+                    type="button"
+                    className="plain"
+                    onClick={() => setPicture(name)}
+                  >
+                    Remove picture
+                  </button>
+                ) : (
+                  <input
+                    type="file"
+                    accept="image/png,image/webp"
+                    aria-label={"Picture of " + name}
+                    onChange={async (e) => {
+                      const file = e.currentTarget.files?.[0];
+                      e.currentTarget.value = "";
+                      if (!file) return;
+                      setPictureError("");
+                      try {
+                        setPicture(name, await readCutout(file));
+                      } catch (err) {
+                        setPictureError((err as Error).message);
+                      }
+                    }}
+                  />
+                )}
+              </label>
+            ))}
+            {pictureError && <p role="alert">{pictureError}</p>}
+          </>
+        )}
+        {preview && (
+          <button className="secondary" onClick={preview}>
+            Preview rare birds
+          </button>
+        )}
         {value && (
           <div>
             <strong>
@@ -36,10 +110,10 @@ export default function RegionalReference({
           </div>
         )}
         <p>
-          Rank up to five of your birds by regional reporting rate. On eBird,
-          open the region’s all-year Bar Charts and select{" "}
-          <b>Download Histogram Data</b>. Match that chart to the same state or
-          province below.
+          Estimate how hard your birds were to find using the three lowest
+          regional reporting rates. On eBird, open the region’s all-year Bar
+          Charts and select <b>Download Histogram Data</b>. Match that chart to
+          the same state or province below.
         </p>
         <label>
           Chart region{" "}
@@ -87,13 +161,51 @@ export default function RegionalReference({
           />
         </label>
         {value && !value.allRates && (
-          <p>Re-import this chart to rank all matching species.</p>
+          <p>Re-import this chart to compare all matching species.</p>
         )}
-        {value && !matched && (
+        {value?.allRates && !rows && (
           <p>No reported species match this region and period.</p>
         )}
         {message && <p role="status">{message}</p>}
       </div>
     </details>
   );
+}
+
+async function readCutout(file: File) {
+  if (!["image/png", "image/webp"].includes(file.type) || file.size > 8_000_000)
+    throw Error("Use a PNG or WebP smaller than 8 MB.");
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    try {
+      await image.decode();
+    } catch {
+      throw Error("This picture could not be opened.");
+    }
+    if (
+      Math.max(image.naturalHeight, image.naturalWidth) < 480 ||
+      image.naturalHeight * image.naturalWidth > 24_000_000
+    )
+      throw Error(
+        "Choose a picture at least 480 pixels long and under 24 megapixels.",
+      );
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 96;
+    const ctx = canvas.getContext("2d")!;
+    ctx.drawImage(image, 0, 0, 96, 96);
+    const pixels = ctx.getImageData(0, 0, 96, 96).data;
+    let solid = 0,
+      clear = 0;
+    for (let i = 3; i < pixels.length; i += 4) {
+      if (pixels[i] > 220) solid++;
+      if (pixels[i] < 20) clear++;
+    }
+    if (clear < 900 || solid < 350)
+      throw Error("Choose a bird cutout with a transparent background.");
+    return image;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }

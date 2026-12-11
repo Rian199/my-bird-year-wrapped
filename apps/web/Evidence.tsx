@@ -16,16 +16,13 @@ import {
   type RarityReference,
 } from "../../packages/core/rarity";
 
-import { personalRarest } from "../../packages/core/stories.ts";
 const definitions: Record<string, string> = {
-  least:
-    "Up to five birds on the fewest of your checklists. This measures your own sightings only. Ties share standing, with illustrated birds shown first, then alphabetical order.",
   "big-day":
     "Distinct species across all checklists on each local date. The card shows the earliest tied date.",
   streak:
     "The longest run of consecutive local dates with at least one included checklist.",
   "regional-rarity":
-    "Up to five of your birds with the lowest positive regional reporting rates. Rare means reported on fewer than 1% of complete checklists in your reference chart. Very rare means below 0.3%. Frequencies are weighted by checklist count across the full year. Species with no reports are omitted.",
+    "The three lowest positive reporting rates among your birds in the selected region. A lower rate means fewer complete eBird checklists recorded the bird. This estimates encounter difficulty across the year. Habitat, season and observer effort also matter. Missing or zero rates are excluded. Ties are alphabetical.",
   cover:
     "Distinct species and local birding dates in the selected records. Multiple forms of the same species count once.",
   checklists:
@@ -84,18 +81,9 @@ export default function Evidence({
           reference.samples.toLocaleString() +
           " complete checklists",
         ...regionalFinds(data, stats.period, reference, true).map(
-          (b) =>
-            b.name +
-            " · " +
-            frequencyLabel(b.rate) +
-            (b.rate < 0.003 ? " · very rare" : b.rate < 0.01 ? " · rare" : ""),
+          (b) => b.name + " · " + frequencyLabel(b.rate),
         ),
       ];
-    else if (key === "least")
-      records = personalRarest(stats).map(
-        (b) =>
-          b.name + " · " + b.lists + " of " + stats.checklists + " checklists",
-      );
     else if (key === "rank")
       records = ranks
         .filter(
