@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Design review · My Bird Year</title>
+    <link rel="stylesheet" href="review.css" />
+    <script defer src="review.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a href="../#recaps">← My Bird Year</a>
+        <span>11 December 2026</span>
+      </header>
+      <div class="mast">
+        <h1>Design review</h1>
+        <div class="tabs" role="group" aria-label="Review type">
+          <button id="cards" aria-pressed="true">Recap cards</button>
+          <button id="pages" aria-pressed="false">Web pages</button>
+        </div>
+      </div>
+      <div class="tools">
+        <div class="nav">
+          <button id="prev" aria-label="Previous comparison">←</button>
+          <select id="item" aria-label="Comparison"></select>
+          <button id="next" aria-label="Next comparison">→</button>
+        </div>
+        <div class="filters">
+          <select id="style" aria-label="Style">
+            <option>Field Journal</option>
+            <option>Poster</option>
+            <option>Calendar</option>
+          </select>
+          <select id="format" aria-label="Export format">
+            <option>Story</option>
+            <option>Portrait</option>
+            <option>Square</option>
+          </select>
+          <select id="width" aria-label="Screen width" hidden>
+            <option>320 px</option>
+            <option selected>390 px</option>
+            <option>768 px</option>
+            <option>1440 px</option>
+          </select>
+          <label id="guide"
+            ><input type="checkbox" id="zones" />Story guides</label
+          >
+        </div>
+      </div>
+      <div class="workspace">
+        <section id="compare" aria-label="Before and after">
+          <figure>
+            <figcaption>Before <span id="total0"></span></figcaption>
+            <button id="before" class="frame"></button>
+          </figure>
+          <figure>
+            <figcaption>Revised <span id="total1"></span></figcaption>
+            <button id="final" class="frame"></button>
+          </figure>
+        </section>
+        <aside>
+          <div aria-live="polite" aria-atomic="true">
+            <h2 id="heading"></h2>
+            <p id="note"></p>
+          </div>
+          <table aria-label="Scores out of five">
+            <thead>
+              <tr>
+                <th scope="col">Criterion</th>
+                <th scope="col">Before</th>
+                <th scope="col">Now</th>
+              </tr>
+            </thead>
+            <tbody id="scores"></tbody>
+          </table>
+          <button class="download" id="download">Download all scores ↓</button>
+        </aside>
+      </div>
+      <p id="safe" hidden>
+        Guides reserve 14% at the top, 20% at the bottom and 10% on each side.
+        Actual app controls vary.
+      </p>
+      <details>
+        <summary>How the scores work</summary>
+        <p>
+          Codex reviewed the public 2026 demo at builds 5776ef7 and a292ea4.
+          Select any image to enlarge it. Each row shows one visual assessment
+          across the nine exports of a card or the four widths of a page.
+          Switching view changes the evidence. The score reflects the weakest
+          reviewed layout for each criterion.
+        </p>
+        <p>
+          The design target is 4/5 or higher on each applicable criterion and at
+          least 85/100 overall. The weighted total excludes unavailable
+          criteria. A dash means no relevant artwork, no interactive controls in
+          a saved image or no previous distance card. The reference review
+          covers species, anatomy and feather provenance. Independent
+          ornithological certification remains outside this review.
+        </p>
+        <p>
+          <strong>Placement review pending.</strong> Browser, simulator and
+          saved-file checks cover the designs shown here. Physical-device
+          testing inside social apps is still outstanding. No private journals
+          appear in these comparisons.
+        </p>
+        <div id="method"></div>
+      </details>
+      <footer>Public demo · 15 cards · 17 web views</footer>
+    </main>
+    <dialog id="zoom">
+      <form method="dialog">
+        <button aria-label="Close enlargement">Close ×</button>
+      </form>
+      <div id="large"></div>
+    </dialog>
+  </body>
+</html>

@@ -10,6 +10,7 @@ const paths = [
   "supabase/migrations",
   "public/art",
   "public/demo",
+  "public/design-review",
   "public/licenses",
   "design-qa.md",
   "README.md",

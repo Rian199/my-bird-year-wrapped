@@ -1,6 +1,41 @@
-# Recap and sharing design QA
+# My Bird Year design review
 
-Final result: passed for the recap design repair. No open P0/P1/P2 visual findings remain in the checked states.
+## 11 December 2026 · visual scores reached, social placement pending
+
+[Open the before and after review](https://rian199.github.io/my-bird-year-wrapped/design-review/) for each card and screen, its weighted score, the criterion matrix and a CSV download. Select a preview for a larger view. The preserved baseline is `5776ef7`, tagged `design-before-rubric-20261211`. The reviewed interface is `a292ea4`. The public comparison contains only synthetic 2026 demo data.
+
+Codex visually reviewed 15 cards in three styles and three aspect ratios, plus 17 interface states at 320, 390, 768 and 1440 CSS pixels. Each item has one conservative set of grades covering its variants. The lowest card score was 87.2/100 for busiest months. The lowest screen score was 86/100 for photo contribution and the card editor. Every applicable visual criterion reached at least 4/5. The physical-phone and social-composer check in the [rubric](docs/design-rubric.md) remains open. These are reviewer judgements, separate from automated results.
+
+### Iterations
+
+1. Reviewed the original deck and preserved the rendered exports. The cover and closing year touched the birds, the time feather intruded on a digit, list counts were repeated in small type and dates wrapped awkwardly. Separated the silhouettes from key text, shortened copy, aligned counts and labelled feather species.
+2. Recaptured phone and desktop controls. Reworked theme selection, focus, touch areas, status, credits and narrow tab wrapping. Added accessible month values and checked keyboard and touch actions.
+3. The Poster overview still overlapped the totals at tablet widths. Constrained the art to its own grid column and added viewport regression coverage.
+4. Reserved Story margins, retested the gallery and removed a stranded tie label. Added a five-row personal or regional frequency card and a travel card that only uses the walking label for confirmed routes. Rechecked totals, sparse journals and cutoffs.
+
+### Evidence by criterion
+
+| Criterion | Minimum | Observed evidence |
+| --- | ---: | --- |
+| Bird and feather accuracy | 4 | Matched scientific and display names, reference links, silhouettes and feather provenance. The illustrated birds have a documented reference review. No independent ornithological certification is implied. |
+| Hierarchy | 4 | Counts and units are visible at phone scale. Stress cases cover six-digit figures, fractional kilometres and long labels. |
+| Composition | 4 | Birds, feathers and text occupy measured regions. The year, navigation and legend remain visible. |
+| Artwork finish | 4 | Whole subjects have transparent edges and clear feet, bills and tails in the recap. Reference photography retains its framing. |
+| Typography | 4 | Aligned numeric columns, abbreviated month names, readable dates and explicit tied outcomes replace crowded small copy. |
+| Consistency | 4 | Artwork is present for all gallery rows or omitted across that gallery. The footer uses the same return action. |
+| Contrast | 4 | Solid fills retained. Selection uses checks, outlines or an underline. Reviewed foreground colours against rubric thresholds and ran automated accessibility scans. |
+| Responsive fit | 4 | Successful PNG, video and browser checks. Story reserves 14% above, 20% below and 10% on each side as a model. Actual composer controls vary. |
+| Story and copy | 4 | Counts state scope, ties and timing. Confirmed walks are separate from general travel. Regional frequencies require a matching chart. |
+| Brand and link | 4 | All 135 revised and 126 baseline saved PNGs decoded to the public app at 540 px width. The same website decoded from all 15 sampled video scenes. |
+| Accessibility | 4 | Controls work with keyboard and touch, the canvas has text equivalents, and the 390 px review found no axe violations in the eleven main states. Saved images have no interactive controls. |
+
+**Mandatory checks.** In the reviewed evidence the figures are legible, silhouettes complete, galleries consistent, exports in bounds, return links working, displayed data scoped and primary controls operable. In-app placement on a physical device is pending. The blank Story bands are conservative guides based on [Meta's placement guidance](https://en-gb.facebook.com/business/ads-guide/update/carousel/facebook-story/outcome-leads). [Other overlays vary](https://ads.tiktok.com/resources/help/article/tiktok-auction-in-feed-ads?redirected=2). No social post was made.
+
+**Reproduction.** The 27 data and database tests passed, including publishing with the new migration in isolated PostgreSQL. All 22 browser tests passed separately in Brave, Firefox and WebKit. Composition tests include the 15-card demo and 12 stress cases, in nine combinations each. On five additional browser device profiles, eight Field Journal Story downloads per profile decoded at their respective display widths. A full journal and a sightings list were reviewed privately on this machine. Neither is in the public material. The comparison presents reduced WebP previews of actual output. Its 397 previews, 154 image files and CSV download were checked separately.
+
+## Historical review before the rubric
+
+The following notes describe the earlier repair and its own acceptance scope.
 
 The 11 December 2026 repair supersedes the earlier photography review. The target is the approved Wrapped direction, existing solid colours and three style choices, corrected according to the user's magpie screenshot and card-by-card feedback. This is a layout and artwork repair; it deliberately changes the broken source composition.
 

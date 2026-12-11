@@ -13,6 +13,7 @@
     "benchmark": "node scripts/benchmark.ts",
     "dev": "node scripts/prepare.mjs && next dev",
     "build": "node scripts/packs.mjs && node scripts/source.mjs && node scripts/prepare.mjs && next build --webpack",
+    "build:cloudflare": "npm run build && node scripts/cloudflare.mjs",
     "worker": "node apps/worker/index.ts",
     "start": "node scripts/serve.mjs",
     "test:browser": "playwright test"

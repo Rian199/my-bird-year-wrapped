@@ -12,6 +12,14 @@ The Pages workflow publishes the static guest app from this repository. It takes
 
 For cloud accounts, set the repository Actions variables `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the dedicated project's URL and publishable key, then rerun **Publish website**. These two values are included in the public browser build. Configure the worker's database connection and server secret in its hosting service. With both public variables empty, the Pages build provides guest journals.
 
+## Cloudflare Pages
+
+Connect just the public repository through [Cloudflare Pages Git integration](https://developers.cloudflare.com/pages/get-started/git-integration/). Choose the main branch, no framework preset, build command `npm run build:cloudflare` and output directory `out`. Set `NODE_VERSION` to `24`. Keep the base path empty. Cloudflare supplies the Git commit ID. Forks must set `SOURCE_REPOSITORY` to the public GitHub owner and repository of their deployment.
+
+The optional build checks the [25 MiB per-file limit](https://developers.cloudflare.com/pages/platform/limits/) and redirects the large source download to the matching GitHub archive. The app, packs and review remain static assets. Other hosts still receive the original source archive.
+
+Check the preview and attach the apex name under [Custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/). Once the certificate is active, set `NEXT_PUBLIC_APP_URL` to the verified HTTPS origin and rebuild. Verify an exported QR and a copied link on the new host. Existing guest journals are browser-origin specific. Export or retain the original imports before changing hosts.
+
 ## Enable cloud accounts
 
 1. Create a dedicated Supabase project. In a clean local installation, `npx supabase start` and `npx supabase db reset` apply the tracked migration. Reset is for disposable local databases. For a new hosted project, use `npx supabase link --project-ref YOUR_REF`, review `npx supabase db push --dry-run`, then `npx supabase db push`.
