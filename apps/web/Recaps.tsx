@@ -32,11 +32,113 @@ import type { Preferences } from "../../packages/core/library.ts";
 import { birdArtwork, speciesFeather } from "../../packages/core/photos";
 import Evidence from "./Evidence";
 import RarityReference from "./RarityReference";
-import { regionalFinds, frequencyLabel } from "../../packages/core/rarity";
+import { regionalCard } from "../../packages/core/rarity";
 import { download } from "./render";
 import ShareCards from "./ShareCards";
 import { makeShareFiles, zipFiles } from "./share-files";
 import StoryCanvas from "./StoryCanvas";
+function WalkingDistance({
+  routes,
+  data,
+  selected,
+  onChange,
+  preview,
+  visible,
+}: {
+  routes: ReturnType<typeof summarize>["routes"];
+  data: Dataset;
+  selected?: ReadonlySet<string>;
+  onChange: (ids: Set<string>) => void;
+  preview: () => void;
+  visible: boolean;
+}) {
+  const [limit, setLimit] = useState(20);
+  const places = useMemo(
+    () => new Map(data.places.map((p) => [p.key, p.name])),
+    [data],
+  );
+  const sorted = useMemo(
+    () =>
+      [...routes].sort(
+        (a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id),
+      ),
+    [routes],
+  );
+  const count = selected?.size ?? 0;
+  const km = sorted
+    .reduce((n, r) => n + (!count || selected?.has(r.id) ? r.km : 0), 0)
+    .toLocaleString("en");
+  return (
+    <details className="walking">
+      <summary>Walking distance</summary>
+      <div className="detail-body">
+        <p>
+          eBird records distance without travel mode. Select the routes you
+          walked for this recap.
+        </p>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={count === routes.length}
+            ref={(input) => {
+              if (input)
+                input.indeterminate = count > 0 && count < routes.length;
+            }}
+            onChange={(e) =>
+              onChange(new Set(e.target.checked ? routes.map((r) => r.id) : []))
+            }
+          />
+          I walked every route
+        </label>
+        <details>
+          <summary>Choose individual routes</summary>
+          <div className="route-list">
+            {sorted.slice(0, limit).map((r) => (
+              <label key={r.id} className="check">
+                <input
+                  type="checkbox"
+                  checked={selected?.has(r.id) ?? false}
+                  onChange={(e) => {
+                    const ids = new Set(selected);
+                    if (e.target.checked) ids.add(r.id);
+                    else ids.delete(r.id);
+                    onChange(ids);
+                  }}
+                />
+                <span>
+                  {r.date}
+                  {r.time ? " · " + r.time : ""} · {r.km.toLocaleString("en")}{" "}
+                  km<small>{places.get(r.place ?? "") || r.id}</small>
+                </span>
+              </label>
+            ))}
+            {limit < routes.length && (
+              <button className="plain" onClick={() => setLimit((n) => n + 50)}>
+                Show more routes
+              </button>
+            )}
+          </div>
+        </details>
+        <strong role="status">
+          {km} km {count ? "walked" : "travelled"}
+        </strong>
+        {visible && (
+          <button
+            className="secondary"
+            onClick={() => {
+              preview();
+              document
+                .querySelector(".story-print")
+                ?.scrollIntoView({ block: "center" });
+            }}
+          >
+            Preview distance
+          </button>
+        )}
+      </div>
+    </details>
+  );
+}
 export function ThemePicker({
   value,
   change,
@@ -103,7 +205,13 @@ export function StoryPlayer({
     (card.key === "top" && (card.rows?.length ?? 0) > 1);
   const examples = gallery
     ? (card.rows ?? [])
-        .slice(0, card.key === "five" ? 5 : 3)
+        .slice(
+          0,
+          card.key === "five" ||
+            (!card.figure && ["least", "regional-rarity"].includes(card.key))
+            ? 5
+            : 3,
+        )
         .map((row) => row.split(" · ")[0])
     : [];
   const birdNames = examples.every(birdArtwork)
@@ -284,6 +392,15 @@ export default function Recaps({
     () => summarize(data, period, media, recordings),
     [data, period, media, recordings],
   );
+  const selectionKey = JSON.stringify([data.manifest.hash, scope, period]);
+  const [walking, setWalking] = useState<{ key: string; ids: Set<string> }>();
+  const walked = walking?.key === selectionKey ? walking.ids : undefined;
+  const regional = useMemo(
+    () =>
+      prefs.rarityReference &&
+      regionalCard(data, period, prefs.rarityReference),
+    [data, period, prefs.rarityReference],
+  );
   const all = useMemo(() => {
     const cards = makeCards(
       stats,
@@ -294,40 +411,18 @@ export default function Recaps({
         : scope === "month"
           ? "Your bird month"
           : "Your bird year",
+      walked,
     );
-    const ref = prefs.rarityReference;
-    if (ref) {
-      const finds = regionalFinds(data, period, ref);
-      if (finds.length) {
-        const rare = finds.filter((b) => b.rate < 0.003).length;
-        cards.splice(
-          cards.findIndex((c) => c.key === "lifers"),
-          0,
-          {
-            key: "regional-rarity",
-            title: "Rare in your reference region",
-            figure: String(finds.length),
-            rows: finds
-              .slice(0, 3)
-              .map(
-                (b) =>
-                  b.name +
-                  " · " +
-                  frequencyLabel(b.rate) +
-                  (b.rate < 0.003 ? " (very rare)" : " (rare)"),
-              ),
-            detail:
-              rare +
-              " very rare · " +
-              ref.samples.toLocaleString() +
-              " reference checklists",
-            periodLabel: cards[0]?.periodLabel,
-          },
-        );
-      }
+    if (regional) {
+      const i = cards.findIndex((c) => c.key === "least");
+      cards.splice(
+        i < 0 ? cards.findIndex((c) => c.key === "lifers") : i,
+        i < 0 ? 0 : 1,
+        { ...regional, periodLabel: cards[0]?.periodLabel },
+      );
     }
     return cards;
-  }, [stats, period, prefs.ranks, prefs.rarityReference, scope, data]);
+  }, [stats, period, prefs.ranks, regional, scope, walked]);
   const [order, setOrder] = useState<string[]>([]),
     [hidden, setHidden] = useState<string[]>([]),
     [places, setPlaces] = useState(false),
@@ -516,7 +611,22 @@ export default function Recaps({
             {exportProgress ?? "Download selected cards as ZIP"}
           </button>
         </details>
+        {stats.routes.length > 0 && (
+          <WalkingDistance
+            key={selectionKey}
+            routes={stats.routes}
+            data={data}
+            selected={walked}
+            onChange={(ids) => setWalking({ key: selectionKey, ids })}
+            preview={() => {
+              const ix = cards.findIndex((c) => c.key === "distance");
+              if (ix >= 0) setIndex(ix);
+            }}
+            visible={cards.some((c) => c.key === "distance")}
+          />
+        )}
         <RarityReference
+          matched={Boolean(regional)}
           key={data.manifest.hash}
           regions={[
             ...new Set(data.places.map((p) => p.region).filter(Boolean)),
@@ -554,6 +664,7 @@ export default function Recaps({
           data={data}
           media={media}
           recordings={recordings}
+          walked={walked}
           reference={prefs.rarityReference}
           ranks={prefs.ranks}
         />

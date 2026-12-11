@@ -42,7 +42,7 @@
         label: c.getAttribute("aria-label"),
         png: c.toDataURL(),
       });
-      await delay(2300);
+      await ready(() => window.lastSnapshot === key);
       const next = document.querySelector(".next");
       if (next.disabled) break;
       next.click();

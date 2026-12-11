@@ -297,6 +297,11 @@ export function summarize(
     checklistsWithDuration,
     distanceKilometres: Math.round(distanceKilometres * 1000) / 1000,
     checklistsWithDistance,
+    routes: lists.flatMap(({ id, date, time, place, distance }) =>
+      distance !== null && distance > 0
+        ? [{ id, date: date!, time, place, km: distance }]
+        : [],
+    ),
     areaHectares: Math.round(areaHectares * 1000) / 1000,
     checklistsWithArea,
     groupChecklists,

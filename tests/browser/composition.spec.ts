@@ -39,6 +39,27 @@ test.beforeAll(async () => {
   ).filter((c) => !c.sensitive);
   cards.push(
     {
+      key: "distance",
+      title: "Distance covered",
+      figure: "123,456.789",
+      detail: "km walked",
+      rows: ["Across 24,614 checklists"],
+      photoSpecies: "Australian Magpie",
+    },
+    {
+      key: "regional-rarity",
+      title: "Your five rarest birds",
+      figure: "",
+      detail: "On 123,456 regional checklists · 31 more tied",
+      rows: [
+        "Australian Pelican · <0.01%",
+        "Red Wattlebird · 0.06%",
+        "Australian Magpie · 0.13%",
+        "Splendid Fairywren · 1.3%",
+        "Galah · 10.23%",
+      ],
+    },
+    {
       key: "checklists",
       title: "You submitted",
       figure: "100,000",
@@ -169,7 +190,13 @@ for (const style of styles)
             card.key,
           ) ||
           (card.key === "top" && (card.rows?.length ?? 0) > 1);
-        const rows = (card.rows ?? []).slice(0, card.key === "five" ? 5 : 3);
+        const rows = (card.rows ?? []).slice(
+          0,
+          card.key === "five" ||
+            (!card.figure && ["least", "regional-rarity"].includes(card.key))
+            ? 5
+            : 3,
+        );
         const expectedArt =
           gallery && rows.length
             ? rows.every((row) => birdArtwork(row.split(" · ")[0]))
@@ -224,11 +251,15 @@ for (const style of styles)
               }
             if (
               format === "Story" &&
-              layout.text.some(
-                (b) => b.y < 185 || b.y + b.height > canvas.height - 230,
+              [...layout.text, ...layout.artwork, layout.qr].some(
+                (b) =>
+                  b.y < canvas.height * 0.14 ||
+                  b.y + b.height > canvas.height * 0.8 ||
+                  b.x < 108 ||
+                  b.x + b.width > canvas.width - 108,
               )
             )
-              errors.push("Story text enters the reserved edge area");
+              errors.push("Story content enters the reserved edge area");
             // Independently capture the actual headline glyphs, rather than treating
             // whitespace inside a numeral's bounding rectangle as text. Birds may
             // overlap whitespace; they must preserve at least 98% of solid strokes.

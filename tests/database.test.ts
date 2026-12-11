@@ -242,6 +242,13 @@ test("PostgreSQL ownership, queue leases, staging, rollback, cleanup and revocab
         2026,
         "Poster",
       );
+    if (!story.cards.some((c) => c.key === "distance"))
+      story.cards.push({
+        key: "distance",
+        title: "Distance covered",
+        figure: "5",
+        detail: "km walked",
+      });
     const [{ token }] = await as(owner, "select bird_publish($1) token", [
       story,
     ]);

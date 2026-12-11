@@ -61,7 +61,8 @@ export default function StoryCanvas({
         aria-label={[
           card.title,
           card.figure +
-            (["lifers", "least", "regional-rarity"].includes(card.key)
+            (card.figure &&
+            ["lifers", "least", "regional-rarity"].includes(card.key)
               ? " species"
               : ""),
           ...(card.rows ?? []),

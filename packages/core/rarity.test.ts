@@ -68,7 +68,12 @@ test("personal highlights use species on the journal and documented artwork iden
     },
     yearPeriod(2025),
   );
-  assert.equal(partial.find((c) => c.key === "least")?.figure, "2");
+  assert.deepEqual(
+    partial
+      .find((c) => c.key === "least")
+      ?.rows?.map((row) => row.split(" · ")[1]),
+    ["1", "1", "2"],
+  );
   for (const c of cards) {
     if (c.photoSpecies) {
       assert(stats.birds.some((b) => b.name === c.photoSpecies));
@@ -169,4 +174,72 @@ test("generated illustrations have matched identities, documented references and
       .map((art) => art.file)
       .sort(),
   );
+});
+
+test("regional card ranks the five lowest positive rates, reports ties and never shares a location", async () => {
+  const { regionalCard } = await import("./rarity.ts");
+  const { readFile } = await import("node:fs/promises");
+  const journal = parseCsv(
+    await readFile("public/demo/MyEBirdData.csv", "utf8"),
+    "demo",
+  );
+  assert.equal(journal.kind, "journal");
+  const year = yearPeriod(2026);
+  const birds = summarize(journal.data, year).birds;
+  const rates = [0.014, 0.01, 0.2, 0.003, 0.00001, 0, 0.001, 0.014];
+  const chart = readBarChart(
+    [
+      row("Sample Size:", 1000, 1000),
+      ...rates.map((n, i) =>
+        row(birds[i].name + " (" + birds[i].scientificName + ")", n, n),
+      ),
+    ].join("\n"),
+    "AU-WA",
+    "2020–2025",
+  );
+  const ranked = regionalCard(journal.data, year, chart)!;
+  assert.deepEqual(
+    ranked.rows?.map((r) => r.split(" · ")[1]),
+    ["<0.01%", "0.1%", "0.3%", "1%", "1.4%"],
+  );
+  assert.match(ranked.detail, /1 more tied/);
+  assert(!JSON.stringify(ranked).includes("AU-WA"));
+  assert.equal(
+    regionalCard(journal.data, { ...year, places: [] }, chart),
+    undefined,
+  );
+  assert.equal(
+    regionalCard(journal.data, year, { ...chart, region: "AU-VIC" }),
+    undefined,
+  );
+  const personal = makeCards(summarize(journal.data, year), year).find(
+    (c) => c.key === "least",
+  )!;
+  assert.equal(personal.rows?.length, 5);
+  assert.match(personal.detail, /your 47 checklists/);
+});
+
+test("walking uses selected positive routes once, scoped to the current period", () => {
+  const entry = parseCsv(
+    "Submission ID,Common Name,Scientific Name,Count,Date,Location,State/Province,Protocol,All Obs Reported,Distance Traveled (km)\nS1,Black Swan,Cygnus atratus,1,2025-01-01,Lake,AU-WA,Traveling,1,2.75\nS1,Galah,Eolophus roseicapilla,1,2025-01-01,Lake,AU-WA,Traveling,1,2.75\nS2,Galah,Eolophus roseicapilla,1,2025-01-02,Hill,AU-WA,Traveling,1,8\nS3,Galah,Eolophus roseicapilla,1,2024-01-02,Hill,AU-WA,Traveling,1,12\nS4,Galah,Eolophus roseicapilla,1,2025-01-02,Hill,AU-WA,Stationary,1,0",
+    "test",
+  );
+  assert.equal(entry.kind, "journal");
+  const distance = (ids: string[], year = 2025) => {
+    const p = yearPeriod(year);
+    return makeCards(
+      summarize(entry.data, p),
+      p,
+      [],
+      undefined,
+      new Set(ids),
+    ).find((c) => c.key === "distance");
+  };
+  assert.equal(distance([])?.figure, "10.75");
+  assert.equal(distance([])?.detail, "km travelled");
+  assert.equal(distance(["S1", "S3"])?.figure, "2.75");
+  assert.equal(distance(["S1", "S3"])?.detail, "km walked");
+  assert.deepEqual(distance(["S1", "S3"])?.rows, ["Across 1 checklist"]);
+  assert.equal(distance(["S1", "S2"])?.figure, "10.75");
+  assert.equal(distance(["S1"], 2023), undefined);
 });

@@ -24,7 +24,12 @@ const ink = "#091D25",
   coral = "#E58B73";
 type Box = { x: number; y: number; width: number; height: number };
 type Art = { image: HTMLImageElement; bounds?: Box };
-export type CardComposition = { figure?: Box; artwork: Box[]; text: Box[] };
+export type CardComposition = {
+  figure?: Box;
+  artwork: Box[];
+  text: Box[];
+  qr: Box;
+};
 const images = new Map<string, Promise<HTMLImageElement>>();
 function loadArt(url: string) {
   if (!images.has(url))
@@ -97,7 +102,14 @@ export async function drawCard(
     gallery
       ? Promise.all(
           rows
-            .slice(0, card.key === "five" ? 5 : 3)
+            .slice(
+              0,
+              card.key === "five" ||
+                (!card.figure &&
+                  ["least", "regional-rarity"].includes(card.key))
+                ? 5
+                : 3,
+            )
             .map((row) => loadBird(row.split(" · ")[0])),
         )
       : [],
@@ -128,13 +140,19 @@ export async function drawCard(
         : sea;
   g.fillStyle = bg;
   g.fillRect(0, 0, w, h);
-  const composition: CardComposition = { artwork: [], text: [] };
-  const pad = 74,
+  // Use a conservative 14% / 20% Story mask. Leave side room for swipes
+  // and controls, without shrinking the shorter feed formats.
+  const pad = story ? 112 : 74,
     codeSize = qrSize(story || closing ? 210 : 178);
-  const footerY = h - (story ? 238 : 50) - codeSize;
+  const footerY = h - (story ? 396 : 50) - codeSize;
+  const composition: CardComposition = {
+    artwork: [],
+    text: [],
+    qr: { x: pad, y: footerY, width: codeSize, height: codeSize },
+  };
   const usable = w - 2 * pad;
-  const bottom = footerY - (story ? 92 : square ? 54 : 66);
-  const top = story ? 196 : square ? 62 : 80;
+  const bottom = footerY - (story ? 74 : square ? 54 : 66);
+  const top = story ? 278 : square ? 62 : 80;
   function font(size: number, family: string) {
     g.font = family.replace("SIZE", String(size));
   }
@@ -300,7 +318,7 @@ export async function drawCard(
     display,
     1,
   );
-  const start = heading.y + heading.height + (story ? 72 : square ? 42 : 54);
+  const start = heading.y + heading.height + (story ? 56 : square ? 42 : 54);
   const body = bottom - start;
   const heightOf = (b: Box) => b.y + b.height;
   const small = story ? 45 : square ? 37 : 40;
@@ -309,7 +327,10 @@ export async function drawCard(
   const tiedTop = card.key === "top" && rows.length > 1;
 
   if ((gallery || byPlace) && rows.length) {
-    const ranked = card.key === "five" || byPlace;
+    const ranked =
+      card.key === "five" ||
+      byPlace ||
+      (!card.figure && ["least", "regional-rarity"].includes(card.key));
     const show = rows.slice(0, ranked ? 5 : 3);
     const complete = !byPlace && show.every((_, i) => Boolean(rowPhotos[i]));
     let listTop = start;
@@ -645,7 +666,7 @@ export async function drawCard(
       height * (rows.length > 1 ? 0.43 : 0.53),
     );
     if (card.figure) composition.figure = number;
-    const labelTop = heightOf(number) + (story ? 52 : 32);
+    const labelTop = heightOf(number) + (story ? 40 : 32);
     let primary = card.detail;
     let notes = rows;
     if (card.key === "checklists")
@@ -756,7 +777,7 @@ export async function drawCard(
     }
     if (hasChart) chart(card.monthlyDays!);
   }
-  rule(footerY - (story ? 46 : 28));
+  rule(footerY - (story ? 37 : 28));
   drawAppQR(g, pad, footerY, codeSize);
   const footerX = pad + codeSize + 32,
     footerWidth = w - pad - footerX;

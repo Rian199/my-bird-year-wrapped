@@ -437,11 +437,11 @@ test("region comparison and community photo intake are reachable from the journa
   await expect(page.getByText("Regional comparison ready.")).toBeVisible();
   await page.getByText("Choose period and cards").click();
   await expect(
-    page.getByRole("checkbox", { name: "Rare in your reference region" }),
+    page.getByRole("checkbox", { name: "Regional reporting rate" }),
   ).toBeChecked();
   await page.getByRole("button", { name: "Remove chart" }).click();
   await expect(
-    page.getByRole("checkbox", { name: "Rare in your reference region" }),
+    page.getByRole("checkbox", { name: "Regional reporting rate" }),
   ).toHaveCount(0);
 });
 
@@ -633,4 +633,28 @@ test("Poster stays in its own column when the totals determine the row height", 
     );
     await expect(page.locator("body")).toHaveJSProperty("scrollWidth", width);
   }
+});
+
+test("walking totals require confirmation and update the accessible card", async ({
+  page,
+}) => {
+  await page.goto("/#recaps");
+  await page.getByText("Walking distance", { exact: true }).click();
+  await page.getByRole("button", { name: "Preview distance" }).click();
+  const card = page.locator("canvas");
+  await expect(card).toHaveAccessibleName(/47\.6.*km travelled/);
+  const every = page.getByRole("checkbox", { name: "I walked every route" });
+  await every.check();
+  await expect(card).toHaveAccessibleName(/47\.6.*km walked/);
+  await every.uncheck();
+  await page.getByText("Choose individual routes", { exact: true }).click();
+  await page.locator(".route-list input").first().check();
+  await expect(card).toHaveAccessibleName(/2\.6.*1 checklist.*km walked/);
+  await page.getByText("Choose period and cards", { exact: true }).click();
+  await page
+    .getByRole("combobox", { name: "Period", exact: true })
+    .selectOption("month");
+  await page.getByText("Walking distance", { exact: true }).click();
+  await page.getByRole("button", { name: "Preview distance" }).click();
+  await expect(card).toHaveAccessibleName(/km travelled/);
 });

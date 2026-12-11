@@ -1678,3 +1678,17 @@ button,
     font-size: 1.1rem;
   }
 }
+
+.route-list {
+  max-height: 20rem;
+  overflow: auto;
+  padding: 4px;
+}
+.route-list .check {
+  min-height: 52px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.route-list small {
+  display: block;
+}

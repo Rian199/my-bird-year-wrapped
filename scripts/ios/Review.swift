@@ -38,5 +38,18 @@ final class Review: UIResponder, UIApplicationDelegate, WKNavigationDelegate, WK
         guard let value = message.body as? String, let data = value.data(using: .utf8) else { return }
         let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("result.json")
         try? data.write(to: file, options: .atomic)
+        guard let info = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let key = info["key"] as? String else { return }
+        waitForSnapshot(key, in: file.deletingLastPathComponent().appendingPathComponent("captured"))
+    }
+
+    func waitForSnapshot(_ key: String, in file: URL) {
+        if (try? String(contentsOf: file, encoding: .utf8)) == key {
+            web.callAsyncJavaScript("window.lastSnapshot = key", arguments: ["key": key], in: nil, contentWorld: .page, completionHandler: nil)
+        } else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+                self?.waitForSnapshot(key, in: file)
+            }
+        }
     }
 }

@@ -64,9 +64,10 @@ while time.time()-start<145:
     found[key]=info
     print(key,info['width'],info['height'],flush=True)
     subprocess.run(['xcrun','simctl','io',device,'screenshot',str(dest/(key+'-screen.png'))],check=True)
+    (path.parent/'captured').write_text(key)
 else:
     subprocess.run(['xcrun','simctl','io',device,'screenshot',str(dest/'timeout.png')])
     raise Exception('No completion signal from the simulator')
 (dest/'cards.json').write_text(json.dumps(found,indent=2))
-assert {'cover','checklists','five','minutes','season','thanks'}.issubset(found)
+assert {'cover','checklists','five','least','minutes','distance','season','thanks'}.issubset(found)
 PY

@@ -1,5 +1,6 @@
 import { resolveTaxon } from "../taxonomy/index.ts";
 import type { Dataset } from "./types.ts";
+import type { Card } from "./stories.ts";
 import type { Period } from "./metrics.ts";
 
 export type RarityReference = {
@@ -7,6 +8,7 @@ export type RarityReference = {
   years: string;
   samples: number;
   rates: Record<string, number>;
+  allRates?: true;
 };
 
 export function readBarChart(
@@ -65,19 +67,20 @@ export function readBarChart(
         (sum, n, i) => sum + (sizes[i] ? n * sizes[i] : 0),
         0,
       ) / samples;
-    if (rate > 0 && rate < 0.01) rates[bird.key] = rate;
+    if (rate > 0) rates[bird.key] = rate;
   }
   if (!seen.size)
     throw Error(
       "No species matched this chart. Use eBird’s Download Histogram Data file.",
     );
-  return { region, years, samples, rates };
+  return { region, years, samples, rates, allRates: true };
 }
 
 export function regionalFinds(
   data: Dataset,
   period: Period,
   chart: RarityReference,
+  includeCommon = false,
 ) {
   const places = new Set(
     data.places
@@ -102,7 +105,7 @@ export function regionalFinds(
       if (
         obs.species &&
         chart.rates[obs.species] > 0 &&
-        chart.rates[obs.species] < 0.01
+        (includeCommon || chart.rates[obs.species] < 0.01)
       )
         found.add(obs.species);
   }
@@ -111,6 +114,36 @@ export function regionalFinds(
     .map((b) => ({ name: b.name, rate: chart.rates[b.key] }))
     .sort((a, b) => a.rate - b.rate || a.name.localeCompare(b.name));
 }
+export function regionalCard(
+  data: Dataset,
+  period: Period,
+  chart: RarityReference,
+): Card | undefined {
+  const finds = regionalFinds(data, period, chart, true);
+  if (!finds.length) return;
+  const shown = finds.slice(0, 5);
+  const tied = finds
+    .slice(5)
+    .filter((b) => b.rate === shown.at(-1)?.rate).length;
+  return {
+    key: "regional-rarity",
+    title: !chart.allRates
+      ? "Rare in your reference region"
+      : shown.length === 5
+        ? "Your five rarest birds"
+        : shown.length === 1
+          ? "Regional reporting rate"
+          : "Regional reporting rates",
+    figure: "",
+    rows: shown.map((b) => b.name + " · " + frequencyLabel(b.rate)),
+    detail:
+      "On " +
+      chart.samples.toLocaleString("en") +
+      " regional checklists" +
+      (tied ? " · " + tied + " more tied" : ""),
+  };
+}
+
 export function frequencyLabel(rate: number) {
   return rate < 0.0001
     ? "<0.01%"

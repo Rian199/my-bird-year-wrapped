@@ -70,11 +70,22 @@ export function validRank(rank: RankSnapshot) {
   );
 }
 
+export function personalRarest(stats: MetricResult) {
+  return [...stats.birds].sort(
+    (a, b) =>
+      a.lists - b.lists ||
+      Number(Boolean(birdArtwork(b.name))) -
+        Number(Boolean(birdArtwork(a.name))) ||
+      a.name.localeCompare(b.name),
+  );
+}
+
 export function makeCards(
   stats: MetricResult,
   period: Period,
   ranks: RankSnapshot[] = [],
   title = "Your bird year",
+  walked?: ReadonlySet<string>,
 ): Card[] {
   const year = Number(period.start.slice(0, 4));
   const num = (n: number) => n.toLocaleString("en-US");
@@ -155,22 +166,24 @@ export function makeCards(
     stats.birds.length &&
     tied.length !== stats.birds.length
   ) {
-    const minimum = stats.birds[stats.birds.length - 1].lists;
-    const least = stats.birds
-      .filter((b) => b.lists === minimum)
-      .sort(
-        (a, b) =>
-          Number(Boolean(birdArtwork(b.name))) -
-            Number(Boolean(birdArtwork(a.name))) ||
-          a.name.localeCompare(b.name),
-      );
+    const rarest = personalRarest(stats);
+    const shown = rarest.slice(0, 5);
+    const ties = rarest
+      .slice(5)
+      .filter((b) => b.lists === shown.at(-1)?.lists).length;
     cards.push({
       key: "least",
       title:
-        minimum === 1 ? "Birds you recorded once" : "Your least-reported birds",
-      figure: String(least.length),
-      detail: `Each on ${minimum} of your ${stats.checklists} checklists`,
-      rows: least.slice(0, 3).map((b) => b.name),
+        shown.length === 5
+          ? "Five rarest on your lists"
+          : "Your least-reported birds",
+      figure: "",
+      detail:
+        "Across your " +
+        num(stats.checklists) +
+        " checklists" +
+        (ties ? " · " + num(ties) + " more tied" : ""),
+      rows: shown.map((b) => b.name + " · " + num(b.lists)),
     });
   }
   if (stats.richestCount > 0 && stats.birdingDays > 1)
@@ -212,6 +225,24 @@ export function makeCards(
       figure: num(stats.durationMinutes),
       detail: `${stats.durationMinutes === 1 ? "minute" : "minutes"} across ${num(stats.checklistsWithDuration)} timed ${stats.checklistsWithDuration === 1 ? "checklist" : "checklists"}`,
     });
+  if (stats.distanceKilometres > 0) {
+    const onFoot = walked?.size
+      ? stats.routes.filter((r) => walked.has(r.id))
+      : [];
+    const km = onFoot.length
+      ? onFoot.reduce((sum, r) => sum + r.km, 0)
+      : stats.distanceKilometres;
+    const count = onFoot.length || stats.routes.length;
+    cards.push({
+      key: "distance",
+      title: "Distance covered",
+      figure: num(km),
+      detail: onFoot.length ? "km walked" : "km travelled",
+      rows: [
+        `Across ${num(count)} ${count === 1 ? "checklist" : "checklists"}`,
+      ],
+    });
+  }
   if (stats.birdingDays)
     cards.push({
       key: "days",
@@ -371,6 +402,8 @@ export function makeCards(
         observedFeathers[nextFeather++ % observedFeathers.length].name;
       continue;
     }
+    if (card.key === "distance" && observedArt.length)
+      card.photoSpecies = observedArt.at(-1)!.name;
     if (card.key === "top" && tied.length === 1 && birdArtwork(top.name))
       card.photoSpecies = top.name;
     if (

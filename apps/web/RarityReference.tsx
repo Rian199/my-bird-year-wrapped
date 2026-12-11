@@ -2,10 +2,12 @@ import { useState } from "react";
 import { readBarChart, type RarityReference } from "../../packages/core/rarity";
 export default function RegionalReference({
   regions,
+  matched,
   value,
   onChange,
 }: {
   regions: string[];
+  matched: boolean;
   value?: RarityReference;
   onChange: (r: RarityReference | undefined) => void;
 }) {
@@ -34,7 +36,8 @@ export default function RegionalReference({
           </div>
         )}
         <p>
-          On eBird, open the region’s all-year Bar Charts and select{" "}
+          Rank up to five of your birds by regional reporting rate. On eBird,
+          open the region’s all-year Bar Charts and select{" "}
           <b>Download Histogram Data</b>. Match that chart to the same state or
           province below.
         </p>
@@ -83,6 +86,12 @@ export default function RegionalReference({
             }}
           />
         </label>
+        {value && !value.allRates && (
+          <p>Re-import this chart to rank all matching species.</p>
+        )}
+        {value && !matched && (
+          <p>No reported species match this region and period.</p>
+        )}
         {message && <p role="status">{message}</p>}
       </div>
     </details>
