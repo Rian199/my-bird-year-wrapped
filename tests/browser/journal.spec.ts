@@ -613,3 +613,24 @@ test("compact recap controls fit the journal and expose calendar values", async 
   await page.keyboard.press("Escape");
   await expect(byName("Share card")).toBeFocused();
 });
+
+test("Poster stays in its own column when the totals determine the row height", async ({
+  page,
+}) => {
+  await page.goto("/#recaps");
+  await page.getByRole("button", { name: "Poster", exact: true }).click();
+  await page.getByRole("button", { name: "Overview", exact: true }).click();
+  await expect(page.locator(".cover-year")).toHaveText("2026");
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [
+    320, 390, 640, 760, 761, 768, 820, 960, 1001, 1024, 1280, 1440,
+  ]) {
+    await page.setViewportSize({ width, height: 900 });
+    const poster = (await page.locator(".cover").boundingBox())!;
+    const stats = (await page.locator(".overview-numbers").boundingBox())!;
+    expect(poster.x + poster.width, "right edge at " + width).toBeLessThan(
+      stats.x,
+    );
+    await expect(page.locator("body")).toHaveJSProperty("scrollWidth", width);
+  }
+});

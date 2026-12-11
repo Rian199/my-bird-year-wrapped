@@ -235,6 +235,9 @@ footer button {
   align-items: stretch;
 }
 .cover {
+  width: 100%;
+  min-width: 0;
+  align-self: center;
   background: #08242a;
   color: white;
   position: relative;
@@ -1471,7 +1474,7 @@ button,
     grid-template-areas: "canvas canvas canvas" "back position next";
     grid-template-columns: 44px minmax(0, 1fr) 44px;
     gap: 0.65rem;
-    max-width: min(100%, calc(74dvh * 0.5625));
+    max-width: min(100%, max(18rem, calc(74dvh * 0.5625)));
   }
   .player[data-format="Portrait"] .stage {
     max-width: calc(74dvh * 0.8);
@@ -1599,7 +1602,8 @@ button,
     font-size: 0.9rem;
     padding-inline: 0.74rem;
   }
-  .journal-hero .journal-stats {
+  .journal-hero .journal-stats,
+  .calendar-hero .journal-stats {
     font-size: 0.91rem;
   }
   .social-share > .actions button {
@@ -1649,5 +1653,28 @@ button,
   }
   .journal-hero .journal-stats {
     text-wrap: balance;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1000px) {
+  .overview-numbers {
+    padding-block: 0;
+  }
+  .overview-numbers h1 {
+    font-size: 6.4vw;
+  }
+  .overview-numbers .totals {
+    gap: 1rem;
+    margin: 1.25rem 0;
+  }
+  .overview-numbers .totals p {
+    font-size: 3.8vw;
+  }
+  .overview-numbers .hero-action {
+    font-size: 1.5rem;
+    padding: 1rem;
+  }
+  .overview-numbers .under {
+    font-size: 1.1rem;
   }
 }
