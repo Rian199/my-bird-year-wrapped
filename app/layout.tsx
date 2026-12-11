@@ -11,7 +11,9 @@ import { appURL, sitePath } from "../packages/core/app-address";
 export const metadata: Metadata = {
   title: "My Bird Year Wrapped",
   metadataBase: new URL(appURL),
+  alternates: { canonical: "./" },
   openGraph: {
+    url: "./",
     title: "My Bird Year Wrapped",
     description: "Make your own birding recap from your eBird records.",
     type: "website",

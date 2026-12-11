@@ -12,6 +12,7 @@ const bundle = await build({
     resolveDir: process.cwd(),
     contents: `
     import {birdArtwork} from './packages/core/photos.ts';
+    import {appAddressLabel} from './packages/core/app-address.ts';
     import {drawAppQR, qrSize} from './apps/web/recap-qr.ts';
     export async function renderBrand(canvas, kind) {
       const video = kind === 'video', art = birdArtwork(video ? 'Galah' : 'Australian Raven');
@@ -35,13 +36,13 @@ const bundle = await build({
         const size=qrSize(150);drawAppQR(g,48,1110,size);
         text('My Bird Year Wrapped',190,1115,24,470,'#FFFFFF',true);
         text('Make your own recap',190,1154,38,470);
-        text('Scan to open the app',190,1206,22,470,'#FFFFFF',true);
+        text(appAddressLabel,190,1206,24,470,'#FFFFFF',true);
       }else{
         text('My Bird Year',64,92,130,670);
         text('Wrapped',64,238,156,670,'#35C8BB');
         const size=qrSize(178);drawAppQR(g,64,440,size);
         text('Make your own recap',260,482,54,500);
-        text('From your eBird records',260,546,28,500,'#FFFFFF',true);
+        text(appAddressLabel,260,546,28,500,'#FFFFFF',true);
       }
       return canvas.toDataURL('image/png').split(',')[1];
     }`,
@@ -53,8 +54,7 @@ const bundle = await build({
   globalName: "BrandArt",
   define: {
     "process.env.NEXT_PUBLIC_APP_URL": JSON.stringify(
-      process.env.NEXT_PUBLIC_APP_URL ??
-        "https://rian199.github.io/my-bird-year-wrapped/",
+      process.env.NEXT_PUBLIC_APP_URL || "",
     ),
     "process.env.NEXT_PUBLIC_BASE_PATH": JSON.stringify(""),
   },

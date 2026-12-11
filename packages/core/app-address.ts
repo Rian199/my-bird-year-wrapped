@@ -1,7 +1,6 @@
 // Public links name the app, independent of the current journal or its share token.
 const address = new URL(
-  process.env.NEXT_PUBLIC_APP_URL ||
-    "https://rian199.github.io/my-bird-year-wrapped/",
+  process.env.NEXT_PUBLIC_APP_URL || "https://mybirdyear.com/",
 );
 if (
   address.protocol !== "https:" ||

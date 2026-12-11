@@ -2,7 +2,7 @@
 
 ## 11 December 2026 · visual scores reached, social placement pending
 
-[Compare Before, Revised and Balanced](https://rian199.github.io/my-bird-year-wrapped/design-review/) for each card and screen, its weighted score, the criterion matrix and a CSV download. Select a preview for a larger view. The preserved baseline is `5776ef7`, tagged `design-before-rubric-20261211`. The compact Revised interface is `a292ea4`, preserved in the report at tag `design-revised-20261211`. Balanced is `ca77681`. It is the current layout, with Field Journal still the default style. The public comparison contains only synthetic 2026 demo data.
+[Compare Before, Revised and Balanced](https://mybirdyear.com/design-review/) for each card and screen, its weighted score, the criterion matrix and a CSV download. Select a preview for a larger view. The preserved baseline is `5776ef7`, tagged `design-before-rubric-20261211`. The compact Revised interface is `a292ea4`, preserved in the report at tag `design-revised-20261211`. Balanced is `ca77681`. It is the current layout, with Field Journal still the default style. The public comparison contains only synthetic 2026 demo data.
 
 Codex visually reviewed 15 cards in three styles and three aspect ratios, plus 17 interface states at 320, 390, 768 and 1440 CSS pixels. Each item has one conservative set of grades covering its variants. The lowest card score was 87.2/100 for busiest months. The lowest screen score was 86/100 for photo contribution and the card editor. Every applicable visual criterion reached at least 4/5. The physical-phone and social-composer check in the [rubric](docs/design-rubric.md) remains open. These are reviewer judgements, separate from automated results.
 
@@ -97,7 +97,7 @@ A real UI export produced a 720 × 1280 H.264 story video, 42 seconds for fourte
 
 The follow-up live check passed with all fourteen cards, thirteen illustrated assets, matching release-asset hashes, the correct downloaded PNG/QR and no browser errors. The initial artwork commit's full Verify workflow also passed. A later runner selected Ubuntu 26.04 and failed to install the browser system packages before tests began; the Verify job now pins the available Ubuntu 24.04 image, preserving the complete test suite. [GitHub runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
 
-The current app runs on its published web host. `mybirdyear.com` is not configured; it must not be printed or encoded as though it were live. Domain registration, account authentication and hosted launch dependencies are outside this visual-repair pass.
+The archived design comparisons preserve the original QR codes. Check new exports against the current deployment URL.
 
 
 ## Country artwork and download follow-up

@@ -8,7 +8,7 @@ Set `NEXT_PUBLIC_APP_URL` to your public HTTPS website URL at build time to send
 
 ## GitHub Pages
 
-The Pages workflow publishes the static guest app from this repository. It takes the public URL and base path from GitHub Pages settings, including a configured custom domain. To publish after changing the domain or DNS, rerun the workflow. The printed URL, QR codes, social preview and static assets use those build settings. Direct imports stay on the visitor’s device.
+The Pages workflow publishes the static guest app from this repository. It takes the host and base path from GitHub Pages settings and builds HTTPS links. After a domain change, regenerate the [preview image and closing film](art.md) with the new `NEXT_PUBLIC_APP_URL` and publish the updated assets. The app draws recap QR codes at runtime, while the preview and film have QR codes embedded in the files. Check all three after deployment. Visitors with guest journals need to reimport their files when the browser origin changes.
 
 For cloud accounts, set the repository Actions variables `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the dedicated project's URL and publishable key, then rerun **Publish website**. These two values are included in the public browser build. Configure the worker's database connection and server secret in its hosting service. With both public variables empty, the Pages build provides guest journals.
 
