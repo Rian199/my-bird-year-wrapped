@@ -8,6 +8,8 @@ Set `NEXT_PUBLIC_APP_URL` to your public HTTPS website URL at build time to send
 
 ## GitHub Pages
 
+For `mybirdyear.com`, set the repository's Pages custom domain to `mybirdyear.com` and import the [Cloudflare DNS file](mybirdyear-cloudflare.txt) into that zone. It contains the [GitHub Pages addresses](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) and the `www` alias, all DNS only. Enable HTTPS enforcement when GitHub issues the certificate.
+
 The Pages workflow publishes the static guest app from this repository. It takes the host and base path from GitHub Pages settings and builds HTTPS links. After a domain change, regenerate the [preview image and closing film](art.md) with the new `NEXT_PUBLIC_APP_URL` and publish the updated assets. The app draws recap QR codes at runtime, while the preview and film have QR codes embedded in the files. Check all three after deployment. Visitors with guest journals need to reimport their files when the browser origin changes.
 
 For cloud accounts, set the repository Actions variables `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the dedicated project's URL and publishable key, then rerun **Publish website**. These two values are included in the public browser build. Configure the worker's database connection and server secret in its hosting service. With both public variables empty, the Pages build provides guest journals.
