@@ -63,6 +63,71 @@ test.beforeAll(async () => {
       rows: ["Australian Magpie", "Superb Lyrebird", "Striated Pardalote"],
     },
     {
+      key: "top",
+      title: "Tied for most reported",
+      figure: "7",
+      rows: [
+        "Australian Magpie",
+        "Galah",
+        "Australian Pelican",
+        "+ 8 more tied",
+      ],
+      detail: "On 7 of your 12 checklists",
+    },
+    {
+      key: "patches",
+      title: "Your favourite patches",
+      figure: "",
+      detail: "Ranked by checklist visits",
+      rows: [
+        "Joondalup · Northern foreshore and western wetlands · 100,000",
+        "Upper coastal wetlands and conservation reserve · 69",
+        "Western Shore · 68",
+        "East Lake · 68",
+        "South Lake · 42",
+      ],
+    },
+    {
+      key: "regional-rarity",
+      title: "Rare in your reference region",
+      figure: "14",
+      detail: "3 very rare · 34,554 reference checklists",
+      rows: [
+        "Australian Pelican · 0.02% (very rare)",
+        "Red Wattlebird · 0.1% (very rare)",
+        "Australian Magpie · 0.4% (rare)",
+      ],
+    },
+    {
+      key: "five",
+      title: "Your top five birds",
+      figure: "",
+      detail: "By checklists · 5 more tied at 34",
+      rows: [
+        "Black-throated Blue Warbler · 123,456",
+        "Scaly-breasted Lorikeet · 234",
+        "Australian Magpie · 50",
+        "White-browed Scrubwren · 35",
+        "South Island Pied Oystercatcher · 34",
+      ],
+    },
+    {
+      key: "cover",
+      title: "Your birding trip",
+      figure: "2026",
+      detail: "1,234 species · 365 birding days",
+      periodLabel: "Trip · Jan 2026 – Dec 2026",
+      photoSpecies: "New Holland Honeyeater",
+      monthlyDays: [5, 2, 0, 3, 4, 2, 2, 3, 4, 3, 3, 2],
+    },
+    {
+      key: "lifers",
+      title: "New to your life list",
+      figure: "0",
+      detail: "First records in your imported history",
+      rows: [],
+    },
+    {
       key: "recordings",
       title: "Your sound ID sessions",
       figure: "100,000",
@@ -99,13 +164,11 @@ for (const style of styles)
     });
     for (const format of Object.keys(formats) as (keyof typeof formats)[])
       for (const [index, card] of cards.entries()) {
-        const gallery = [
-          "least",
-          "five",
-          "lifers",
-          "regional-rarity",
-          "list-birds",
-        ].includes(card.key);
+        const gallery =
+          ["least", "five", "lifers", "regional-rarity", "list-birds"].includes(
+            card.key,
+          ) ||
+          (card.key === "top" && (card.rows?.length ?? 0) > 1);
         const rows = (card.rows ?? []).slice(0, card.key === "five" ? 5 : 3);
         const expectedArt =
           gallery && rows.length
@@ -147,6 +210,25 @@ for (const style of styles)
                 )
                   errors.push(`Text collision ${i}/${j}`);
               }
+            for (const ink of layout.text)
+              for (const subject of layout.artwork) {
+                if (
+                  Math.min(ink.x + ink.width, subject.x + subject.width) -
+                    Math.max(ink.x, subject.x) >
+                    4 &&
+                  Math.min(ink.y + ink.height, subject.y + subject.height) -
+                    Math.max(ink.y, subject.y) >
+                    4
+                )
+                  errors.push("Artwork overlaps text");
+              }
+            if (
+              format === "Story" &&
+              layout.text.some(
+                (b) => b.y < 185 || b.y + b.height > canvas.height - 230,
+              )
+            )
+              errors.push("Story text enters the reserved edge area");
             // Independently capture the actual headline glyphs, rather than treating
             // whitespace inside a numeral's bounding rectangle as text. Birds may
             // overlap whitespace; they must preserve at least 98% of solid strokes.

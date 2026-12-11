@@ -56,7 +56,19 @@ test("personal highlights use species on the journal and documented artwork iden
   assert.equal(stats.longestStreak, 2);
   assert.equal(stats.richestCount, 2);
   assert.equal(stats.richestDay, "2025-01-02");
-  assert.equal(cards.find((c) => c.key === "least")?.figure, "3");
+  assert.equal(cards.find((c) => c.key === "top")?.rows?.length, 3);
+  assert(
+    !cards.some((c) => c.key === "least"),
+    "A complete tie cannot identify a distinct bottom group",
+  );
+  const partial = makeCards(
+    {
+      ...stats,
+      birds: stats.birds.map((b, i) => (i === 0 ? { ...b, lists: 2 } : b)),
+    },
+    yearPeriod(2025),
+  );
+  assert.equal(partial.find((c) => c.key === "least")?.figure, "2");
   for (const c of cards) {
     if (c.photoSpecies) {
       assert(stats.birds.some((b) => b.name === c.photoSpecies));

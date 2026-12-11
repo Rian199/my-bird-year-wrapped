@@ -96,14 +96,19 @@ export function StoryPlayer({
   const renderKey = JSON.stringify([card, style, format, year]);
   if (!card) return <p>Choose a card to preview.</p>;
   const imageSources = new Map<string, { label: string; url: string }>();
-  const birdNames = [
-    card.photoSpecies,
-    ...(["five", "lifers", "least", "regional-rarity", "list-birds"].includes(
+  const gallery =
+    ["five", "lifers", "least", "regional-rarity", "list-birds"].includes(
       card.key,
-    )
-      ? (card.rows ?? []).map((row) => row.split(" · ")[0])
-      : []),
-  ];
+    ) ||
+    (card.key === "top" && (card.rows?.length ?? 0) > 1);
+  const examples = gallery
+    ? (card.rows ?? [])
+        .slice(0, card.key === "five" ? 5 : 3)
+        .map((row) => row.split(" · ")[0])
+    : [];
+  const birdNames = examples.every(birdArtwork)
+    ? [card.photoSpecies, ...examples]
+    : [card.photoSpecies];
   for (const name of birdNames) {
     if (name) {
       const artwork = birdArtwork(name);
@@ -135,6 +140,7 @@ export function StoryPlayer({
       className="player"
       data-format={format}
       tabIndex={0}
+      role="group"
       aria-label="Recap viewer"
       onKeyDown={(e) => {
         if ((e.target as Element).closest("dialog")) return;
@@ -184,6 +190,10 @@ export function StoryPlayer({
             onReady={setCanvas}
           />
         </div>
+        <p className="card-position" aria-live="polite">
+          {current + 1} of {cards.length}{" "}
+          <span className="sr">{card.title}</span>
+        </p>
         <button
           className="round next"
           disabled={current === cards.length - 1}
@@ -193,9 +203,6 @@ export function StoryPlayer({
           <CaretRightIcon weight="bold" />
         </button>
       </div>
-      <p className="card-position" aria-live="polite">
-        {current + 1} of {cards.length} <span className="sr">{card.title}</span>
-      </p>
       <ShareCards
         cards={cards}
         index={current}

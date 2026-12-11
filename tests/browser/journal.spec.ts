@@ -587,3 +587,29 @@ test("country bird packs list twenty countries and download eight labelled bird 
   const accessibility = await new AxeBuilder({ page }).analyze();
   expect(accessibility.violations).toEqual([]);
 });
+
+test("compact recap controls fit the journal and expose calendar values", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/#recaps");
+  const byName = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await expect(byName("Save this card")).toBeEnabled();
+  for (const style of ["Field Journal", "Poster", "Calendar"]) {
+    await byName(style).click();
+    await expect(byName(style)).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 320);
+    for (const name of ["Previous card", "Next card", style]) {
+      const bounds = (await byName(name).boundingBox())!;
+      expect(Math.min(bounds.width, bounds.height)).toBeGreaterThanOrEqual(44);
+    }
+  }
+  await expect(page.locator("canvas")).toHaveAccessibleName(
+    /Birding days by month.*Feb 7.*Aug 7/,
+  );
+  await byName("Share card").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(byName("Share card")).toBeFocused();
+});

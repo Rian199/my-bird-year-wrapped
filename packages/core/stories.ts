@@ -78,6 +78,13 @@ export function makeCards(
 ): Card[] {
   const year = Number(period.start.slice(0, 4));
   const num = (n: number) => n.toLocaleString("en-US");
+  const dateLabel = (iso: string) =>
+    new Date(iso + "T12:00:00Z").toLocaleDateString("en-AU", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    });
   const monthlyDays = Array<number>(12).fill(0);
   for (const [day] of stats.calendar)
     monthlyDays[Number(String(day).slice(5, 7)) - 1]++;
@@ -110,7 +117,7 @@ export function makeCards(
     );
     if (milestone)
       cards[1].rows = [
-        `Checklist ${threshold.toLocaleString("en")} · ${milestone[0]}`,
+        `Checklist ${threshold.toLocaleString("en")} · ${dateLabel(String(milestone[0]))}`,
       ];
   }
   const top = stats.birds[0],
@@ -123,7 +130,7 @@ export function makeCards(
           ? "Your most-reported bird"
           : "Tied for most reported",
       figure: num(top.lists),
-      detail: `On ${num(top.lists)} of your ${num(stats.checklists)} checklists`,
+      detail: `On ${num(top.lists)} of your ${num(stats.checklists)} ${stats.checklists === 1 ? "checklist" : "checklists"}`,
       rows: tied
         .slice(0, 3)
         .map((b) => b.name)
@@ -143,7 +150,11 @@ export function makeCards(
       rows: five.map((b) => b.name + " · " + b.lists),
     });
   }
-  if (stats.checklists >= 2 && stats.birds.length) {
+  if (
+    stats.checklists >= 2 &&
+    stats.birds.length &&
+    tied.length !== stats.birds.length
+  ) {
     const minimum = stats.birds[stats.birds.length - 1].lists;
     const least = stats.birds
       .filter((b) => b.lists === minimum)
@@ -167,27 +178,31 @@ export function makeCards(
       key: "big-day",
       title: "Your biggest birding day",
       figure: num(stats.richestCount),
-      detail: "species recorded in one day",
+      detail: "species in one day",
       rows: [
-        stats.richestDay,
+        dateLabel(stats.richestDay),
         ...(stats.richestTies > 1
-          ? [stats.richestTies - 1 + " more days tied"]
+          ? [
+              stats.richestTies === 2
+                ? "1 more day tied"
+                : stats.richestTies - 1 + " more days tied",
+            ]
           : []),
       ],
     });
   if (stats.longestStreak >= 2)
     cards.push({
       key: "streak",
-      title: "Your longest birding streak",
+      title: "Your longest streak",
       figure: num(stats.longestStreak),
-      detail: "consecutive days with a checklist",
+      detail: "birding days in a row",
     });
   if (!supplemental)
     cards.push({
       key: "lifers",
       title: "New to your life list",
       figure: num(stats.firstRecordedSpecies),
-      detail: "First records in your imported history",
+      detail: "First in your imported records",
       rows: stats.lifers.slice(0, 3).map((b) => b.name),
     });
   if (stats.checklistsWithDuration)
@@ -195,14 +210,14 @@ export function makeCards(
       key: "minutes",
       title: "Time in the field",
       figure: num(stats.durationMinutes),
-      detail: `minutes across ${stats.checklistsWithDuration} timed checklists`,
+      detail: `${stats.durationMinutes === 1 ? "minute" : "minutes"} across ${num(stats.checklistsWithDuration)} timed ${stats.checklistsWithDuration === 1 ? "checklist" : "checklists"}`,
     });
   if (stats.birdingDays)
     cards.push({
       key: "days",
       title: "You went birding on",
       figure: num(stats.birdingDays),
-      detail: stats.birdingDays === 1 ? "distinct day" : "distinct days",
+      detail: stats.birdingDays === 1 ? "day" : "days",
       monthlyDays,
     });
   if (
@@ -225,7 +240,7 @@ export function makeCards(
       key: "season",
       title: names.length === 1 ? "Your busiest month" : "Your busiest months",
       figure: String(peak),
-      detail: "birding days per peak month",
+      detail: `${peak === 1 ? "birding day" : "birding days"}${names.length > 1 ? " each" : ""}`,
       rows: names
         .slice(0, 3)
         .concat(
@@ -258,7 +273,7 @@ export function makeCards(
         stats.recordingSeconds! < 60
           ? num(Math.round(stats.recordingSeconds! * 10) / 10)
           : num(Math.round((stats.recordingSeconds! / 60) * 10) / 10),
-      detail: `recorded ${stats.recordingSeconds! < 60 ? "seconds" : "minutes"} · ${stats.recordingCount} imported WAV files`,
+      detail: `recorded ${stats.recordingSeconds! < 60 ? "seconds" : "minutes"} · ${num(stats.recordingCount)} imported WAV ${stats.recordingCount === 1 ? "file" : "files"}`,
     });
   const media = stats.media,
     total = media.photo + media.audio + media.video;
@@ -267,18 +282,25 @@ export function makeCards(
     const leaders = stats.speciesMedia.filter((b) => b.audio === highest);
     const topAudio = highest
       ? leaders.length === 1
-        ? leaders[0].name + " · " + highest + " audio"
-        : leaders.length + " species tied · " + highest + " audio each"
+        ? leaders[0].name +
+          " · " +
+          highest +
+          (highest === 1 ? " recording" : " recordings")
+        : leaders.length +
+          " species tied · " +
+          highest +
+          (highest === 1 ? " recording each" : " recordings each")
       : null;
     cards.push({
       key: "media",
       title: "Your media collection",
       figure: num(total),
-      detail: "Imported Macaulay Library assets",
+      detail:
+        total === 1 ? "Macaulay Library entry" : "Macaulay Library entries",
       rows: [
-        media.photo + " photos",
-        media.audio + " audio",
-        media.video + " videos",
+        num(media.photo) + (media.photo === 1 ? " photo" : " photos"),
+        num(media.audio) + (media.audio === 1 ? " recording" : " recordings"),
+        num(media.video) + (media.video === 1 ? " video" : " videos"),
         ...(topAudio ? ["Most recorded", topAudio] : []),
       ],
     });

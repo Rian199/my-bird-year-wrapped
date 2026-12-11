@@ -60,9 +60,26 @@ export default function StoryCanvas({
         role="img"
         aria-label={[
           card.title,
-          card.figure,
+          card.figure +
+            (["lifers", "least", "regional-rarity"].includes(card.key)
+              ? " species"
+              : ""),
           ...(card.rows ?? []),
           card.detail,
+          card.periodLabel ?? year,
+          card.monthlyDays && (style === "Calendar" || card.key === "season")
+            ? "Birding days by month. " +
+              card.monthlyDays
+                .map(
+                  (n, i) =>
+                    "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(
+                      " ",
+                    )[i] +
+                    " " +
+                    n,
+                )
+                .join(", ")
+            : "",
           card.photoSpecies
             ? (birdArtwork(card.photoSpecies)?.kind === "illustration"
                 ? "Illustration: "

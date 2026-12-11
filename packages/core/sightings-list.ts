@@ -1,6 +1,6 @@
 import type { ListSighting } from "./types.ts";
 import type { Card } from "./stories.ts";
-import { photos, feathers } from "./photos.ts";
+import { photos, feathers, illustrations, birdArtwork } from "./photos.ts";
 
 export function listSpecies(sightings: ListSighting[]) {
   return new Set(sightings.map((r) => r.scientificName));
@@ -13,8 +13,9 @@ export function sightingsCards(
 ): Card[] {
   const records = sightings.filter((r) => r.date?.startsWith(year + "-"));
   const species = listSpecies(records);
-  const portraits = Object.entries(photos)
-    .filter(([, photo]) => species.has(photo.scientific))
+  const catalogue = { ...photos, ...illustrations };
+  const portraits = Object.entries(catalogue)
+    .filter(([name, art]) => species.has(art.scientific) && birdArtwork(name))
     .map(([name]) => name);
   const feather = Object.entries(feathers).find(([, photo]) =>
     species.has(photo.scientific),
@@ -40,11 +41,17 @@ export function sightingsCards(
       photoSpecies: portraits[0],
     },
   ];
-  const examples = new Set(portraits.slice(0, 3));
+  const examples = new Map(
+    portraits.slice(0, 3).map((name) => [catalogue[name].scientific, name]),
+  );
   for (const r of records) {
     if (examples.size === 3) break;
-    const candidate = photos[r.name];
-    examples.add(
+    if (examples.has(r.scientificName)) continue;
+    const candidate = Object.hasOwn(catalogue, r.name)
+      ? catalogue[r.name]
+      : undefined;
+    examples.set(
+      r.scientificName,
       candidate && candidate.scientific !== r.scientificName
         ? r.scientificName
         : r.name,
@@ -56,7 +63,7 @@ export function sightingsCards(
       title: "Birds on your list",
       figure: "",
       detail: "From your eBird sightings list",
-      rows: [...examples],
+      rows: [...examples.values()],
     });
   if (days.size) {
     const peak = Array.from(days.values()).reduce(
@@ -71,11 +78,20 @@ export function sightingsCards(
       key: "list-day",
       title: "Most species on one listed date",
       figure: String(peak),
-      detail: "distinct species in this export",
+      detail: "species on your list",
       rows: [
-        dates[0],
+        new Date(dates[0] + "T12:00:00Z").toLocaleDateString("en-AU", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          timeZone: "UTC",
+        }),
         ...(dates.length > 1
-          ? [String(dates.length - 1) + " more dates tied"]
+          ? [
+              dates.length === 2
+                ? "1 more date tied"
+                : String(dates.length - 1) + " more dates tied",
+            ]
           : []),
       ],
       featherSpecies: feather,

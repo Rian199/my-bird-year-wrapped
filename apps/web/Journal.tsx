@@ -428,13 +428,8 @@ export default function Journal({
                   }
                 >
                   <strong>My bird year</strong>
-                  <div className="cover-year">
-                    {String(selected).slice(0, 2)}
-                    <br />
-                    {String(selected).slice(2)}
-                  </div>
+                  <div className="cover-year">{selected}</div>
                   {coverImage && <img src={coverImage || undefined} alt="" />}
-                  <b>My Bird Year Wrapped</b>
                 </div>
                 <div className="overview-numbers">
                   <h1>Your {selected} recap</h1>
@@ -478,7 +473,8 @@ export default function Journal({
                   </button>
                   <p className="journal-stats">
                     {stats.species} species · {stats.firstRecordedSpecies}{" "}
-                    lifers · {stats.birdingDays} birding{" "}
+                    {stats.firstRecordedSpecies === 1 ? "lifer" : "lifers"} ·{" "}
+                    {stats.birdingDays} birding{" "}
                     {stats.birdingDays === 1 ? "day" : "days"}
                   </p>
                 </div>
@@ -497,8 +493,9 @@ export default function Journal({
                 </div>
                 <Calendar year={selected} entries={stats.calendar} />
                 <p className="journal-stats">
-                  {stats.species} species · {stats.firstRecordedSpecies} lifers
-                  · {stats.birdingDays} birding{" "}
+                  {stats.species} species · {stats.firstRecordedSpecies}{" "}
+                  {stats.firstRecordedSpecies === 1 ? "lifer" : "lifers"}·{" "}
+                  {stats.birdingDays} birding{" "}
                   {stats.birdingDays === 1 ? "day" : "days"}
                 </p>
               </section>
@@ -521,7 +518,14 @@ export default function Journal({
                   <ChartBarIcon /> Year comparison
                 </h2>
                 <table>
-                  <caption>Through {comp.end.slice(5)} in each year</caption>
+                  <caption>
+                    Through{" "}
+                    {new Date(comp.end + "T12:00:00Z").toLocaleDateString(
+                      "en-AU",
+                      { day: "numeric", month: "short", timeZone: "UTC" },
+                    )}{" "}
+                    each year
+                  </caption>
                   <thead>
                     <tr>
                       <th>Measure</th>

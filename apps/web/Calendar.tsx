@@ -15,7 +15,15 @@ export default function Calendar({
   return (
     <div
       className={compact ? "calendar miniature" : "calendar"}
-      aria-label={compact ? undefined : "Checklists by day in " + year}
+      role={compact ? undefined : "img"}
+      aria-label={
+        compact
+          ? undefined
+          : "Checklists by day in " +
+            year +
+            ". " +
+            entries.map(([d, n]) => d + " · " + n).join(", ")
+      }
     >
       {Array.from({ length: 12 }, (_, month) => {
         const start = new Date(Date.UTC(year, month, 1)),

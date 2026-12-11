@@ -207,7 +207,7 @@ export default function ShareCards({
         aria-label="Share your recap"
       >
         <button
-          className="icon close"
+          className="icon dialog-close"
           aria-label="Close sharing"
           onClick={() => dialog.current?.close()}
         >
@@ -268,8 +268,8 @@ export default function ShareCards({
         >
           <summary>Instagram, Facebook &amp; TikTok Stories</summary>
           <p>
-            Choose your app in the share sheet when available. You can also save
-            the image or video to Photos, then choose it when creating a Story. Use Copy app link for a caption or a link sticker.
+            Choose an app or save to Photos and add it to a Story. Use Copy app
+            link for a caption or link sticker.
           </p>
           {mode === "images" && (
             <p>
