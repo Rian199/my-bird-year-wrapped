@@ -2531,5 +2531,107 @@
       "Refine this generated Austral Blackbird (Curaeus curaeus) transparent cutout. Preserve source-correct small rounded head/dark iris, slender long pointed bill silhouette, rich black feather microdetail, restrained neutral highlights, closed wings, moderate whole tail and BOTH complete black3forward1back passerine feet. Only TWO changes: (1) show BILL KERATIN as BLACK/dark charcoal throughout. The current lower bill has an overly broad near-white reflected panel; replace that with realistically black keratin, keep only a NARROW soft neutral gray specular highlight along ridge/seam, no white/cream/silver beak surface or blown-out reflection. Natural genuine black Austral Blackbird bill, not yellow/pale. Do not change its pointed shape or length. (2) Uniformly reduce ENTIREbird to80%of current size and centre full bill-to-tail/feet silhouette on SAME1448x1086 landscape4:3canvas with at least17%truly empty transparent margin on EVERYedge, particularly belowtail/feet and abovehead. No cropping or shortening of tail,bill,legs,toes/claws. Keep black plumage deep, detailed and natural, no milkygray haze, purple/bluepaint or toy/cartoon look. Age/sex unspecified as before. Birdalone on GENUINEfullytransparent RGBAalpha; all emptycanvas/outerborder/fourcorners alpha0. No perch,branch,ground,floor,scenery,props,shadow,watermark,text,border,outline,checkerboard or faint translucentbackgroundnoise. FinaltransparentPNGonly.",
       "Selected. Bill reads black with restrained gray highlights, source-like detailed glossy black feathers, dark iris, moderate full tail and both complete dark passerine feet. True RGBA alpha and generous clear margins."
     ]
+  },
+  "Emu": {
+    "file": "dromaius-novaehollandiae.png",
+    "scientific": "Dromaius novaehollandiae",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-12",
+    "sha256": "e0df1e5ec1b446b0bd920477c6e6d00f0947fcbeca675b5a669b655cf1670418",
+    "bounds": {
+      "x": 20,
+      "y": 20,
+      "width": 1298,
+      "height": 1191
+    },
+    "references": [
+      "https://australian.museum/learn/animals/birds/emu/"
+    ],
+    "prompts": [
+      "Natural history field-guide illustration, one adult Emu, Dromaius novaehollandiae, in a relaxed right-facing side view standing upright. Exact Australian emu anatomy: large rounded sloping shaggy grey-brown double-shafted feathers drape over its rump, small dark head, brown amber iris, short dark bill, sparse black threads revealing bluish-black neck skin, two long strong dark grey scaly legs and three forward-facing splayed toes on each foot. Keep the far foot visibly distinct behind the near one. Natural full tonal range. Entire bill, crown, rump, legs and all toes within clean transparent margins on every side. Isolate on true transparent alpha. No scene, shadow, ground, frame, letters, props or foliage. Single sharply rendered bird for the My Bird Year Field Journal recap."
+    ]
+  },
+  "Red-necked Stint": {
+    "file": "calidris-ruficollis.png",
+    "scientific": "Calidris ruficollis",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-12",
+    "sha256": "0b4aafc6d4554b3258073edc05dda04a6df765534154906b86d77fe8ff57bf80",
+    "bounds": {
+      "x": 20,
+      "y": 33,
+      "width": 1522,
+      "height": 1011
+    },
+    "references": [
+      "https://beachvol.birdlife.org.au/public_files/71/2020%20Shorebird%20ID%20booklet.pdf"
+    ],
+    "prompts": [
+      "Scientific field guide portrait of a single complete Red-necked Stint (Calidris ruficollis), adult in nonbreeding plumage as seen in Australia. Strictly naturalistic illustration with feather detail, not a painting effect. Tiny compact short-legged sandpiper, short straight fine black bill with a very slightly expanded tip, dark eye, subtle pale eyebrow, pale gray-brown crown mantle and scapulars with fine darker shafts, very light grey sides to upper breast, clean white throat and underparts, no rufous neck in this plumage. Short black unwebbed legs with small delicate toes. Calm alert standing side profile, both feet offset and fully visible. Rich true toned soft daylight. Isolate entire bird on true transparent alpha, generous transparent margin around entire beak, tail and feet. No water, ground, branch, shadow, frame, text, bands or other objects. Made for a small column in a natural-history recap."
+    ]
+  },
+  "Square-tailed Kite": {
+    "file": "lophoictinia-isura.png",
+    "scientific": "Lophoictinia isura",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-12",
+    "sha256": "aa27ea36b526d5cfa3dc5f8b8f728372160bac867f00010804376eb7add8b3cb",
+    "bounds": {
+      "x": 28,
+      "y": 51,
+      "width": 1137,
+      "height": 897
+    },
+    "references": [
+      "https://www.environment.nsw.gov.au/sites/default/files/2024-09/sc-square-tailed-kite-lophoictinia-isura-review-report.pdf",
+      "https://www.jcu.edu.au/discover-nature-at-jcu/animals/birds-by-scientific-name/lophoictinia-isura"
+    ],
+    "prompts": [
+      "A single bird, naturalistic field guide art for an established birding web app. Complete body, separated feet and entire claws or wing tips visible with generous space on every side. Clean true transparent alpha. One animal, no floor or shadows, scenery, plants, text, labels, or marks. Clear authentic plumage and natural light. Adult Australian Square-tailed Kite Lophoictinia isura perched side-on facing left with folded wings. Slender hawk with very long brown wing tips projecting beyond the squared, shallowly barred tail at rest, small white-capped, white-faced head, warm rufous underside with dark, narrow vertical breast streaks. Small pale bill with dark tip and small pale feet on short bare legs. Brown back and pale panel on wing, no crest. Avoid eagle proportions, black shoulder patches or a forked tail.",
+      "Refine this portrait of the adult Australian Square-tailed Kite Lophoictinia isura in place. Most important, make its visible iris around its small black pupil a clearly pale straw YELLOW (light lemon-straw), not dark brown. Mature Square-tailed Kites have conspicuously pale eyes. Its short bare legs and feet should be a restrained pale grey rather than tan-yellow. Keep the slender white-streaked head and predominantly white face, small dark-tipped bill, rufous chest with dark fine streaks and long wings projecting beyond the barred square-ended tail. Preserve original entire silhouette, pose and plumage, fine anatomical detail and full toes. Genuine RGBA transparent background, everywhere beyond bird absolutely transparent. No shadow, no frame, no text."
+    ]
+  },
+  "Painted Buttonquail": {
+    "file": "turnix-varius.png",
+    "scientific": "Turnix varius",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-12",
+    "sha256": "23c5c2fe965694aa4b9d775d7fffd9af51fcf846b6c880f8aa32272d5dc109f4",
+    "bounds": {
+      "x": 60,
+      "y": 28,
+      "width": 880,
+      "height": 1012
+    },
+    "references": [
+      "https://birdlife.org.au/bird-profiles/painted-button-quail/"
+    ],
+    "prompts": [
+      "A single bird, naturalistic field guide art for an established birding web app. Complete body, separated feet and entire claws or wing tips visible with generous space on every side. Clean true transparent alpha. One animal, no floor or shadows, scenery, plants, text, labels, or marks. Clear authentic plumage and natural light. Adult female Australian Painted Buttonquail Turnix varius, three-quarter profile facing right. Plump ground bird about 19 cm long, tiny tail, short grayish bill and feet with three forward toes and no hind toe. Gray breast with bold scattered white spots, dark-edged dots and pale brow on face. Chestnut shoulder, back, and folded wings with small white flecks and fine contrasting barring, pale lower belly. Warm reddish eye. Standing posture, both feet visible. No long tail, chest bib, crest or quail plume."
+    ]
+  },
+  "Banded Lapwing": {
+    "file": "vanellus-tricolor.png",
+    "scientific": "Vanellus tricolor",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-12",
+    "sha256": "e22dd7b0525c8a0d45a6ac79ed13e490289a2daa5f1bf5561e2d536ff0df98d3",
+    "bounds": {
+      "x": 36,
+      "y": 28,
+      "width": 928,
+      "height": 1144
+    },
+    "references": [
+      "https://australian.museum/learn/animals/birds/banded-lapwing/"
+    ],
+    "prompts": [
+      "A single bird, naturalistic field guide art for an established birding web app. Complete body, separated feet and entire claws or wing tips visible with generous space on every side. Clean true transparent alpha. One animal, no floor or shadows, scenery, plants, text, labels, or marks. Clear authentic plumage and natural light. One adult Banded Lapwing Vanellus tricolor, Australian plover, standing three-quarter sideways facing left. Brownish-grey back and folded wings, broad unmistakable black breast band beneath large white throat, white belly, black cap and broad white stripe sweeping behind dark eye, yellow orbital ring, short yellow bill with a little red fleshy wattle at forehead above base of bill, slender muted pink grey legs. No large hanging yellow facial wattles. Entire bird including feet. Avoid Masked Lapwing plumage."
+    ]
   }
 }

@@ -14,6 +14,7 @@ import {
   regionalFinds,
   frequencyLabel,
   type RarityReference,
+  type AutomaticRarity,
 } from "../../packages/core/rarity";
 
 const definitions: Record<string, string> = {
@@ -55,6 +56,7 @@ export default function Evidence({
   recordings,
   ranks,
   reference,
+  automatic,
   walked,
 }: {
   card: string;
@@ -64,6 +66,7 @@ export default function Evidence({
   recordings: RecordingMetadata[];
   ranks: RankSnapshot[];
   reference?: RarityReference;
+  automatic?: AutomaticRarity;
   walked?: ReadonlySet<string>;
 }) {
   const [open, setOpen] = useState(false),
@@ -84,6 +87,10 @@ export default function Evidence({
           (b) => b.name + " · " + frequencyLabel(b.rate),
         ),
       ];
+    else if (key === "regional-rarity" && automatic)
+      records = automatic.finds.map(
+        (b) => b.name + " · " + frequencyLabel(b.rate),
+      );
     else if (key === "rank")
       records = ranks
         .filter(
@@ -165,9 +172,18 @@ export default function Evidence({
       {open && (
         <>
           <p>
-            {key === "cover" && !stats.checklists && supplementalSummary(stats)
-              ? "Totals from dated media and saved WAV files in the selected period."
-              : definitions[key]}
+            {key === "cover" &&
+            !stats.checklists &&
+            supplementalSummary(stats) ? (
+              "Totals from dated media and saved WAV files in the selected period."
+            ) : key === "regional-rarity" && automatic ? (
+              <>
+                {automatic.description} {automatic.coverage}.{" "}
+                <a href={automatic.url}>Study data</a>
+              </>
+            ) : (
+              definitions[key]
+            )}
           </p>
           <p>
             {stats.period.start} to {stats.period.end} · Calculation v

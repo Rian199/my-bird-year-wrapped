@@ -205,9 +205,11 @@ for (const style of styles)
         );
         const expectedArt =
           gallery && rows.length
-            ? rows.every((row) => birdArtwork(row.split(" · ")[0]))
-              ? rows.length
-              : 0
+            ? card.key === "regional-rarity"
+              ? rows.filter((row) => birdArtwork(row.split(" · ")[0])).length
+              : rows.every((row) => birdArtwork(row.split(" · ")[0]))
+                ? rows.length
+                : 0
             : Number(Boolean(card.photoSpecies || card.featherSpecies));
         const result = await page.evaluate(
           async ({ card, style, format, destination, expectedArt }) => {

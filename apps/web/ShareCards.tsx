@@ -19,6 +19,7 @@ import { appURL } from "../../packages/core/app-address";
 
 type Mode = "card" | "images" | "video";
 export default function ShareCards({
+  deckPending,
   cards,
   index,
   year,
@@ -26,6 +27,7 @@ export default function ShareCards({
   format,
   canvas,
 }: {
+  deckPending: boolean;
   cards: Card[];
   index: number;
   year: number;
@@ -44,6 +46,10 @@ export default function ShareCards({
     [progress, setProgress] = useState(""),
     [error, setError] = useState(""),
     [sharing, setSharing] = useState(false);
+  const [rejectedFile, setRejectedFile] = useState<File>();
+  const [fileOffset, setFileOffset] = useState(0);
+  const [batchLimit, setBatchLimit] = useState(Infinity);
+  const [shareStatus, setShareStatus] = useState("");
   const [linkStatus, setLinkStatus] = useState<"idle" | "copied" | "manual">(
     "idle",
   );
@@ -97,6 +103,9 @@ export default function ShareCards({
     setFiles([]);
     setError("");
     setProgress("");
+    setFileOffset(0);
+    setBatchLimit(Infinity);
+    setShareStatus("");
     if (mode !== "card") {
       makeShareFiles(
         cards,
@@ -135,28 +144,60 @@ export default function ShareCards({
     }
   }
   const chosen = mode === "card" ? (current ? [current] : []) : files;
+  const remaining = chosen.slice(fileOffset);
+  let batch =
+    remaining[0] === rejectedFile ? [] : remaining.slice(0, batchLimit);
+  while (batch.length && !canShareFiles(batch)) batch = batch.slice(0, -1);
+  const partial =
+    mode === "images" && batch.length > 0 && batch.length < chosen.length;
   async function native(items: File[], inline: boolean) {
     if (sharing) return;
     // Call share synchronously inside the click, with already encoded files.
-    if (canShareFiles(items)) {
+    if (items[0] !== rejectedFile && canShareFiles(items)) {
       setSharing(true);
       try {
-        const caption = {
-          files: items,
-          text: "Make your own bird recap: " + appURL,
-        };
-        await navigator.share(
-          navigator.canShare?.(caption) ? caption : { files: items },
-        );
+        await navigator.share({ files: items });
+        if (!inline && partial) {
+          setFileOffset(fileOffset + items.length);
+          setShareStatus(
+            fileOffset + items.length === chosen.length
+              ? "All photos handed to the share menu."
+              : "Next photos are ready to share.",
+          );
+        }
         return;
       } catch (e) {
         if ((e as Error).name === "AbortError") return;
+        if (!inline && mode === "images" && items.length > 1) {
+          setBatchLimit(Math.ceil(items.length / 2));
+          setError(
+            "Your device couldn’t share that many photos. Try the smaller group below, or save the full set.",
+          );
+          return;
+        }
+        setRejectedFile(items[0]);
+        if (!inline) {
+          setError(
+            "Your device couldn’t open sharing. Save the file below and add it to a post.",
+          );
+          return;
+        }
       } finally {
         setSharing(false);
       }
     }
     if (inline) show("card");
-    setError("Save the file and select it in your social app.");
+  }
+  async function copyImage() {
+    if (!current) return;
+    try {
+      await navigator.clipboard.write([
+        new ClipboardItem({ "image/png": current }),
+      ]);
+      setShareStatus("Image copied. Paste it into a post that accepts images.");
+    } catch {
+      setError("Copying was unavailable. Use Save image below.");
+    }
   }
   async function saveChosen() {
     try {
@@ -179,10 +220,8 @@ export default function ShareCards({
         </button>
         <button
           className="secondary"
-          disabled={!cards.length}
-          onClick={() =>
-            show(typeof VideoEncoder === "function" ? "video" : "images")
-          }
+          disabled={!cards.length || deckPending}
+          onClick={() => show("images")}
         >
           Share recap
         </button>
@@ -195,6 +234,7 @@ export default function ShareCards({
         </button>
         {copyAction}
       </div>
+      {deckPending && <p role="status">Preparing the rarity comparison…</p>}
       {!open && copyResult}
       {!open && error && <p role="status">{error}</p>}
       <dialog
@@ -237,19 +277,30 @@ export default function ShareCards({
             </div>
           </>
         )}
-        <p role="status">{progress || error}</p>
+        <p role="status">{progress || error || shareStatus}</p>
         <div className="actions">
-          {canShareFiles(chosen) && (
+          {batch.length > 0 && (
             <button
               className="primary"
               disabled={sharing}
-              onClick={() => void native(chosen, false)}
+              onClick={() => {
+                setError("");
+                void native(batch, false);
+              }}
             >
-              <ShareNetworkIcon /> Choose an app
+              <ShareNetworkIcon />{" "}
+              {partial
+                ? "Share photos " +
+                  (fileOffset + 1) +
+                  "–" +
+                  (fileOffset + batch.length) +
+                  " of " +
+                  chosen.length
+                : "Choose an app"}
             </button>
           )}
           <button
-            className={canShareFiles(chosen) ? "plain" : "primary"}
+            className={batch.length ? "plain" : "primary"}
             disabled={!chosen.length}
             onClick={() => void saveChosen()}
           >
@@ -260,23 +311,63 @@ export default function ShareCards({
                 ? "Download images as ZIP"
                 : "Save image"}
           </button>
+          {mode === "card" &&
+            current &&
+            typeof ClipboardItem !== "undefined" &&
+            typeof navigator.clipboard?.write === "function" && (
+              <button className="plain" onClick={() => void copyImage()}>
+                Copy image
+              </button>
+            )}
         </div>
         {copyAction}
         {open && copyResult}
-        <details
-          open={(mode === "card" && !canShareFiles(chosen)) || undefined}
-        >
-          <summary>Instagram, Facebook &amp; TikTok Stories</summary>
-          <p>
-            Choose an app or save to Photos and add it to a Story. Use Copy app
-            link for a caption or link sticker.
-          </p>
-          {mode === "images" && (
+        <div className="share-instructions">
+          {batch.length > 0 && (
             <p>
-              Unzip a downloaded image set before selecting the cards in order.
+              Pick Instagram or Facebook if it appears in your device’s share
+              menu. You review the post in that app.
             </p>
           )}
-        </details>
+          {chosen.length > 0 && !batch.length && fileOffset === 0 && (
+            <p>
+              {remaining[0] === rejectedFile
+                ? "Your device couldn’t hand off this file. Save it below to use in a post."
+                : "Save the file, then open your social app."}
+            </p>
+          )}
+          {mode === "images" && !progress && (
+            <p>
+              For a carousel, unzip the download and select the numbered photos
+              together.
+              {typeof VideoEncoder === "function" &&
+                " For one file, choose Story video."}
+            </p>
+          )}
+          {mode === "card" && (
+            <p>
+              For a Story, save the image to Photos or Gallery and select it
+              when creating the Story.
+            </p>
+          )}
+          <p>
+            <a
+              href="https://www.instagram.com/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open Instagram
+            </a>{" "}
+            ·{" "}
+            <a
+              href="https://www.facebook.com/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open Facebook
+            </a>
+          </p>
+        </div>
       </dialog>
     </div>
   );

@@ -245,3 +245,64 @@ test("walking uses selected positive routes once, scoped to the current period",
   assert.equal(distance(["S1", "S2"])?.figure, "10.75");
   assert.equal(distance(["S1"], 2023), undefined);
 });
+
+test("automatic encounter rates use distinct surveyed cells and the selected records", async () => {
+  const { journalEncounterRates, listEncounterRates } =
+    await import("./rarity.ts");
+  const parsed = parseCsv(csv, "scoped");
+  assert.equal(parsed.kind, "journal");
+  const data = parsed.data;
+  for (const p of data.places) {
+    p.latitude = 1;
+    p.longitude = 1;
+  }
+  // At 1° N, 1° E the study square is 1333. Repeat a checklist to prove effort is not duplicated.
+  data.lists.push({ ...data.lists[0], id: "repeat" });
+  const atlas: import("./rarity.ts").EncounterAtlas = {
+    species: { "Cygnus atratus": 0, "Corvus coronoides": 1 },
+    grids: { 1333: [100, { 0: 6, 1: 2 }] },
+    rangeTotals: { 0: [10, 1000], 1: [90, 1000] },
+  };
+  const local = journalEncounterRates(data, yearPeriod(2025), atlas);
+  assert.equal(local.label, "Near your sightings");
+  assert.deepEqual(local.finds, [
+    { name: "Australian Raven", rate: 0.02 },
+    { name: "Black Swan", rate: 0.06 },
+  ]);
+  assert.deepEqual(local.unmatched, ["Galah"]);
+  assert.equal(journalEncounterRates(data, yearPeriod(2024)).card, undefined);
+  assert.equal(
+    journalEncounterRates(
+      data,
+      { ...yearPeriod(2025), places: [data.lists[0].place!] },
+      atlas,
+    ).finds.length,
+    1,
+  );
+  const birds = [
+    {
+      name: "Black Swan",
+      scientificName: "Cygnus atratus",
+      date: "2025-01-01",
+      region: "NZ",
+    },
+  ];
+  assert.equal(
+    listEncounterRates(birds, {
+      species: { "Cygnus atratus": 0 },
+      grids: {},
+      rangeTotals: { 0: [10, 1000] },
+    }).finds[0].rate,
+    0.01,
+  );
+  const au = listEncounterRates([
+    {
+      ...birds[0],
+      name: "Emu",
+      scientificName: "Dromaius novaehollandiae",
+      region: "AU-WA",
+    },
+  ]);
+  assert.equal(au.label, "Australian range surveys");
+  assert.equal(au.finds[0].rate, 0.0181);
+});

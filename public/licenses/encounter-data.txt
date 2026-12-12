@@ -1,0 +1,26 @@
+My Bird Year survey reference data
+Both source datasets are licensed under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+
+Global abundance estimates for 9,700 bird species (2021)
+Corey T. Callaghan, Shinichi Nakagawa and William K. Cornwell
+Published data and code: https://doi.org/10.5281/zenodo.4723365
+Study: https://doi.org/10.1073/pnas.2023170118
+My Bird Year adapted the study's 12 monthly grid summaries of eBird checklists.
+It sums checklists with counts and presence-only sightings, pools months across
+2010–May 2019, and matches scientific names to the app's taxonomy. It includes
+reported species in surveyed 5° squares. The study's summaries retain grid-months
+with at least 50 complete checklists and species having a numeric observation
+in that grid-month. Missing entries cannot establish a zero encounter rate.
+The reference contains aggregate counts. It contains no individual checklists.
+
+Using citizen science to identify Australia’s least known birds and inform conservation action
+Louis J. Backstrom, Nicholas P. Leseberg, Corey T. Callaghan, Chris Sanderson,
+Richard A. Fuller and James E. M. Watson
+Supplemental Online Material 1 (2023): https://doi.org/10.6084/m9.figshare.24654493.v1
+My Bird Year extracted scientific names and published reporting rates for the
+581 native terrestrial species in the table. The study uses eBird and Birdata.
+
+Red-capped Plover is matched across its documented change of genus from Charadrius
+to Anarhynchus. Cornell’s 2023 nomenclature revision:
+https://www.birds.cornell.edu/clementschecklist/introduction/updateindex/october-2023/updates-and-corrections/

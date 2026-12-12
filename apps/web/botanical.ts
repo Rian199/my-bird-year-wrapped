@@ -427,14 +427,11 @@ export function drawWatercolour({
         ? { name: row, value: "" }
         : { name: row.slice(0, split), value: row.slice(split + 3) };
     });
-    const illustrated = !byPlace && entries.every((_, i) => rowPhotos[i]);
-    if (
-      card.key === "regional-rarity" &&
-      !hasCount &&
-      entries.length <= 3 &&
-      !illustrated
-    )
-      throw Error("A bird picture could not load. Try again before sharing.");
+    const illustrated =
+      !byPlace &&
+      (card.key === "regional-rarity"
+        ? rowPhotos.some(Boolean)
+        : entries.every((_, i) => rowPhotos[i]));
 
     if (byRegion && entries.length <= 2) {
       title();
@@ -514,6 +511,16 @@ export function drawWatercolour({
             width: artWidth,
             height: rowHeight * 0.83,
           });
+        else if (illustrated && card.key === "regional-rarity")
+          label(
+            String(i + 1),
+            148 + artWidth / 2,
+            cy,
+            Math.min(58, rowHeight * 0.35),
+            artWidth,
+            serif,
+            green,
+          );
         const x = illustrated ? 148 + artWidth + 26 : 150;
         const end = valueWidth ? 940 - valueWidth - 26 : 940;
         label(

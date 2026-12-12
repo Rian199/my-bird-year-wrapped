@@ -1,5 +1,6 @@
 import type { ListSighting } from "./types.ts";
 import type { Card } from "./stories.ts";
+import { listEncounterRates } from "./rarity.ts";
 import { photos, feathers, illustrations, birdArtwork } from "./photos.ts";
 
 export function listSpecies(sightings: ListSighting[]) {
@@ -10,6 +11,7 @@ export function sightingsCards(
   sightings: ListSighting[],
   year: number,
   showRegions: boolean,
+  comparison?: ReturnType<typeof listEncounterRates> | null,
 ): Card[] {
   const records = sightings.filter((r) => r.date?.startsWith(year + "-"));
   const species = listSpecies(records);
@@ -66,6 +68,9 @@ export function sightingsCards(
       rows: [...examples.values()],
     });
   if (days.size) {
+    const automatic =
+      comparison === undefined ? listEncounterRates(records) : comparison;
+    if (automatic?.card) cards.push(automatic.card);
     const peak = Array.from(days.values()).reduce(
       (max, birds) => Math.max(max, birds.size),
       0,

@@ -1,7 +1,8 @@
 import { resolveTaxon } from "../taxonomy/index.ts";
-import type { Dataset } from "./types.ts";
+import type { Dataset, ListSighting } from "./types.ts";
 import type { Card } from "./stories.ts";
 import type { Period } from "./metrics.ts";
+import australianRates from "./australian-encounters.json" with { type: "json" };
 
 export type RarityReference = {
   region: string;
@@ -142,6 +143,19 @@ export function regionalCard(
 ): Card | undefined {
   if (!chart.allRates || chart.samples < 1000) return;
   const finds = regionalFinds(data, period, chart, true);
+  const basis = chart.demo
+    ? "Regional reporting rate · Demo data"
+    : "Regional rate · " + chart.samples.toLocaleString("en") + " checklists";
+  return rankedCard(finds, basis, "Regional reporting rate");
+}
+
+type Find = { name: string; rate: number };
+
+function rankedCard(
+  finds: Find[],
+  basis: string,
+  singleTitle = "Survey reporting rate",
+): Card | undefined {
   if (!finds.length) return;
   const shown = finds.slice(0, 3);
   const tied = finds
@@ -149,16 +163,174 @@ export function regionalCard(
     .filter((b) => b.rate === shown.at(-1)?.rate).length;
   return {
     key: "regional-rarity",
-    title: shown.length === 1 ? "Regional reporting rate" : "Hardest to find",
+    title: shown.length === 1 ? singleTitle : "Hardest to find",
     figure: "",
     rows: shown.map((b) => b.name + " · " + frequencyLabel(b.rate)),
-    detail:
-      (chart.demo
-        ? "Regional reporting rate · Demo data"
-        : "Regional rate · " +
-          chart.samples.toLocaleString("en") +
-          " checklists") + (tied ? " · " + tied + " more tied" : ""),
+    detail: basis + (tied ? " · " + tied + " more tied" : ""),
   };
+}
+
+export type EncounterAtlas = {
+  species: Record<string, number>;
+  grids: Record<number, [number, Record<number, number>]>;
+  rangeTotals: Record<number, [number, number]>;
+};
+
+type SeenBird = { name: string; grids: Set<number> };
+export type AutomaticRarity = {
+  finds: Find[];
+  unmatched: string[];
+  coverage: string;
+  label: string;
+  description: string;
+  url: string;
+  card?: Card;
+};
+const globalSource = "https://doi.org/10.5281/zenodo.4723365";
+const australianSource = "https://doi.org/10.6084/m9.figshare.24654493.v1";
+
+function gridFor(lat: number | null, lon: number | null) {
+  if (
+    lat === null ||
+    lon === null ||
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lon) ||
+    Math.abs(lat) > 90 ||
+    Math.abs(lon) > 180
+  )
+    return;
+  const row = Math.min(35, Math.floor((lat + 90) / 5));
+  const column = Math.min(71, Math.floor((lon + 180) / 5));
+  return 1 + row * 72 + column;
+}
+
+function compareEncounters(
+  birds: Map<string, SeenBird>,
+  allAustralian: boolean,
+  atlas?: EncounterAtlas,
+): AutomaticRarity {
+  const finds: Find[] = [];
+  const local =
+    atlas &&
+    [...birds].some(([sci, b]) =>
+      [...b.grids].some((g) => atlas.grids[g]?.[1][atlas.species[sci]] > 0),
+    );
+  const useStudy =
+    !local &&
+    allAustralian &&
+    [...birds.keys()].some((n) => Object.hasOwn(australianRates, n));
+  const unmatched: string[] = [];
+  for (const [sci, bird] of birds) {
+    let rate = 0;
+    const id = atlas?.species[sci];
+    if (useStudy)
+      rate = Object.hasOwn(australianRates, sci)
+        ? australianRates[sci as keyof typeof australianRates]
+        : 0;
+    else if (atlas && id !== undefined) {
+      if (local) {
+        let observations = 0,
+          samples = 0;
+        for (const g of bird.grids) {
+          const grid = atlas.grids[g];
+          if (grid && grid[1][id] > 0) {
+            observations += grid[1][id];
+            samples += grid[0];
+          }
+        }
+        rate = samples ? observations / samples : 0;
+      } else {
+        const totals = atlas.rangeTotals[id];
+        if (totals) rate = totals[0] / totals[1];
+      }
+    }
+    if (rate > 0 && rate <= 1) finds.push({ name: bird.name, rate });
+    else unmatched.push(bird.name);
+  }
+  finds.sort((a, b) => a.rate - b.rate || a.name.localeCompare(b.name));
+  const label = local
+    ? "Near your sightings"
+    : useStudy
+      ? "Australian range surveys"
+      : "Worldwide range surveys";
+  const basis = local
+    ? "Checklists near your sightings"
+    : useStudy
+      ? "Surveys in Australian range"
+      : "Checklists in surveyed range";
+  const description = useStudy
+    ? "Backstrom and colleagues (2023) measured how often surveys recorded each bird within its Australian range. The study covers 581 native land birds."
+    : (local
+        ? "For each bird, we pool the surveyed 5° map squares where you recorded it and where the reference also recorded it."
+        : "For each bird, we pool surveyed 5° map squares worldwide where the reference recorded it.") +
+      " Rates use 2010–2019 complete eBird checklists from Callaghan and colleagues, in months when a square had at least 50 checklists. Habitat, season and survey effort influence the results.";
+  const coverage = finds.length + " of " + birds.size + " species matched";
+  return {
+    finds,
+    unmatched: unmatched.sort(),
+    coverage,
+    label,
+    description,
+    url: useStudy ? australianSource : globalSource,
+    card: rankedCard(
+      finds,
+      basis + " · " + finds.length + "/" + birds.size + " matched",
+    ),
+  };
+}
+
+export function journalEncounterRates(
+  data: Dataset,
+  period: Period,
+  atlas?: EncounterAtlas,
+) {
+  const places = new Map(data.places.map((p) => [p.key, p]));
+  const allowed = period.places && new Set(period.places);
+  const species = new Map(data.species.map((s) => [s.key, s]));
+  const found = new Map<string, SeenBird>();
+  let allAustralian = true;
+  for (const list of data.lists) {
+    if (
+      !list.date ||
+      list.date < period.start ||
+      list.date > period.end ||
+      (allowed && (!list.place || !allowed.has(list.place)))
+    )
+      continue;
+    const place = places.get(list.place ?? "");
+    const grid = place && gridFor(place.latitude, place.longitude);
+    if (!/^AU(?:-|$)/.test(place?.region ?? "")) allAustralian = false;
+    for (const record of list.observations) {
+      const s = record.species && species.get(record.species);
+      if (!s) continue;
+      const bird = found.get(s.scientificName) ?? {
+        name: s.name,
+        grids: new Set<number>(),
+      };
+      if (grid !== undefined) bird.grids.add(grid);
+      found.set(s.scientificName, bird);
+    }
+  }
+  return compareEncounters(found, allAustralian, atlas);
+}
+
+export function listEncounterRates(
+  records: ListSighting[],
+  atlas?: EncounterAtlas,
+) {
+  const birds = new Map<string, SeenBird>();
+  for (const record of records) {
+    const taxon = resolveTaxon(record.scientificName);
+    birds.set(taxon.scientificName, {
+      name: taxon.commonName || record.name,
+      grids: new Set(),
+    });
+  }
+  return compareEncounters(
+    birds,
+    records.every((r) => /^AU(?:-|$)/.test(r.region)),
+    atlas,
+  );
 }
 
 export function frequencyLabel(rate: number) {

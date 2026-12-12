@@ -435,9 +435,11 @@ export async function drawCard(
     const illustratedRarity =
       card.key === "regional-rarity" && !card.figure && rows.length <= 3;
     const show = rows.slice(0, ranked ? 5 : 3);
-    const complete = !byPlace && show.every((_, i) => Boolean(rowPhotos[i]));
-    if (illustratedRarity && !complete)
-      throw Error("A bird picture could not load. Try again before sharing.");
+    const hasPortraitColumn =
+      !byPlace &&
+      (card.key === "regional-rarity"
+        ? rowPhotos.some(Boolean)
+        : show.every((_, i) => Boolean(rowPhotos[i])));
     let listTop = start;
     if (card.figure) {
       const count = text(
@@ -480,7 +482,9 @@ export async function drawCard(
         : square
           ? 210
           : 274;
-    const textX = complete ? pad + artWidth + 32 : pad + (ranked ? 0 : 48);
+    const textX = hasPortraitColumn
+      ? pad + artWidth + 32
+      : pad + (ranked ? 0 : 48);
     const table = show.map((row) => {
       const split = row.lastIndexOf(" · ");
       return split < 0
@@ -499,13 +503,27 @@ export async function drawCard(
     table.forEach(([name, value], i) => {
       const y = listTop + i * step,
         image = rowPhotos[i];
-      if (complete && image)
+      if (hasPortraitColumn && image)
         picture(image, {
           x: pad,
           y: y + step * 0.075,
           width: artWidth,
           height: step * 0.85,
         });
+      else if (hasPortraitColumn && illustratedRarity)
+        text(
+          String(i + 1),
+          pad,
+          y + step * 0.37,
+          Math.min(60, step * 0.35),
+          artWidth,
+          accent,
+          sans,
+          1,
+          true,
+          step * 0.45,
+          "center",
+        );
       else if (!ranked) {
         g.fillStyle = accent;
         g.beginPath();

@@ -32,8 +32,13 @@ import type { Preferences } from "../../packages/core/library.ts";
 import { birdArtwork, speciesFeather } from "../../packages/core/photos";
 import Evidence from "./Evidence";
 import RarityReference from "./RarityReference";
-import { regionalCard, demoReference } from "../../packages/core/rarity";
+import {
+  regionalCard,
+  demoReference,
+  journalEncounterRates,
+} from "../../packages/core/rarity";
 import { download, withLocalPictures, localPicturesFor } from "./render";
+import { useEncounterAtlas } from "./use-encounter-atlas";
 import ShareCards from "./ShareCards";
 import { makeShareFiles, zipFiles } from "./share-files";
 import StoryCanvas from "./StoryCanvas";
@@ -182,6 +187,7 @@ export function ThemePicker({
   );
 }
 export function StoryPlayer({
+  deckPending = false,
   cards,
   year,
   style,
@@ -195,6 +201,7 @@ export function StoryPlayer({
   format: Format;
   index: number;
   setIndex: (i: number) => void;
+  deckPending?: boolean;
 }) {
   const touch = useRef<{ x: number; y: number } | null>(null);
   const current = Math.min(index, cards.length - 1),
@@ -319,6 +326,7 @@ export function StoryPlayer({
         </button>
       </div>
       <ShareCards
+        deckPending={deckPending}
         cards={cards}
         index={current}
         year={year}
@@ -409,19 +417,30 @@ export default function Recaps({
   const selectionKey = JSON.stringify([data.manifest.hash, scope, period]);
   const [walking, setWalking] = useState<{ key: string; ids: Set<string> }>();
   const walked = walking?.key === selectionKey ? walking.ids : undefined;
-  const reference =
+  const requestedChart =
     prefs.rarityReference ?? (isDemo ? demoReference : undefined);
-  const regional = useMemo(
-    () => reference && regionalCard(data, period, reference),
-    [data, period, reference],
+  const chartCard = useMemo(
+    () => requestedChart && regionalCard(data, period, requestedChart),
+    [data, period, requestedChart],
   );
+  const reference = chartCard ? requestedChart : undefined;
+  const needsSurvey = !reference && stats.birds.length > 0;
+  const { atlas, failed } = useEncounterAtlas(needsSurvey);
+  const deckPending = needsSurvey && !atlas && !failed;
+  const automatic = useMemo(
+    () =>
+      !reference && (atlas || failed)
+        ? journalEncounterRates(data, period, atlas)
+        : undefined,
+    [data, period, reference, atlas, failed],
+  );
+  const regional = chartCard ?? automatic?.card;
   const [localArt, setLocalArt] = useState<Map<string, HTMLImageElement>>(
     new Map(),
   );
   const unillustrated = (regional?.rows ?? [])
     .map((row) => row.split(" · ")[0])
     .filter((name) => !birdArtwork(name));
-  const readyForGallery = unillustrated.every((name) => localArt.has(name));
   const all = useMemo(() => {
     const cards = makeCards(
       stats,
@@ -434,31 +453,20 @@ export default function Recaps({
           : "Your bird year",
       walked,
     );
-    if (regional && readyForGallery) {
+    if (regional) {
       const after = cards.findIndex((c) => c.key === "five");
-      if (after >= 0)
-        cards.splice(
-          after + 1,
-          0,
-          withLocalPictures(
-            { ...regional, periodLabel: cards[0]?.periodLabel },
-            localArt,
-          ),
-        );
+      cards.splice(
+        after < 0 ? 1 : after + 1,
+        0,
+        withLocalPictures(
+          { ...regional, periodLabel: cards[0]?.periodLabel },
+          localArt,
+        ),
+      );
     }
     if (isDemo) for (const card of cards) card.sample = true;
     return cards;
-  }, [
-    isDemo,
-    stats,
-    period,
-    prefs.ranks,
-    regional,
-    scope,
-    walked,
-    localArt,
-    readyForGallery,
-  ]);
+  }, [isDemo, stats, period, prefs.ranks, regional, scope, walked, localArt]);
   const [order, setOrder] = useState<string[]>([]),
     [hidden, setHidden] = useState<string[]>([]),
     [places, setPlaces] = useState(false),
@@ -641,7 +649,7 @@ export default function Recaps({
               })}
           </div>
           <button
-            disabled={!cards.length || Boolean(exportProgress)}
+            disabled={!cards.length || deckPending || Boolean(exportProgress)}
             onClick={() => void saveDeck()}
           >
             {exportProgress ?? "Download selected cards as ZIP"}
@@ -662,6 +670,14 @@ export default function Recaps({
           />
         )}
         <RarityReference
+          atlasStatus={
+            !needsSurvey || atlas
+              ? undefined
+              : failed
+                ? "World survey data could not load. Reload to retry."
+                : "Loading survey data…"
+          }
+          automatic={reference ? undefined : automatic}
           rows={regional?.rows}
           missing={unillustrated}
           pictures={localArt}
@@ -694,7 +710,7 @@ export default function Recaps({
         {publish && !cards.some((c) => localPicturesFor(c)?.size) && (
           <button
             className="secondary"
-            disabled={!cards.length}
+            disabled={!cards.length || deckPending}
             onClick={() =>
               void publish(shareStory(cards, storyYear, style, places)).catch(
                 (e) => notify(e.message),
@@ -706,6 +722,7 @@ export default function Recaps({
         )}
       </div>
       <StoryPlayer
+        deckPending={deckPending}
         cards={cards}
         year={storyYear}
         style={style}
@@ -723,6 +740,7 @@ export default function Recaps({
           recordings={recordings}
           walked={walked}
           reference={reference}
+          automatic={reference ? undefined : automatic}
           ranks={prefs.ranks}
         />
       )}

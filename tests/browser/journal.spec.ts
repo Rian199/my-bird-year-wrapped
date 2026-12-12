@@ -50,6 +50,16 @@ test("a first-time visitor can follow the export guide and import the emailed ZI
     "https://ebird.org/downloadMyData",
   );
   await expect(download).toHaveAttribute("target", "_blank");
+  await expect(
+    page.getByRole("button", { name: "Phone", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("link", { name: /Enlarge eBird request/ }),
+  ).toHaveAttribute("href", /request-button.webp$/);
+  await page.getByRole("button", { name: "Computer", exact: true }).click();
+  await expect(
+    page.getByRole("link", { name: /Enlarge eBird request/ }),
+  ).toHaveAttribute("href", /request-observations.webp$/);
   await page.getByText("Can’t find the email or file?").click();
   await expect(page.getByText(/under iCloud Drive/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
@@ -408,7 +418,7 @@ test("share hands the current image or ordered image deck to the device on a use
     Object.defineProperty(navigator, "share", {
       configurable: true,
       value: async (data: ShareData) => {
-        document.body.dataset.caption = data.text;
+        document.body.dataset.caption = data.text ?? "";
         document.body.dataset.shareFiles = JSON.stringify(
           data.files?.map((f) => [f.name, f.type, f.size]),
         );
@@ -438,10 +448,7 @@ test("share hands the current image or ordered image deck to the device on a use
   await page.getByRole("button", { name: "Share recap", exact: true }).click();
   await page.getByRole("button", { name: "Images", exact: true }).click();
   await page.getByRole("button", { name: "Choose an app" }).click();
-  await expect(page.locator("body")).toHaveAttribute(
-    "data-caption",
-    "Make your own bird recap: " + appURL,
-  );
+  await expect(page.locator("body")).toHaveAttribute("data-caption", "");
   const files = JSON.parse(
     (await page.locator("body").getAttribute("data-share-files"))!,
   ) as Array<[string, string, number]>;
@@ -497,6 +504,7 @@ test("region comparison and community photo intake are reachable from the journa
   await page.locator(".regional-reference > summary").click();
   const line = (name: string, n: number) =>
     [name, ...Array(48).fill(n)].join("\t");
+  await page.getByText("Use your own regional chart", { exact: true }).click();
   await page.getByLabel("Chart years").fill("2016–2025");
   await page.getByLabel("Import regional chart").setInputFiles({
     name: "BarChart.txt",
@@ -748,7 +756,7 @@ test("walking totals require confirmation and update the accessible card", async
   await expect(card).toHaveAccessibleName(/km travelled/);
 });
 
-test("three illustrated finds follow regional encounter rates and stay out of an unreferenced journal", async ({
+test("regional charts override the automatic ranking and missing art never hides a ranked bird", async ({
   page,
 }) => {
   await page.goto("/#demo");
@@ -777,6 +785,7 @@ test("three illustrated finds follow regional encounter rates and stay out of an
         ].join("\n"),
       ),
     });
+  await page.getByText("Use your own regional chart", { exact: true }).click();
   await upload("Australian Shelduck");
   await page.getByRole("button", { name: "Preview rare birds" }).click();
   await expect(canvas).toHaveAccessibleName(
@@ -788,20 +797,70 @@ test("three illustrated finds follow regional encounter rates and stay out of an
   await expect(page.locator(".photo-sources a")).toHaveCount(3);
   await upload("Australian Ringneck");
   await expect(page.getByLabel("Picture of Australian Ringneck")).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Preview rare birds" }),
-  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Preview rare birds" }).click();
+  await expect(canvas).toHaveAccessibleName(/Australian Ringneck/);
   await expect(page.locator(".finds > div").first()).toHaveText(
     /Australian Ringneck/,
   );
   await page.getByRole("button", { name: "Remove chart" }).click();
   await importFile(page, "MyEBirdData.zip");
   await expect(page.locator(".regional-reference > summary")).toHaveText(
-    "Add your three hardest finds",
+    "Hardest to find",
   );
-  await expect(page.locator(".finds")).toHaveCount(0);
+  await page.locator(".regional-reference > summary").click();
+  await expect(page.locator(".finds > div")).toHaveCount(3);
+  await page.getByText(/All birds in this comparison/).click();
+  await expect(page.locator(".all-encounters li").first()).toBeVisible();
   await page.getByText("Choose period and cards").click();
   await expect(
-    page.getByRole("checkbox", { name: /rare|hardest|least.reported/i }),
+    page.getByRole("checkbox", { name: /hardest to find/i }),
+  ).toBeChecked();
+});
+
+test("a device with a two-photo share limit gets ordered batches from one recap", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "canShare", {
+      value: (data: ShareData) =>
+        Boolean(data.files?.length && data.files.length <= 2),
+    });
+    Object.defineProperty(navigator, "share", {
+      value: async (data: ShareData) => {
+        document.body.dataset.batch = data.files?.map((f) => f.name).join("|");
+      },
+    });
+  });
+  await page.goto("/#demo");
+  await page.getByRole("button", { name: "Share recap", exact: true }).click();
+  await page.getByRole("button", { name: /Share photos 1–2 of/ }).click();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-batch",
+    /01-cover.*02-checklists/,
+  );
+  await page.getByRole("button", { name: /Share photos 3–4 of/ }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-batch", /03-.*04-/);
+});
+
+test("a device that rejects a PNG handoff switches to usable export actions", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "canShare", { value: () => true });
+    Object.defineProperty(navigator, "share", {
+      value: async () => {
+        throw new DOMException("Share unavailable", "NotAllowedError");
+      },
+    });
+  });
+  await page.goto("/#demo");
+  await page.getByRole("button", { name: "Share card", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Share your recap" });
+  await expect(dialog.getByText(/couldn’t hand off this file/)).toBeVisible();
+  await expect(
+    dialog.getByRole("button", { name: "Choose an app" }),
   ).toHaveCount(0);
+  await expect(
+    dialog.getByRole("button", { name: "Save image", exact: true }),
+  ).toBeEnabled();
 });

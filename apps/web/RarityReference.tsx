@@ -1,7 +1,57 @@
 import { useState } from "react";
-import { readBarChart, type RarityReference } from "../../packages/core/rarity";
+import {
+  frequencyLabel,
+  readBarChart,
+  type AutomaticRarity,
+  type RarityReference,
+} from "../../packages/core/rarity";
+export function EncounterDetails({
+  comparison,
+}: {
+  comparison: AutomaticRarity;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <p>
+        {comparison.coverage}. Lower percentages mean fewer surveys recorded the
+        species. {comparison.description}{" "}
+        <a href={comparison.url} target="_blank" rel="noreferrer">
+          Study data
+        </a>
+      </p>
+      <details onToggle={(event) => setOpen(event.currentTarget.open)}>
+        <summary>
+          All birds in this comparison (
+          {comparison.finds.length + comparison.unmatched.length})
+        </summary>
+        {open && (
+          <div className="all-encounters">
+            <ul>
+              {comparison.finds.map((bird) => (
+                <li key={bird.name}>
+                  <span>{bird.name}</span>
+                  <b>{frequencyLabel(bird.rate)}</b>
+                </li>
+              ))}
+            </ul>
+            {!!comparison.unmatched.length && (
+              <>
+                <strong>Without a matching rate</strong>
+                <p>{comparison.unmatched.join(", ")}</p>
+              </>
+            )}
+          </div>
+        )}
+      </details>
+    </>
+  );
+}
+
 export default function RegionalReference({
   regions,
+  automatic,
+  atlasStatus,
   rows,
   missing,
   pictures,
@@ -12,6 +62,8 @@ export default function RegionalReference({
   onChange,
 }: {
   regions: string[];
+  automatic?: AutomaticRarity;
+  atlasStatus?: string;
   rows?: string[];
   missing: string[];
   pictures: ReadonlyMap<string, HTMLImageElement>;
@@ -27,14 +79,16 @@ export default function RegionalReference({
   const [pictureError, setPictureError] = useState("");
   return (
     <details className="regional-reference">
-      <summary>
-        {!value && !demo ? "Add your three hardest finds" : "Hardest to find"}
-      </summary>
+      <summary>Hardest to find</summary>
       <div className="detail-body">
         {rows && (
           <div className="finds">
             <strong>
-              {demo ? "Demo reporting rates" : "Regional reporting rates"}
+              {demo
+                ? "Demo reporting rates"
+                : automatic
+                  ? automatic.label
+                  : "Regional reporting rates"}
             </strong>
             {rows.map((row) => {
               const [name, rate] = row.split(" · ");
@@ -47,11 +101,16 @@ export default function RegionalReference({
             })}
           </div>
         )}
+        {atlasStatus && <p role="status">{atlasStatus}</p>}
+        {automatic && !automatic.card && (
+          <p>No species from this period have a matching survey rate.</p>
+        )}
+        {automatic && <EncounterDetails comparison={automatic} />}
         {missing.length > 0 && (
           <>
             <p>
-              Add your own full-bird cutouts to complete the card. Use
-              transparent PNG or WebP files. Pictures stay in this tab.
+              Optional bird pictures for this card. Use transparent PNG or WebP
+              files. Pictures stay in this tab.
             </p>
             {missing.map((name) => (
               <label key={name}>
@@ -109,63 +168,65 @@ export default function RegionalReference({
             </button>
           </div>
         )}
-        <p>
-          Estimate how hard your birds were to find using the three lowest
-          regional reporting rates. On eBird, open the region’s all-year Bar
-          Charts and select <b>Download Histogram Data</b>. Match that chart to
-          the same state or province below.
-        </p>
-        <label>
-          Chart region{" "}
-          <select value={region} onChange={(e) => setRegion(e.target.value)}>
-            {regions.map((r) => (
-              <option key={r}>{r}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Chart years{" "}
-          <input
-            value={years}
-            onChange={(e) => setYears(e.target.value)}
-            maxLength={12}
-            placeholder="e.g. 2016–2025"
-          />
-        </label>
-        <a href="https://ebird.org/barchart" target="_blank" rel="noreferrer">
-          Get an eBird bar chart
-        </a>
-        <label>
-          Import regional chart{" "}
-          <input
-            aria-label="Import regional chart"
-            type="file"
-            accept=".txt,.tsv"
-            disabled={!region}
-            onChange={async (e) => {
-              const file = e.currentTarget.files?.[0];
-              e.currentTarget.value = "";
-              if (!file) return;
-              try {
-                if (file.size > 8_000_000)
-                  throw Error("Choose a bar chart smaller than 8 MB.");
-                const range = years.trim();
-                if (range && !/^\d{4}(?:\s*[–-]\s*\d{4})?$/.test(range))
-                  throw Error("Enter a year or a year range.");
-                onChange(readBarChart(await file.text(), region, range));
-                setMessage("Regional comparison ready.");
-              } catch (err) {
-                setMessage((err as Error).message);
-              }
-            }}
-          />
-        </label>
-        {value && !value.allRates && (
-          <p>Re-import this chart to compare all matching species.</p>
-        )}
-        {value?.allRates && !rows && (
-          <p>No reported species match this region and period.</p>
-        )}
+        <details>
+          <summary>Use your own regional chart</summary>
+          <p>
+            On eBird, open the region’s all-year Bar Charts and select{" "}
+            <b>Download Histogram Data</b>. Match that chart to the same state
+            or province below.
+          </p>
+          <label>
+            Chart region{" "}
+            <select value={region} onChange={(e) => setRegion(e.target.value)}>
+              {regions.map((r) => (
+                <option key={r}>{r}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Chart years{" "}
+            <input
+              value={years}
+              onChange={(e) => setYears(e.target.value)}
+              maxLength={12}
+              placeholder="e.g. 2016–2025"
+            />
+          </label>
+          <a href="https://ebird.org/barchart" target="_blank" rel="noreferrer">
+            Get an eBird bar chart
+          </a>
+          <label>
+            Import regional chart{" "}
+            <input
+              aria-label="Import regional chart"
+              type="file"
+              accept=".txt,.tsv"
+              disabled={!region}
+              onChange={async (e) => {
+                const file = e.currentTarget.files?.[0];
+                e.currentTarget.value = "";
+                if (!file) return;
+                try {
+                  if (file.size > 8_000_000)
+                    throw Error("Choose a bar chart smaller than 8 MB.");
+                  const range = years.trim();
+                  if (range && !/^\d{4}(?:\s*[–-]\s*\d{4})?$/.test(range))
+                    throw Error("Enter a year or a year range.");
+                  onChange(readBarChart(await file.text(), region, range));
+                  setMessage("Regional comparison ready.");
+                } catch (err) {
+                  setMessage((err as Error).message);
+                }
+              }}
+            />
+          </label>
+          {value && !value.allRates && (
+            <p>Re-import this chart to compare all matching species.</p>
+          )}
+          {value?.allRates && (automatic || !rows) && (
+            <p>No reported species match this region and period.</p>
+          )}
+        </details>
         {message && <p role="status">{message}</p>}
       </div>
     </details>

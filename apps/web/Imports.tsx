@@ -11,6 +11,32 @@ import type {
 import type { Change, Library } from "../../packages/core/library.ts";
 import { checklistChanges } from "../../packages/core/changes.ts";
 import { startCloudImport } from "./cloud";
+function GuideShot({
+  image,
+  label,
+  alt,
+  caption,
+}: {
+  image: string;
+  label: string;
+  alt: string;
+  caption?: string;
+}) {
+  const url = sitePath("/guide/" + image + ".webp");
+  return (
+    <figure className="guide-shot">
+      <a
+        href={url}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={"Enlarge " + label + " screenshot (opens in a new tab)"}
+      >
+        <img loading="lazy" src={url} alt={alt} />
+      </a>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  );
+}
 export default function Imports({
   landing = false,
   library,
@@ -40,6 +66,13 @@ export default function Imports({
     [year, setYear] = useState(""),
     [cloudSave, setCloudSave] = useState(false);
   const PreviewHeading = landing ? "h2" : "h3";
+  const [guideDevice, setGuideDevice] = useState<"phone" | "computer">(
+    "computer",
+  );
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 660px)").matches)
+      setGuideDevice("phone");
+  }, []);
   const worker = useRef<Worker | null>(null);
   useEffect(() => () => worker.current?.terminate(), []);
   const changes = useMemo(
@@ -129,6 +162,22 @@ export default function Imports({
       </p>
       <details className="export-guide">
         <summary>How to export your eBird data</summary>
+        <div
+          className="guide-devices"
+          role="group"
+          aria-label="Screenshots for your device"
+        >
+          {(["computer", "phone"] as const).map((device) => (
+            <button
+              type="button"
+              key={device}
+              aria-pressed={device === guideDevice}
+              onClick={() => setGuideDevice(device)}
+            >
+              {device === "phone" ? "Phone" : "Computer"}
+            </button>
+          ))}
+        </div>
         <ol>
           <li>
             <strong>Ask eBird for your file.</strong>{" "}
@@ -139,20 +188,58 @@ export default function Imports({
             >
               Open eBird’s download page
             </a>{" "}
-            in a new tab. Sign in and submit the request. If you start at
-            eBird.org, choose <b>My eBird</b>, then <b>Download My Data</b>. On
-            a phone, tap <b>Manage</b> first.
+            in a new tab and sign in. Under <b>My eBird Observations</b>,{" "}
+            {guideDevice === "phone" ? "tap" : "click"}{" "}
+            <b>Request My Observations</b>.
+            {guideDevice === "phone" && (
+              <details className="export-help">
+                <summary>What does sign-in look like?</summary>
+                <GuideShot
+                  image="phone-sign-in"
+                  label="Cornell sign-in"
+                  alt="Cornell mobile sign-in form with Username, Password and a green Sign in button"
+                  caption="Use your eBird username and password. If eBird takes you to its homepage, open the download link above again."
+                />
+              </details>
+            )}
+            <GuideShot
+              image={
+                guideDevice === "phone"
+                  ? "request-button"
+                  : "request-observations"
+              }
+              label="eBird request button"
+              alt="Blue Request My Observations button in eBird"
+              caption={
+                guideDevice === "phone"
+                  ? "Button detail from the eBird website."
+                  : "The first request button on Download My Data."
+              }
+            />
           </li>
           <li>
             <strong>Save the file from your email.</strong> eBird sends a link
-            to the email address on your eBird account. Open the link to save
-            the ZIP file. You can leave it zipped.
+            to the email address on your eBird account. Look for{" "}
+            <b>Your eBird data are now available for download</b>. Open that
+            email and follow its link to save the ZIP file. You can leave it
+            zipped.
           </li>
           <li>
             <strong>Come back to My Bird Year.</strong> Select{" "}
             <b>Choose a file</b> below and pick the ZIP. If your device already
             opened it, pick <b>MyEBirdData.csv</b> instead. Check the preview,
             then select <b>Use this journal</b>.
+            <GuideShot
+              image={"choose-" + guideDevice}
+              label="file picker"
+              alt="Choose a file on the My Bird Year import page"
+            />
+            <GuideShot
+              image={"import-" + guideDevice}
+              label="import preview"
+              alt="My Bird Year preview with Use this journal highlighted"
+              caption="Select Use this journal to open your records."
+            />
           </li>
         </ol>
         <details className="export-help">

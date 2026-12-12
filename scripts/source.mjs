@@ -12,6 +12,8 @@ const paths = [
   "public/demo",
   "public/design-review",
   "public/licenses",
+  "public/guide",
+  "public/reference",
   "design-qa.md",
   "README.md",
   "CONTRIBUTING.md",
