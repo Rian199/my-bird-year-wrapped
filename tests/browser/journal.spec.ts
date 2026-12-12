@@ -30,6 +30,34 @@ async function importFile(
   await page.getByRole("button", { name: label, exact: true }).click();
   await expect(page.getByRole("dialog")).not.toBeVisible();
 }
+test("a first-time visitor can follow the export guide and import the emailed ZIP", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/");
+  const guide = page.getByText("How to export your eBird data", {
+    exact: true,
+  });
+  await expect(guide).toBeInViewport();
+  await guide.focus();
+  await page.keyboard.press("Enter");
+  const download = page.getByRole("link", {
+    name: "Open eBird’s download page",
+  });
+  await expect(download).toBeVisible();
+  await expect(download).toHaveAttribute(
+    "href",
+    "https://ebird.org/downloadMyData",
+  );
+  await expect(download).toHaveAttribute("target", "_blank");
+  await page.getByText("Can’t find the email or file?").click();
+  await expect(page.getByText(/under iCloud Drive/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+  await importFile(page, "MyEBirdData.zip");
+  await expect(page.locator(".journal-stats")).toContainText("3 birding days");
+});
 test("Field Journal default, story navigation, theme and social PNG dimensions", async ({
   page,
 }) => {

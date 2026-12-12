@@ -850,6 +850,39 @@ dialog h3 {
 .file-pick:focus-within {
   outline: 3px solid #12758a;
 }
+.export-guide {
+  margin: 1rem 0;
+  padding: 0 1rem;
+  border: 1px solid #a5b9ae;
+  border-radius: 0.7rem;
+  background: #edf3eb;
+  color: #193e37;
+  line-height: 1.55;
+}
+.export-guide > summary {
+  padding: 0.8rem 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.export-guide ol {
+  margin: 0 0 1rem;
+  padding-left: 1.65rem;
+}
+.export-guide li + li {
+  margin-top: 0.85rem;
+}
+.export-guide li::marker {
+  font-weight: 700;
+}
+.export-guide li strong {
+  display: block;
+}
+.export-help {
+  padding: 0.1rem 0;
+}
+.export-help[open] {
+  padding-bottom: 0.7rem;
+}
 .file-pick span {
   font-size: 0.85rem;
 }

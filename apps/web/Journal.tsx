@@ -373,7 +373,10 @@ export default function Journal({
         remember={remember}
         setRemember={toggleKeep}
         notify={notify}
-        onClose={() => setModal(null)}
+        onClose={() => {
+          if (!landing)
+            setModal((current) => (current === "Import" ? null : current));
+        }}
       />
     );
   }

@@ -127,6 +127,52 @@ export default function Imports({
           ? "Choose the ZIP or CSV from your eBird account."
           : "Choose your eBird export, Macaulay Library CSV, or a saved Merlin WAV."}
       </p>
+      <details className="export-guide">
+        <summary>How to export your eBird data</summary>
+        <ol>
+          <li>
+            <strong>Ask eBird for your file.</strong>{" "}
+            <a
+              href="https://ebird.org/downloadMyData"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open eBird’s download page
+            </a>{" "}
+            in a new tab. Sign in and submit the request. If you start at
+            eBird.org, choose <b>My eBird</b>, then <b>Download My Data</b>. On
+            a phone, tap <b>Manage</b> first.
+          </li>
+          <li>
+            <strong>Save the file from your email.</strong> eBird sends a link
+            to the email address on your eBird account. Open the link to save
+            the ZIP file. You can leave it zipped.
+          </li>
+          <li>
+            <strong>Come back to My Bird Year.</strong> Select{" "}
+            <b>Choose a file</b> below and pick the ZIP. If your device already
+            opened it, pick <b>MyEBirdData.csv</b> instead. Check the preview,
+            then select <b>Use this journal</b>.
+          </li>
+        </ol>
+        <details className="export-help">
+          <summary>Can’t find the email or file?</summary>
+          <p>
+            <b>Email</b> · Search for “eBird” and check your spam or junk
+            folder.
+          </p>
+          <p>
+            <b>Computer</b> · Look in your Downloads folder.
+          </p>
+          <p>
+            <b>iPhone or iPad</b> · Open Files and tap Browse. Look for
+            Downloads there or under iCloud Drive.
+          </p>
+          <p>
+            <b>Android</b> · Open your files app and look in Downloads.
+          </p>
+        </details>
+      </details>
       <label className="file-pick">
         <UploadSimpleIcon size={36} />
         <b>Choose a file</b>
@@ -141,13 +187,6 @@ export default function Imports({
           }}
         />
       </label>
-      <a
-        href="https://ebird.org/downloadMyData"
-        target="_blank"
-        rel="noreferrer"
-      >
-        Get my eBird export
-      </a>
       {busy && <p role="status">Processing file…</p>}
       {message && <p role="alert">{message}</p>}
       {entry && (
