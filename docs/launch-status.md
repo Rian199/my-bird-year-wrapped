@@ -1,6 +1,6 @@
 # Launch status
 
-Checkpoint: 11 December 2026. This records the complete launch scope; a passing visual repair or static deployment does not complete the hosted launch.
+Custom domain checked on 12 December 2026. Other launch items were reviewed on 11 December 2026.
 
 | Workstream | Verified state | Remaining work |
 | --- | --- | --- |
@@ -9,11 +9,11 @@ Checkpoint: 11 December 2026. This records the complete launch scope; a passing 
 | Country packs | Twenty packs each contain eight CC0 source photographs and eight complete transparent illustrations. All 74 selected species have received source/reference and actual-card review; the app catalogue contains 89 illustrations. | Continue checking community submissions and future species; these reviews are not independent ornithological certification. |
 | Supabase | Dedicated MyBirdYearWrapped project, Sydney, active. The first three migrations are present. Apply the distance-card migration before enabling hosted publishing. Owner isolation and account flows pass against an isolated test stack. | Production Auth URLs, email delivery, Google OAuth and the private processing worker must be configured and tested before exposing sign-ups. |
 | Worker hosting | Worker implementation, Dockerfile, Railway config and recovery guidance are in the repository. | Railway account sign-in, reviewed hosting cost, production database connection and server-only secret, then deployment and queue/retention verification. |
-| Custom domain | Cloudflare manages DNS for `mybirdyear.com`. The release targets this domain for recap QR codes, copied links, social previews and the closing film. | Verify DNS, HTTPS and the previous URL redirect at cutover. Set Auth callbacks before enabling sign-ins. |
+| Custom domain | Cloudflare serves DNS for [mybirdyear.com](https://mybirdyear.com/). GitHub Pages enforces HTTPS. Both `www` and the previous Pages address redirect to the main domain. | Set Auth callbacks before enabling sign-ins. |
 | Production accounts | Deliberately unavailable in the public build until the required services are ready. Public Actions variables remain empty. | Complete both sign-in methods, two-account isolation, private import, restore, sharing/revocation, data download/deletion, backups and monitoring on the hosted stack. |
 | Artwork and community | CC0 source-photo provenance and generated-art prompts/references/hashes are recorded. The photo contribution page is published. | Continue community submissions and species review. Generated art remains labelled as illustration. |
 | Operation Eagle Flight | Preserved separately, with verified source and recovery material. Its Supabase project remains paused. | No further action unless resuming that project. |
 
-The remaining account work requires the owner's Supabase/Railway sign-in and provider configuration. Connecting the new domain requires access to the owner's Cloudflare dashboard. Do not reuse credentials or resources from the paused project, enable incomplete sign-ups, or start an unapproved recurring subscription.
+The remaining account work requires the owner's Supabase/Railway sign-in and provider configuration. Do not reuse credentials or resources from the paused project, enable incomplete sign-ups, or start an unapproved recurring subscription.
 
 See [Deployment](deployment.md), [Country bird packs](country-packs.md) and the root design QA report for implementation and validation details.
