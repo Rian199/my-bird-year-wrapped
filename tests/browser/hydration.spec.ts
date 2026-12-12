@@ -16,10 +16,10 @@ for (const timezoneId of ["Pacific/Kiritimati", "Pacific/Honolulu"]) {
           errors: string[] = [];
         page.on("pageerror", (error) => errors.push(error.message));
         await page.goto(route);
-        if (route === "/")
-          await page
-            .getByRole("button", { name: "Open my recap", exact: true })
-            .click();
+        await expect(
+          page.getByRole("heading", { name: "Import your eBird data" }),
+        ).toBeVisible();
+        await page.getByRole("link", { name: "Try the demo" }).click();
         await expect(
           page.getByRole("button", { name: "Save this card", exact: true }),
         ).toBeEnabled();

@@ -25,7 +25,7 @@ final class Review: UIResponder, UIApplicationDelegate, WKNavigationDelegate, WK
             web.topAnchor.constraint(equalTo: safe.topAnchor),
             web.bottomAnchor.constraint(equalTo: safe.bottomAnchor)
         ])
-        web.load(URLRequest(url: URL(string: "http://127.0.0.1:4173/#recaps")!))
+        web.load(URLRequest(url: URL(string: "http://127.0.0.1:4173/")!))
         return true
     }
 

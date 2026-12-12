@@ -12,10 +12,11 @@ async function importFile(
   keep = false,
   label = "Use this journal",
 ) {
-  await page
-    .getByRole("button", { name: "Import records", exact: true })
-    .first()
-    .click();
+  if (!(await page.getByLabel("Choose import file").isVisible()))
+    await page
+      .getByRole("button", { name: "Import records", exact: true })
+      .first()
+      .click();
   await page
     .getByLabel("Choose import file")
     .setInputFiles(resolve(fixtures, name));
@@ -42,12 +43,22 @@ test("Field Journal default, story navigation, theme and social PNG dimensions",
   });
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /Your bird year\s*2026/ }),
+    page.getByRole("heading", { name: "Import your eBird data" }),
+  ).toBeVisible();
+  await expect(page.locator(".journal-stats, .story-print")).toHaveCount(0);
+  await page.getByRole("link", { name: "Try the demo" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Sample recap" }),
+  ).toBeVisible();
+  await expect(page.locator("canvas")).toHaveAccessibleName(/Sample recap/);
+  await page.getByRole("button", { name: "Overview", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: /Sample bird year\s*2026/ }),
   ).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await mkdir("test-results/screens", { recursive: true });
   await page.screenshot({ path: "test-results/screens/overview.png" });
-  await page.getByRole("button", { name: "Open my recap" }).click();
+  await page.getByRole("button", { name: "Open sample recap" }).click();
   await expect(
     page.getByRole("button", { name: "Field Journal", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
@@ -163,7 +174,34 @@ test("guest ZIP preview, cancellation, device persistence, supplemental file, un
   await page.getByRole("button", { name: "Account and data" }).click();
   await page.getByText("Clear device data", { exact: true }).click();
   await page.getByRole("button", { name: "Confirm clear journal" }).click();
-  await expect(page.getByText("Demo journal", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Import your eBird data" }),
+  ).toBeVisible();
+});
+test("a sample recap keeps its data and style separate from a saved journal", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await importFile(page, "MyEBirdData.zip", true);
+  await expect(page.locator(".journal-stats")).toContainText("4 species");
+  await page.goto("/#demo");
+  await expect(
+    page.getByRole("heading", { name: "Sample recap" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Watercolour", exact: true }).click();
+  await expect(page.locator("canvas")).toHaveAccessibleName(/Sample recap/);
+  await page.getByRole("link", { name: "Back to my journal" }).click();
+  await expect(page.locator(".journal-stats")).toContainText("4 species");
+  await expect(page.locator(".journal-hero")).toHaveAttribute(
+    "data-style",
+    "Field Journal",
+  );
+  await page.getByRole("button", { name: "Open my recap" }).click();
+  await expect(page.locator("canvas")).not.toHaveAccessibleName(/Sample recap/);
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Your 2026 recap" }),
+  ).toBeVisible();
 });
 test("explore, calendar, trip recap and goals use the imported history", async ({
   page,
@@ -198,7 +236,7 @@ test("narrow layout, story navigation, reading order and accessibility", async (
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.getByRole("button", { name: "Open my recap" }).click();
+  await page.getByRole("link", { name: "Try the demo" }).click();
   await expect(
     page.getByRole("button", { name: "Save this card" }),
   ).toBeEnabled();
@@ -250,7 +288,7 @@ test("narrow layout, story navigation, reading order and accessibility", async (
 test("exporting a selected deck preserves social aspect ratio, order, month and private defaults", async ({
   page,
 }) => {
-  await page.goto("/#recaps");
+  await page.goto("/#demo");
   await page.getByRole("button", { name: "Watercolour", exact: true }).click();
   await page.getByText("Choose period and cards").click();
   await page
@@ -353,7 +391,7 @@ test("share hands the current image or ordered image deck to the device on a use
     });
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Open my recap" }).click();
+  await page.getByRole("link", { name: "Try the demo" }).click();
   await page.getByRole("button", { name: "Share card", exact: true }).click();
   await expect(page.locator("body")).toHaveAttribute(
     "data-share-files",
@@ -399,7 +437,7 @@ test("a browser without native sharing can save the current card for Stories", a
     }),
   );
   await page.goto("/");
-  await page.getByRole("button", { name: "Open my recap" }).click();
+  await page.getByRole("link", { name: "Try the demo" }).click();
   await page.getByRole("button", { name: "Share card", exact: true }).click();
   await expect(
     page.getByRole("dialog", { name: "Share your recap" }),
@@ -427,7 +465,7 @@ test("region comparison and community photo intake are reachable from the journa
   await page
     .getByRole("link", { name: "My Bird Year Wrapped", exact: true })
     .click();
-  await page.getByRole("button", { name: "Open my recap" }).click();
+  await page.getByRole("link", { name: "Try the demo" }).click();
   await page.locator(".regional-reference > summary").click();
   const line = (name: string, n: number) =>
     [name, ...Array(48).fill(n)].join("\t");
@@ -465,7 +503,7 @@ test("a viewer can copy the public app address and a new visitor can start their
       },
     }),
   );
-  await page.goto("/#recaps");
+  await page.goto("/#demo");
   await page
     .getByRole("button", { name: "Copy app link", exact: true })
     .click();
@@ -485,10 +523,10 @@ test("a viewer can copy the public app address and a new visitor can start their
   await expect(
     page.getByRole("link", { name: appURL, exact: true }),
   ).toHaveAttribute("href", appURL);
-  await page.goto("/");
-  await page
-    .getByRole("button", { name: "Make my recap", exact: true })
-    .click();
+  await page.goto("/#recaps");
+  await expect(
+    page.getByRole("heading", { name: "Import your eBird data" }),
+  ).toBeVisible();
   await expect(page.getByLabel("Choose import file")).toBeVisible();
 });
 
@@ -496,10 +534,6 @@ test("a standalone recording owns its year and recap until the journal is cleare
   page,
 }) => {
   await page.goto("/");
-  await page
-    .getByRole("button", { name: "Import records", exact: true })
-    .first()
-    .click();
   await page
     .getByLabel("Choose import file")
     .setInputFiles(resolve(fixtures, "sample.wav"));
@@ -519,7 +553,9 @@ test("a standalone recording owns its year and recap until the journal is cleare
   await page.getByRole("button", { name: "Account and data" }).click();
   await page.getByText("Clear device data", { exact: true }).click();
   await page.getByRole("button", { name: "Confirm clear journal" }).click();
-  await expect(page.getByText("Demo journal", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Import your eBird data" }),
+  ).toBeVisible();
 });
 
 test("sightings-list recap opens separately from an existing observation journal", async ({
@@ -611,7 +647,7 @@ test("compact recap controls fit the journal and expose calendar values", async 
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 700 });
-  await page.goto("/#recaps");
+  await page.goto("/#demo");
   const byName = (name: string) =>
     page.getByRole("button", { name, exact: true });
   await expect(byName("Save this card")).toBeEnabled();
@@ -642,7 +678,7 @@ test("compact recap controls fit the journal and expose calendar values", async 
 test("Poster stays in its own column when the totals determine the row height", async ({
   page,
 }) => {
-  await page.goto("/#recaps");
+  await page.goto("/#demo");
   await page.getByRole("button", { name: "Poster", exact: true }).click();
   await page.getByRole("button", { name: "Overview", exact: true }).click();
   await expect(page.locator(".cover-year")).toHaveText("2026");
@@ -663,7 +699,7 @@ test("Poster stays in its own column when the totals determine the row height", 
 test("walking totals require confirmation and update the accessible card", async ({
   page,
 }) => {
-  await page.goto("/#recaps");
+  await page.goto("/#demo");
   await page.getByText("Walking distance", { exact: true }).click();
   await page.getByRole("button", { name: "Preview distance" }).click();
   const card = page.locator("canvas");
@@ -687,7 +723,7 @@ test("walking totals require confirmation and update the accessible card", async
 test("three illustrated finds follow regional encounter rates and stay out of an unreferenced journal", async ({
   page,
 }) => {
-  await page.goto("/#recaps");
+  await page.goto("/#demo");
   const next = page.getByRole("button", { name: "Next card", exact: true });
   for (let n = 0; n < 4; n++) await next.click();
   const canvas = page.locator("canvas");

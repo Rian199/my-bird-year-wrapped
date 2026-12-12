@@ -43,11 +43,11 @@ import Calendar from "./Calendar";
 import { YearComparison } from "./History";
 import { download } from "./render";
 import { cloud, getSnapshot, jobs, publish, rpc } from "./cloud";
+const noRecordings: Library["recordings"] = [];
 const tabs = ["Overview", "Explore", "Recaps", "Goals"] as const;
 type Tab = (typeof tabs)[number];
 type Modal = "Import" | "Account" | "About" | "Share" | null;
-function initialTab(): Tab {
-  const route = location.hash.slice(1);
+function tabFromRoute(route: string): Tab {
   return tabs.find((t) => t.toLowerCase() === route) ?? "Overview";
 }
 export default function Journal({
@@ -61,6 +61,8 @@ export default function Journal({
 }) {
   const [lib, setLib] = useState(emptyLibrary),
     state = useRef(lib),
+    [isDemo, setIsDemo] = useState(false),
+    [demoPrefs, setDemoPrefs] = useState(defaults),
     [tab, setTab] = useState<Tab>("Overview"),
     [recapTrip, setRecapTrip] = useState(""),
     [year, setYear] = useState(2026),
@@ -101,18 +103,23 @@ export default function Journal({
     }),
     [demo],
   );
-  const isDemo = !lib.active && !lib.media.length && !lib.recordings.length;
-  const data = lib.active ?? (isDemo ? demo : emptyData),
-    media = isDemo ? demoMedia : lib.media;
-  const prefs = lib.preferences,
+  const hasJournal = Boolean(
+    lib.active || lib.media.length || lib.recordings.length,
+  );
+  const welcome = !hasJournal && !isDemo;
+  const visibleTab = welcome ? null : tab;
+  const data = isDemo ? demo : (lib.active ?? emptyData);
+  const recordings = isDemo ? noRecordings : lib.recordings;
+  const media = isDemo ? demoMedia : lib.media;
+  const prefs = isDemo ? demoPrefs : lib.preferences,
     years = useMemo(
-      () => availableYears(data, media, lib.recordings),
-      [data, media, lib.recordings],
+      () => availableYears(data, media, recordings),
+      [data, media, recordings],
     ),
     selected = years.includes(year) ? year : (years[0] ?? year);
   const stats = useMemo(
-    () => summarize(data, yearPeriod(selected), media, lib.recordings),
-    [data, selected, media, lib.recordings],
+    () => summarize(data, yearPeriod(selected), media, recordings),
+    [data, selected, media, recordings],
   );
 
   const coverBird = stats.birds.find((b) => birdCutout(b.name));
@@ -161,8 +168,16 @@ export default function Journal({
       return;
     }
     const route = () => {
-      setTab(initialTab());
-      if (location.hash === "#import") setModal("Import");
+      const hash = location.hash.slice(1);
+      const sample = hash === "demo" || hash.startsWith("demo/");
+      setIsDemo(sample);
+      setTab(
+        sample
+          ? tabFromRoute(hash.split("/")[1] ?? "recaps")
+          : tabFromRoute(hash),
+      );
+      if (hash === "import") setModal("Import");
+      window.scrollTo({ top: 0 });
     };
     route();
     window.addEventListener("hashchange", route);
@@ -259,6 +274,7 @@ export default function Journal({
             cloudRevision.current = revision;
           }
           if (user.current !== owner) return;
+          if (change.type !== "preferences") leaveDemoRoute();
           setState(next);
           if (change.type === "activate")
             setYear(availableYears(change.data)[0] ?? new Date().getFullYear());
@@ -269,6 +285,10 @@ export default function Journal({
     [setState],
   );
   function persist(p: Preferences) {
+    if (isDemo) {
+      setDemoPrefs(p);
+      return;
+    }
     void apply({
       type: "preferences",
       preferences: p,
@@ -278,8 +298,17 @@ export default function Journal({
   function navigate(t: Tab) {
     setRecapTrip("");
     setTab(t);
-    location.hash = t.toLowerCase();
+    location.hash = (isDemo ? "demo/" : "") + t.toLowerCase();
     window.scrollTo({ top: 0 });
+  }
+  function leaveDemoRoute() {
+    if (!location.hash.startsWith("#demo")) return;
+    history.replaceState(
+      null,
+      "",
+      "#" + (location.hash.split("/")[1] ?? "recaps"),
+    );
+    setIsDemo(false);
   }
   function toggleKeep(b: boolean) {
     setRemember(b);
@@ -333,6 +362,22 @@ export default function Journal({
         close={() => setSightingsList(null)}
       />
     );
+  function importer(landing = false) {
+    return (
+      <Imports
+        landing={landing}
+        library={lib}
+        onList={setSightingsList}
+        apply={apply}
+        account={Boolean(email)}
+        remember={remember}
+        setRemember={toggleKeep}
+        notify={notify}
+        onClose={() => setModal(null)}
+      />
+    );
+  }
+  const recapAction = isDemo ? "Open sample recap" : "Open my recap";
   const last = stats.lifers.slice(0, 3);
   const supplementalOnly =
     !isDemo &&
@@ -340,34 +385,51 @@ export default function Journal({
     (!lib.active || Boolean(supplementalSummary(stats)));
   return (
     <>
-      <a href="#main" className="skip">
+      <a
+        href="#main"
+        className="skip"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById("main")?.focus();
+        }}
+      >
         Skip to content
       </a>
-      <header className="mast">
-        <button className="brand" onClick={() => navigate("Overview")}>
+      <header className={welcome ? "mast welcome-mast" : "mast"}>
+        <button
+          className="brand"
+          onClick={() => {
+            location.hash = "overview";
+            window.scrollTo({ top: 0 });
+          }}
+        >
           My Bird Year Wrapped
         </button>
-        <nav aria-label="Main navigation">
-          {tabs.map((t) => (
-            <button
-              className={tab === t ? "active" : ""}
-              aria-current={tab === t ? "page" : undefined}
-              key={t}
-              onClick={() => navigate(t)}
-            >
-              {t}
-            </button>
-          ))}
-        </nav>
+        {!welcome && (
+          <nav aria-label="Main navigation">
+            {tabs.map((t) => (
+              <button
+                className={tab === t ? "active" : ""}
+                aria-current={tab === t ? "page" : undefined}
+                key={t}
+                onClick={() => navigate(t)}
+              >
+                {t}
+              </button>
+            ))}
+          </nav>
+        )}
         <div className="header-tools">
-          <button
-            aria-label="Import records"
-            title="Import records"
-            className="icon"
-            onClick={() => setModal("Import")}
-          >
-            <PlusIcon weight="bold" />
-          </button>
+          {!welcome && (
+            <button
+              aria-label="Import records"
+              title="Import records"
+              className="icon"
+              onClick={() => setModal("Import")}
+            >
+              <PlusIcon weight="bold" />
+            </button>
+          )}
           <button
             aria-label="Account and data"
             title="Account and data"
@@ -378,25 +440,53 @@ export default function Journal({
           </button>
         </div>
       </header>
-      <main id="main" className="main">
-        <div className="journal-tools">
-          <span>{isDemo ? "Demo journal" : "My journal"}</span>
-          <label className="year">
-            <span className="sr">Journal year</span>
-            <select
-              value={selected}
-              onChange={(e) => setYear(Number(e.target.value))}
-            >
-              {(years.length ? years : [selected]).map((y) => (
-                <option key={y}>{y}</option>
-              ))}
-            </select>
-          </label>
-          <button className="link" onClick={() => setModal("Import")}>
-            {isDemo ? "Make my recap" : "Import records"}
-          </button>
-        </div>
-        {tab === "Overview" && supplementalOnly && (
+      <main id="main" className="main" tabIndex={-1}>
+        {welcome && (
+          <section className="welcome">
+            <div className="welcome-import">
+              <h1>Import your eBird data</h1>
+              {modal !== "Import" && importer(true)}
+              <a className="demo-link" href="#demo">
+                Try the demo <span aria-hidden="true">→</span>
+              </a>
+            </div>
+            <figure>
+              <img
+                src={birdCutout("Splendid Fairywren")}
+                alt="Illustration of a male Splendid Fairywren"
+              />
+              <figcaption>Splendid Fairywren</figcaption>
+            </figure>
+          </section>
+        )}
+        {!welcome && (
+          <div className="journal-tools">
+            <span className={isDemo ? "sample-label" : undefined}>
+              {isDemo ? "Fictional Perth journal" : "My journal"}
+            </span>
+            <label className="year">
+              <span className="sr">Journal year</span>
+              <select
+                value={selected}
+                onChange={(e) => setYear(Number(e.target.value))}
+              >
+                {(years.length ? years : [selected]).map((y) => (
+                  <option key={y}>{y}</option>
+                ))}
+              </select>
+            </label>
+            {isDemo && hasJournal ? (
+              <a className="link" href="#overview">
+                Back to my journal
+              </a>
+            ) : (
+              <button className="link" onClick={() => setModal("Import")}>
+                {isDemo ? "Import your eBird data" : "Import records"}
+              </button>
+            )}
+          </div>
+        )}
+        {visibleTab === "Overview" && supplementalOnly && (
           <section className="journal-hero">
             <div>
               <h1>Your {selected} recap</h1>
@@ -414,7 +504,7 @@ export default function Journal({
             </div>
           </section>
         )}
-        {tab === "Overview" && !supplementalOnly && (
+        {visibleTab === "Overview" && !supplementalOnly && (
           <>
             {prefs.style === "Poster" ? (
               <section className="poster-overview">
@@ -427,12 +517,16 @@ export default function Journal({
                     (coverBird ? " with " + coverBird.name : "")
                   }
                 >
-                  <strong>My bird year</strong>
+                  <strong>
+                    {isDemo ? "Sample bird year" : "My bird year"}
+                  </strong>
                   <div className="cover-year">{selected}</div>
                   {coverImage && <img src={coverImage || undefined} alt="" />}
                 </div>
                 <div className="overview-numbers">
-                  <h1>Your {selected} recap</h1>
+                  <h1>
+                    {isDemo ? "Sample" : "Your"} {selected} recap
+                  </h1>
                   <div className="totals">
                     <p>
                       <b>{stats.species}</b> species
@@ -450,7 +544,7 @@ export default function Journal({
                     className="hero-action"
                     onClick={() => navigate("Recaps")}
                   >
-                    Open my recap
+                    {recapAction}
                   </button>
                   <button className="under" onClick={() => navigate("Explore")}>
                     Explore sightings
@@ -461,7 +555,7 @@ export default function Journal({
               <section className="journal-hero" data-style={prefs.style}>
                 <div>
                   <h1>
-                    Your bird year
+                    {isDemo ? "Sample bird year" : "Your bird year"}
                     <br />
                     {selected}
                   </h1>
@@ -469,7 +563,7 @@ export default function Journal({
                     className="primary"
                     onClick={() => navigate("Recaps")}
                   >
-                    Open my recap
+                    {recapAction}
                   </button>
                   <p className="journal-stats">
                     {stats.species} species · {stats.firstRecordedSpecies}{" "}
@@ -483,12 +577,14 @@ export default function Journal({
             ) : (
               <section className="calendar-hero">
                 <div className="heading-row">
-                  <h1>Your bird year {selected}</h1>
+                  <h1>
+                    {isDemo ? "Sample bird year" : "Your bird year"} {selected}
+                  </h1>
                   <button
                     className="primary"
                     onClick={() => navigate("Recaps")}
                   >
-                    Open my recap
+                    {recapAction}
                   </button>
                 </div>
                 <Calendar year={selected} entries={stats.calendar} />
@@ -612,22 +708,22 @@ export default function Journal({
             </details>
           </>
         )}
-        {tab === "Recaps" && (
+        {visibleTab === "Recaps" && (
           <Recaps
             key={data.manifest.hash}
             isDemo={isDemo}
             initialTrip={recapTrip}
             data={data}
             media={media}
-            recordings={lib.recordings}
+            recordings={recordings}
             prefs={prefs}
             year={selected}
             savePrefs={persist}
             notify={notify}
-            publish={email ? share : undefined}
+            publish={email && !isDemo ? share : undefined}
           />
         )}
-        {tab === "Explore" && (
+        {visibleTab === "Explore" && (
           <Explore
             openTrip={(id) => {
               navigate("Recaps");
@@ -641,7 +737,7 @@ export default function Journal({
             notify={notify}
           />
         )}
-        {tab === "Goals" && (
+        {visibleTab === "Goals" && (
           <Goals
             data={data}
             year={selected}
@@ -672,18 +768,7 @@ export default function Journal({
         >
           <XIcon />
         </button>
-        {modal === "Import" && (
-          <Imports
-            library={lib}
-            onList={setSightingsList}
-            apply={apply}
-            account={Boolean(email)}
-            remember={remember}
-            setRemember={toggleKeep}
-            notify={notify}
-            onClose={() => setModal(null)}
-          />
-        )}
+        {modal === "Import" && importer()}
         {modal === "Account" && (
           <>
             <Account
@@ -692,13 +777,14 @@ export default function Journal({
               notify={notify}
               load={(active) => {
                 if (!account || user.current !== account.id) return;
+                leaveDemoRoute();
                 setState({ ...state.current, active, prior: null });
                 setYear(availableYears(active)[0] ?? selected);
                 setModal(null);
                 notify("Cloud journal opened.");
               }}
             />
-            {!email && !isDemo && (
+            {!email && hasJournal && (
               <button
                 onClick={() =>
                   download(
@@ -737,7 +823,7 @@ export default function Journal({
                 Restore previous journal
               </button>
             )}
-            {!email && !isDemo && (
+            {!email && hasJournal && (
               <details>
                 <summary>Clear device data</summary>
                 <button

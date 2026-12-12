@@ -30,6 +30,7 @@ export type Card = {
   art?: "galah" | "raven" | "plate";
   monthlyDays?: number[];
   periodLabel?: string;
+  sample?: true;
   sensitive?: boolean;
 };
 export type RankSnapshot = {

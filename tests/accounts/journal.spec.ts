@@ -49,7 +49,8 @@ async function signIn(page: Page) {
 }
 
 async function activate(page: Page, fixture: string) {
-  await button(page, "Import records").first().click();
+  if (!(await page.getByLabel("Choose import file").isVisible()))
+    await button(page, "Import records").first().click();
   await page
     .getByLabel("Choose import file")
     .setInputFiles(resolve("tests/fixtures", fixture));
@@ -178,7 +179,9 @@ test("two email accounts, private import, restore and public recap revocation", 
       page.getByRole("heading", { name: "Sign in", exact: true }),
     ).toBeVisible();
     await button(page, "Close dialog").click();
-    await expect(page.getByText("Demo journal", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Import your eBird data" }),
+    ).toBeVisible();
     await publicPage.goto(lastShare);
     await expect(
       publicPage.getByText(/revoked or is unavailable/),

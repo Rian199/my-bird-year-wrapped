@@ -24,7 +24,16 @@
       );
     const wait = () =>
       ready(() => current() && button("Save this card")?.disabled === false);
+    await ready(
+      () =>
+        document.querySelector("h1")?.textContent === "Import your eBird data",
+    );
+    if (current() || !document.querySelector('input[type="file"]'))
+      throw Error("Expected the import screen on first visit");
+    document.querySelector('a[href="#demo"]').click();
     await wait();
+    if (!current().getAttribute("aria-label")?.includes("Sample recap"))
+      throw Error("Missing sample label on the demo");
     const selectedStyle = () =>
       document.querySelector(".themes [aria-pressed=true] .theme-art").dataset
         .style;

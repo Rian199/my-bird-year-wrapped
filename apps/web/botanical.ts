@@ -815,7 +815,8 @@ export function drawWatercolour({
     ? "Scan to make yours"
     : appAddressLabel;
   label(
-    "MY BIRD YEAR WRAPPED · " + (card.periodLabel ?? year),
+    (card.sample ? "SAMPLE RECAP · " : "MY BIRD YEAR WRAPPED · ") +
+      (card.periodLabel ?? year),
     footerMid,
     qrY + qrSide * 0.285,
     35,

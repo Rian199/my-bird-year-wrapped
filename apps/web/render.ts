@@ -860,7 +860,8 @@ export async function drawCard(
     footerWidth = w - pad - footerX;
   const ownedAddress = !new URL(appURL).hostname.endsWith(".github.io");
   text(
-    "My Bird Year Wrapped · " + (card.periodLabel ?? year),
+    (card.sample ? "Sample recap · " : "My Bird Year Wrapped · ") +
+      (card.periodLabel ?? year),
     footerX,
     footerY + 24,
     40,

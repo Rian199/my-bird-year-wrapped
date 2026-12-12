@@ -446,8 +446,10 @@ export default function Recaps({
           ),
         );
     }
+    if (isDemo) for (const card of cards) card.sample = true;
     return cards;
   }, [
+    isDemo,
     stats,
     period,
     prefs.ranks,
@@ -519,7 +521,7 @@ export default function Recaps({
   return (
     <section className="recap-layout">
       <div className="recap-panel">
-        <h1>Your {storyYear} recap</h1>
+        <h1>{isDemo ? "Sample recap" : "Your " + storyYear + " recap"}</h1>
         <ThemePicker
           value={style}
           change={(s) => savePrefs({ ...prefs, style: s })}

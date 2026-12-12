@@ -12,6 +12,7 @@ import type { Change, Library } from "../../packages/core/library.ts";
 import { checklistChanges } from "../../packages/core/changes.ts";
 import { startCloudImport } from "./cloud";
 export default function Imports({
+  landing = false,
   library,
   apply,
   remember,
@@ -21,6 +22,7 @@ export default function Imports({
   onList,
   onClose,
 }: {
+  landing?: boolean;
   library: Library;
   apply: (c: Change) => Promise<void>;
   remember: boolean;
@@ -37,6 +39,7 @@ export default function Imports({
     [base, setBase] = useState<string | null>(null),
     [year, setYear] = useState(""),
     [cloudSave, setCloudSave] = useState(false);
+  const PreviewHeading = landing ? "h2" : "h3";
   const worker = useRef<Worker | null>(null);
   useEffect(() => () => worker.current?.terminate(), []);
   const changes = useMemo(
@@ -107,6 +110,8 @@ export default function Imports({
         });
         notify("Recording duration added.");
       }
+      setEntry(null);
+      setFile(null);
       onClose();
     } catch (e) {
       setMessage((e as Error).message);
@@ -116,9 +121,11 @@ export default function Imports({
   }
   return (
     <div>
-      <h2>Import your records</h2>
+      {!landing && <h2>Import your records</h2>}
       <p>
-        Choose your eBird export, Macaulay Library CSV, or a saved Merlin WAV.
+        {landing
+          ? "Choose the ZIP or CSV from your eBird account."
+          : "Choose your eBird export, Macaulay Library CSV, or a saved Merlin WAV."}
       </p>
       <label className="file-pick">
         <UploadSimpleIcon size={36} />
@@ -128,7 +135,10 @@ export default function Imports({
           aria-label="Choose import file"
           type="file"
           accept=".csv,.zip,.wav"
-          onChange={(e) => pick(e.target.files?.[0])}
+          onChange={(e) => {
+            pick(e.target.files?.[0]);
+            e.target.value = "";
+          }}
         />
       </label>
       <a
@@ -142,7 +152,7 @@ export default function Imports({
       {message && <p role="alert">{message}</p>}
       {entry && (
         <div className="preview">
-          <h3>Import preview</h3>
+          <PreviewHeading>Import preview</PreviewHeading>
           <p>{file?.name}</p>
           {entry.kind === "journal" && (
             <>

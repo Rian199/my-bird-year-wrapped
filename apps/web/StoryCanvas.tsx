@@ -59,6 +59,7 @@ export default function StoryCanvas({
         style={{ aspectRatio: w + "/" + h }}
         role="img"
         aria-label={[
+          card.sample && "Sample recap",
           card.title,
           card.figure +
             (card.figure &&
