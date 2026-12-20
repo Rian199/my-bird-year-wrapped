@@ -2633,5 +2633,66 @@
     "prompts": [
       "A single bird, naturalistic field guide art for an established birding web app. Complete body, separated feet and entire claws or wing tips visible with generous space on every side. Clean true transparent alpha. One animal, no floor or shadows, scenery, plants, text, labels, or marks. Clear authentic plumage and natural light. One adult Banded Lapwing Vanellus tricolor, Australian plover, standing three-quarter sideways facing left. Brownish-grey back and folded wings, broad unmistakable black breast band beneath large white throat, white belly, black cap and broad white stripe sweeping behind dark eye, yellow orbital ring, short yellow bill with a little red fleshy wattle at forehead above base of bill, slender muted pink grey legs. No large hanging yellow facial wattles. Entire bird including feet. Avoid Masked Lapwing plumage."
     ]
+  },
+  "White-breasted Robin": {
+    "file": "eopsaltria-georgiana.png",
+    "scientific": "Eopsaltria georgiana",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-20",
+    "sha256": "19c372860040a796ee257da77793b90913f9dbce62bb5d6b735c7d870bac491c",
+    "bounds": {
+      "x": 76,
+      "y": 27,
+      "width": 1080,
+      "height": 1205
+    },
+    "references": [
+      "https://library.dbca.wa.gov.au/static/FullTextFiles/206953.pdf#page=28",
+      "https://www.perthnrm.com/nrmwp/wp-content/uploads/2023/03/GFW-Guide-01_NEW.pdf#page=41"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural. Make a premium, lifelike ornithological field-guide portrait as a single isolated complete bird for a birding journal. White-breasted Robin (Eopsaltria georgiana, also Quoyornis georgianus), the small Australian robin of the karri forests of south-west Western Australia. Alert, characterful right-facing three-quarter side view, showing plenty of breast and one complete folded wing; tail slopes down and to the left. A rounded head, large dark brown nearly black eye with a tiny glint, short pointed straight black insectivore bill with a slightly broad base. Medium cool slate-grey crown, grey face, subtly darker grey lores, neck sides and grey mantle, darker dusky grey-brown unmarked closed wings with subtle feather edging, a moderately long dark slate-grey tail. White throat, pure white rounded breast and white belly with pale grey sides and a little soft modelling. Slim blackish legs and long delicate dark toes. No bold eye-ring, no eyebrow, no white wing bar, no coloured patches, no red or orange, no blue, no black cap. Compact, upright Australasian robin shape, not a thrush or a chickadee. Individual fine feather detail, softly diffused neutral daylight with gentle natural dimensional shadows only on the bird, realistic natural proportions and exquisite crisp silhouette, subtle enough to look like a natural history book plate. True anatomy, both legs and two complete anatomically correct four-toed feet with tapered claws in a relaxed, lightly flexed standing stance. Include the entire bird, every feather tip, tail, closed bill and both whole feet. Bird fills roughly 82 percent of the frame with clear, genuinely transparent margin on all four sides. Square canvas, at least 1024 by 1024. Fully transparent alpha background. No scenery, perch, floor, ground shadow, text, labels, badges, outlines, halo, decorative effects, rectangle, paper or watermark."
+    ]
+  },
+  "Weebill": {
+    "file": "smicrornis-brevirostris.png",
+    "scientific": "Smicrornis brevirostris",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-20",
+    "sha256": "1daa4f22e40059dd6d7c4893c3c378b5cfdf3ac8a2449e7cfbdd903403bd14ec",
+    "bounds": {
+      "x": 97,
+      "y": 51,
+      "width": 1088,
+      "height": 1168
+    },
+    "references": [
+      "https://australian.museum/learn/animals/birds/weebill/"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural. Make a premium, lifelike ornithological field-guide portrait as a single isolated complete bird for a birding journal. Weebill (Smicrornis brevirostris) from southwest Australia, a very tiny compact plump insect-eating Australian passerine, in left-facing near profile, slight upward tilt, both fine grey-brown legs visible, tail pointing slightly down and right. Short rounded head, distinctive very short pale stubby horn-coloured bill with slightly darker upper ridge, prominent pale cream iris surrounding a small dark pupil, a subtle short pale eyebrow above the eye. Dull warm grey-brown crown, finely textured, dusky greyish cheeks, muted olive-brown back, olive-edged brown folded wings without strong markings, short brownish olive tail. Soft pale buff throat and muted buttery straw-yellow breast and belly, pale flanks. Restrained southern form. No bright saturated lemon, jet black eye, black mask, long or curved beak, long tail or bold wing bars. Individual fine feather detail, softly diffused neutral daylight with gentle natural dimensional shadows only on the bird, realistic natural proportions and exquisite crisp silhouette, subtle enough to look like a natural history book plate. True anatomy, both legs and two complete anatomically correct four-toed feet with tapered claws in a relaxed, lightly flexed standing stance. Include the entire bird, every feather tip, tail, closed bill and both whole feet. Bird fills roughly 82 percent of the frame with clear, genuinely transparent margin on all four sides. Square canvas, at least 1024 by 1024. Fully transparent alpha background. No scenery, perch, floor, ground shadow, text, labels, badges, outlines, halo, decorative effects, rectangle, paper or watermark."
+    ]
+  },
+  "Osprey": {
+    "file": "pandion-haliaetus.png",
+    "scientific": "Pandion haliaetus",
+    "license": "CC0-1.0",
+    "method": "AI-generated bird illustration, checked against species references",
+    "reviewed": "2026-12-20",
+    "sha256": "e6e0f9eec3b492b194b7f71022585318445d0b7ccc0909e4324989c0237bae87",
+    "bounds": {
+      "x": 38,
+      "y": 51,
+      "width": 1159,
+      "height": 1178
+    },
+    "references": [
+      "https://absa.asn.au/wp-content/uploads/2019/06/Osprey.pdf#page=1"
+    ],
+    "prompts": [
+      "Use case: photorealistic-natural. Make a premium, lifelike ornithological field-guide portrait as a single isolated complete bird for a birding journal. Osprey (Pandion haliaetus cristatus), adult male Australian coastal fish hawk, looking right in upright three-quarter side profile, head in profile, closed wings with the slightly downsloping complete tail to the left. Strongly hooked black raptor bill with bluish grey cere, piercing straw-yellow iris and small round black pupil. Predominantly white crown with a few thin dark streaks, lightly swept back white nape feathers, strong dark brown eye stripe extending from eye to rear of neck. Clean white throat, unmarked white chest and belly, dark chocolate brown mantle and long folded wings with subtle lighter feather edges, barred tail. Stout pale grey-blue scaled legs and powerful grey-blue feet with naturally curved black talons. Osprey rather than sea eagle or falcon. No prey, no fish, no branches, no hood or yellow feet. Individual fine feather detail, softly diffused neutral daylight with gentle natural dimensional shadows only on the bird, realistic natural proportions and exquisite crisp silhouette, subtle enough to look like a natural history book plate. True anatomy, both legs and two complete anatomically correct four-toed feet with tapered claws in a relaxed, lightly flexed standing stance. Include the entire bird, every feather tip, tail, closed bill and both whole feet. Bird fills roughly 82 percent of the frame with clear, genuinely transparent margin on all four sides. Square canvas, at least 1024 by 1024. Fully transparent alpha background. No scenery, perch, floor, ground shadow, text, labels, badges, outlines, halo, decorative effects, rectangle, paper or watermark."
+    ]
   }
 }

@@ -12,3 +12,4 @@ test-results
 playwright-report
 *.tsbuildinfo
 supabase/.temp
+public/album

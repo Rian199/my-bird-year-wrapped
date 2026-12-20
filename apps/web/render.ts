@@ -43,6 +43,7 @@ export type Art = {
   bounds?: Box;
   framed?: boolean;
   local?: boolean;
+  album?: boolean;
 };
 export type DrawText = (
   value: string,
@@ -59,6 +60,7 @@ export type DrawText = (
   withinPrint?: boolean,
 ) => Box;
 export type CardComposition = {
+  album?: boolean;
   figure?: Box;
   artwork: Box[];
   // Interactive controls live outside the canvas. Bind each drawn portrait
@@ -89,7 +91,11 @@ async function loadBird(name: string): Promise<Art | null> {
   const art: BirdArtwork | undefined = birdArtwork(name);
   if (!art) return null;
   try {
-    return { image: await loadArt(art.url), bounds: art.bounds };
+    return {
+      image: await loadArt(art.url),
+      bounds: art.bounds,
+      album: art.album,
+    };
   } catch {
     return null;
   }
@@ -361,9 +367,11 @@ export async function drawCard(
     text,
     fg,
     display,
+    !!mainPhoto?.album || rowPhotos.some((a) => a?.album),
   );
   const { top, bottom } = frame;
   function picture(art: Art, box: Box, name = "") {
+    if (art.album) composition.album = true;
     const drawn = paintPicture(art, box, name);
     const bird =
       subjects[rowPhotos.indexOf(art)] ?? photoName ?? card.featherSpecies;

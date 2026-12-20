@@ -20,6 +20,7 @@ export function recapFrame(
   text: DrawText,
   ink: string,
   display: string,
+  reserveCredit = false,
 ) {
   const story = format === "Story",
     square = format === "Square";
@@ -48,7 +49,10 @@ export function recapFrame(
     : 0;
   const top = start + (meta ? metaHeight + (story ? 36 : 24) : 0);
   const size = closing ? qrSize(story ? 242 : square ? 188 : 212) : 0;
-  const bottom = end - (closing ? size + (story ? 76 : 56) : story ? 98 : 83);
+  const bottom =
+    end -
+    (closing ? size + (story ? 76 : 56) : story ? 98 : 83) -
+    (reserveCredit ? 50 : 0);
 
   function finish() {
     // The full-bleed scene and painted paper must be in place before the type.
@@ -68,6 +72,22 @@ export function recapFrame(
         Infinity,
         center ? "center" : "left",
       );
+    if (composition.album) {
+      const inset = water || leafy ? 140 : pad;
+      text(
+        "birdalbum.com · huashu-bird-sticker · CC BY 4.0",
+        inset,
+        bottom + 12,
+        34,
+        g.canvas.width - 2 * inset,
+        color,
+        sans,
+        1,
+        true,
+        40,
+        "center",
+      );
+    }
     if (!closing) {
       const addressPad = water || leafy ? 140 : pad;
       text(

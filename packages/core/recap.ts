@@ -9,7 +9,7 @@ import {
   photoFirsts,
 } from "./achievements.ts";
 import { summarize, type MetricResult } from "./metrics.ts";
-import { birdArtwork, speciesFeather } from "./photos.ts";
+import { birdArtwork, originalArtwork, speciesFeather } from "./photos.ts";
 import {
   validRank,
   isClosingCard,
@@ -35,7 +35,9 @@ const stat = (v: string | number, label: string) => ({
   label,
 });
 const bestArt = (birds: string[]) =>
-  birds.find((n) => birdArtwork(n)) ?? birds[0];
+  birds.find((n) => originalArtwork(n)) ??
+  birds.find((n) => birdArtwork(n)) ??
+  birds[0];
 // Use the existing shareable keepsake format. A closing portrait has no
 // statistic or private evidence, even when the journal covers a single day.
 export function closingPortrait(bird: string, why: string): Card {

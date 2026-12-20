@@ -1160,9 +1160,17 @@ export default function Journal({
               sample journal uses fictional sightings around Perth.
             </p>
             <p>
-              Birds combine AI illustrations checked against species references
-              and public-domain photographs. Feather images are real
-              photographs.
+              Feather images are photographs. For birds, we use our own AI
+              illustrations and public-domain photos. Additional bird
+              illustrations are resized AI artwork from{" "}
+              <a href="https://github.com/alchaincyf/huashu-bird-sticker">
+                Bird Album by Huashu
+              </a>{" "}
+              (
+              <a href="https://creativecommons.org/licenses/by/4.0/">
+                CC BY 4.0
+              </a>
+              ).
             </p>
             <p>
               Observation exports are provided by eBird, Cornell Lab of

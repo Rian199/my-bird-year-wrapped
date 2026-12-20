@@ -1,4 +1,4 @@
-import { birdArtwork, speciesFeather } from "./photos.ts";
+import { birdArtwork, originalArtwork, speciesFeather } from "./photos.ts";
 import {
   supplementalSummary,
   type MetricResult,
@@ -17,7 +17,8 @@ export const styles = [
   "Instant Print",
 ] as const;
 export type Style = (typeof styles)[number];
-export const photoStyle = (style: Style) => style === "In the Wild" || style === "Instant Print";
+export const photoStyle = (style: Style) =>
+  style === "In the Wild" || style === "Instant Print";
 export const formats = {
   Story: [1080, 1920],
   Portrait: [1080, 1350],
@@ -52,8 +53,11 @@ export type Card = {
 // Wire-compatible with saved v2 stories, which omit local instance IDs.
 // The one-species keepsake carries an effort detail and is a regular card.
 export function isClosingCard(card: Card) {
-  return card.key === "favourite" || card.key === "thanks" ||
-    (card.key === "keepsake" && !card.detail);
+  return (
+    card.key === "favourite" ||
+    card.key === "thanks" ||
+    (card.key === "keepsake" && !card.detail)
+  );
 }
 export type RankSnapshot = {
   region: string;
@@ -389,7 +393,10 @@ export function makeCards(
     figure: "",
     detail: "Thanks for counting birds.",
   });
-  const observedArt = stats.birds.filter((b) => birdArtwork(b.name));
+  const originals = stats.birds.filter((b) => originalArtwork(b.name));
+  const observedArt = originals.length
+    ? originals
+    : stats.birds.filter((b) => birdArtwork(b.name));
   const observedFeathers = stats.birds.filter((b) => speciesFeather(b.name));
   let nextFeather = 0;
   let nextPhoto = observedArt.length > 1 ? 1 : 0;

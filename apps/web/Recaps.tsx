@@ -314,9 +314,11 @@ export function StoryPlayer({
         imageSources.set(name, {
           label:
             name +
-            (artwork.kind === "illustration"
-              ? " · AI artwork reference"
-              : " · photograph"),
+            (artwork.album
+              ? " · Bird Album by Huashu · AI illustration · CC BY 4.0"
+              : artwork.kind === "illustration"
+                ? " · AI artwork reference"
+                : " · photograph"),
           url: reference,
         });
     }
@@ -592,7 +594,7 @@ export function StoryPlayer({
           {[...imageSources.values()].map((source) => (
             <a
               href={source.url}
-              key={source.url}
+              key={source.label}
               target="_blank"
               rel="noreferrer"
             >

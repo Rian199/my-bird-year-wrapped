@@ -196,6 +196,21 @@ const optional: Card[] = [
     figure: "1,204",
     photoSpecies: "Australian Raven",
   },
+  {
+    ...get("milestone"),
+    layout: "portrait",
+    title: "Century Club",
+    figure: "My 100th species",
+    detail: "My life list",
+    rows: undefined,
+    photoSpecies: "Straw-necked Ibis",
+  },
+  {
+    ...get("milestone"),
+    layout: "gallery",
+    rows: ["Straw-necked Ibis", "White-breasted Robin", "Australian Ringneck"],
+    photoSpecies: undefined,
+  },
 ];
 const capture = process.env.MBY_REVIEW;
 if (capture) mkdirSync(capture, { recursive: true });
@@ -318,6 +333,19 @@ for (const style of styles)
                 style,
                 format,
               );
+              const hasAlbum =
+                c.photoSpecies === "Straw-necked Ibis" ||
+                c.rows?.includes("Straw-necked Ibis");
+              if (
+                hasAlbum &&
+                (!l.album || l.artwork.length !== (c.rows ? 3 : 1))
+              )
+                errors.push(c.key + " missing fallback illustration");
+              if (
+                words.filter((w) => w.includes("huashu-bird-sticker"))
+                  .length !== Number(!!l.album)
+              )
+                errors.push(c.key + " incorrect illustration credit");
               if (
                 canvas.width !== 1080 ||
                 canvas.height !==

@@ -2,7 +2,14 @@ import { sitePath } from "./app-address.ts";
 import catalogue from "./photos.json" with { type: "json" };
 import featherCatalogue from "./feathers.json" with { type: "json" };
 import illustrationCatalogue from "./illustrations.json" with { type: "json" };
+import { resolveTaxon } from "../taxonomy/index.ts";
+import album from "./bird-album.json" with { type: "json" };
+
+const matched = new Set(album.ids);
+const exceptions: Record<string, string | null> = album.exceptions;
+export const albumSource = "https://github.com/alchaincyf/huashu-bird-sticker";
 export type BirdArtwork = {
+  album?: boolean;
   url: string;
   kind: "photograph" | "illustration";
   references: string[];
@@ -52,7 +59,7 @@ export function birdCutout(name: string) {
   return birdArtwork(name)?.url;
 }
 
-export function birdArtwork(name: string): BirdArtwork | undefined {
+export function originalArtwork(name: string): BirdArtwork | undefined {
   const illustration = Object.hasOwn(illustrations, name)
     ? illustrations[name]
     : undefined;
@@ -75,4 +82,29 @@ export function birdArtwork(name: string): BirdArtwork | undefined {
         references: [bird.photo],
       }
     : undefined;
+}
+
+export function birdArtwork(name: string): BirdArtwork | undefined {
+  const original = originalArtwork(name);
+  if (original) return original;
+  const taxon = resolveTaxon("", name);
+  if (
+    !taxon.key ||
+    taxon.sourceCategory !== "species" ||
+    taxon.commonName !== name
+  )
+    return;
+  const id = taxon.key.slice(8);
+  if (!matched.has(id)) return;
+  const slug = Object.hasOwn(exceptions, id)
+    ? exceptions[id]
+    : name.toLowerCase().replaceAll("'", "").replaceAll(" ", "-");
+  return {
+    url: sitePath("/album/" + id + ".webp"),
+    kind: "illustration",
+    album: true,
+    references: [
+      slug ? "https://birdalbum.com/birds/" + slug + "/" : albumSource,
+    ],
+  };
 }

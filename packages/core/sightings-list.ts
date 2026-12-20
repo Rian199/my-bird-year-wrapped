@@ -1,3 +1,4 @@
+import { resolveTaxon } from "../taxonomy/index.ts";
 import type { ListSighting } from "./types.ts";
 import { closingPortrait } from "./recap.ts";
 import type { Card } from "./stories.ts";
@@ -19,9 +20,22 @@ export function sightingsCards(
   const species = listSpecies(records);
   if (!species.size) return [];
   const catalogue = { ...photos, ...illustrations };
-  const portraits = Object.entries(catalogue)
-    .filter(([name, art]) => species.has(art.scientific) && birdArtwork(name))
-    .map(([name]) => name);
+  const byScientific = new Map(
+    Object.entries(catalogue)
+      .filter(([name, art]) => species.has(art.scientific) && birdArtwork(name))
+      .map(([name, art]) => [art.scientific, name]),
+  );
+  for (const sci of species) {
+    if (byScientific.has(sci)) continue;
+    const taxon = resolveTaxon(sci);
+    if (
+      taxon.sourceCategory === "species" &&
+      taxon.scientificName === sci &&
+      birdArtwork(taxon.commonName)
+    )
+      byScientific.set(sci, taxon.commonName);
+  }
+  const portraits = [...byScientific.values()];
   const feather = Object.entries(feathers).find(([, photo]) =>
     species.has(photo.scientific),
   )?.[0];
@@ -46,9 +60,7 @@ export function sightingsCards(
       photoSpecies: portraits[0],
     },
   ];
-  const examples = new Map(
-    portraits.slice(0, 3).map((name) => [catalogue[name].scientific, name]),
-  );
+  const examples = new Map([...byScientific].slice(0, 3));
   const selected = chosen.filter((sci) => species.has(sci)).slice(0, 3);
   if (selected.length) examples.clear();
   const candidates = selected.length
@@ -57,17 +69,11 @@ export function sightingsCards(
   for (const r of candidates) {
     if (examples.size === 3) break;
     if (examples.has(r.scientificName)) continue;
-    const candidate = Object.hasOwn(catalogue, r.name)
-      ? catalogue[r.name]
-      : undefined;
+    // Never borrow an illustration from an unrelated scientific identity.
     examples.set(
       r.scientificName,
-      portraits.find(
-        (name) => catalogue[name].scientific === r.scientificName,
-      ) ??
-        (candidate && candidate.scientific !== r.scientificName
-          ? r.scientificName
-          : r.name),
+      byScientific.get(r.scientificName) ??
+        (birdArtwork(r.name) ? r.scientificName : r.name),
     );
   }
   if (species.size > 1 && examples.size)

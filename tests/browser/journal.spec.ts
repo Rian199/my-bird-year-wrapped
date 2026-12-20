@@ -985,7 +985,7 @@ test("walking totals require confirmation and update the accessible card", async
   await expect(card).toHaveAccessibleName(/km travelled/);
 });
 
-test("regional charts override the automatic ranking and missing art never hides a ranked bird", async ({
+test("regional charts use the local Bird Album fallback for a ranked bird", async ({
   page,
 }) => {
   await page.goto("/#demo");
@@ -1024,15 +1024,20 @@ test("regional charts override the automatic ranking and missing art never hides
   await expect(page.locator(".finds > div")).toHaveCount(3);
   await page.getByText("Artwork credits", { exact: true }).click();
   await expect(page.locator(".photo-sources a")).toHaveCount(3);
-  await upload("Australian Ringneck");
-  await page.getByText("Add bird pictures (optional)").click();
-  await expect(page.getByLabel("Picture of Australian Ringneck")).toHaveCount(
-    0,
+  const album = page.waitForResponse((r) =>
+    new URL(r.url()).pathname.endsWith("/album/0F0DAFFA.webp"),
   );
-  await expect(
-    page.locator(".regional-reference .photo-invitation"),
-  ).toBeVisible();
+  await upload("Australian Ringneck");
   await page.getByRole("button", { name: "View standout card" }).click();
+  const image = await album;
+  expect(image.ok()).toBeTruthy();
+  expect(new URL(image.url()).origin).toBe(new URL(page.url()).origin);
+  await expect(page.getByText("Add bird pictures (optional)")).toHaveCount(0);
+  await expect(
+    page
+      .locator(".photo-sources a")
+      .filter({ hasText: /Australian Ringneck.*Bird Album/ }),
+  ).toHaveAttribute("href", "https://birdalbum.com/birds/australian-ringneck/");
   await expect(canvas).toHaveAccessibleName(/Australian Ringneck/);
   await expect(page.locator(".finds > div").first()).toHaveText(
     /Australian Ringneck/,
