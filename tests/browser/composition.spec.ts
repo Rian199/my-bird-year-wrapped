@@ -297,6 +297,7 @@ for (const style of styles)
                 value: string;
                 x: number;
                 y: number;
+                inkCentreY: number;
                 font: string;
                 letterSpacing: string;
                 baseline: CanvasTextBaseline;
@@ -305,10 +306,19 @@ for (const style of styles)
               base.drawImage = () => {};
               const fill = base.fillText.bind(base);
               base.fillText = (value, x, y, maxWidth) => {
+                // Some numerals sit completely above the baseline. Firefox
+                // measures a negative descent for Caveat's 2026, so locate
+                // each line by its visible ink and retain y for the pixel mask.
+                const metrics = base.measureText(value);
                 calls.push({
                   value,
                   x,
                   y,
+                  inkCentreY:
+                    y +
+                    (metrics.actualBoundingBoxDescent -
+                      metrics.actualBoundingBoxAscent) /
+                      2,
                   font: base.font,
                   letterSpacing: base.letterSpacing,
                   baseline: base.textBaseline,
@@ -336,7 +346,9 @@ for (const style of styles)
               const expected = namedHeadline ? card.rows!.join(" · ") : value;
               const figure = layout.figure;
               const headline = calls.filter(
-                (c) => c.y >= figure.y && c.y <= figure.y + figure.height + 1,
+                (c) =>
+                  c.inkCentreY >= figure.y &&
+                  c.inkCentreY <= figure.y + figure.height,
               );
               const actualText = headline.map((c) => c.value).join(" ");
               if (
