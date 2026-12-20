@@ -277,6 +277,9 @@ export function StoryPlayer({
   const opener = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const renderKey = JSON.stringify([card, style, format, year]);
+  // A bird can occur on consecutive cards. Only mount its camera once
+  // the current artwork is ready, so tab order follows the new card.
+  const readyCanvas = canvas?.dataset.renderKey === renderKey ? canvas : null;
   if (!card) return <p>Choose a card to preview.</p>;
   const imageSources = new Map<string, { label: string; url: string }>();
   const examples = galleryBirds(card);
@@ -568,7 +571,7 @@ export function StoryPlayer({
                 if (photoSubjects(cards[next]).length) return setIndex(next);
               }
             }}
-            layout={layout}
+            layout={readyCanvas ? layout : undefined}
             format={format}
           />
         </>
@@ -581,7 +584,7 @@ export function StoryPlayer({
         year={year}
         style={style}
         format={format}
-        canvas={canvas?.dataset.renderKey === renderKey ? canvas : null}
+        canvas={readyCanvas}
       />
       {card.why && (
         <details>
