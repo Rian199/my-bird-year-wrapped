@@ -296,6 +296,11 @@ for (const style of styles)
                 ) + 0.05;
               ctx.fillText = (value, x, y) => {
                 words.push(value);
+                if (
+                  value.includes("huashu-bird-sticker") &&
+                  Number(ctx.font.match(/([.0-9]+)px/)?.[1]) < 34
+                )
+                  errors.push("Small Bird Album credit");
                 if (!save) return paint(value, x, y);
                 const m = ctx.measureText(value),
                   color = String(ctx.fillStyle);

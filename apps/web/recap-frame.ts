@@ -73,7 +73,7 @@ export function recapFrame(
         center ? "center" : "left",
       );
     if (composition.album) {
-      const inset = water || leafy ? 140 : pad;
+      const inset = water || leafy ? 124 : pad;
       text(
         "birdalbum.com · huashu-bird-sticker · CC BY 4.0",
         inset,
