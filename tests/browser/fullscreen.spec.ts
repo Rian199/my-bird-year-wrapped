@@ -137,3 +137,32 @@ test("full-screen artwork and controls fit all shapes on small phones, landscape
     await viewer.getByRole("button", { name: "Close", exact: true }).click();
   }
 });
+
+test("a delayed close event cannot clear a reopened full-screen card", async ({
+  page,
+}) => {
+  await page.goto("/#demo");
+  const dialog = page.locator(".zoom-card");
+  await page.getByRole("button", { name: "View recap full screen" }).click();
+  await expect(dialog.locator("canvas")).toHaveAttribute("data-card", "cover");
+  // Trigger the second open before the browser dispatches the first close event.
+  await dialog.evaluate(
+    (el: HTMLDialogElement) =>
+      new Promise<void>((resolve) => {
+        el.addEventListener(
+          "close",
+          () => requestAnimationFrame(() => resolve()),
+          { once: true },
+        );
+        el.close();
+        document.querySelector<HTMLButtonElement>(".enlarge-print")!.click();
+      }),
+  );
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Next card" }).click();
+  await expect(dialog.locator("canvas")).toHaveAttribute(
+    "data-card",
+    "milestone",
+    { timeout: 3000 },
+  );
+});

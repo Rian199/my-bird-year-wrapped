@@ -452,7 +452,9 @@ export function StoryPlayer({
         className="zoom-card"
         ref={zoom}
         aria-label="Full-screen recap"
-        onClose={() => {
+        onClose={(event) => {
+          // A queued close can arrive after a second tap has reopened the dialog.
+          if (event.currentTarget.open) return;
           drag.current = null;
           expand(false);
           opener.current?.focus({ preventScroll: true });
