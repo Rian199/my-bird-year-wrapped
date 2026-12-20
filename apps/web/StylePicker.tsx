@@ -1,14 +1,12 @@
 "use client";
-import { useContext, useRef, useState } from "react";
+import { useRef } from "react";
 import {
   CheckIcon,
-  LockSimpleIcon,
   MagnifyingGlassPlusIcon,
   XIcon,
 } from "@phosphor-icons/react";
 import { styleThumbnail } from "./editions";
-import { styles, type Style, photoStyle } from "../../packages/core/stories";
-import { PhotoAccess } from "./PersonalPhotos";
+import { styles, type Style } from "../../packages/core/stories";
 
 const notes: Record<Style, string> = {
   Poster: "Make big numbers stand out",
@@ -18,94 +16,26 @@ const notes: Record<Style, string> = {
   Watercolour: "A soft, painted keepsake",
   "Air Mail": "A vintage postcard",
   "High Contrast": "Bold, easy-to-read totals",
-  "In the Wild": "A full-page photo",
-  "Instant Print": "A scrapbook photo",
+  "In the Wild": "A full-page background",
+  "Instant Print": "A scrapbook frame",
 };
-type Props = { value: Style; change: (s: Style) => void; demo?: boolean };
+type Props = { value: Style; change: (s: Style) => void };
 
-function usePicker({ value, change, demo }: Props, closeGrid?: () => void) {
-  const { signedIn, openAccount } = useContext(PhotoAccess);
-  const [requested, request] = useState<Style>();
-  const locked = (s: Style) => photoStyle(s) && !signedIn && !demo;
-  const prompt = useRef<HTMLDialogElement>(null);
-  function pick(s: Style) {
-    if (locked(s)) {
-      request(s);
-      prompt.current?.showModal();
-      return;
-    }
-    change(s);
-  }
-  function art(s: Style) {
-    return (
-      <span aria-hidden="true" className="theme-art" data-style={s}>
-        <img src={styleThumbnail(s)} alt="" width="220" height="220" />
-        {s === value ? (
-          <i>
-            <CheckIcon weight="bold" />
-          </i>
-        ) : locked(s) ? (
-          <i className="style-lock">
-            <LockSimpleIcon weight="fill" />
-          </i>
-        ) : null}
-      </span>
-    );
-  }
-  const invitation = (
-    <dialog
-      ref={prompt}
-      className="style-invite"
-      aria-label="Photo style"
-      onClose={() => request(undefined)}
-    >
-      {requested && (
-        <>
-          <button
-            className="round"
-            aria-label="Close photo style"
-            onClick={() => prompt.current?.close()}
-          >
-            <XIcon />
-          </button>
-          <h2>{requested}</h2>
-          <img
-            src={styleThumbnail(requested)}
-            alt={"Sample " + requested + " card"}
-          />
-          <p>
-            {openAccount
-              ? "Use this style with a free account. Your own photos stay on this device."
-              : "This photo style needs an account. Sign-in is unavailable here. You can try it in the sample recap."}
-          </p>
-          {openAccount && (
-            <button
-              className="primary"
-              onClick={() => {
-                prompt.current?.close();
-                closeGrid?.();
-                openAccount();
-              }}
-            >
-              Sign in or create an account
-            </button>
-          )}
-          <button className="secondary" onClick={() => prompt.current?.close()}>
-            Keep {value}
-          </button>
-        </>
+function StyleArt({ style, selected }: { style: Style; selected: boolean }) {
+  return (
+    <span aria-hidden="true" className="theme-art" data-style={style}>
+      <img src={styleThumbnail(style)} alt="" width="220" height="220" />
+      {selected && (
+        <i>
+          <CheckIcon weight="bold" />
+        </i>
       )}
-    </dialog>
+    </span>
   );
-  return { pick, art, invitation, locked };
 }
 
-export function QuickStyles(props: Props) {
-  const { value } = props;
+export function QuickStyles({ value, change }: Props) {
   const grid = useRef<HTMLDialogElement>(null);
-  const { pick, art, invitation, locked } = usePicker(props, () =>
-    grid.current?.close(),
-  );
   return (
     <div className="quick-styles" role="group" aria-label="Quick style choices">
       <strong>Choose your style</strong>
@@ -114,14 +44,12 @@ export function QuickStyles(props: Props) {
           <button
             key={s}
             type="button"
-            aria-label={
-              "Use " + s + " style" + (locked(s) ? ", account required" : "")
-            }
+            aria-label={"Use " + s + " style"}
             aria-pressed={s === value}
             title={s + " · " + notes[s]}
-            onClick={() => pick(s)}
+            onClick={() => change(s)}
           >
-            {art(s)}
+            <StyleArt style={s} selected={s === value} />
           </button>
         ))}
       </div>
@@ -159,13 +87,13 @@ export function QuickStyles(props: Props) {
                 key={s}
                 type="button"
                 aria-pressed={s === value}
-                aria-label={s + (locked(s) ? ", account required" : "")}
+                aria-label={s}
                 onClick={() => {
-                  if (!locked(s)) grid.current?.close();
-                  pick(s);
+                  grid.current?.close();
+                  change(s);
                 }}
               >
-                {art(s)}
+                <StyleArt style={s} selected={s === value} />
                 <span>
                   {s === "Watercolour" ? (
                     <>
@@ -180,20 +108,14 @@ export function QuickStyles(props: Props) {
               </button>
             ))}
           </div>
-          <p>
-            {locked("Instant Print")
-              ? "Photo styles require a free account."
-              : "One choice updates all your cards."}
-          </p>
+          <p>One choice updates all your cards.</p>
         </div>
       </dialog>
-      {invitation}
     </div>
   );
 }
 
-export function ThemePicker(props: Props) {
-  const { pick, art, invitation, locked } = usePicker(props);
+export function ThemePicker({ value, change }: Props) {
   return (
     <fieldset className="theme-picker picture-options">
       <legend>Choose your style</legend>
@@ -202,18 +124,17 @@ export function ThemePicker(props: Props) {
           <button
             key={s}
             type="button"
-            aria-pressed={s === props.value}
-            onClick={() => pick(s)}
+            aria-pressed={s === value}
+            onClick={() => change(s)}
           >
-            {art(s)}
+            <StyleArt style={s} selected={s === value} />
             <span className="option-caption">
               {s}
-              <small>{locked(s) ? "Free account required" : notes[s]}</small>
+              <small>{notes[s]}</small>
             </span>
           </button>
         ))}
       </div>
-      {invitation}
     </fieldset>
   );
 }

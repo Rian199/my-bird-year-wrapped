@@ -124,9 +124,15 @@ export function deck(
     )
     .sort(
       (a, b) =>
-        Number(a.scope === "year") - Number(b.scope === "year") ||
-        b.level - a.level,
+        a.level - b.level ||
+        Number(!a.date) - Number(!b.date) ||
+        (a.date ?? "").localeCompare(b.date ?? ""),
     );
+  // Highlights keeps the largest qualifying life milestone independently
+  // of the ascending sequence in All cards.
+  const featuredMilestone =
+    eligible.findLast((e) => e.scope !== "year") ?? eligible.at(-1);
+  let milestone: Card | undefined;
   if (s.species === 1) {
     add({
       key: "keepsake",
@@ -176,41 +182,47 @@ export function deck(
           : undefined;
     const list =
       e.scope === "life"
-        ? "life list"
+        ? "My life list"
         : e.scope === "year"
-          ? "year list"
-          : "life and year lists";
-    const scopeLabel = e.date ? "My " + list : "In my records";
+          ? "My " + year + " list"
+          : "My life list and my " + year + " list";
+    const count = number(e.level);
+    const addition = number(e.birds.length) + " new species that day";
     add({
       key: "milestone",
       id,
       layout: known || !birds.length ? "portrait" : "gallery",
       title: levelName(e.level),
-      figure: number(e.level) + " species",
+      figure: known ? "My " + count + "th species" : count + " species",
       detail: !e.date
         ? "In my records · date unknown"
         : known
-          ? scopeLabel +
-            " · " +
-            (e.birds.length === 1
-              ? "one new addition"
-              : "confirmed milestone bird")
-          : scopeLabel +
-            " · " +
-            number(e.before) +
-            " to " +
-            number(e.after) +
-            " species",
+          ? list
+          : list + " · " + addition,
       photoSpecies: known,
       rows: known ? undefined : birds.slice(0, 3),
       dates: e.date ? [e.date] : undefined,
       periodLabel: e.date ? undefined : "My records",
       why: !e.date
         ? "Undated records prevent a reliable crossing date."
-        : e.birds.length > 1
-          ? "Several additions on the same date. No observation order assumed."
-          : "One distinct species crossed this threshold.",
+        : known && e.birds.length === 1
+          ? known +
+            " was the only new species in your records for this list that day, taking the count from " +
+            number(e.before) +
+            " to " +
+            count +
+            "."
+          : known
+            ? "You confirmed " + known + " as your " + count + "th species."
+            : "Your count rose from " +
+              number(e.before) +
+              " to " +
+              number(e.after) +
+              " that day. The birds shown were among the additions. The records don’t tell us which came " +
+              count +
+              "th.",
     });
+    if (e === featuredMilestone) milestone = all.at(-1);
   }
   if (s.species) {
     function outing(d: (typeof daily)[number], discovery: boolean) {
@@ -538,7 +550,7 @@ export function deck(
   const day = by("memory") ?? by("firsts-day") ?? by("big-day");
   const pool = [
     opening,
-    by("milestone"),
+    milestone,
     day,
     by("regional-rarity") ??
       (day?.key === "firsts-day" &&
@@ -560,6 +572,8 @@ export function deck(
           ? 3
           : 5,
   );
+  const effort = by("effort");
+  if (effort && s.species > 1) highlights.push(effort);
   const favourite = s.birds.find((b) => b.key === picks.favourite);
   if (favourite)
     add({

@@ -1,5 +1,4 @@
 "use client";
-import { photoStyle } from "../../packages/core/stories";
 import { PhotoAccess } from "./PersonalPhotos";
 import { sitePath } from "../../packages/core/app-address";
 import { StylesReady } from "./StyleStartup";
@@ -133,15 +132,7 @@ export default function Journal({
   const recordings = isDemo ? noRecordings : lib.recordings;
   const media = isDemo ? demoMedia : lib.media;
   const signedIn = Boolean(account && email);
-  const prefs = useMemo(
-      () =>
-        isDemo
-          ? demoPrefs
-          : !signedIn && photoStyle(lib.preferences.style)
-            ? { ...lib.preferences, style: "Field Journal" as const }
-            : lib.preferences,
-      [isDemo, demoPrefs, signedIn, lib.preferences],
-    ),
+  const prefs = isDemo ? demoPrefs : lib.preferences,
     years = useMemo(
       () => availableYears(data, media, recordings),
       [data, media, recordings],
@@ -936,18 +927,10 @@ export default function Journal({
             </div>
             <details>
               <summary>Change overview style</summary>
-              <PhotoAccess.Provider
-                value={{
-                  signedIn,
-                  openAccount: cloud ? () => setModal("Account") : undefined,
-                }}
-              >
-                <ThemePicker
-                  demo={isDemo}
-                  value={prefs.style}
-                  change={(s) => persist({ ...prefs, style: s })}
-                />
-              </PhotoAccess.Provider>
+              <ThemePicker
+                value={prefs.style}
+                change={(s) => persist({ ...prefs, style: s })}
+              />
             </details>
           </>
         )}

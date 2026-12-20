@@ -64,7 +64,9 @@ export function history(data: Dataset) {
       if (seen === life && unknown.size) continue;
       for (let n = nextLevel(before); n <= seen.size; n = nextLevel(n)) {
         const existing = same.get(n);
-        if (existing) {
+        // Year additions include all life additions, but may also include
+        // returning birds. Only identical groups can share a milestone bird.
+        if (existing && existing.birds.length === birds.length) {
           existing.scope = "both";
           continue;
         }

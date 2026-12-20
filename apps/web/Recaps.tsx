@@ -367,13 +367,7 @@ export function StoryPlayer({
       }}
     >
       <div className="stage">
-        {changeStyle && (
-          <QuickStyles
-            value={style}
-            change={changeStyle}
-            demo={!!card.sample}
-          />
-        )}
+        {changeStyle && <QuickStyles value={style} change={changeStyle} />}
         <button
           className="round prev"
           disabled={!current}
@@ -934,7 +928,7 @@ export default function Recaps({
       <div className="recap-panel" id="card-options">
         {!edit && (
           <>
-            <ThemePicker value={style} change={changeStyle} demo={isDemo} />
+            <ThemePicker value={style} change={changeStyle} />
             <ScrapbookButton book={scrapbook} card={active} />
           </>
         )}
@@ -1064,7 +1058,13 @@ export default function Recaps({
                         {closing
                           ? c.figure + " · Closing card with QR code"
                           : c.key === "milestone"
-                            ? c.detail
+                            ? [
+                                c.figure,
+                                c.dates?.[0] && dateText(c.dates[0]),
+                                c.detail,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")
                             : c.key === "rank"
                               ? c.detail
                               : c.figure}
@@ -1104,7 +1104,7 @@ export default function Recaps({
         )}
         {edit && (
           <>
-            <ThemePicker value={style} change={changeStyle} demo={isDemo} />
+            <ThemePicker value={style} change={changeStyle} />
             <ScrapbookButton book={scrapbook} card={active} />
           </>
         )}
@@ -1197,7 +1197,15 @@ export default function Recaps({
                 const id = "milestone-" + e.scope + "-" + e.level;
                 return (
                   <label key={id}>
-                    {levelName(e.level)} · {e.scope} · {dateText(e.date!)}
+                    {levelName(e.level)} ·{" "}
+                    {e.scope === "both"
+                      ? "life and year lists"
+                      : e.scope + " list"}{" "}
+                    · {dateText(e.date!)}
+                    <small>
+                      Only choose your {e.level.toLocaleString("en-AU")}th
+                      species if you know which bird it was.
+                    </small>
                     <select
                       value={picks.milestoneBirds?.[id] ?? ""}
                       onChange={(ev) =>

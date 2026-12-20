@@ -53,6 +53,7 @@ test("Perth journal, both threshold dates, merged outing and media attribution",
       "firsts-day",
       "regional-rarity",
       "photography",
+      "effort",
       "keepsake",
     ],
   );
@@ -264,4 +265,115 @@ test("exact calendar dates and private evidence are opt-in and local respectivel
   );
   const calendar = result.all.find((c) => c.key === "calendar")!;
   assert.deepEqual(printCard(calendar, true).days, calendar.days);
+});
+
+test("clubs build up in order and a single addition identifies the milestone species", () => {
+  const species = Array.from({ length: 100 }, (_, i) => ({
+    key: "bird-" + i,
+    name: i === 99 ? "Galah" : "Species " + (i + 1),
+    scientificName: "Example " + i,
+  }));
+  const list = (date: string, from: number, to: number) => ({
+    ...d.lists[0],
+    id: date,
+    date,
+    observations: species.slice(from, to).map((b) => ({
+      ...d.lists[0].observations[0],
+      species: b.key,
+      media: [],
+    })),
+  });
+  const data = {
+    ...d,
+    species,
+    lists: [list("2026-05-05", 98, 100), list("2026-01-01", 0, 99)],
+  };
+  const stats = summarize(data, p);
+  const recap = deck(data, stats, [], defaults(), {}, "year");
+  const clubs = recap.all.filter((c) => c.key === "milestone");
+  assert.deepEqual(
+    clubs.map((c) => c.title),
+    ["First Flock", "Half Century", "High Flyer", "Century Club"],
+  );
+  assert.deepEqual(
+    clubs.slice(0, 3).map((c) => c.figure),
+    ["25 species", "50 species", "75 species"],
+  );
+  assert.ok(
+    clubs.slice(0, 3).every((c) => !c.photoSpecies && c.rows?.length === 3),
+  );
+  const century = clubs[3];
+  assert.equal(century.photoSpecies, "Galah");
+  assert.equal(century.figure, "My 100th species");
+  assert.equal(century.detail, "My life list and my 2026 list");
+  assert.match(century.why!, /99 to 100/);
+  assert.equal(printCard(century, true).periodLabel, "5 May 2026");
+  assert.equal(printCard(century, false).periodLabel, "May 2026");
+  assert.deepEqual(
+    recap.highlights.filter((c) => c.key === "milestone"),
+    [century],
+  );
+  const selected = deck(
+    data,
+    stats,
+    [],
+    defaults(),
+    { milestoneBirds: { "milestone-both-50": species[12].key } },
+    "year",
+  );
+  const confirmed = selected.all.find((c) => c.title === "Half Century")!;
+  assert.equal(confirmed.figure, "My 50th species");
+  assert.equal(confirmed.photoSpecies, species[12].name);
+  assert.match(confirmed.why!, /You confirmed/);
+  const later = { ...data, lists: [list("2025-12-01", 0, 100), ...data.lists] };
+  const annual = deck(later, summarize(later, p), [], defaults(), {}, "year");
+  assert.equal(
+    annual.highlights.find((c) => c.key === "milestone")?.id,
+    "milestone-year-100",
+  );
+  const different = {
+    ...data,
+    lists: [
+      list("2025-12-01", 98, 99),
+      list("2026-01-01", 0, 98),
+      list("2026-05-05", 98, 100),
+    ],
+  };
+  const split = deck(
+    different,
+    summarize(different, p),
+    [],
+    defaults(),
+    {},
+    "year",
+  );
+  assert.equal(
+    split.all.find((c) => c.id === "milestone-year-100")?.photoSpecies,
+    undefined,
+  );
+  assert.equal(
+    split.all.find((c) => c.id === "milestone-life-100")?.photoSpecies,
+    "Galah",
+  );
+  assert.equal(
+    split.highlights.find((c) => c.key === "milestone")?.id,
+    "milestone-life-100",
+  );
+});
+
+test("Highlights includes recorded effort exactly once and omits missing effort", () => {
+  assert.equal(result.highlights.filter((c) => c.key === "effort").length, 1);
+  const noEffort = {
+    ...d,
+    lists: d.lists.map((l) => ({ ...l, duration: null, distance: null })),
+  };
+  const recap = deck(
+    noEffort,
+    summarize(noEffort, p),
+    [],
+    defaults(),
+    {},
+    "year",
+  );
+  assert.ok(!recap.highlights.some((c) => c.key === "effort"));
 });

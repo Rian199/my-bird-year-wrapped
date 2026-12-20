@@ -3201,12 +3201,6 @@ html:has(.zoom-card[open]) {
   margin: 0;
   transform: none;
 }
-.theme-art i.style-lock {
-  background: #ffffffed;
-  color: var(--ink);
-  border: 1px solid var(--line);
-}
-.style-invite,
 .style-grid {
   border: 0;
   background: white;
@@ -3219,27 +3213,8 @@ html:has(.zoom-card[open]) {
   text-align: left;
   overscroll-behavior: contain;
 }
-.style-grid::backdrop,
-.style-invite::backdrop {
+.style-grid::backdrop {
   background: #061f29a3;
-}
-.style-invite {
-  padding: 1.1rem;
-}
-.style-invite img {
-  display: block;
-  width: 10rem;
-  margin: auto;
-  border-radius: 0.5rem;
-}
-.style-invite .round {
-  float: right;
-}
-.style-invite .secondary,
-.style-invite .primary {
-  display: block;
-  width: 100%;
-  margin-top: 0.6rem;
 }
 .style-grid > div {
   padding: 0.7rem 1rem 1rem;
@@ -3251,8 +3226,7 @@ html:has(.zoom-card[open]) {
   gap: 8px;
   margin: 0 0 0.6rem;
 }
-.style-grid h2,
-.style-invite h2 {
+.style-grid h2 {
   font: 700 1.65rem/1.1 var(--display);
   margin: 0;
 }
@@ -3344,16 +3318,6 @@ html:has(.zoom-card[open]) {
     background: var(--sea);
     border-radius: 50%;
   }
-  .quick-styles .style-invite .primary {
-    background: var(--teal);
-    padding: 0.6rem;
-  }
-  .quick-styles .style-invite .secondary {
-    border: 1px solid var(--line);
-  }
-  .quick-styles .style-invite img {
-    margin-top: 1.2rem;
-  }
   .picture-options.theme-picker .themes {
     gap: 0.75rem 0.55rem;
   }
@@ -3365,10 +3329,6 @@ html:has(.zoom-card[open]) {
   }
 }
 
-.quick-styles .theme-art i.style-lock {
-  background: #fff;
-  color: var(--ink);
-}
 @media (max-width: 960px) {
   .quick-styles .style-grid > div {
     padding-inline: clamp(0.55rem, 3vw, 1rem);

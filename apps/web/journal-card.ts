@@ -380,6 +380,10 @@ export function journalCard(
       : c.featherSpecies
         ? c.featherSpecies + " feather"
         : (c.photoSpecies ?? "");
+  const milestone =
+    c.key === "milestone" && c.layout === "portrait" && !art && name
+      ? c.figure.match(/^(My [\d,]+th) species$/)
+      : null;
   if (closing) {
     // A full portrait and a sign-off, without the statistic layout.
     if (art)
@@ -804,6 +808,20 @@ export function journalCard(
       });
     }
     if (c.caption) center(c.caption, y(0.962), h * 0.064, 44, caption);
+  } else if (milestone) {
+    // Give a known bird without catalogue art its own typographic portrait.
+    composition.figure = center(
+      milestone[1],
+      y(0.276),
+      h * 0.26,
+      285,
+      display,
+      accent,
+    );
+    center("species", y(0.477), h * 0.111, 112, display);
+    line(y(0.584), p + w * 0.34, w * 0.32);
+    center(name, y(0.742), h * 0.244, 146, display, fg, 2);
+    center(c.detail, y(0.945), h * 0.096, 54, sans, green, 2);
   } else if (c.layout === "portrait" && !art && !name) {
     // Typography-led records. Keep the unit with its count, and use the
     // lower part of the page to explain what contributes to that count.

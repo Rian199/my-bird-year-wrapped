@@ -154,7 +154,7 @@ test("Field Journal default, story navigation, theme and social PNG dimensions",
   await page.getByRole("button", { name: "Open sample recap" }).click();
   await expect(page.getByText("Share all 13 cards")).toBeVisible();
   await page.getByRole("button", { name: "Highlights", exact: true }).click();
-  await expect(page.getByText("Share all 6 cards")).toBeVisible();
+  await expect(page.getByText("Share all 7 cards")).toBeVisible();
   await expect(
     page.getByRole("button", { name: /^Field Journal / }),
   ).toHaveAttribute("aria-pressed", "true");
@@ -1164,11 +1164,11 @@ test("guests use illustrations and sensitive species and dates reset for each re
   await review.getByText("Omit sensitive birds").click();
   await review.getByLabel("Splendid Fairywren", { exact: true }).check();
   await expect(
-    review.getByText("4 of 6 selected pictures included"),
+    review.getByText("5 of 7 selected pictures included"),
   ).toBeVisible();
   const preview = review.locator("canvas");
   await expect(preview).toHaveAccessibleName(/Jan 2026/);
-  await expect(review.locator(".export-strip button")).toHaveCount(4, {
+  await expect(review.locator(".export-strip button")).toHaveCount(5, {
     timeout: 15000,
   });
   await expect(preview).not.toHaveAccessibleName(/13 Jan/);
@@ -1179,7 +1179,7 @@ test("guests use illustrations and sensitive species and dates reset for each re
   await review.getByText("Privacy options").click();
   await expect(review.getByLabel("Show exact dates")).not.toBeChecked();
   await expect(
-    review.getByText("6 of 6 selected pictures included"),
+    review.getByText("7 of 7 selected pictures included"),
   ).toBeVisible();
   expect(calls).toEqual([]);
 });
@@ -1456,7 +1456,7 @@ test("phone style shortcuts switch the whole recap without losing the current ca
   await expect(page.locator(".theme-picker")).toBeVisible();
 });
 
-test("guest photo styles explain sign-in and leave a shareable recap in place", async ({
+test("guests can choose both photo styles and export their own recap without sign-in", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 667 });
@@ -1470,17 +1470,24 @@ test("guest photo styles explain sign-in and leave a shareable recap in place", 
   await expect(card).toHaveAttribute("data-render-key", /Air Mail/);
   await page.getByRole("button", { name: /Larger previews/i }).click();
   await grid
-    .getByRole("button", { name: "Instant Print, account required" })
+    .getByRole("button", { name: "Instant Print", exact: true })
     .click();
-  const ask = page.getByRole("dialog", { name: "Photo style" });
-  await expect(ask).toBeVisible();
-  await ask.getByRole("button", { name: "Keep Air Mail" }).click();
-  await expect(grid).toBeVisible();
-  await grid.getByRole("button", { name: "Close styles" }).click();
-  await expect(card).toHaveAttribute("data-render-key", /Air Mail/);
-  await expect(
-    page.getByRole("button", { name: "Save picture" }),
-  ).toBeEnabled();
+  await expect(grid).toBeHidden();
+  await expect(card).toHaveAttribute("data-render-key", /Instant Print/);
+  await page.getByRole("button", { name: "Use In the Wild style" }).click();
+  await expect(card).toHaveAttribute("data-render-key", /In the Wild/);
+  await page.setViewportSize({ width: 1440, height: 1024 });
+  const picker = page.locator(".theme-picker");
+  await expect(picker).not.toContainText(/account required/i);
+  await expect(picker.locator('[aria-pressed="true"]')).toContainText(
+    "In the Wild",
+  );
+  await picker.getByRole("button", { name: /Instant Print/ }).click();
+  await expect(card).toHaveAttribute("data-render-key", /Instant Print/);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save picture", exact: true }).click();
+  await page.getByRole("button", { name: "Save image", exact: true }).click();
+  expect((await download).suggestedFilename()).toMatch(/\.png$/);
 });
 
 test("the final portrait becomes my favourite and keeps its position", async ({
@@ -1510,7 +1517,7 @@ test("the final portrait becomes my favourite and keeps its position", async ({
     });
   expect(await scan()).toBeUndefined();
   const next = page.getByRole("button", { name: "Next card" });
-  for (let i = 1; i < 6; i++) await next.click();
+  for (let i = 1; i < 7; i++) await next.click();
   await expect(next).toBeDisabled();
   await expect(card).toHaveAccessibleName(
     /Until next time.*Striated Pardalote/,
@@ -1534,7 +1541,7 @@ test("the final portrait becomes my favourite and keeps its position", async ({
     /Until next time.*Striated Pardalote/,
   );
   await expect(next).toBeDisabled();
-  await expect(page.locator(".card-position")).toHaveText(/^Card 6 of 6\b/);
+  await expect(page.locator(".card-position")).toHaveText(/^Card 7 of 7\b/);
   await page.getByRole("button", { name: "One picture", exact: true }).click();
   await expect(page.locator(".card-position")).toHaveText(/^Card 1 of 1\b/);
   await expect(card).toHaveAttribute("data-card", "cover");

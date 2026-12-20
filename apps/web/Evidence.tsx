@@ -23,7 +23,7 @@ const definitions: Record<string, string> = {
   calendar:
     "Distinct local dates, busiest months including ties, and consecutive calendar days.",
   milestone:
-    "Countable species grouped by their earliest local date across the imported list. Same-day birds have no assumed order.",
+    "Each species counts once in your imported history for a life list, or once per calendar year for a year list. We name a milestone bird only when it was the sole addition that day or you confirmed it.",
   "firsts-day":
     "First records across the whole history, grouped by local date.",
   photography:
