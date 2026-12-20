@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { parseFile } from "../packages/core/import.ts";
+import StyleStartup from "../apps/web/StyleStartup";
 import Journal from "../apps/web/Journal";
 export default async function Home() {
   const demo = await parseFile(
@@ -13,10 +14,12 @@ export default async function Home() {
   if (demo.kind !== "journal" || media.kind !== "media")
     throw new Error("Demo fixtures are invalid.");
   return (
-    <Journal
-      demo={demo.data}
-      demoMedia={media.assets}
-      initialToday={new Date().toISOString().slice(0, 10)}
-    />
+    <StyleStartup>
+      <Journal
+        demo={demo.data}
+        demoMedia={media.assets}
+        initialToday={new Date().toISOString().slice(0, 10)}
+      />
+    </StyleStartup>
   );
 }

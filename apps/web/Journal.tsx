@@ -2,7 +2,15 @@
 import { photoStyle } from "../../packages/core/stories";
 import { PhotoAccess } from "./PersonalPhotos";
 import { sitePath } from "../../packages/core/app-address";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { StylesReady } from "./StyleStartup";
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   ArrowBendDownRightIcon,
   BirdIcon,
@@ -95,6 +103,7 @@ export default function Journal({
     [shareError, setShareError] = useState(""),
     [index, setIndex] = useState(0),
     [publicUrl, setPublicUrl] = useState("");
+  const stylesReady = useContext(StylesReady);
   const dialog = useRef<HTMLDialogElement>(null);
   const [sightingsList, setSightingsList] = useState<SightingsList | null>(
     null,
@@ -306,10 +315,12 @@ export default function Journal({
     };
   }, [notify, setState]);
   useEffect(() => {
+    // A modal opened behind the loading screen would steal keyboard focus.
+    if (!stylesReady) return;
     const d = dialog.current;
     if (modal && !d?.open) d?.showModal();
     else if (!modal && d?.open) d.close();
-  }, [modal]);
+  }, [modal, stylesReady]);
   const [focusImported, setFocusImported] = useState(false);
   useEffect(() => {
     if (!focusImported || modal || visibleTab !== "Overview" || isDemo) return;

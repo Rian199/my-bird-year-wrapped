@@ -3625,3 +3625,90 @@ html:has(.zoom-card[open]) {
     font-size: 0.86rem;
   }
 }
+
+.style-startup {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
+  text-align: center;
+  background: var(--sea);
+}
+.style-startup > div {
+  width: min(100%, 22rem);
+}
+.startup-prints {
+  display: grid;
+  place-items: center;
+  margin: 0 auto 2.5rem;
+}
+.startup-prints img {
+  grid-area: 1 / 1;
+  width: min(31vw, 7.5rem);
+  height: auto;
+  border: 4px solid white;
+  border-radius: 4px;
+  box-shadow: 0 4px 15px #091d2526;
+  background: white;
+}
+.startup-prints img:last-child {
+  z-index: 1;
+}
+.startup-prints img:first-child {
+  transform: translate(-58%, 9%) rotate(-13deg);
+}
+.startup-prints img:nth-child(2) {
+  transform: translate(58%, 9%) rotate(13deg);
+}
+.style-startup strong {
+  font-size: clamp(1.55rem, 7vw, 2rem);
+  letter-spacing: -0.06em;
+}
+.style-startup p {
+  margin: 0.5rem auto 1rem;
+  font-size: 1.125rem;
+  color: var(--muted);
+}
+.style-startup progress {
+  display: block;
+  appearance: none;
+  border: 0;
+  background: #ccdfdc;
+  width: min(15rem, 90%);
+  height: 0.5rem;
+  margin: auto;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+.style-startup progress::-webkit-progress-bar {
+  background: transparent;
+}
+.style-startup progress::-webkit-progress-value {
+  background: #097d75;
+}
+.style-startup progress::-moz-progress-bar {
+  background: #097d75;
+}
+.startup-actions {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem auto 0;
+}
+.startup-actions button {
+  min-height: 48px;
+}
+.style-startup progress:indeterminate {
+  background: linear-gradient(90deg, #ccdfdc 25%, #097d75 50%, #ccdfdc 75%) 0
+    0 / 250% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .style-startup progress:indeterminate {
+    animation: startup-wait 1.4s ease-in-out infinite alternate;
+  }
+}
+@keyframes startup-wait {
+  to {
+    background-position: 100% 0;
+  }
+}

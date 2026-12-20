@@ -12,6 +12,7 @@ async function importFile(
   keep = false,
   replace = false,
 ) {
+  await expect(page.locator(".style-startup")).toBeHidden();
   if (!(await page.getByLabel("Choose import file").isVisible()))
     await page
       .getByRole("button", { name: "Import records", exact: true })

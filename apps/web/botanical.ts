@@ -39,18 +39,17 @@ const caption = 'italic 500 SIZEpx "DM Sans"',
   plain = '600 SIZEpx "DM Sans"',
   bold = '700 SIZEpx "DM Sans"';
 
+export const botanicalPaths = ["gum", "silver", "fern", "paper"].map((name) =>
+  sitePath("/art/botanical/" + name + ".webp"),
+);
+
 export async function loadBotanicals(
   load: (path: string) => Promise<HTMLImageElement>,
   style: "Leafy Journal" | "Watercolour",
 ): Promise<Foliage> {
-  const asset = (name: Branch | "paper") =>
-    load(sitePath("/art/botanical/" + name + ".webp"));
-  const [gum, silver, fern, paper] = await Promise.all([
-    asset("gum"),
-    asset("silver"),
-    asset("fern"),
-    style === "Watercolour" ? asset("paper") : undefined,
-  ]);
+  const paths =
+    style === "Watercolour" ? botanicalPaths : botanicalPaths.slice(0, 3);
+  const [gum, silver, fern, paper] = await Promise.all(paths.map(load));
   return { gum, silver, fern, paper };
 }
 

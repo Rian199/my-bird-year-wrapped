@@ -1,6 +1,12 @@
+import sharp from "sharp";
 import { build } from "esbuild";
 import { mkdir } from "node:fs/promises";
 await mkdir("public/runtime", { recursive: true });
+// Keep the catalogue and downloadable PNG intact. The welcome illustration
+// appears on every cold start, so ship a lossless WebP at the same resolution.
+await sharp("public/art/illustrated/malurus-splendens.png")
+  .webp({ lossless: true })
+  .toFile("public/runtime/malurus-splendens.webp");
 await build({
   entryPoints: ["apps/web/import-worker.ts"],
   outfile: "public/runtime/import-worker.js",

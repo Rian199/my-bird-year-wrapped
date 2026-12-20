@@ -6,7 +6,7 @@ import {
   MagnifyingGlassPlusIcon,
   XIcon,
 } from "@phosphor-icons/react";
-import { sitePath } from "../../packages/core/app-address";
+import { styleThumbnail } from "./editions";
 import { styles, type Style, photoStyle } from "../../packages/core/stories";
 import { PhotoAccess } from "./PersonalPhotos";
 
@@ -22,12 +22,6 @@ const notes: Record<Style, string> = {
   "Instant Print": "A scrapbook photo",
 };
 type Props = { value: Style; change: (s: Style) => void; demo?: boolean };
-
-function thumb(s: Style) {
-  return sitePath(
-    "/art/styles/preview-" + s.toLowerCase().replaceAll(" ", "-") + ".webp",
-  );
-}
 
 function usePicker({ value, change, demo }: Props, closeGrid?: () => void) {
   const { signedIn, openAccount } = useContext(PhotoAccess);
@@ -45,7 +39,7 @@ function usePicker({ value, change, demo }: Props, closeGrid?: () => void) {
   function art(s: Style) {
     return (
       <span aria-hidden="true" className="theme-art" data-style={s}>
-        <img src={thumb(s)} alt="" width="220" height="220" />
+        <img src={styleThumbnail(s)} alt="" width="220" height="220" />
         {s === value ? (
           <i>
             <CheckIcon weight="bold" />
@@ -75,7 +69,10 @@ function usePicker({ value, change, demo }: Props, closeGrid?: () => void) {
             <XIcon />
           </button>
           <h2>{requested}</h2>
-          <img src={thumb(requested)} alt={"Sample " + requested + " card"} />
+          <img
+            src={styleThumbnail(requested)}
+            alt={"Sample " + requested + " card"}
+          />
           <p>
             {openAccount
               ? "Use this style with a free account. Your own photos stay on this device."

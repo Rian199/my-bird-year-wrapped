@@ -61,27 +61,40 @@ export type Stock = {
   landscape?: HTMLImageElement;
   sample?: HTMLImageElement;
 };
+export function styleThumbnail(style: Style) {
+  return sitePath(
+    "/art/styles/preview-" + style.toLowerCase().replaceAll(" ", "-") + ".webp",
+  );
+}
+
+export function stockPaths(style: Style, sampleCover: boolean) {
+  const file = edition(style)?.paper;
+  const image = (name: string) => sitePath("/art/styles/" + name + ".webp");
+  return [
+    file && image(file),
+    style === "Air Mail" && image("outback"),
+    sampleCover &&
+      (style === "In the Wild" || style === "Instant Print") &&
+      image("sample-wren"),
+  ];
+}
+
 export async function stockFor(
   style: Style,
   card: Card,
   personal: boolean,
   load: (url: string) => Promise<HTMLImageElement>,
 ): Promise<Stock> {
-  const spec = edition(style);
-  if (!spec) return {};
-  const image = (file: string) =>
-    load(sitePath("/art/styles/" + file + ".webp")).catch(() => undefined);
-  const [paper, landscape, sample] = await Promise.all([
-    spec.paper ? image(spec.paper) : undefined,
-    style === "Air Mail" ? image("outback") : undefined,
+  const sampleCover =
     !personal &&
-    card.sample &&
+    !!card.sample &&
     card.layout === "summary" &&
-    card.photoSpecies === "Splendid Fairywren" &&
-    (style === "In the Wild" || style === "Instant Print")
-      ? image("sample-wren")
-      : undefined,
-  ]);
+    card.photoSpecies === "Splendid Fairywren";
+  const [paper, landscape, sample] = await Promise.all(
+    stockPaths(style, sampleCover).map((path) =>
+      path ? load(path).catch(() => undefined) : undefined,
+    ),
+  );
   return { paper, landscape, sample };
 }
 type Ctx = CanvasRenderingContext2D;

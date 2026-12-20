@@ -58,7 +58,11 @@ export function birdArtwork(name: string): BirdArtwork | undefined {
     : undefined;
   if (illustration)
     return {
-      url: sitePath("/art/illustrated/" + illustration.file),
+      url: sitePath(
+        illustration.file === "malurus-splendens.png"
+          ? "/runtime/malurus-splendens.webp"
+          : "/art/illustrated/" + illustration.file,
+      ),
       kind: "illustration",
       references: illustration.references,
       bounds: illustration.bounds,

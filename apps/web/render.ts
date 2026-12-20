@@ -1,10 +1,17 @@
 import { localPicturesFor, galleryBirds } from "./card-pictures";
 import { photoPrint } from "./photo-print";
-import { edition, layPaper, stockFor } from "./editions";
+import {
+  edition,
+  layPaper,
+  stockFor,
+  stockPaths,
+  styleThumbnail,
+} from "./editions";
 import { journalCard } from "./journal-card";
 import { printCard } from "../../packages/core/recap";
 import {
   formats,
+  styles,
   type Card,
   type Format,
   type Style,
@@ -15,6 +22,7 @@ import {
   type BirdArtwork,
 } from "../../packages/core/photos";
 import {
+  botanicalPaths,
   displayRegion,
   drawLeafyJournal,
   loadBotanicals,
@@ -87,6 +95,65 @@ async function loadBird(name: string): Promise<Art | null> {
   }
 }
 
+function typography(style: Style, personal: boolean) {
+  const spec = edition(style);
+  const display =
+    spec?.display ??
+    (style === "Field Journal" ||
+    style === "Leafy Journal" ||
+    style === "Watercolour"
+      ? 'italic 400 SIZEpx "Instrument Serif"'
+      : '800 SIZEpx "Barlow Condensed"');
+  const sans = spec?.body ?? '700 SIZEpx "DM Sans"';
+  const captionFont = spec?.caption ?? 'italic 500 SIZEpx "DM Sans"';
+  const fonts = new Set([display, sans, captionFont, '700 SIZEpx "DM Sans"']);
+  if (spec) fonts.add(spec.title);
+  if (personal) fonts.add('700 SIZEpx "Caveat"');
+  if (style === "Watercolour") {
+    fonts.add('400 SIZEpx "Fraunces"');
+    fonts.add('600 SIZEpx "DM Sans"');
+  }
+  return { spec, display, sans, captionFont, fonts: [...fonts] };
+}
+
+function loadFont(font: string) {
+  return document.fonts.load(font.replace("SIZE", "100"));
+}
+
+// Use the renderer's own URLs and image cache. Only the welcome/sample bird
+// is common to a fresh visit. Journal-specific subjects load with their cards.
+export const startupImages = [
+  ...new Set(
+    [
+      ...styles.map(styleThumbnail),
+      ...botanicalPaths,
+      ...styles.flatMap((style) => stockPaths(style, true)),
+      birdArtwork("Splendid Fairywren")?.url,
+    ].filter((path): path is string => !!path),
+  ),
+];
+
+const startupFonts = [
+  ...new Set(styles.flatMap((style) => typography(style, true).fonts)),
+];
+
+export async function prepareStyles(progress: (fraction: number) => void) {
+  const tasks = [
+    ...startupImages.map(async (url) => {
+      const image = await loadArt(url);
+      await image.decode();
+    }),
+    ...startupFonts.map(loadFont),
+  ];
+  let complete = 0;
+  await Promise.all(
+    tasks.map(async (task) => {
+      await task;
+      progress(++complete / tasks.length);
+    }),
+  );
+}
+
 export async function drawCard(
   canvas: HTMLCanvasElement,
   card: Card,
@@ -103,28 +170,10 @@ export async function drawCard(
     journal = style === "Field Journal" || style === "Leafy Journal",
     poster = style === "Poster",
     calendar = style === "Calendar";
-  const spec = edition(style);
-  const display =
-    spec?.display ??
-    (journal || style === "Watercolour"
-      ? 'italic 400 SIZEpx "Instrument Serif"'
-      : '800 SIZEpx "Barlow Condensed"');
-  const sans = spec?.body ?? '700 SIZEpx "DM Sans"';
-  const captionFont = spec?.caption ?? 'italic 500 SIZEpx "DM Sans"';
-  await Promise.all([
-    ...(privateArt?.size ? [document.fonts.load('700 52px "Caveat"')] : []),
-    ...(spec ? [document.fonts.load(spec.title.replace("SIZE", "100"))] : []),
-    document.fonts.load('700 40px "DM Sans"'),
-    document.fonts.load(display.replace("SIZE", "100")),
-    document.fonts.load(sans.replace("SIZE", "100")),
-    document.fonts.load(captionFont.replace("SIZE", "35")),
-    ...(style === "Watercolour"
-      ? [
-          document.fonts.load('400 100px "Fraunces"'),
-          document.fonts.load('600 40px "DM Sans"'),
-        ]
-      : []),
-  ]);
+  const { spec, display, sans, captionFont, fonts } = typography(
+    style,
+    !!privateArt?.size,
+  );
   const rows = card.rows ?? [];
   const subjects = galleryBirds(card);
   const gallery = subjects.length > 0;
@@ -168,6 +217,7 @@ export async function drawCard(
         ? loadBotanicals(loadArt, style)
         : null,
       stockFor(style, card, !!privateArt?.size, loadArt),
+      Promise.all(fonts.map(loadFont)),
     ]);
   const feather: Art | null = featherImage
     ? { image: featherImage, bounds: specimen?.bounds }
