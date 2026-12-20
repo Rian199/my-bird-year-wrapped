@@ -25,3 +25,9 @@ The bird cutouts receive individual tonal corrections. The strongest correction 
 ## Country bird packs
 
 Twenty country packs contain eight native species each, selected from 74 CC0 source photographs. Each includes its eight photographs and eight complete transparent AI illustrations; all 74 selected species are covered. The manifest records each asset kind separately. The original photographs and illustrations can use different reference observations; generated artwork has its own linked species references. The page shows both asset counts, with photo and illustration provenance kept separate. [Country selection and photo records](country-packs.md)
+
+## Nine-style picker
+
+The picker uses 256-pixel crops of the actual fictional recap cover. Rebuild them after a layout change by serving the production build, running `APP_PREVIEW_URL=http://127.0.0.1:4173 node scripts/style-previews.mjs`, then rebuilding the app. No uploads or journal information are used for these previews.
+
+Air Mail and Instant Print use generated paper and landscape textures. In the Wild uses a generated woodland backdrop. The generated fairywren scene is limited to the fictional sample cover and its previews. Real journals use catalogue artwork, a text layout or the birder’s chosen local picture. Public links never include the local image. See the bundled licences in `public/licenses` for Archivo Black, Caveat, DM Serif Display and Special Elite.

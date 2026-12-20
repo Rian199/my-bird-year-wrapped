@@ -2,9 +2,13 @@
 
 ## Get the full observation export
 
-1. Sign in to eBird with the Cornell Lab account you use for birding. For a Merlin Life List, use the same account you use in Merlin.
-2. Open **My eBird → Download My Data**. On mobile, tap **Manage**. Request your personal observations.
-3. Import the resulting archive or the `MyEBirdData.csv` inside it. Keep a copy if you want to compare a later export.
+1. Open [https://ebird.org/downloadMyData](https://ebird.org/downloadMyData) in a browser. Sign in with the Cornell Lab account you use for eBird or Merlin. You can also find **Download My Data** in **My eBird**, under **Manage** on a phone.
+2. Under **My eBird Observations**, choose **Request My Observations**. If you see a sample dataset or a research application, return to the address above.
+3. Check your email on the same device. Search for “eBird” and check Junk or Spam. Follow the download link in the email and save the file. You can leave the ZIP closed.
+4. Return to My Bird Year and select **Choose my eBird file**. Look in Downloads for `MyEBirdData.zip`. If your device opened the ZIP, choose `MyEBirdData.csv` inside the folder. On iPhone or iPad, look in Files → Browse → iCloud Drive → Downloads. On Android use Files or My Files. On Windows use File Explorer and on Mac use Finder.
+5. Your journal opens automatically. Choose **View my recap** to read the recap or **View import details** for totals across all years, duplicates and exclusions. To reopen a guest journal later, choose **Keep on this device** on your own device. Otherwise the journal lasts for this session.
+
+Changes to or removals of existing checklists require a replacement choice. A private account upload requires explicit permission. A supported Sightings List opens separately without replacing the journal.
 
 The **Download** button on a filtered Sightings List exports a subset. A species list can prove which names it contains. Checklist frequency, effort and the first time you recorded each species need your observation history. [Request your personal export](https://ebird.org/downloadMyData) · [Cornell’s guide to My eBird](https://support.ebird.org/en/support/solutions/articles/48000794682-my-ebird)
 
@@ -55,11 +59,11 @@ The public demo uses a fictional journal. Personal imports come from files the b
 
 ## Distance and walking
 
-The distance card adds positive kilometre values once per submission in the chosen period and places. The [eBird travelling protocol](https://support.ebird.org/en/support/solutions/articles/48000950859) allows several modes of travel. The card starts at **km travelled**. Under **Walking distance**, select every route or just the individual checklists you walked. **Preview distance** shows **km walked** for that selection. Clearing the selection restores total travel. The selection is temporary and scoped to this recap. Shared cards contain the total and route count only.
+The distance card adds positive kilometre values once per submission in the chosen period and places. The [eBird travelling protocol](https://support.ebird.org/en/support/solutions/articles/48000950859) allows several modes of travel. The card starts at **km travelled**. Under **Distance travelled or walked?**, choose all travel, confirm you walked every route, or tick just the walks. **Add distance card** includes that total in your recap. **View distance card** returns to it. Clearing the selection restores total travel. The selection is temporary and scoped to this recap. Shared cards contain the total and route count only.
 
-## Hardest to find
+## My standout finds
 
-The recap automatically ranks up to three imported species by how often independent surveys recorded them. Lower percentages suggest a harder bird to encounter. Changing the period or trip changes the eligible species and locations. Ties sort alphabetically and extra ties at the cutoff are noted. The comparison panel lists every eligible species, its rate where available, and the number matched.
+The recap automatically ranks up to three imported species by how often independent surveys recorded them. A lower percentage means fewer of those surveys recorded the species. Changing the period or trip changes the eligible species and locations. Ties sort alphabetically and extra ties at the cutoff are noted. The comparison panel lists every eligible species, its rate where available, and the number matched.
 
 For checklists with coordinates, the app pools surveyed 5° squares in which both the observer and the historical reference recorded each species. Each square contributes its checklist effort once per species. The global dataset is based on complete eBird checklists from 2010 to May 2019. Where local comparison is unavailable, Australian-only imports use the Australian range study if it covers any eligible species. Other imports use the worldwide surveyed squares occupied by each species. Each ranking uses one basis throughout. Missing and zero rates remain unranked. Coverage, season, habitat, survey effort and changes since the study period all affect interpretation. All matching takes place on the device. [Source credits and adaptations](../public/licenses/encounter-data.txt)
 

@@ -18,8 +18,24 @@ import {
 } from "../../packages/core/rarity";
 
 const definitions: Record<string, string> = {
+  effort:
+    "Sum of recorded checklist time. Overlaps may count twice. Distances are travelled unless you selected walking routes.",
+  calendar:
+    "Distinct local dates, busiest months including ties, and consecutive calendar days.",
+  milestone:
+    "Countable species grouped by their earliest local date across the imported list. Same-day birds have no assumed order.",
+  "firsts-day":
+    "First records across the whole history, grouped by local date.",
+  photography:
+    "Distinct species with photographic media, deduplicated by catalogue ID. A first is relative to imported photo records.",
+  best: "Compared with earlier years through the same date, requiring observations in each month.",
+  favourite: "Chosen by you from this period.",
+  memory: "An outing saved privately in your journal.",
+  patch: "Distinct species and days at the selected places.",
+  trip: "Distinct species on the selected trip. First records refer to the full journal.",
+  keepsake: "One countable species in this period.",
   "big-day":
-    "Distinct species across all checklists on each local date. The card shows the earliest tied date.",
+    "Distinct species across all checklists on each local date. Ties favour more first records.",
   streak:
     "The longest run of consecutive local dates with at least one included checklist.",
   "regional-rarity":
@@ -49,7 +65,9 @@ const definitions: Record<string, string> = {
   rank: "The latest saved annual eBird standing, or the best of the dated entries you saved during the year.",
 };
 export default function Evidence({
+  date,
   card,
+  evidencePeriod,
   stats,
   data,
   media,
@@ -59,7 +77,9 @@ export default function Evidence({
   automatic,
   walked,
 }: {
+  date?: string;
   card: string;
+  evidencePeriod?: MetricResult["period"];
   stats: MetricResult;
   data: Dataset;
   media: MediaAsset[];
@@ -71,10 +91,17 @@ export default function Evidence({
 }) {
   const [open, setOpen] = useState(false),
     [limit, setLimit] = useState(20);
-  const key = card.startsWith("rank-") ? "rank" : card;
+  const key = card.startsWith("rank-")
+    ? "rank"
+    : card.startsWith("milestone-")
+      ? "milestone"
+      : card.startsWith("memory-")
+        ? "memory"
+        : card;
   if (!definitions[key]) return null;
   let records: string[] = [];
   if (open) {
+    const period = evidencePeriod ?? stats.period;
     if (key === "regional-rarity" && reference)
       records = [
         reference.region +
@@ -100,6 +127,10 @@ export default function Evidence({
               card === "rank-best-" + r.region + "-" + r.basis),
         )
         .map((r) => r.asOf + " · " + r.region + " · #" + r.position);
+    else if (key === "photography")
+      records = stats.speciesMedia
+        .filter((b) => b.photo)
+        .map((b) => b.name + " · " + b.photo + " photos");
     else if (key === "media") {
       const ids = new Set(stats.mediaIds);
       records = media
@@ -125,17 +156,19 @@ export default function Evidence({
         ).map((b) => b.key),
       );
       const first = new Map(stats.lifers.map((b) => [b.key, b.first]));
-      const locationFilter = stats.period.places
-        ? new Set(stats.period.places)
-        : null;
+      const locationFilter = period.places ? new Set(period.places) : null;
       records = data.lists
         .filter(
           (l) =>
-            l.date &&
-            l.date >= stats.period.start &&
-            l.date <= stats.period.end &&
+            ((key === "milestone" && !date) ||
+              (l.date &&
+                ((l.date >= period.start && l.date <= period.end) ||
+                  (key === "best" &&
+                    l.date >= stats.period.start &&
+                    l.date.slice(5) <= period.end.slice(5) &&
+                    l.date <= stats.period.end)))) &&
             (!locationFilter || (l.place && locationFilter.has(l.place))) &&
-            (key !== "big-day" || l.date === stats.richestDay) &&
+            (!date || key === "rank" || l.date === date) &&
             (key !== "minutes" || l.duration !== null) &&
             (key !== "distance" ||
               (l.distance &&
@@ -151,11 +184,17 @@ export default function Evidence({
         )
         .map((l) =>
           [
-            l.date,
+            l.date ?? "Undated",
             places.get(l.place ?? ""),
             l.id,
-            key === "minutes" ? l.duration + " min" : null,
-            key === "distance" ? l.distance + " km" : null,
+            (key === "minutes" || key === "effort") && l.duration !== null
+              ? l.duration + " min"
+              : null,
+            (key === "distance" || key === "effort") &&
+            l.distance !== null &&
+            (!walked?.size || walked.has(l.id))
+              ? l.distance + " km"
+              : null,
           ]
             .filter(Boolean)
             .join(" · "),
@@ -186,8 +225,12 @@ export default function Evidence({
             )}
           </p>
           <p>
-            {stats.period.start} to {stats.period.end} · Calculation v
-            {stats.version} · {data.manifest.taxonomy}
+            {key === "milestone" && !date
+              ? "All imported observations"
+              : (evidencePeriod?.start ?? stats.period.start) +
+                " to " +
+                (evidencePeriod?.end ?? stats.period.end)}{" "}
+            · Calculation v{stats.version} · {data.manifest.taxonomy}
           </p>
           <details>
             <summary>

@@ -52,15 +52,15 @@ async function activate(page: Page, fixture: string) {
   if (!(await page.getByLabel("Choose import file").isVisible()))
     await button(page, "Import records").first().click();
   await page
-    .getByLabel("Choose import file")
-    .setInputFiles(resolve("tests/fixtures", fixture));
-  await page
     .getByRole("checkbox", { name: /Upload this file to my private account/ })
     .check();
+  await page
+    .getByLabel("Choose import file")
+    .setInputFiles(resolve("tests/fixtures", fixture));
   await button(page, "Upload for validation").click();
   await expect(page.getByRole("dialog")).toBeHidden();
   await button(page, "Account and data").click();
-  await button(page, "Activate preview").click({ timeout: 25000 });
+  await button(page, "Use saved journal").click({ timeout: 25000 });
   await expect(page.getByRole("dialog")).toBeHidden();
 }
 
@@ -77,14 +77,20 @@ test("two email accounts, private import, restore and public recap revocation", 
     await signIn(page);
     await button(page, "Close dialog").click();
     await activate(page, "MyEBirdData.zip");
-    await expect(page.locator(".journal-stats")).toContainText("3 birding days");
+    await expect(page.locator(".journal-stats")).toContainText(
+      "3 birding days",
+    );
     await page.reload();
     await expect(page.locator(".journal-stats")).toContainText("4 species");
     await activate(page, "replacement.csv");
-    await expect(page.locator(".journal-stats")).toContainText("2 birding days");
+    await expect(page.locator(".journal-stats")).toContainText(
+      "2 birding days",
+    );
     await button(page, "Account and data").click();
     await button(page, "Restore previous journal").click();
-    await expect(page.locator(".journal-stats")).toContainText("3 birding days");
+    await expect(page.locator(".journal-stats")).toContainText(
+      "3 birding days",
+    );
     await button(page, "Goals").click();
     await page.getByLabel("Target").fill("10");
     await button(page, "Save goal").click();
@@ -92,11 +98,30 @@ test("two email accounts, private import, restore and public recap revocation", 
     await page.reload();
     await expect(page.getByText(/4 of 10/)).toBeVisible();
     await button(page, "Recaps").click();
-    await button(page, "Watercolour").click();
+    await page
+      .getByRole("button", { name: /^Personalise with your photos/ })
+      .click();
+    const blob = await page
+      .locator(".player canvas")
+      .evaluate((c: HTMLCanvasElement) => c.toDataURL().split(",")[1]);
+    await page
+      .locator('.card-photos input[type=file][accept*="avif"]')
+      .setInputFiles({
+        name: "private-test.png",
+        mimeType: "image/png",
+        buffer: Buffer.from(blob, "base64"),
+      });
+    await expect(button(page, "Restore original")).toBeVisible();
+    await page.getByRole("button", { name: /^Watercolour / }).click();
+    await expect(button(page, "Restore original")).toBeVisible();
+    await button(page, "Restore original").click();
+
     await expect(page.locator("canvas")).toHaveAttribute(
       "data-render-key",
       /Watercolour/,
     );
+    await button(page, "More options").click();
+    await button(page, "Public link").click();
     await button(page, "Publish selected cards").click();
     const url = await page.getByLabel("Shareable link").inputValue();
     const publicPage = await reader.newPage();
@@ -168,6 +193,8 @@ test("two email accounts, private import, restore and public recap revocation", 
       "data-render-key",
       /Leafy Journal/,
     );
+    await button(page, "More options").click();
+    await button(page, "Public link").click();
     await button(page, "Publish selected cards").click();
     const lastShare = await page.getByLabel("Shareable link").inputValue();
     await button(page, "Close dialog").click();

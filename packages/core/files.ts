@@ -12,6 +12,7 @@ export async function unzipJournal(blob: Blob): Promise<Blob> {
   const reader = new ZipReader(new BlobReader(blob), { useWebWorkers: false });
   try {
     let csv: FileEntry | undefined;
+    let researchDataset = false;
     let entries = 0;
     let inflated = 0;
     for await (const entry of reader.getEntriesGenerator()) {
@@ -33,6 +34,12 @@ export async function unzipJournal(blob: Blob): Promise<Blob> {
         name.split("/").pop()?.startsWith(".")
       )
         continue;
+      if (
+        /(?:^|\/)(?:ebd_[^/]+\.txt|ebird_basic_dataset_metadata[^/]*\.pdf)$/i.test(
+          name,
+        )
+      )
+        researchDataset = true;
       if (!/\.csv$/i.test(name)) continue;
       if (csv)
         throw new Error(
@@ -40,7 +47,14 @@ export async function unzipJournal(blob: Blob): Promise<Blob> {
         );
       csv = entry;
     }
-    if (!csv) throw new Error("The ZIP has no observation CSV.");
+    if (!csv && researchDataset)
+      throw new Error(
+        "This eBird research file contains community records. For your own sightings, choose Download My Data, then Request My Observations.",
+      );
+    if (!csv)
+      throw new Error(
+        "This ZIP has no personal observations file. Choose the ZIP from your eBird email.",
+      );
     const chunks: ArrayBuffer[] = [];
     let actual = 0;
     await csv.getData(

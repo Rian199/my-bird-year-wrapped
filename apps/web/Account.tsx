@@ -17,7 +17,7 @@ export default function Account({
 }: {
   email: string | null;
   notify: (s: string) => void;
-  load: (data: Dataset) => void;
+  load: (data: Dataset, importedAt: number) => void;
 }) {
   const [address, setAddress] = useState(""),
     [list, setList] = useState<Job[]>([]),
@@ -57,15 +57,16 @@ export default function Account({
       <>
         <h2>Your journal</h2>
         <p>
-          This edition stores your journal on this device when you select that
-          option at import. You can export and share recap images here.
+          Choose Keep on this device on the Overview page to save your journal
+          in this browser. You can export and share recap images here.
         </p>
       </>
     );
   if (!email)
     return (
       <>
-        <h2>Sign in</h2>
+        <h2>Sign in or create an account</h2>
+        <p>Use your email or Google to add your own photos to your cards.</p>
         <form
           className="editor"
           onSubmit={(e) => {
@@ -132,7 +133,8 @@ export default function Account({
         .filter((j) => j.status !== "discarded")
         .map((j) => (
           <div className="account-job" key={j.id}>
-            <b>{j.status}</b> · {new Date(j.created_at).toLocaleDateString()}{" "}
+            <b>{j.status === "preview" ? "Ready to use" : j.status}</b> ·{" "}
+            {new Date(j.created_at).toLocaleDateString()}{" "}
             {j.preview && (
               <span>
                 {" "}
@@ -167,14 +169,17 @@ export default function Account({
                         });
                         target = (await jobs()).find((n) => n.id === id)!;
                       }
-                      load(await getSnapshot(target));
+                      load(
+                        await getSnapshot(target),
+                        Date.parse(target.created_at),
+                      );
                     })
                   }
                 >
                   {j.status === "previous"
                     ? "Restore previous journal"
                     : j.status === "preview"
-                      ? "Activate preview"
+                      ? "Use saved journal"
                       : "Open journal"}
                 </button>
               )}

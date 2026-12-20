@@ -6,6 +6,11 @@ import "@fontsource/dm-sans/latin-700.css";
 import "@fontsource/barlow-condensed/latin-700.css";
 import "@fontsource/barlow-condensed/latin-800.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
+import "@fontsource/archivo-black/latin-400.css";
+import "@fontsource/special-elite/latin-400.css";
+import "@fontsource/caveat/latin-700.css";
+import "@fontsource/dm-serif-display/latin-400.css";
+import "@fontsource/dm-serif-display/latin-400-italic.css";
 import "./style.css";
 import { appURL, sitePath } from "../packages/core/app-address";
 export const metadata: Metadata = {

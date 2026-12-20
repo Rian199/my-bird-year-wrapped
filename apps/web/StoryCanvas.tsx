@@ -1,9 +1,11 @@
 "use client";
+import { describePictures, localPicturesFor } from "./card-pictures";
 import { useEffect, useRef, useState } from "react";
-import { drawCard } from "./render";
+import { drawCard, type CardComposition } from "./render";
 import { birdArtwork } from "../../packages/core/photos";
 import {
   formats,
+  photoStyle,
   type Card,
   type Format,
   type Style,
@@ -14,6 +16,7 @@ export default function StoryCanvas({
   style,
   format,
   onReady,
+  onLayout,
   renderKey,
 }: {
   card: Card;
@@ -22,6 +25,7 @@ export default function StoryCanvas({
   format: Format;
   onReady?: (canvas: HTMLCanvasElement | null) => void;
   renderKey?: string;
+  onLayout?: (layout?: CardComposition) => void;
 }) {
   const ref = useRef<HTMLCanvasElement>(null),
     [error, setError] = useState("");
@@ -29,9 +33,10 @@ export default function StoryCanvas({
     let live = true;
     const buffer = document.createElement("canvas");
     onReady?.(null);
+    onLayout?.();
     setError("");
     drawCard(buffer, card, year, style, format)
-      .then(() => {
+      .then((layout) => {
         if (!live || !ref.current) return;
         const output = ref.current;
         output.width = buffer.width;
@@ -40,6 +45,7 @@ export default function StoryCanvas({
         output.dataset.renderKey = renderKey ?? card.key;
         output.dataset.card = card.key;
         buffer.dataset.renderKey = output.dataset.renderKey;
+        onLayout?.(layout);
         onReady?.(buffer);
       })
       .catch((e) => {
@@ -48,7 +54,7 @@ export default function StoryCanvas({
     return () => {
       live = false;
     };
-  }, [card, year, style, format, onReady, renderKey]);
+  }, [card, year, style, format, onReady, onLayout, renderKey]);
   const [w, h] = formats[format];
   return (
     <>
@@ -58,41 +64,61 @@ export default function StoryCanvas({
         ref={ref}
         style={{ aspectRatio: w + "/" + h }}
         role="img"
-        aria-label={[
-          card.sample && "Sample recap",
-          card.title,
-          card.figure +
-            (card.figure &&
-            ["lifers", "least", "regional-rarity"].includes(card.key)
-              ? " species"
-              : ""),
-          ...(card.rows ?? []),
-          card.detail,
-          card.periodLabel ?? year,
-          card.monthlyDays && (style === "Calendar" || card.key === "season")
-            ? "Birding days by month. " +
-              card.monthlyDays
-                .map(
-                  (n, i) =>
-                    "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(
-                      " ",
-                    )[i] +
-                    " " +
-                    n,
-                )
-                .join(", ")
-            : "",
-          card.photoSpecies
-            ? (birdArtwork(card.photoSpecies)?.kind === "illustration"
-                ? "Illustration: "
-                : "Photograph: ") + card.photoSpecies
-            : "",
-          card.featherSpecies
-            ? "Feather photograph: " + card.featherSpecies
-            : "",
-        ]
-          .filter(Boolean)
-          .join(". ")}
+        aria-label={
+          localPicturesFor(card)?.size
+            ? (card.sample ? "Sample recap. " : "") +
+              describePictures(card, style)
+            : card.layout
+              ? [
+                  card.sample ? "Sample recap" : "",
+                  describePictures(card, style),
+                  (card.key === "photography" || photoStyle(style)) &&
+                    card.photoSpecies &&
+                    (birdArtwork(card.photoSpecies)?.kind === "illustration"
+                      ? "Illustration"
+                      : birdArtwork(card.photoSpecies)
+                        ? "Reference photograph"
+                        : ""),
+                ]
+                  .filter(Boolean)
+                  .join(". ")
+              : [
+                  card.sample && "Sample recap",
+                  card.title,
+                  card.figure +
+                    (card.figure &&
+                    ["lifers", "least", "regional-rarity"].includes(card.key)
+                      ? " species"
+                      : ""),
+                  ...(card.rows ?? []),
+                  card.detail,
+                  card.periodLabel ?? year,
+                  card.monthlyDays &&
+                  (style === "Calendar" || card.key === "season")
+                    ? "Birding days by month. " +
+                      card.monthlyDays
+                        .map(
+                          (n, i) =>
+                            "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(
+                              " ",
+                            )[i] +
+                            " " +
+                            n,
+                        )
+                        .join(", ")
+                    : "",
+                  card.photoSpecies
+                    ? (birdArtwork(card.photoSpecies)?.kind === "illustration"
+                        ? "Illustration: "
+                        : "Photograph: ") + card.photoSpecies
+                    : "",
+                  card.featherSpecies
+                    ? "Feather photograph: " + card.featherSpecies
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(". ")
+        }
       />
     </>
   );

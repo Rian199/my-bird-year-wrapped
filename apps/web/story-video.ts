@@ -1,3 +1,4 @@
+import { secondsFor } from "../../packages/core/recap";
 import {
   Output,
   Mp4OutputFormat,
@@ -14,6 +15,7 @@ export async function makeMovie(
   style: Style,
   signal: AbortSignal,
   progress: (s: string) => void,
+  slower = false,
 ) {
   const bitrate = 4_000_000;
   if (!(await canEncodeVideo("avc", { width: 720, height: 1280, bitrate })))
@@ -31,8 +33,8 @@ export async function makeMovie(
     target: new BufferTarget(),
   });
   const source = new CanvasSource(frame, { codec: "avc", bitrate });
-  const fps = 24,
-    seconds = 3;
+  const fps = 24;
+  let offset = 0;
   output.addVideoTrack(source, { frameRate: fps });
   await output.start();
   try {
@@ -41,10 +43,12 @@ export async function makeMovie(
       progress(`Preparing video · ${i + 1} of ${cards.length}`);
       await drawCard(print, card, year, style, "Story");
       graphics.drawImage(print, 0, 0, frame.width, frame.height);
+      const seconds = secondsFor(card) * (slower ? 1.5 : 1);
       for (let j = 0; j < fps * seconds; j++) {
         signal.throwIfAborted();
-        await source.add(i * seconds + j / fps, 1 / fps, { keyFrame: j === 0 });
+        await source.add(offset + j / fps, 1 / fps, { keyFrame: j === 0 });
       }
+      offset += seconds;
     }
     await output.finalize();
     return new File([output.target.buffer!], `my-bird-year-${year}-story.mp4`, {

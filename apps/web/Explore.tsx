@@ -1,9 +1,16 @@
 "use client";
-import { useState } from "react";
+import { EncounterDetails } from "./RarityReference";
+import { useEncounterAtlas } from "./use-encounter-atlas";
+import { journalEncounterRates } from "../../packages/core/rarity";
+import { useMemo, useState } from "react";
 import type { Dataset } from "../../packages/core/types.ts";
 import type { MetricResult } from "../../packages/core/metrics.ts";
 import type { Preferences } from "../../packages/core/library.ts";
 import { validRank, type RankSnapshot } from "../../packages/core/stories.ts";
+import { PlacesPicker, SavedOutings, Targets } from "./Outings";
+import { months, dateText } from "../../packages/core/recap";
+import { localToday } from "../../packages/core/achievements";
+import { birdArtwork } from "../../packages/core/photos";
 import Calendar from "./Calendar";
 import { BirdHistory, Patches, TripSummary, Effort } from "./History";
 export default function Explore({
@@ -13,6 +20,8 @@ export default function Explore({
   prefs,
   save,
   notify,
+  initial,
+  openCard,
   openTrip,
 }: {
   data: Dataset;
@@ -21,9 +30,27 @@ export default function Explore({
   prefs: Preferences;
   save: (p: Preferences) => void;
   notify: (m: string) => void;
+  initial: string;
+  openCard: (key: string) => void;
   openTrip: (id: string) => void;
 }) {
-  const [tab, setTab] = useState("Birds"),
+  const [showSurvey, toggleSurvey] = useState(false);
+  const { atlas, failed } = useEncounterAtlas(showSurvey);
+  const survey = useMemo(
+    () =>
+      showSurvey && (atlas || failed)
+        ? journalEncounterRates(data, stats.period, atlas)
+        : undefined,
+    [showSurvey, data, stats.period, atlas, failed],
+  );
+  const [date, setDate] = useState(""),
+    [filter, setFilter] = useState(
+      initial === "Firsts" ? "First records" : "All species",
+    );
+  const photographed = new Set(
+    stats.speciesMedia.filter((b) => b.photo).map((b) => b.key),
+  );
+  const [tab, setTab] = useState(initial === "Firsts" ? "Birds" : initial),
     [query, setQuery] = useState(""),
     [limit, setLimit] = useState(50),
     [openBird, setOpenBird] = useState(""),
@@ -31,6 +58,9 @@ export default function Explore({
     [onlyFavourites, setOnlyFavourites] = useState(false);
   const birds = stats.birds.filter(
     (b) =>
+      (filter !== "First records" || b.first === b.firstInPeriod) &&
+      (filter !== "One day" || b.firstInPeriod === b.latest) &&
+      (filter !== "No linked photo" || !photographed.has(b.key)) &&
       (!onlyFavourites || prefs.favourites?.includes(b.key)) &&
       (b.name + " " + b.scientificName)
         .toLowerCase()
@@ -43,15 +73,7 @@ export default function Explore({
     <section className="page">
       <h1>Explore {year}</h1>
       <div className="tabs">
-        {[
-          "Birds",
-          "Places",
-          "Patches",
-          "Calendar",
-          "Trips",
-          "Media",
-          "Standings",
-        ].map((t) => (
+        {["Birds", "Calendar", "Places", "Media"].map((t) => (
           <button
             className={tab === t ? "selected" : ""}
             key={t}
@@ -64,6 +86,21 @@ export default function Explore({
             {t}
           </button>
         ))}
+      </div>
+      <div className="actions">
+        {["Places", "Patches", "Trips"].includes(tab) && (
+          <>
+            <button onClick={() => setTab("Patches")}>
+              Group into a patch
+            </button>
+            <button onClick={() => setTab("Trips")}>Trips</button>
+          </>
+        )}
+        {["Birds", "Standings"].includes(tab) && (
+          <button className="under" onClick={() => setTab("Standings")}>
+            Optional standings
+          </button>
+        )}
       </div>
       {(tab === "Birds" || tab === "Places") && (
         <label className="search">
@@ -80,6 +117,35 @@ export default function Explore({
       )}
       {tab === "Birds" && (
         <>
+          <details onToggle={(e) => toggleSurvey(e.currentTarget.open)}>
+            <summary>Compare survey reporting rates</summary>
+            <p>
+              Checklist counts show how often you recorded each bird. Survey
+              rates describe how often other observers reported it in the
+              reference data.
+            </p>
+            {survey ? (
+              <EncounterDetails comparison={survey} />
+            ) : (
+              <p role="status">Loading survey data…</p>
+            )}
+            {failed && (
+              <p>World survey unavailable. Showing available local matches.</p>
+            )}
+          </details>
+          <label>
+            Show{" "}
+            <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+              {[
+                "All species",
+                "First records",
+                "One day",
+                "No linked photo",
+              ].map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+          </label>
           <label className="check">
             <input
               type="checkbox"
@@ -101,12 +167,18 @@ export default function Explore({
               }}
             >
               <summary className="list-row">
-                <b>{b.name}</b>
-                <span>{b.lists}</span>
+                <b className="bird-link">
+                  {birdArtwork(b.name) && (
+                    <img loading="lazy" src={birdArtwork(b.name)?.url} alt="" />
+                  )}
+                  {b.name}
+                </b>
+                <span>{b.lists} ›</span>
               </summary>
               <p>
                 <i>{b.scientificName}</i> · First in your history{" "}
-                {b.first ?? "undated"} · Last in this period {b.latest}
+                {b.first ? dateText(b.first) : "undated"} · Last in this period{" "}
+                {dateText(b.latest)}
               </p>
               <p>
                 {b.completeLists} of {stats.completeChecklists} eligible
@@ -119,20 +191,32 @@ export default function Explore({
                     "% encounter rate"
                   : ""}
               </p>
-              <p>
-                {b.monthly
-                  .map((n, i) =>
-                    n
-                      ? new Date(2026, i).toLocaleString("en", {
-                          month: "short",
-                        }) +
-                        " " +
-                        n
-                      : "",
-                  )
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
+              <div className="monthly-strip">
+                {b.monthly.map((n, i) => (
+                  <span key={i} data-seen={!!n}>
+                    {months[i]}
+                    <b>{n}</b>
+                  </span>
+                ))}
+              </div>
+              <button
+                onClick={() => {
+                  save({
+                    ...prefs,
+                    choices: {
+                      ...prefs.choices,
+                      [year]: {
+                        ...prefs.choices?.[year],
+                        favourite: b.key,
+                        caption: "",
+                      },
+                    },
+                  });
+                  openCard("favourite");
+                }}
+              >
+                Make a card
+              </button>
               {openBird === b.key && (
                 <BirdHistory
                   data={data}
@@ -152,6 +236,15 @@ export default function Explore({
       {tab === "Media" && (
         <>
           <h2>Media coverage</h2>
+          <button
+            onClick={() => {
+              setTab("Birds");
+              setFilter("No linked photo");
+              setQuery("");
+            }}
+          >
+            Recorded without a linked photo
+          </button>
           <p>
             {stats.media.photo} photos · {stats.media.audio} audio recordings ·{" "}
             {stats.media.video} videos
@@ -188,7 +281,7 @@ export default function Explore({
             <details key={p.key}>
               <summary className="list-row">
                 <b>{p.name}</b>
-                <span>{p.lists} visits</span>
+                <span>{p.lists} checklists</span>
               </summary>
               <p>
                 {p.species} species · {p.days} distinct days · First visit{" "}
@@ -205,7 +298,16 @@ export default function Explore({
       )}
       {tab === "Calendar" && (
         <>
-          <Calendar year={year} entries={stats.calendar} />
+          <p>
+            {stats.birdingDays} days · Longest streak {stats.longestStreak} days
+          </p>
+          <Calendar
+            data={data}
+            year={year}
+            entries={stats.calendar}
+            selectDay={setDate}
+          />
+          <SavedOutings {...{ date, data, prefs, save, notify, openCard }} />
           <Effort data={data} stats={stats} />
           <details>
             <summary>Daily checklist totals</summary>
@@ -248,6 +350,9 @@ export default function Explore({
             }}
           >
             <h2>Save a trip</h2>
+            <p>
+              Choose past dates for a recap or future dates for a target list.
+            </p>
             <label>
               Trip name
               <input name="name" maxLength={80} required />
@@ -262,16 +367,7 @@ export default function Explore({
                 <input name="end" type="date" required />
               </label>
             </div>
-            <label>
-              Places (optional)
-              <select size={3} name="places" multiple>
-                {data.places.map((p) => (
-                  <option key={p.key} value={p.key}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <PlacesPicker data={data} />
             <button className="primary">Save trip</button>
           </form>
           {prefs.trips.map((t) => (
@@ -284,9 +380,24 @@ export default function Explore({
                   }}
                 >
                   <summary>
-                    <b>{t.name}</b> · {t.start} to {t.end}
+                    <b>{t.name}</b> ·{" "}
+                    {t.start > localToday()
+                      ? "Planned"
+                      : t.end < localToday()
+                        ? "Past trip"
+                        : "Underway"}{" "}
+                    · {t.start} to {t.end}
                   </summary>
                   {expandedTrip === t.id && (
+                    <Targets
+                      {...{ data, prefs, save }}
+                      id={t.id}
+                      places={t.places}
+                      start={t.start}
+                      end={t.end}
+                    />
+                  )}
+                  {expandedTrip === t.id && t.start <= localToday() && (
                     <TripSummary
                       data={data}
                       trip={t}

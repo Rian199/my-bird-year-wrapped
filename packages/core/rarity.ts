@@ -143,10 +143,34 @@ export function regionalCard(
 ): Card | undefined {
   if (!chart.allRates || chart.samples < 1000) return;
   const finds = regionalFinds(data, period, chart, true);
-  const basis = chart.demo
-    ? "Regional reporting rate · Demo data"
-    : "Regional rate · " + chart.samples.toLocaleString("en") + " checklists";
-  return rankedCard(finds, basis, "Regional reporting rate");
+  const years = /^\d{4}(?:\s*[-–]\s*\d{4})?$/.test(chart.years)
+    ? chart.years
+    : "period unknown";
+  const eligible = new Set(
+    data.lists
+      .filter(
+        (l) =>
+          l.date &&
+          l.date >= period.start &&
+          l.date <= period.end &&
+          (!period.places || period.places.includes(l.place ?? "")),
+      )
+      .flatMap((l) => l.observations.flatMap((o) => o.species ?? [])),
+  ).size;
+  return rankedCard(
+    finds,
+    (chart.demo
+      ? "Demo data · reporting rates"
+      : "Regional · " +
+        chart.samples.toLocaleString("en") +
+        " lists · " +
+        years) +
+      " · " +
+      finds.length +
+      "/" +
+      eligible +
+      " matched",
+  );
 }
 
 type Find = { name: string; rate: number };
@@ -163,7 +187,7 @@ function rankedCard(
     .filter((b) => b.rate === shown.at(-1)?.rate).length;
   return {
     key: "regional-rarity",
-    title: shown.length === 1 ? singleTitle : "Hardest to find",
+    title: "My standout finds",
     figure: "",
     rows: shown.map((b) => b.name + " · " + frequencyLabel(b.rate)),
     detail: basis + (tied ? " · " + tied + " more tied" : ""),
@@ -272,10 +296,22 @@ function compareEncounters(
     label,
     description,
     url: useStudy ? australianSource : globalSource,
-    card: rankedCard(
-      finds,
-      basis + " · " + finds.length + "/" + birds.size + " matched",
-    ),
+    card:
+      finds.length < 3 || finds.length * 2 < birds.size
+        ? undefined
+        : rankedCard(
+            finds,
+            (useStudy
+              ? "Australian range · 2023 study"
+              : local
+                ? "Regional · 2010–19"
+                : "Worldwide · 2010–19") +
+              " · " +
+              finds.length +
+              "/" +
+              birds.size +
+              " matched",
+          ),
   };
 }
 

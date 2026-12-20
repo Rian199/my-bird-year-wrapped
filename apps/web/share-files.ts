@@ -26,18 +26,20 @@ export async function makeShareFiles(
   signal: AbortSignal,
   progress: (text: string) => void,
   video: boolean,
+  slower = false,
+  offset = 0,
 ) {
   const canvas = document.createElement("canvas");
   if (video) {
     const { makeMovie } = await import("./story-video");
-    return [await makeMovie(cards, year, style, signal, progress)];
+    return [await makeMovie(cards, year, style, signal, progress, slower)];
   }
   const files: File[] = [];
   for (const [i, card] of cards.entries()) {
     signal.throwIfAborted();
     progress(`Preparing image ${i + 1} of ${cards.length}…`);
     await drawCard(canvas, card, year, style, format);
-    files.push(await savePng(canvas, imageName(card, year, i)));
+    files.push(await savePng(canvas, imageName(card, year, i + offset)));
   }
   return files;
 }

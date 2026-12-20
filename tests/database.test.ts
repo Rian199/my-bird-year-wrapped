@@ -249,7 +249,14 @@ test("PostgreSQL ownership, queue leases, staging, rollback, cleanup and revocab
         figure: "5",
         detail: "km walked",
       });
-    for (const style of ["Leafy Journal", "Watercolour"]) {
+    for (const style of [
+      "Leafy Journal",
+      "Watercolour",
+      "Air Mail",
+      "High Contrast",
+      "In the Wild",
+      "Instant Print",
+    ]) {
       const themed = { ...story, style };
       const [{ id }] = await as(owner, "select bird_publish($1) id", [themed]);
       assert.deepEqual(
@@ -262,6 +269,41 @@ test("PostgreSQL ownership, queue leases, staging, rollback, cleanup and revocab
       as(owner, "select bird_publish($1)", [{ ...story, style: "Other" }]),
       /Invalid recap/,
     );
+    const summary = {
+      key: "cover",
+      layout: "summary",
+      title: "My year",
+      figure: "25",
+      detail: "species",
+      stats: [{ label: "days", value: "7" }],
+    };
+    const v2 = {
+      version: 2,
+      year: 2026,
+      style: "Watercolour",
+      cards: [summary],
+    };
+    const [published] = await as(owner, "select bird_publish($1) id", [v2]);
+    assert.deepEqual(
+      (await as(null, "select bird_read_share($1) story", [published.id]))[0]
+        .story,
+      v2,
+    );
+    for (const bad of [
+      { notes: "PRIVATE" },
+      { id: "S111" },
+      { days: [[1]] },
+      { stats: [{ label: "x", value: "2", note: "private" }] },
+      { localPhoto: "blob:private" },
+      { layout: "unknown" },
+    ]) {
+      await assert.rejects(
+        as(owner, "select bird_publish($1)", [
+          { ...v2, cards: [{ ...summary, ...bad }] },
+        ]),
+      );
+    }
+    await as(owner, "select bird_revoke_share($1)", [published.id]);
     const [{ token }] = await as(owner, "select bird_publish($1) token", [
       story,
     ]);

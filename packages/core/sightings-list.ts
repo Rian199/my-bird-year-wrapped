@@ -1,4 +1,5 @@
 import type { ListSighting } from "./types.ts";
+import { closingPortrait } from "./recap.ts";
 import type { Card } from "./stories.ts";
 import { listEncounterRates } from "./rarity.ts";
 import { photos, feathers, illustrations, birdArtwork } from "./photos.ts";
@@ -12,9 +13,11 @@ export function sightingsCards(
   year: number,
   showRegions: boolean,
   comparison?: ReturnType<typeof listEncounterRates> | null,
+  chosen: string[] = [],
 ): Card[] {
   const records = sightings.filter((r) => r.date?.startsWith(year + "-"));
   const species = listSpecies(records);
+  if (!species.size) return [];
   const catalogue = { ...photos, ...illustrations };
   const portraits = Object.entries(catalogue)
     .filter(([name, art]) => species.has(art.scientific) && birdArtwork(name))
@@ -37,16 +40,21 @@ export function sightingsCards(
   const cards: Card[] = [
     {
       key: "cover",
-      title: "Your eBird list",
+      title: "My eBird list",
       figure: String(year),
-      detail: species.size.toLocaleString("en") + " species on your list",
+      detail: species.size.toLocaleString("en") + " species on my list",
       photoSpecies: portraits[0],
     },
   ];
   const examples = new Map(
     portraits.slice(0, 3).map((name) => [catalogue[name].scientific, name]),
   );
-  for (const r of records) {
+  const selected = chosen.filter((sci) => species.has(sci)).slice(0, 3);
+  if (selected.length) examples.clear();
+  const candidates = selected.length
+    ? selected.map((sci) => records.find((r) => r.scientificName === sci)!)
+    : records;
+  for (const r of candidates) {
     if (examples.size === 3) break;
     if (examples.has(r.scientificName)) continue;
     const candidate = Object.hasOwn(catalogue, r.name)
@@ -54,20 +62,23 @@ export function sightingsCards(
       : undefined;
     examples.set(
       r.scientificName,
-      candidate && candidate.scientific !== r.scientificName
-        ? r.scientificName
-        : r.name,
+      portraits.find(
+        (name) => catalogue[name].scientific === r.scientificName,
+      ) ??
+        (candidate && candidate.scientific !== r.scientificName
+          ? r.scientificName
+          : r.name),
     );
   }
-  if (examples.size)
+  if (species.size > 1 && examples.size)
     cards.push({
       key: "list-birds",
-      title: "Birds on your list",
+      title: "Birds on my list",
       figure: "",
-      detail: "From your eBird sightings list",
+      detail: "From my eBird sightings list",
       rows: [...examples.values()],
     });
-  if (days.size) {
+  if (species.size > 1 && days.size) {
     const automatic =
       comparison === undefined ? listEncounterRates(records) : comparison;
     if (automatic?.card) cards.push(automatic.card);
@@ -83,7 +94,7 @@ export function sightingsCards(
       key: "list-day",
       title: "Most species on one listed date",
       figure: String(peak),
-      detail: "species on your list",
+      detail: "species on my list",
       rows: [
         new Date(dates[0] + "T12:00:00Z").toLocaleDateString("en-AU", {
           day: "numeric",
@@ -99,29 +110,32 @@ export function sightingsCards(
             ]
           : []),
       ],
-      featherSpecies: feather,
+      dates: [dates[0]],
     });
   }
-  if (regions.size && showRegions) {
+  if (regions.size >= 2 && showRegions) {
     const rows = [...regions]
       .sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]))
       .slice(0, 5)
       .map(([region, birds]) => region + " · " + birds.size);
     cards.push({
       key: "list-regions",
-      title: "Where your list takes you",
+      title: "Species by region",
       figure: "",
       detail: "Distinct species in each listed region",
       rows,
       sensitive: true,
     });
   }
-  cards.push({
-    key: "thanks",
-    title: "See you in the field",
-    figure: "",
-    detail: "Thanks for counting birds.",
-    photoSpecies: portraits.at(-1),
-  });
+  if (cards.length > 1) {
+    const subject =
+      [...examples.values()].find((n) => n !== portraits[0]) ??
+      portraits[1] ??
+      [...examples.values()][0];
+    if (subject)
+      cards.push(
+        closingPortrait(subject, "A bird from this year’s sightings list."),
+      );
+  }
   return cards;
 }

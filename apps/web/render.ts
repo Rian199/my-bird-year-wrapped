@@ -1,3 +1,8 @@
+import { localPicturesFor, galleryBirds } from "./card-pictures";
+import { photoPrint } from "./photo-print";
+import { edition, layPaper, stockFor } from "./editions";
+import { journalCard } from "./journal-card";
+import { printCard } from "../../packages/core/recap";
 import {
   formats,
   type Card,
@@ -9,13 +14,14 @@ import {
   speciesFeather,
   type BirdArtwork,
 } from "../../packages/core/photos";
-import { drawLeafyJournal, loadBotanicals, drawWatercolour } from "./botanical";
-import { drawAppQR, qrSize } from "./recap-qr";
 import {
-  appAddressLabel,
-  appURL,
-  sitePath,
-} from "../../packages/core/app-address";
+  displayRegion,
+  drawLeafyJournal,
+  loadBotanicals,
+  drawWatercolour,
+} from "./botanical";
+import { recapFrame } from "./recap-frame";
+import { sitePath } from "../../packages/core/app-address";
 
 const ink = "#091D25",
   teal = "#35C8BB",
@@ -24,7 +30,12 @@ const ink = "#091D25",
   lime = "#B4D67B",
   coral = "#E58B73";
 export type Box = { x: number; y: number; width: number; height: number };
-export type Art = { image: HTMLImageElement; bounds?: Box };
+export type Art = {
+  image: HTMLImageElement;
+  bounds?: Box;
+  framed?: boolean;
+  local?: boolean;
+};
 export type DrawText = (
   value: string,
   x: number,
@@ -37,28 +48,18 @@ export type DrawText = (
   paint?: boolean,
   maxHeight?: number,
   align?: "left" | "center" | "right",
+  withinPrint?: boolean,
 ) => Box;
 export type CardComposition = {
   figure?: Box;
   artwork: Box[];
+  // Interactive controls live outside the canvas. Bind each drawn portrait
+  // to its subject even when an adjacent bird has no available artwork.
+  portraits?: { name: string; box: Box }[];
   text: Box[];
-  qr: Box;
+  qr?: Box;
   captions: { subject: Box; label: Box }[];
 };
-// Session-only cutouts never enter the serialized story or a network request.
-const personal = new WeakMap<Card, ReadonlyMap<string, HTMLImageElement>>();
-export function withLocalPictures(
-  card: Card,
-  pictures: ReadonlyMap<string, HTMLImageElement>,
-) {
-  const names = new Set(card.rows?.map((row) => row.split(" · ")[0]));
-  const matched = new Map([...pictures].filter(([name]) => names.has(name)));
-  if (matched.size) personal.set(card, matched);
-  return card;
-}
-export function localPicturesFor(card: Card) {
-  return personal.get(card);
-}
 const images = new Map<string, Promise<HTMLImageElement>>();
 function loadArt(url: string) {
   if (!images.has(url))
@@ -93,6 +94,8 @@ export async function drawCard(
   style: Style,
   format: Format,
 ): Promise<CardComposition> {
+  const privateArt = localPicturesFor(card);
+  if (card.dates) card = printCard(card);
   const [w, h] = formats[format];
   const story = format === "Story",
     square = format === "Square",
@@ -100,13 +103,18 @@ export async function drawCard(
     journal = style === "Field Journal" || style === "Leafy Journal",
     poster = style === "Poster",
     calendar = style === "Calendar";
+  const spec = edition(style);
   const display =
-    journal || style === "Watercolour"
+    spec?.display ??
+    (journal || style === "Watercolour"
       ? 'italic 400 SIZEpx "Instrument Serif"'
-      : '800 SIZEpx "Barlow Condensed"';
-  const sans = '700 SIZEpx "DM Sans"';
-  const captionFont = 'italic 500 SIZEpx "DM Sans"';
+      : '800 SIZEpx "Barlow Condensed"');
+  const sans = spec?.body ?? '700 SIZEpx "DM Sans"';
+  const captionFont = spec?.caption ?? 'italic 500 SIZEpx "DM Sans"';
   await Promise.all([
+    ...(privateArt?.size ? [document.fonts.load('700 52px "Caveat"')] : []),
+    ...(spec ? [document.fonts.load(spec.title.replace("SIZE", "100"))] : []),
+    document.fonts.load('700 40px "DM Sans"'),
     document.fonts.load(display.replace("SIZE", "100")),
     document.fonts.load(sans.replace("SIZE", "100")),
     document.fonts.load(captionFont.replace("SIZE", "35")),
@@ -118,11 +126,8 @@ export async function drawCard(
       : []),
   ]);
   const rows = card.rows ?? [];
-  const gallery =
-    ["least", "five", "lifers", "regional-rarity", "list-birds"].includes(
-      card.key,
-    ) ||
-    (card.key === "top" && rows.length > 1);
+  const subjects = galleryBirds(card);
+  const gallery = subjects.length > 0;
   const historicName =
     card.art === "raven"
       ? "Australian Raven"
@@ -131,39 +136,39 @@ export async function drawCard(
         : card.art === "plate"
           ? "Splendid Fairywren"
           : undefined;
-  const photoName = card.photoSpecies ?? historicName;
-  const specimen = card.featherSpecies
-    ? speciesFeather(card.featherSpecies)
-    : undefined;
-  const [mainPhoto, rowPhotos, featherImage, botanicals] = await Promise.all([
-    photoName ? loadBird(photoName) : null,
-    gallery
-      ? Promise.all(
-          rows
-            .slice(
-              0,
-              card.key === "five" ||
-                (!card.figure &&
-                  ["least", "regional-rarity"].includes(card.key))
-                ? 5
-                : 3,
-            )
-            .map((row) => {
-              const name = row.split(" · ")[0],
-                image = personal.get(card)?.get(name);
-              return image ? ({ image } as Art) : loadBird(name);
-            }),
-        )
-      : [],
-    specimen
-      ? loadArt(sitePath("/art/feathers/" + specimen.file + ".webp")).catch(
-          () => null,
-        )
-      : null,
-    style === "Leafy Journal" || style === "Watercolour"
-      ? loadBotanicals(loadArt, style)
-      : null,
-  ]);
+  const replacedFeather =
+    card.featherSpecies && privateArt?.has(card.featherSpecies)
+      ? card.featherSpecies
+      : undefined;
+  const photoName = replacedFeather ?? card.photoSpecies ?? historicName;
+  const specimen =
+    card.featherSpecies && !replacedFeather
+      ? speciesFeather(card.featherSpecies)
+      : undefined;
+  function resolveBird(name: string): Art | Promise<Art | null> {
+    const local = privateArt?.get(name);
+    return local
+      ? {
+          image: local.image,
+          framed: local.framed,
+          local: true,
+        }
+      : loadBird(name);
+  }
+  const [mainPhoto, rowPhotos, featherImage, botanicals, stock] =
+    await Promise.all([
+      photoName ? resolveBird(photoName) : null,
+      Promise.all(subjects.map(resolveBird)),
+      specimen
+        ? loadArt(sitePath("/art/feathers/" + specimen.file + ".webp")).catch(
+            () => null,
+          )
+        : null,
+      style === "Leafy Journal" || style === "Watercolour"
+        ? loadBotanicals(loadArt, style)
+        : null,
+      stockFor(style, card, !!privateArt?.size, loadArt),
+    ]);
   const feather: Art | null = featherImage
     ? { image: featherImage, bounds: specimen?.bounds }
     : null;
@@ -171,13 +176,20 @@ export async function drawCard(
   canvas.height = h;
   const g = canvas.getContext("2d")!;
   const colored =
-    poster && ["checklists", "lifers", "days", "list-birds"].includes(card.key);
-  const fg = poster && !colored ? paper : ink,
-    accent = poster && !colored ? teal : ink;
+    poster &&
+    ["checklists", "lifers", "days", "calendar", "list-birds"].includes(
+      card.key,
+    );
+  const fg = spec?.ink ?? (poster && !colored ? paper : ink),
+    accent = spec?.accent ?? (poster && !colored ? teal : ink);
   const bg = colored
-    ? ({ checklists: teal, lifers: lime, days: coral, "list-birds": lime }[
-        card.key
-      ] ?? teal)
+    ? ({
+        checklists: teal,
+        lifers: lime,
+        days: coral,
+        calendar: coral,
+        "list-birds": lime,
+      }[card.key] ?? teal)
     : poster
       ? ink
       : journal
@@ -185,23 +197,19 @@ export async function drawCard(
         : sea;
   g.fillStyle = bg;
   g.fillRect(0, 0, w, h);
+  if (spec)
+    layPaper(
+      g,
+      style,
+      stock,
+      mainPhoto?.local && !mainPhoto.framed ? mainPhoto.image : undefined,
+    );
   if (style === "Leafy Journal" && botanicals) {
     drawLeafyJournal(g, card, format, botanicals);
   }
-  // Keep Story controls clear of the core content. The outer edges are
-  // reserved for the viewer, with extra space below the scan invitation.
-  const pad = story ? 92 : 74,
-    codeSize = qrSize(story || closing ? 210 : 178);
-  const footerY = h - (story ? 280 : 50) - codeSize;
-  const composition: CardComposition = {
-    artwork: [],
-    captions: [],
-    text: [],
-    qr: { x: pad, y: footerY, width: codeSize, height: codeSize },
-  };
+  const pad = story ? 92 : 74;
+  const composition: CardComposition = { artwork: [], captions: [], text: [] };
   const usable = w - 2 * pad;
-  const bottom = footerY - (story ? 88 : square ? 54 : 66);
-  const top = story ? 222 : square ? 62 : 80;
   function font(size: number, family: string) {
     g.font = family.replace("SIZE", String(size));
   }
@@ -233,6 +241,7 @@ export async function drawCard(
     paint = true,
     maxHeight = Infinity,
     align = "left",
+    withinPrint = false,
   ) => {
     font(size, family);
     let lines = wrap(value, width);
@@ -288,11 +297,32 @@ export async function drawCard(
           y + i * fit.step + m.ascent,
         );
       });
-      composition.text.push(box);
+      if (!withinPrint) composition.text.push(box);
     }
     return box;
   };
-  function picture(art: Art, box: Box) {
+  const frame = recapFrame(
+    g,
+    card,
+    year,
+    style,
+    format,
+    composition,
+    text,
+    fg,
+    display,
+  );
+  const { top, bottom } = frame;
+  function picture(art: Art, box: Box, name = "") {
+    const drawn = paintPicture(art, box, name);
+    const bird =
+      subjects[rowPhotos.indexOf(art)] ?? photoName ?? card.featherSpecies;
+    if (bird) (composition.portraits ??= []).push({ name: bird, box: drawn });
+    return drawn;
+  }
+  function paintPicture(art: Art, box: Box, name: string) {
+    if (art.framed)
+      return photoPrint(g, style, art, box, name, text, composition);
     const source = art.bounds ?? {
       x: 0,
       y: 0,
@@ -312,10 +342,21 @@ export async function drawCard(
       height,
     };
     g.save();
-    if (poster && !colored) {
-      // Separate dark plumage from the ink background without tinting the bird.
-      g.shadowColor = "rgba(234,245,243,0.41)";
-      g.shadowBlur = Math.min(5, width * 0.014);
+    if ((poster && !colored) || (style === "In the Wild" && art.bounds)) {
+      // A soft pool of light sits behind the whole silhouette. Preserve the
+      // original bird pixels, particularly the fine toes of dark species.
+      g.save();
+      g.translate(actual.x + width / 2, actual.y + height / 2);
+      g.scale(width * 0.82, height * 0.78);
+      const light = g.createRadialGradient(0, 0, 0.12, 0, 0, 1);
+      light.addColorStop(0, "rgba(134,194,192,.31)");
+      light.addColorStop(0.66, "rgba(133,184,183,.14)");
+      light.addColorStop(1, "rgba(161,214,210,0)");
+      g.fillStyle = light;
+      g.fillRect(-1, -1, 2, 2);
+      g.restore();
+      g.shadowColor = "rgba(234,245,243,0.50)";
+      g.shadowBlur = Math.min(9, width * 0.03);
     }
     g.drawImage(
       art.image,
@@ -333,7 +374,11 @@ export async function drawCard(
     return actual;
   }
   function captionedPicture(art: Art, slot: Box, name: string) {
-    const size = story ? 35 : square ? 29 : 32;
+    if (art.framed) {
+      picture(art, slot, name);
+      return;
+    }
+    const size = story ? 42 : 40;
     const gap = story ? 19 : 15;
     const labelHeight = Math.min(slot.height * 0.3, size * 2.28);
     const measure = text(
@@ -370,7 +415,8 @@ export async function drawCard(
   }
   function rule(y: number) {
     g.fillStyle =
-      poster && !colored ? "#466168" : colored ? "#091d2566" : "#96b5af";
+      spec?.line ??
+      (poster && !colored ? "#466168" : colored ? "#091d2566" : "#96b5af");
     g.fillRect(pad, y, usable, 2);
   }
   const chartHeight = story ? 224 : square ? 132 : 158;
@@ -383,17 +429,38 @@ export async function drawCard(
       const bar = Math.round((value / peak) * (chartHeight - 56));
       const x = pad + i * step;
       g.fillStyle =
-        value === peak
-          ? poster && !colored
-            ? paper
-            : ink
-          : poster && !colored
-            ? teal
-            : "#137b72";
+        style === "In the Wild"
+          ? value === peak
+            ? fg
+            : "#eec268"
+          : value === peak
+            ? poster && !colored
+              ? paper
+              : ink
+            : poster && !colored
+              ? teal
+              : "#137b72";
       g.fillRect(x + step * 0.17, base - bar, step * 0.66, bar);
       text(months[i], x, base + 18, 35, step, fg, sans, 1, true, 36, "center");
     });
   }
+  if (card.layout)
+    return journalCard(
+      g,
+      card,
+      year,
+      style,
+      format,
+      composition,
+      text,
+      picture,
+      mainPhoto ?? feather,
+      rowPhotos,
+      botanicals,
+      !!privateArt?.size,
+      stock,
+      frame,
+    );
   if (style === "Watercolour" && botanicals) {
     return drawWatercolour({
       g,
@@ -401,6 +468,7 @@ export async function drawCard(
       year,
       format,
       botanicals,
+      frame,
       composition,
       text,
       picture,
@@ -416,7 +484,7 @@ export async function drawCard(
     story ? 112 : square ? 79 : 92,
     usable,
     fg,
-    display,
+    spec?.title ?? display,
     1,
   );
   const start = heading.y + heading.height + (story ? 62 : square ? 42 : 54);
@@ -427,7 +495,50 @@ export async function drawCard(
   const byPlace = ["patches", "list-regions"].includes(card.key);
   const tiedTop = card.key === "top" && rows.length > 1;
 
-  if ((gallery || byPlace) && rows.length) {
+  if (card.key === "list-day") {
+    const middle = (
+      label: string,
+      position: number,
+      portion: number,
+      size: number,
+      family: string,
+      color: string,
+    ) => {
+      const height = body * portion;
+      const bounds = text(
+        label,
+        pad,
+        0,
+        size,
+        usable,
+        color,
+        family,
+        1,
+        false,
+        height,
+      );
+      return text(
+        label,
+        pad,
+        start + position * body - bounds.height / 2,
+        size,
+        usable,
+        color,
+        family,
+        1,
+        true,
+        height,
+        "center",
+      );
+    };
+    composition.figure = middle(card.figure, 0.251, 0.46, 520, display, accent);
+    middle(card.detail, 0.566, 0.13, 117, display, fg);
+    if (rows.length) {
+      rule(start + body * 0.705);
+      middle(rows[0], rows.length > 1 ? 0.806 : 0.85, 0.13, 88, sans, fg);
+      if (rows[1]) middle(rows[1], 0.945, 0.09, small, sans, fg);
+    }
+  } else if ((gallery || byPlace) && rows.length) {
     const ranked =
       card.key === "five" ||
       byPlace ||
@@ -437,9 +548,8 @@ export async function drawCard(
     const show = rows.slice(0, ranked ? 5 : 3);
     const hasPortraitColumn =
       !byPlace &&
-      (card.key === "regional-rarity"
-        ? rowPhotos.some(Boolean)
-        : show.every((_, i) => Boolean(rowPhotos[i])));
+      (rowPhotos.some((a) => a?.local) ||
+        show.every((_, i) => Boolean(rowPhotos[i])));
     let listTop = start;
     if (card.figure) {
       const count = text(
@@ -489,9 +599,20 @@ export async function drawCard(
       const split = row.lastIndexOf(" · ");
       return split < 0
         ? [row, ""]
-        : [row.slice(0, split), row.slice(split + 3)];
+        : [
+            card.key === "list-regions"
+              ? displayRegion(row.slice(0, split))
+              : row.slice(0, split),
+            row.slice(split + 3),
+          ];
     });
-    const valueSize = Math.min(story ? 72 : 58, step * 0.55);
+    const densePoster =
+      square && poster && (card.key === "five" || illustratedRarity);
+    const shortRegions = card.key === "list-regions" && show.length <= 2;
+    const valueSize = Math.min(
+      shortRegions ? 118 : densePoster ? 69 : story ? 72 : 58,
+      step * 0.55,
+    );
     const valueWidth = ranked
       ? Math.max(
           ...table.map(
@@ -506,24 +627,10 @@ export async function drawCard(
       if (hasPortraitColumn && image)
         picture(image, {
           x: pad,
-          y: y + step * 0.075,
+          y: y + step * (densePoster ? 0.125 : 0.075),
           width: artWidth,
-          height: step * 0.85,
+          height: step * (densePoster ? 0.75 : 0.85),
         });
-      else if (hasPortraitColumn && illustratedRarity)
-        text(
-          String(i + 1),
-          pad,
-          y + step * 0.37,
-          Math.min(60, step * 0.35),
-          artWidth,
-          accent,
-          sans,
-          1,
-          true,
-          step * 0.45,
-          "center",
-        );
       else if (!ranked) {
         g.fillStyle = accent;
         g.beginPath();
@@ -537,7 +644,10 @@ export async function drawCard(
           ? text(value, 0, 0, small, labelWidth, accent, sans, 1, false)
           : undefined;
       const gap = meta ? meta.height + 14 : 0;
-      const nameSize = Math.min(story ? 80 : 70, step * 0.68);
+      const nameSize = Math.min(
+        shortRegions ? 102 : densePoster ? 56 : story ? 80 : 70,
+        step * 0.68,
+      );
       const maxHeight = step * 0.84 - gap;
       const bounds = text(
         name,
@@ -872,33 +982,7 @@ export async function drawCard(
     }
     if (hasChart) chart(card.monthlyDays!);
   }
-  rule(footerY - (story ? 44 : 28));
-  drawAppQR(g, pad, footerY, codeSize);
-  const footerX = pad + codeSize + 32,
-    footerWidth = w - pad - footerX;
-  const ownedAddress = !new URL(appURL).hostname.endsWith(".github.io");
-  text(
-    (card.sample ? "Sample recap · " : "My Bird Year Wrapped · ") +
-      (card.periodLabel ?? year),
-    footerX,
-    footerY + 24,
-    40,
-    footerWidth,
-    fg,
-    sans,
-    1,
-  );
-  text(
-    ownedAddress ? appAddressLabel : "Scan to make yours",
-    footerX,
-    footerY + codeSize * 0.48,
-    closing ? 78 : 68,
-    footerWidth,
-    fg,
-    display,
-    1,
-  );
-  return composition;
+  return frame.finish();
 }
 export async function savePng(canvas: HTMLCanvasElement, filename: string) {
   const blob = await new Promise<Blob>((resolve, reject) =>

@@ -1,3 +1,4 @@
+import { BlobWriter, ZipWriter, TextReader } from "@zip.js/zip.js";
 import { makeCards } from "./stories.ts";
 import { sightingsCards } from "./sightings-list.ts";
 import test from "node:test";
@@ -222,7 +223,7 @@ test("sightings lists respect source countability, years and shared-region choic
   assert.equal(list.excluded, 2);
   assert.equal(list.sightings.length, 3);
   const cards = sightingsCards(list.sightings, 2023, false);
-  assert.equal(cards[0].detail, "2 species on your list");
+  assert.equal(cards[0].detail, "2 species on my list");
   assert.ok(!JSON.stringify(cards).includes("AU-"));
   assert.deepEqual(cards.find((c) => c.key === "list-birds")?.rows, [
     "Black Swan",
@@ -240,7 +241,7 @@ test("sightings lists respect source countability, years and shared-region choic
   assert.equal(expanded.find((c) => c.key === "list-day")?.figure, "2");
   assert.equal(
     sightingsCards(list.sightings, 2021, false)[0].detail,
-    "1 species on your list",
+    "1 species on my list",
   );
 });
 
@@ -266,5 +267,18 @@ test("standalone media years follow the same checklist and date rules as the rec
   assert.deepEqual(
     makeCards(stats, yearPeriod(2018)).map((c) => c.key),
     ["cover", "media", "thanks"],
+  );
+});
+
+test("a research sample points back to the personal eBird export", async () => {
+  const zip = new ZipWriter(new BlobWriter(), { useWebWorkers: false });
+  await zip.add(
+    "dataset/ebd_example_sampling.txt",
+    new TextReader("SAMPLING EVENT IDENTIFIER"),
+  );
+  const file = await zip.close();
+  await assert.rejects(
+    parseFile(file, "renamed.zip"),
+    /community records.*Download My Data.*Request My Observations/,
   );
 });

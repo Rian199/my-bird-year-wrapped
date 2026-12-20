@@ -1,15 +1,27 @@
 import type { Card, Format } from "../../packages/core/stories";
-import {
-  appAddressLabel,
-  appURL,
-  sitePath,
-} from "../../packages/core/app-address";
-import { drawAppQR, qrSize } from "./recap-qr";
+import { sitePath } from "../../packages/core/app-address";
+import type { RecapFrame } from "./recap-frame";
 import type { Art, Box, CardComposition, DrawText } from "./render";
+
+const states: Record<string, string> = {
+  "AU-WA": "Western Australia",
+  "AU-VIC": "Victoria",
+  "AU-NSW": "New South Wales",
+  "AU-SA": "South Australia",
+  "AU-QLD": "Queensland",
+  "AU-TAS": "Tasmania",
+  "AU-ACT": "Australian Capital Territory",
+  "AU-NT": "Northern Territory",
+};
+export function displayRegion(name: string) {
+  return Object.hasOwn(states, name) ? states[name] : name;
+}
 
 type Pen = CanvasRenderingContext2D;
 type Branch = "gum" | "silver" | "fern";
-type Foliage = Record<Branch, HTMLImageElement> & { paper?: HTMLImageElement };
+export type Foliage = Record<Branch, HTMLImageElement> & {
+  paper?: HTMLImageElement;
+};
 const alternate = [
   "cover",
   "top",
@@ -57,7 +69,7 @@ function isGallery(card: Card) {
   );
 }
 
-function underlay(g: Pen, art: Foliage) {
+export function underlay(g: Pen, art: Foliage) {
   return (
     id: Branch,
     x: number,
@@ -128,6 +140,8 @@ export function drawLeafyJournal(
     }
     if (
       !group &&
+      card.layout !== "summary" &&
+      card.layout !== "standing" &&
       card.key !== "season" &&
       (card.photoSpecies || card.featherSpecies)
     ) {
@@ -147,13 +161,19 @@ export function drawLeafyJournal(
       0.94,
     );
     sprig("gum", 1024, h - 21, small ? 293 : 326, -12, 0.92);
-    if (!group && card.key !== "season" && card.photoSpecies) {
+    if (
+      !group &&
+      card.key !== "season" &&
+      card.photoSpecies &&
+      card.layout !== "summary" &&
+      card.layout !== "standing"
+    ) {
       sprig("gum", 1092, h * 0.51, small ? 290 : 344, 33, 0.76, true);
     }
     if (group) sprig("fern", 8, h * 0.43, 193, 12, 0.72, true);
   }
 }
-function sprigs(g: Pen, assets: Foliage, card: Card, form: Format) {
+export function sprigs(g: Pen, assets: Foliage, card: Card, form: Format) {
   const sprig = underlay(g, assets),
     h = g.canvas.height;
   const isList = isGallery(card);
@@ -193,8 +213,9 @@ type WatercolourOptions = {
   format: Format;
   botanicals: Foliage;
   composition: CardComposition;
+  frame: RecapFrame;
   text: DrawText;
-  picture: (art: Art, box: Box) => Box;
+  picture: (art: Art, box: Box, name?: string) => Box;
   subject: Art | null;
   name?: string;
   rowPhotos: (Art | null)[];
@@ -206,6 +227,7 @@ export function drawWatercolour({
   year,
   format,
   botanicals,
+  frame,
   composition,
   text,
   picture,
@@ -213,15 +235,14 @@ export function drawWatercolour({
   name,
   rowPhotos,
 }: WatercolourOptions) {
-  const { width, height: pageHeight } = g.canvas;
+  const { width } = g.canvas;
   const tall = format === "Story",
     square = format === "Square",
     center = width / 2;
-  const top = tall ? 225 : square ? 73 : 92,
-    bottom = tall ? 1357 : square ? 793 : 1054;
+  const { top, bottom } = frame;
   const height = bottom - top;
   const y = (fraction: number) => top + height * fraction;
-  const small = tall ? 41 : square ? 33 : 37;
+  const small = tall ? 41 : 37;
   const rows = card.rows ?? [];
   const variant = alternate.includes(card.key);
   sprigs(g, botanicals, card, format);
@@ -282,7 +303,15 @@ export function drawWatercolour({
     captionText = name,
   ) {
     if (!subject) return;
-    const size = tall ? 35 : square ? 29 : 32;
+    if (subject.framed) {
+      picture(
+        subject,
+        { x: cx - w / 2, y: cy - h / 2, width: w, height: h },
+        captionText,
+      );
+      return;
+    }
+    const size = tall ? 42 : 39;
     const captionWidth = Math.min(
       w + 24,
       2 * Math.min(cx - 90, width - cx - 90),
@@ -425,31 +454,25 @@ export function drawWatercolour({
       const split = row.lastIndexOf(" · ");
       return split < 0
         ? { name: row, value: "" }
-        : { name: row.slice(0, split), value: row.slice(split + 3) };
+        : {
+            name: byRegion
+              ? displayRegion(row.slice(0, split))
+              : row.slice(0, split),
+            value: row.slice(split + 3),
+          };
     });
     const illustrated =
       !byPlace &&
-      (card.key === "regional-rarity"
-        ? rowPhotos.some(Boolean)
-        : entries.every((_, i) => rowPhotos[i]));
+      (rowPhotos.some((a) => a?.local) ||
+        entries.every((_, i) => rowPhotos[i]));
 
     if (byRegion && entries.length <= 2) {
       title();
-      const states: Record<string, string> = {
-        "AU-WA": "Western Australia",
-        "AU-VIC": "Victoria",
-        "AU-NSW": "New South Wales",
-        "AU-SA": "South Australia",
-        "AU-QLD": "Queensland",
-        "AU-TAS": "Tasmania",
-        "AU-ACT": "Australian Capital Territory",
-        "AU-NT": "Northern Territory",
-      };
       entries.forEach(({ name, value }, i) => {
         const middle = 0.075 + ((i + 0.5) * 0.785) / entries.length;
         label(value, center, y(middle - 0.052), height * 0.208, 660);
         label(
-          Object.hasOwn(states, name) ? states[name] : name,
+          displayRegion(name),
           center,
           y(middle + 0.09),
           height * 0.082,
@@ -491,7 +514,11 @@ export function drawWatercolour({
       const step = (0.886 - start) / entries.length;
       const rowHeight = step * height;
       const artWidth = Math.min(233, rowHeight * 1.12);
-      const valueSize = Math.min(70, rowHeight * 0.46);
+      const rankedSquare =
+        square && (card.key === "five" || card.key === "regional-rarity");
+      const valueSize = rankedSquare
+        ? Math.min(59, rowHeight * 0.52)
+        : Math.min(70, rowHeight * 0.46);
       const valueWidth = Math.max(
         0,
         ...entries.map(({ value }) =>
@@ -511,32 +538,53 @@ export function drawWatercolour({
             width: artWidth,
             height: rowHeight * 0.83,
           });
-        else if (illustrated && card.key === "regional-rarity")
-          label(
-            String(i + 1),
-            148 + artWidth / 2,
-            cy,
-            Math.min(58, rowHeight * 0.35),
-            artWidth,
-            serif,
-            green,
-          );
         const x = illustrated ? 148 + artWidth + 26 : 150;
         const end = valueWidth ? 940 - valueWidth - 26 : 940;
+        if (rankedSquare && value) {
+          g.fillStyle = "#8aa494";
+          g.fillRect(end + 12, cy - rowHeight * 0.27, 2, rowHeight * 0.54);
+        }
         label(
           name,
           x,
           cy,
-          Math.min(70, rowHeight * 0.47),
+          rankedSquare
+            ? Math.min(59, rowHeight * 0.52)
+            : Math.min(70, rowHeight * 0.47),
           end - x,
           script,
           ink,
           0,
           2,
-          rowHeight * 0.8,
+          rowHeight * (rankedSquare ? 0.72 : 0.8),
           true,
         );
-        if (value)
+        if (value && rankedSquare) {
+          const measured = text(
+            value,
+            0,
+            0,
+            valueSize,
+            valueWidth + 2,
+            green,
+            serif,
+            1,
+            false,
+          );
+          text(
+            value,
+            938 - valueWidth,
+            cy - measured.height / 2,
+            valueSize,
+            valueWidth + 2,
+            green,
+            serif,
+            1,
+            true,
+            Infinity,
+            "right",
+          );
+        } else if (value)
           label(
             value,
             940 - valueWidth / 2,
@@ -811,27 +859,5 @@ export function drawWatercolour({
   else if (card.key === "media" && rows.length >= 3) media();
   else statistic();
 
-  const qrSide = qrSize(tall ? 210 : 178);
-  const qrY = pageHeight - qrSide - (tall ? 280 : 50);
-  const qr = { x: 140, y: qrY, width: qrSide, height: qrSide };
-  composition.qr = qr;
-  line(qrY - (tall ? 41 : 26), 140, 940);
-  drawAppQR(g, qr.x, qr.y, qrSide);
-  const footerMid = (qr.x + qrSide + 28 + 937) / 2;
-  const address = new URL(appURL).hostname.endsWith(".github.io")
-    ? "Scan to make yours"
-    : appAddressLabel;
-  label(
-    (card.sample ? "SAMPLE RECAP · " : "MY BIRD YEAR WRAPPED · ") +
-      (card.periodLabel ?? year),
-    footerMid,
-    qrY + qrSide * 0.285,
-    35,
-    540,
-    bold,
-    green,
-    2,
-  );
-  label(address, footerMid, qrY + qrSide * 0.665, tall ? 68 : 61, 534, script);
-  return composition;
+  return frame.finish();
 }

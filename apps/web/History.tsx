@@ -7,6 +7,7 @@ import {
   yearPeriod,
   type MetricResult,
 } from "../../packages/core/metrics.ts";
+import { PlacesPicker, Targets } from "./Outings";
 import Calendar from "./Calendar";
 
 type HistoryProps = {
@@ -20,7 +21,7 @@ export function BirdHistory({
   save,
   speciesKey,
 }: HistoryProps & { speciesKey: string }) {
-  const [limit, setLimit] = useState(25);
+  const [limit, setLimit] = useState(3);
   const entries = useMemo(
     () =>
       data.lists
@@ -48,28 +49,33 @@ export function BirdHistory({
       >
         Favourite species
       </button>
-      <form
-        className="editor"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const text = String(new FormData(e.currentTarget).get("note")).trim();
-          const notes = { ...prefs.notes };
-          if (text) notes[speciesKey] = text;
-          else delete notes[speciesKey];
-          save({ ...prefs, notes });
-        }}
-      >
-        <label>
-          Private species note
-          <textarea
-            name="note"
-            maxLength={2000}
-            defaultValue={prefs.notes?.[speciesKey] ?? ""}
-          />
-        </label>
-        <button>Save note</button>
-      </form>
-      <h3>Encounter history</h3>
+      <details>
+        <summary>Add a private note</summary>
+        <form
+          className="editor"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const text = String(
+              new FormData(e.currentTarget).get("note"),
+            ).trim();
+            const notes = { ...prefs.notes };
+            if (text) notes[speciesKey] = text;
+            else delete notes[speciesKey];
+            save({ ...prefs, notes });
+          }}
+        >
+          <label>
+            Private species note
+            <textarea
+              name="note"
+              maxLength={2000}
+              defaultValue={prefs.notes?.[speciesKey] ?? ""}
+            />
+          </label>
+          <button>Save note</button>
+        </form>
+      </details>
+      <h3>Encounter history · All years</h3>
       {entries.slice(0, limit).map((l) => (
         <div className="history-entry" key={l.id}>
           <strong>
@@ -97,8 +103,8 @@ export function BirdHistory({
         </div>
       ))}
       {entries.length > limit && (
-        <button onClick={() => setLimit(limit + 25)}>
-          Show more encounters
+        <button onClick={() => setLimit(entries.length)}>
+          {limit === 3 ? "All records" : "Show more encounters"}
         </button>
       )}
     </>
@@ -158,16 +164,7 @@ export function Patches({
           Patch name
           <input name="name" maxLength={80} required />
         </label>
-        <label>
-          Patch locations
-          <select name="places" multiple size={4} required>
-            {data.places.map((p) => (
-              <option key={p.key} value={p.key}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <PlacesPicker data={data} required />
         <button className="primary">Save patch</button>
       </form>
       {patches.map((p) => (
@@ -179,6 +176,9 @@ export function Patches({
           }}
         >
           <summary>{p.name}</summary>
+          {open === p.id && (
+            <Targets {...{ data, prefs, save }} id={p.id} places={p.places} />
+          )}
           {open === p.id && <PatchStats data={data} patch={p} year={year} />}
           <button
             onClick={() =>
@@ -322,7 +322,7 @@ export function TripSummary({
   return (
     <>
       <p>
-        {stats.species} species · {stats.firstRecordedSpecies} lifers ·{" "}
+        {stats.species} species · {stats.firstRecordedSpecies} first records ·{" "}
         {stats.checklists} checklists
       </p>
       <details>
@@ -362,12 +362,16 @@ export function Effort({
               {[
                 [
                   "Recorded time",
-                  stats.durationMinutes + " min",
+                  stats.checklistsWithDuration
+                    ? stats.durationMinutes + " min"
+                    : "Unknown",
                   stats.checklistsWithDuration + " timed checklists",
                 ],
                 [
                   "Distance",
-                  stats.distanceKilometres + " km",
+                  stats.checklistsWithDistance
+                    ? stats.distanceKilometres + " km"
+                    : "Unknown",
                   stats.checklistsWithDistance + " checklists with distance",
                 ],
                 [

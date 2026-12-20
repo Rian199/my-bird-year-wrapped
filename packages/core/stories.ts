@@ -11,8 +11,13 @@ export const styles = [
   "Calendar",
   "Leafy Journal",
   "Watercolour",
+  "Air Mail",
+  "High Contrast",
+  "In the Wild",
+  "Instant Print",
 ] as const;
 export type Style = (typeof styles)[number];
+export const photoStyle = (style: Style) => style === "In the Wild" || style === "Instant Print";
 export const formats = {
   Story: [1080, 1920],
   Portrait: [1080, 1350],
@@ -32,7 +37,24 @@ export type Card = {
   periodLabel?: string;
   sample?: true;
   sensitive?: boolean;
+  layout?:
+    "summary" | "effort" | "calendar" | "standing" | "portrait" | "gallery";
+  stats?: { value: string; label: string }[];
+  days?: number[][];
+  dates?: string[];
+  id?: string;
+  why?: string;
+  placeLabel?: string;
+  memoryId?: string;
+  evidencePeriod?: Period;
+  caption?: string;
 };
+// Wire-compatible with saved v2 stories, which omit local instance IDs.
+// The one-species keepsake carries an effort detail and is a regular card.
+export function isClosingCard(card: Card) {
+  return card.key === "favourite" || card.key === "thanks" ||
+    (card.key === "keepsake" && !card.detail);
+}
 export type RankSnapshot = {
   region: string;
   year: number;
@@ -41,7 +63,12 @@ export type RankSnapshot = {
   asOf: string;
   source: string;
 };
-export type Story = { version: 1; year: number; style: Style; cards: Card[] };
+export type Story = {
+  version: 1 | 2;
+  year: number;
+  style: Style;
+  cards: Card[];
+};
 
 function sourceLink(input: string) {
   try {
@@ -77,6 +104,7 @@ export function validRank(rank: RankSnapshot) {
   );
 }
 
+/** Legacy v1 compositions, kept for compatibility testing. New journals use deck(). */
 export function makeCards(
   stats: MetricResult,
   period: Period,

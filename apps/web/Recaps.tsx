@@ -1,18 +1,18 @@
 "use client";
+import { ThemePicker, QuickStyles } from "./StylePicker";
+export { ThemePicker } from "./StylePicker";
 import { sitePath } from "../../packages/core/app-address";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   CaretLeftIcon,
   CaretRightIcon,
   ArrowUpIcon,
   ArrowDownIcon,
-  CheckIcon,
+  ArrowsOutSimpleIcon,
+  HandSwipeLeftIcon,
+  XIcon,
 } from "@phosphor-icons/react";
 import {
-  styles,
-  formats,
-  makeCards,
-  shareStory,
   type Format,
   type Story,
   type Style,
@@ -29,7 +29,11 @@ import type {
   RecordingMetadata,
 } from "../../packages/core/types.ts";
 import type { Preferences } from "../../packages/core/library.ts";
-import { birdArtwork, speciesFeather } from "../../packages/core/photos";
+import {
+  birdArtwork,
+  speciesFeather,
+  speciesPhoto,
+} from "../../packages/core/photos";
 import Evidence from "./Evidence";
 import RarityReference from "./RarityReference";
 import {
@@ -37,11 +41,32 @@ import {
   demoReference,
   journalEncounterRates,
 } from "../../packages/core/rarity";
-import { download, withLocalPictures, localPicturesFor } from "./render";
+import {
+  withLocalPictures,
+  localPicturesFor,
+  galleryBirds,
+  photoSubjects,
+  type LocalPicture,
+} from "./card-pictures";
+import type { CardComposition } from "./render";
+import {
+  CardPhotos,
+  ScrapbookButton,
+  useCardPhotos,
+  type ChangePicture,
+  type Scrapbook,
+} from "./CardPhotos";
 import { useEncounterAtlas } from "./use-encounter-atlas";
 import ShareCards from "./ShareCards";
-import { makeShareFiles, zipFiles } from "./share-files";
+import { deck, dateText, months, identity } from "../../packages/core/recap";
+import { nextLevel, levelName } from "../../packages/core/achievements";
+import type { Picks } from "../../packages/core/library";
+import { localPhoto, photoImage } from "./local-photos";
 import StoryCanvas from "./StoryCanvas";
+import { usePersonalPhotos } from "./PersonalPhotos";
+const modes = ["All cards", "Highlights", "One picture"] as const;
+const defaultMode = modes[0];
+
 function WalkingDistance({
   routes,
   data,
@@ -49,6 +74,7 @@ function WalkingDistance({
   onChange,
   preview,
   visible,
+  included,
 }: {
   routes: ReturnType<typeof summarize>["routes"];
   data: Dataset;
@@ -56,6 +82,7 @@ function WalkingDistance({
   onChange: (ids: Set<string>) => void;
   preview: () => void;
   visible: boolean;
+  included: boolean;
 }) {
   const [limit, setLimit] = useState(20);
   const places = useMemo(
@@ -70,123 +97,152 @@ function WalkingDistance({
     [routes],
   );
   const count = selected?.size ?? 0;
+  const group = useId();
+  const [partial, setPartial] = useState(count > 0 && count < routes.length);
   const km = sorted
     .reduce((n, r) => n + (!count || selected?.has(r.id) ? r.km : 0), 0)
     .toLocaleString("en");
   return (
     <details className="walking">
-      <summary>Walking distance</summary>
+      <summary>Distance travelled or walked?</summary>
       <div className="detail-body">
         <p>
-          eBird records distance without travel mode. Select the routes you
-          walked for this recap.
+          eBird gives the length of each route, but doesn’t tell us how you
+          travelled. Leave the first option selected if you’re unsure.
         </p>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={count === routes.length}
-            ref={(input) => {
-              if (input)
-                input.indeterminate = count > 0 && count < routes.length;
-            }}
-            onChange={(e) =>
-              onChange(new Set(e.target.checked ? routes.map((r) => r.id) : []))
-            }
-          />
-          I walked every route
-        </label>
-        <details>
-          <summary>Choose individual routes</summary>
-          <div className="route-list">
-            {sorted.slice(0, limit).map((r) => (
-              <label key={r.id} className="check">
-                <input
-                  type="checkbox"
-                  checked={selected?.has(r.id) ?? false}
-                  onChange={(e) => {
-                    const ids = new Set(selected);
-                    if (e.target.checked) ids.add(r.id);
-                    else ids.delete(r.id);
-                    onChange(ids);
-                  }}
-                />
-                <span>
-                  {r.date}
-                  {r.time ? " · " + r.time : ""} · {r.km.toLocaleString("en")}{" "}
-                  km<small>{places.get(r.place ?? "") || r.id}</small>
-                </span>
-              </label>
-            ))}
-            {limit < routes.length && (
-              <button className="plain" onClick={() => setLimit((n) => n + 50)}>
-                Show more routes
-              </button>
-            )}
-          </div>
-        </details>
+        <fieldset className="distance-choices">
+          <legend>What should the time in the field card show?</legend>
+          <label className="check">
+            <input
+              type="radio"
+              name={group}
+              checked={!partial && !count}
+              onChange={() => {
+                setPartial(false);
+                onChange(new Set());
+              }}
+            />
+            All travel, including driving and cycling
+          </label>
+          <label className="check">
+            <input
+              type="radio"
+              name={group}
+              checked={!partial && count === routes.length}
+              onChange={() => {
+                setPartial(false);
+                onChange(new Set(routes.map((r) => r.id)));
+              }}
+            />
+            I walked every route
+          </label>
+          {routes.length > 1 && (
+            <label className="check">
+              <input
+                type="radio"
+                name={group}
+                checked={partial}
+                onChange={() => {
+                  setPartial(true);
+                  onChange(new Set());
+                }}
+              />
+              Count only the routes I walked
+            </label>
+          )}
+        </fieldset>
+        {partial && (
+          <>
+            <p>
+              Tick each route you walked. Other routes still count towards your
+              time in the field.
+            </p>
+            <div className="route-list">
+              {sorted.slice(0, limit).map((r) => (
+                <label key={r.id} className="check">
+                  <input
+                    type="checkbox"
+                    checked={selected?.has(r.id) ?? false}
+                    onChange={(e) => {
+                      const ids = new Set(selected);
+                      if (e.target.checked) ids.add(r.id);
+                      else ids.delete(r.id);
+                      onChange(ids);
+                    }}
+                  />
+                  <span>
+                    {dateText(r.date)}
+                    {r.time ? " · " + r.time : ""} · {r.km.toLocaleString("en")}{" "}
+                    km<small>{places.get(r.place ?? "") || r.id}</small>
+                  </span>
+                </label>
+              ))}
+              {limit < routes.length && (
+                <button
+                  className="plain"
+                  onClick={() => setLimit((n) => n + 50)}
+                >
+                  Show more routes
+                </button>
+              )}
+            </div>
+          </>
+        )}
         <strong role="status">
+          {partial && !count ? "No walks selected yet. Still showing " : ""}
           {km} km {count ? "walked" : "travelled"}
+          {partial && count > 0
+            ? " · " + count + " of " + routes.length + " routes"
+            : ""}
         </strong>
         {visible && (
-          <button
-            className="secondary"
-            onClick={() => {
-              preview();
-              document
-                .querySelector(".story-print")
-                ?.scrollIntoView({ block: "center" });
-            }}
-          >
-            Preview distance
+          <button className="secondary" onClick={preview}>
+            {included ? "View distance card" : "Add distance card"}
           </button>
         )}
       </div>
     </details>
   );
 }
-export function ThemePicker({
+const formatNotes: Record<Format, [string, string]> = {
+  Portrait: ["4:5", "For social posts"],
+  Square: ["1:1", "For grids and group chats"],
+  Story: ["9:16", "For full-screen phone stories"],
+};
+
+export function FormatPicker({
   value,
   change,
 }: {
-  value: Style;
-  change: (s: Style) => void;
+  value: Format;
+  change: (f: Format) => void;
 }) {
   return (
-    <fieldset className="theme-picker">
-      <legend>Style</legend>
-      <div className="themes">
-        {styles.map((s) => (
-          <button key={s} aria-pressed={s === value} onClick={() => change(s)}>
-            <span aria-hidden="true" className="theme-art" data-style={s}>
-              {s === "Poster" ? (
-                <>
-                  <b>26</b>
-                  <img src={birdArtwork("Galah")?.url} alt="" />
-                </>
-              ) : s === "Watercolour" ? (
-                <>
-                  <b>26</b>
-                  <img src={birdArtwork("Australian Magpie")?.url} alt="" />
-                </>
-              ) : s === "Calendar" ? (
-                <img src={sitePath("/art/calendar-preview.png")} alt="" />
-              ) : (
-                <img src={birdArtwork("Splendid Fairywren")?.url} alt="" />
-              )}
-              {s === value && (
-                <i>
-                  <CheckIcon weight="bold" />
-                </i>
-              )}
-            </span>
-            {s}
-          </button>
-        ))}
+    <fieldset className="format-picker picture-options">
+      <legend>Choose your format</legend>
+      <div className="formats">
+        {(["Story", "Portrait", "Square"] as const).map((f) => {
+          const [ratio, note] = formatNotes[f];
+          return (
+            <button
+              key={f}
+              aria-pressed={value === f}
+              onClick={() => change(f)}
+            >
+              <span className="format-heading">
+                <i aria-hidden="true" className={"ratio " + f} />
+                {f} <span>{ratio}</span>
+              </span>
+              <small>{note}</small>
+            </button>
+          );
+        })}
       </div>
     </fieldset>
   );
 }
 export function StoryPlayer({
+  publish,
   deckPending = false,
   cards,
   year,
@@ -194,45 +250,59 @@ export function StoryPlayer({
   format,
   index,
   setIndex,
+  changeStyle,
+  changePicture,
+  scrapbook,
 }: {
+  scrapbook?: Scrapbook;
+  changePicture?: ChangePicture;
+  changeStyle?: (style: Style) => void;
   cards: Card[];
   year: number;
   style: Style;
   format: Format;
   index: number;
   setIndex: (i: number) => void;
+  publish?: (story: Story) => Promise<void>;
   deckPending?: boolean;
 }) {
   const touch = useRef<{ x: number; y: number } | null>(null);
   const current = Math.min(index, cards.length - 1),
     card = cards[current];
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
+  const [expanded, expand] = useState(false);
+  const [layer, setLayer] = useState<HTMLDivElement | null>(null);
+  const [layout, setLayout] = useState<CardComposition>();
+  const zoom = useRef<HTMLDialogElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const renderKey = JSON.stringify([card, style, format, year]);
   if (!card) return <p>Choose a card to preview.</p>;
   const imageSources = new Map<string, { label: string; url: string }>();
-  const gallery =
-    ["five", "lifers", "least", "regional-rarity", "list-birds"].includes(
-      card.key,
-    ) ||
-    (card.key === "top" && (card.rows?.length ?? 0) > 1);
-  const examples = gallery
-    ? (card.rows ?? [])
-        .slice(
-          0,
-          card.key === "five" ||
-            (!card.figure && ["least", "regional-rarity"].includes(card.key))
-            ? 5
-            : 3,
-        )
-        .map((row) => row.split(" · ")[0])
-    : [];
-  const birdNames = examples.every(
-    (name) => birdArtwork(name) || localPicturesFor(card)?.has(name),
-  )
-    ? [card.photoSpecies, ...examples]
-    : [card.photoSpecies];
+  const examples = galleryBirds(card);
+  const loaded = examples.filter(
+    (n) => birdArtwork(n) || localPicturesFor(card)?.has(n),
+  );
+  const birdNames = [
+    card.photoSpecies,
+    ...(localPicturesFor(card)?.size || loaded.length === examples.length
+      ? loaded
+      : card.layout === "gallery"
+        ? loaded.slice(0, 1)
+        : []),
+  ];
   for (const name of birdNames) {
     if (name) {
+      const local = localPicturesFor(card)?.get(name);
+      if (local) {
+        const sample = local.sample && speciesPhoto(name);
+        if (sample)
+          imageSources.set(name, {
+            label: name + " · sample photograph",
+            url: sample.photo,
+          });
+        continue;
+      }
       const artwork = birdArtwork(name);
       const reference =
         artwork?.references.find((url) => url.includes("/photos/")) ??
@@ -248,15 +318,36 @@ export function StoryPlayer({
         });
     }
   }
+  if (
+    card.featherSpecies &&
+    localPicturesFor(card)?.get(card.featherSpecies)?.sample
+  ) {
+    const source = speciesPhoto(card.featherSpecies);
+    if (source)
+      imageSources.set(card.featherSpecies, {
+        label: card.featherSpecies + " · sample photograph",
+        url: source.photo,
+      });
+  }
   const feather = card.featherSpecies && speciesFeather(card.featherSpecies);
-  if (feather)
+  if (feather && !localPicturesFor(card)?.has(card.featherSpecies!))
     imageSources.set(feather.photo, {
       label: card.featherSpecies + " feather",
       url: feather.photo,
     });
   function move(n: number) {
-    setIndex(Math.max(0, Math.min(cards.length - 1, current + n)));
+    const to = current + n;
+    if (to >= 0 && to < cards.length) setIndex(to);
   }
+  function swipe(dx: number, dy: number) {
+    if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1);
+  }
+  const position = (
+    <>
+      Card {current + 1} of {cards.length}{" "}
+      <span className="sr">{card.title}</span>
+    </>
+  );
   return (
     <div
       className="player"
@@ -265,7 +356,7 @@ export function StoryPlayer({
       role="group"
       aria-label="Recap viewer"
       onKeyDown={(e) => {
-        if ((e.target as Element).closest("dialog")) return;
+        if ((e.target as Element).closest("dialog, .quick-styles")) return;
         if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
           e.preventDefault();
           move(e.key === "ArrowRight" ? 1 : -1);
@@ -273,6 +364,13 @@ export function StoryPlayer({
       }}
     >
       <div className="stage">
+        {changeStyle && (
+          <QuickStyles
+            value={style}
+            change={changeStyle}
+            demo={!!card.sample}
+          />
+        )}
         <button
           className="round prev"
           disabled={!current}
@@ -284,6 +382,13 @@ export function StoryPlayer({
         <div
           className="print-wrap"
           onTouchStart={(e) => {
+            if (
+              e.touches.length !== 1 ||
+              (e.target as Element).closest(".photo-pin")
+            ) {
+              touch.current = null;
+              return;
+            }
             touch.current = {
               x: e.touches[0].clientX,
               y: e.touches[0].clientY,
@@ -293,8 +398,10 @@ export function StoryPlayer({
             if (!touch.current) return;
             const dx = e.changedTouches[0].clientX - touch.current.x,
               dy = e.changedTouches[0].clientY - touch.current.y;
-            if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy))
-              move(dx < 0 ? 1 : -1);
+            swipe(dx, dy);
+            touch.current = null;
+          }}
+          onTouchCancel={() => {
             touch.current = null;
           }}
         >
@@ -310,11 +417,27 @@ export function StoryPlayer({
             style={style}
             format={format}
             onReady={setCanvas}
+            onLayout={setLayout}
           />
+          <button
+            className="enlarge-print"
+            type="button"
+            ref={opener}
+            aria-label="View recap full screen"
+            aria-haspopup="dialog"
+            onClick={() => {
+              expand(true);
+              zoom.current?.showModal();
+            }}
+          >
+            {!scrapbook?.editing && (
+              <ArrowsOutSimpleIcon weight="bold" aria-hidden="true" />
+            )}
+          </button>
+          {scrapbook?.editing && <div className="photo-pins" ref={setLayer} />}
         </div>
         <p className="card-position" aria-live="polite">
-          {current + 1} of {cards.length}{" "}
-          <span className="sr">{card.title}</span>
+          {position}
         </p>
         <button
           className="round next"
@@ -325,7 +448,131 @@ export function StoryPlayer({
           <CaretRightIcon weight="bold" />
         </button>
       </div>
+      <dialog
+        className="zoom-card"
+        ref={zoom}
+        aria-label="Full-screen recap"
+        onClose={() => {
+          drag.current = null;
+          expand(false);
+          opener.current?.focus({ preventScroll: true });
+        }}
+        onKeyDown={(e) => {
+          if (e.altKey || e.ctrlKey || e.metaKey) return;
+          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            move(e.key === "ArrowRight" ? 1 : -1);
+          }
+        }}
+      >
+        <div className="zoom-top">
+          {cards.length > 1 && (
+            <span>
+              <HandSwipeLeftIcon aria-hidden="true" /> Swipe to browse
+            </span>
+          )}
+          <button type="button" onClick={() => zoom.current?.close()}>
+            Close <XIcon weight="bold" aria-hidden="true" />
+          </button>
+        </div>
+        <div
+          className="zoom-stage"
+          onPointerDown={(e) => {
+            if (!e.isPrimary || e.button !== 0 || cards.length === 1) {
+              drag.current = null;
+              return;
+            }
+            e.currentTarget.setPointerCapture(e.pointerId);
+            drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+          }}
+          onPointerMove={(e) => {
+            const start = drag.current;
+            if (!start || start.id !== e.pointerId) return;
+            const dx = e.clientX - start.x;
+            const edge = dx > 0 ? current === 0 : current === cards.length - 1;
+            e.currentTarget.style.setProperty(
+              "--swipe-x",
+              Math.max(-70, Math.min(70, dx * (edge ? 0.1 : 0.45))) + "px",
+            );
+          }}
+          onPointerUp={(e) => {
+            const start = drag.current;
+            if (!start || start.id !== e.pointerId) return;
+            drag.current = null;
+            e.currentTarget.style.removeProperty("--swipe-x");
+            swipe(e.clientX - start.x, e.clientY - start.y);
+          }}
+          onLostPointerCapture={(e) => {
+            drag.current = null;
+            e.currentTarget.style.removeProperty("--swipe-x");
+          }}
+        >
+          {expanded && (
+            <StoryCanvas
+              card={card}
+              year={year}
+              style={style}
+              format={format}
+            />
+          )}
+        </div>
+        <div className="zoom-nav">
+          {cards.length > 1 && (
+            <button
+              className="round"
+              type="button"
+              disabled={!current}
+              onClick={() => move(-1)}
+              aria-label="Previous card"
+            >
+              <CaretLeftIcon weight="bold" />
+            </button>
+          )}
+          <div className="zoom-position" aria-live="polite" aria-atomic="true">
+            {position}
+            {cards.length > 1 && (
+              <div className="segments" aria-hidden="true">
+                {cards.map((_, i) => (
+                  <i key={i} className={i <= current ? "filled" : ""} />
+                ))}
+              </div>
+            )}
+          </div>
+          {cards.length > 1 && (
+            <button
+              className="round"
+              type="button"
+              disabled={current === cards.length - 1}
+              onClick={() => move(1)}
+              aria-label="Next card"
+            >
+              <CaretRightIcon weight="bold" />
+            </button>
+          )}
+        </div>
+      </dialog>
+      {scrapbook && changePicture && (
+        <>
+          <ScrapbookButton book={scrapbook} card={card} />
+          <CardPhotos
+            key={identity(card)}
+            card={card}
+            change={changePicture}
+            book={scrapbook}
+            layer={layer}
+            nextPicture={() => {
+              for (let offset = 1; offset < cards.length; offset++) {
+                const next = (current + offset) % cards.length;
+                if (photoSubjects(cards[next]).length) return setIndex(next);
+              }
+            }}
+            layout={layout}
+            format={format}
+          />
+        </>
+      )}
       <ShareCards
+        publish={publish}
         deckPending={deckPending}
         cards={cards}
         index={current}
@@ -334,10 +581,11 @@ export function StoryPlayer({
         format={format}
         canvas={canvas?.dataset.renderKey === renderKey ? canvas : null}
       />
-      {!!localPicturesFor(card)?.size && (
-        <small>
-          Personal pictures are included in downloaded images and video only.
-        </small>
+      {card.why && (
+        <details>
+          <summary>Why this one?</summary>
+          <p>{card.why}</p>
+        </details>
       )}
       {imageSources.size > 0 && (
         <details className="photo-sources">
@@ -369,6 +617,7 @@ export function StoryPlayer({
 }
 export default function Recaps({
   isDemo,
+  initialCard,
   initialTrip,
   data,
   media,
@@ -380,6 +629,7 @@ export default function Recaps({
   publish,
 }: {
   isDemo: boolean;
+  initialCard: string;
   initialTrip: string;
   data: Dataset;
   media: MediaAsset[];
@@ -390,8 +640,21 @@ export default function Recaps({
   notify: (s: string) => void;
   publish?: (story: Story) => Promise<void>;
 }) {
+  const counts = useMemo(() => {
+    const counts = Array<number>(12).fill(0);
+    const ids = new Set(data.lists.map((l) => l.id));
+    for (const l of data.lists)
+      if (l.date?.startsWith(year + "-")) counts[+l.date.slice(5, 7) - 1]++;
+    for (const a of media)
+      if (a.date?.startsWith(year + "-") && !ids.has(a.checklist ?? ""))
+        counts[+a.date.slice(5, 7) - 1]++;
+    return counts;
+  }, [data, year, media]);
+  const latest = String(
+    Math.max(1, counts.findLastIndex((n) => n > 0) + 1),
+  ).padStart(2, "0");
   const [scope, setScope] = useState(initialTrip ? "trip" : "year"),
-    [month, setMonth] = useState("01"),
+    [month, setMonth] = useState(latest),
     [tripId, setTripId] = useState(initialTrip || prefs.trips[0]?.id || "");
   const trip = prefs.trips.find((t) => t.id === tripId);
   const period = useMemo<Period>(() => {
@@ -441,145 +704,268 @@ export default function Recaps({
   const unillustrated = (regional?.rows ?? [])
     .map((row) => row.split(" · ")[0])
     .filter((name) => !birdArtwork(name));
-  const all = useMemo(() => {
-    const cards = makeCards(
-      stats,
-      period,
-      prefs.ranks,
-      scope === "trip"
-        ? "Your birding trip"
-        : scope === "month"
-          ? "Your bird month"
-          : "Your bird year",
-      walked,
-    );
-    if (regional) {
-      const after = cards.findIndex((c) => c.key === "five");
-      cards.splice(
-        after < 0 ? 1 : after + 1,
-        0,
-        withLocalPictures(
-          { ...regional, periodLabel: cards[0]?.periodLabel },
-          localArt,
-        ),
-      );
-    }
-    if (isDemo) for (const card of cards) card.sample = true;
-    return cards;
-  }, [isDemo, stats, period, prefs.ranks, regional, scope, walked, localArt]);
-  const [order, setOrder] = useState<string[]>([]),
-    [hidden, setHidden] = useState<string[]>([]),
-    [places, setPlaces] = useState(false),
-    [index, setIndex] = useState(0);
-  const ordered = useMemo(
-    () =>
-      [...all].sort((a, b) => {
-        const i = order.indexOf(a.key),
-          j = order.indexOf(b.key);
-        return (i < 0 ? 999 : i) - (j < 0 ? 999 : j);
-      }),
-    [all, order],
+  const choiceId =
+    scope === "year"
+      ? String(year)
+      : scope === "trip"
+        ? "trip-" + tripId
+        : year + "-" + month;
+  const picks = prefs.choices?.[choiceId] ?? emptyPicks;
+  const update = (change: Picks) =>
+    savePrefs({
+      ...prefs,
+      journalVersion: 2,
+      choices: { ...prefs.choices, [choiceId]: { ...picks, ...change } },
+    });
+  const { style, format } = prefs;
+  const [mode, setMode] = useState<(typeof modes)[number]>(defaultMode),
+    [custom, setCustom] = useState<string[] | null>(null),
+    [current, setCurrent] = useState(
+      initialCard === "favourite" ? "closing" : initialCard,
+    ),
+    [edit, setEdit] = useState(false);
+  const photoAccess = usePersonalPhotos();
+  const [photos, setPhotos] = useState<Map<string, HTMLImageElement>>(
+    new Map(),
   );
-  const cards = useMemo(
+  const result = useMemo(
     () =>
-      ordered.filter(
-        (c) => !hidden.includes(c.key) && (!c.sensitive || places),
-      ),
-    [ordered, hidden, places],
+      deck(data, stats, media, prefs, picks, scope, regional, walked, isDemo),
+    [data, stats, media, prefs, picks, scope, regional, walked, isDemo],
   );
-  const ix = Math.min(index, cards.length - 1);
+  const { all, highlights, achievements, eligible } = result;
   useEffect(() => {
-    setIndex(0);
-  }, [scope, year, month, tripId]);
-  const format = prefs.format,
-    style = prefs.style;
-  function reorder(key: string, d: number) {
-    const keys = ordered.map((c) => c.key),
-      i = keys.indexOf(key);
-    [keys[i], keys[i + d]] = [keys[i + d], keys[i]];
-    setOrder(keys);
+    if (!photoAccess) return;
+    let live = true;
+    for (const m of prefs.memories ?? [])
+      void localPhoto(m.id)
+        .then(async (blob) => {
+          if (!blob) return;
+          const img = await photoImage(blob);
+          if (live) setPhotos((old) => new Map(old).set("memory-" + m.id, img));
+        })
+        .catch(() => notify("A local photo could not be loaded."));
+    return () => {
+      live = false;
+    };
+  }, [prefs.memories, notify, photoAccess]);
+  const sourceCards = useMemo(() => {
+    const list = custom
+      ? custom.flatMap((k) => all.find((c) => identity(c) === k) ?? [])
+      : mode === "All cards"
+        ? all
+        : mode === "One picture"
+          ? [all.find((c) => c.key === "cover") ?? highlights[0]].filter(
+              Boolean,
+            )
+          : highlights;
+    return list.map((c) => {
+      const pictures = new Map<string, LocalPicture>();
+      if (photoAccess && c.key === "regional-rarity") {
+        for (const [name, image] of localArt)
+          pictures.set(name, { image, framed: false });
+      }
+      if (photoAccess && c.memoryId && c.photoSpecies) {
+        const image = photos.get(identity(c));
+        if (image) pictures.set(c.photoSpecies, { image, framed: true });
+      }
+      return withLocalPictures({ ...c }, pictures);
+    });
+  }, [all, highlights, mode, custom, photos, localArt, photoAccess]);
+  const { cards, changePicture, scrapbook } = useCardPhotos(
+    sourceCards,
+    choiceId,
+  );
+  const ix = Math.max(
+      0,
+      cards.findIndex((c) => identity(c) === current),
+    ),
+    active = cards[ix];
+  function setIndex(i: number) {
+    if (cards[i]) setCurrent(identity(cards[i]));
   }
-  const [exportProgress, setExportProgress] = useState<string | null>(null);
-  async function saveDeck() {
-    if (!cards.length || exportProgress) return;
-    setExportProgress("Preparing images…");
-    try {
-      const files = await makeShareFiles(
-        cards,
-        storyYear,
-        style,
-        format,
-        new AbortController().signal,
-        setExportProgress,
-        false,
-      );
-      download(
-        await zipFiles(
-          files,
-          "my-bird-year-" + storyYear + "-" + format.toLowerCase() + ".zip",
-        ),
-      );
-      notify("Recap images saved.");
-    } catch (e) {
-      notify((e as Error).message);
-    } finally {
-      setExportProgress(null);
-    }
+  function reset(next: (typeof modes)[number] = defaultMode) {
+    setMode(next);
+    setCurrent("");
+    setCustom(null);
   }
+  function returnToCards() {
+    setEdit(false);
+    requestAnimationFrame(() => {
+      const viewer = document.querySelector<HTMLElement>(".studio .player");
+      viewer?.focus({ preventScroll: true });
+      viewer?.scrollIntoView({ block: "nearest" });
+    });
+  }
+  function include(ids: string[], id: string) {
+    // Adding a story keeps the optional invitation at the end.
+    return ids.at(-1) === "closing"
+      ? [...ids.slice(0, -1), id, "closing"]
+      : [...ids, id];
+  }
+  function showCard(cardKey: string) {
+    const target = all.find((c) => c.key === cardKey);
+    if (!target) return;
+    const id = identity(target);
+    if (!cards.some((c) => identity(c) === id))
+      setCustom(include(cards.map(identity), id));
+    setCurrent(id);
+    returnToCards();
+  }
+  function toggle(c: Card) {
+    if (active) setCurrent(identity(active));
+    const ids = cards.map(identity),
+      k = identity(c);
+    setCustom(ids.includes(k) ? ids.filter((id) => id !== k) : include(ids, k));
+  }
+  function reorder(i: number, n: number) {
+    if (active) setCurrent(identity(active));
+    const ids = cards.map(identity);
+    [ids[i], ids[i + n]] = [ids[i + n], ids[i]];
+    setCustom(ids);
+  }
+  const periodTitle =
+    scope === "month"
+      ? new Date(period.start + "T12:00:00Z").toLocaleString("en-AU", {
+          month: "long",
+          year: "numeric",
+          timeZone: "UTC",
+        })
+      : scope === "trip"
+        ? trip?.name
+        : year;
+  const sortedBirds = [...stats.birds].sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
+  function birdChoice(title: string, field: "cover" | "favourite") {
+    return (
+      <label>
+        {title}
+        <select
+          value={picks[field] ?? ""}
+          onChange={(e) => {
+            update({
+              [field]: e.target.value,
+              ...(field === "favourite" ? { caption: "" } : {}),
+            });
+            if (field === "favourite" && e.target.value) {
+              if (custom && !custom.includes("closing"))
+                setCustom([...custom, "closing"]);
+              setCurrent("closing");
+            }
+          }}
+        >
+          <option value="">
+            {field === "cover" ? "Suggested bird" : "Skip"}
+          </option>
+          {sortedBirds.map((b) => (
+            <option key={b.key} value={b.key}>
+              {b.name}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
+  }
+  const changeStyle = (style: Style) => savePrefs({ ...prefs, style });
   return (
-    <section className="recap-layout">
-      <div className="recap-panel">
-        <h1>{isDemo ? "Sample recap" : "Your " + storyYear + " recap"}</h1>
-        <ThemePicker
-          value={style}
-          change={(s) => savePrefs({ ...prefs, style: s })}
+    <section className="recap-layout studio">
+      <header className="studio-header">
+        <h1 tabIndex={-1}>
+          {isDemo ? "Sample recap" : "Your recap"} · {periodTitle}
+        </h1>
+        <button
+          className="under"
+          aria-expanded={edit}
+          aria-controls="card-options"
+          onClick={() => (edit ? returnToCards() : setEdit(true))}
+        >
+          {edit ? "Done editing" : "Edit cards"}
+        </button>
+      </header>
+      {active ? (
+        <StoryPlayer
+          {...{
+            cards,
+            format,
+            style,
+            deckPending,
+            publish,
+            setIndex,
+            changeStyle,
+          }}
+          scrapbook={scrapbook}
+          changePicture={changePicture}
+          year={storyYear}
+          index={ix}
         />
-        <fieldset>
-          <legend>Format</legend>
-          <div className="formats">
-            {(Object.keys(formats) as Format[]).map((f) => (
+      ) : (
+        <div className="empty">
+          <h2>
+            {all.length ? "Choose a card" : "No records for " + periodTitle}
+          </h2>
+          {all.length ? (
+            <button onClick={() => reset()}>Reset to all cards</button>
+          ) : (
+            <>
+              <p>Choose a period with sightings or dated media.</p>
+              {scope === "month" && counts.some(Boolean) && (
+                <button onClick={() => setMonth(latest)}>
+                  Show {months[+latest - 1]}
+                </button>
+              )}{" "}
               <button
-                aria-pressed={format === f}
-                key={f}
-                onClick={() => savePrefs({ ...prefs, format: f })}
+                onClick={() => {
+                  setScope("year");
+                  reset();
+                }}
               >
-                <i className={"ratio " + f} />
-                <span>
-                  {f}
-                  <small>
-                    {f === "Story" ? "9:16" : f === "Portrait" ? "4:5" : "1:1"}
-                  </small>
-                </span>
+                View year
               </button>
-            ))}
-          </div>
-        </fieldset>
-
-        <details>
-          <summary>Choose period and cards</summary>
-          <div className="detail-body">
+            </>
+          )}
+        </div>
+      )}
+      <div className="recap-panel" id="card-options">
+        {!edit && (
+          <>
+            <ThemePicker value={style} change={changeStyle} demo={isDemo} />
+            <ScrapbookButton book={scrapbook} card={active} />
+          </>
+        )}
+        <fieldset className="period-options">
+          <legend>Which dates should your recap cover?</legend>
+          <div className="period">
             <label>
-              Period{" "}
-              <select value={scope} onChange={(e) => setScope(e.target.value)}>
-                <option value="year">Year</option>
-                <option value="month">Month</option>
-                {prefs.trips.length > 0 && (
+              <span className="sr">Period</span>
+              <select
+                value={scope}
+                onChange={(e) => {
+                  setScope(e.target.value);
+                  setMonth(latest);
+                  reset();
+                }}
+              >
+                <option value="year">Full year · {year}</option>
+                <option value="month">One month</option>
+                {!!prefs.trips.length && (
                   <option value="trip">Saved trip</option>
                 )}
               </select>
             </label>
             {scope === "month" && (
               <label>
-                Month{" "}
+                <span>Month</span>
                 <select
                   value={month}
-                  onChange={(e) => setMonth(e.target.value)}
+                  onChange={(e) => {
+                    setMonth(e.target.value);
+                    reset();
+                  }}
                 >
-                  {Array.from({ length: 12 }, (_, i) => (
+                  {counts.map((n, i) => (
                     <option key={i} value={String(i + 1).padStart(2, "0")}>
-                      {new Date(2026, i).toLocaleDateString("en", {
-                        month: "long",
-                      })}
+                      {months[i]} · {n} {n === 1 ? "record" : "records"}
                     </option>
                   ))}
                 </select>
@@ -587,10 +973,13 @@ export default function Recaps({
             )}
             {scope === "trip" && (
               <label>
-                Trip{" "}
+                <span>Trip</span>
                 <select
                   value={tripId}
-                  onChange={(e) => setTripId(e.target.value)}
+                  onChange={(e) => {
+                    setTripId(e.target.value);
+                    reset();
+                  }}
                 >
                   {prefs.trips.map((t) => (
                     <option key={t.id} value={t.id}>
@@ -600,61 +989,285 @@ export default function Recaps({
                 </select>
               </label>
             )}
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={places}
-                onChange={(e) => setPlaces(e.target.checked)}
-              />{" "}
-              Include place names and regional standings
-            </label>
-            {ordered
-              .filter((c) => places || !c.sensitive)
-              .map((c) => {
-                const i = ordered.indexOf(c);
-                return (
-                  <div className="edit-row" key={c.key}>
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={!hidden.includes(c.key)}
-                        onChange={() =>
-                          setHidden(
-                            hidden.includes(c.key)
-                              ? hidden.filter((k) => k !== c.key)
-                              : [...hidden, c.key],
-                          )
-                        }
-                      />{" "}
+          </div>
+        </fieldset>
+        <fieldset className="card-choices">
+          <legend>Which cards would you like?</legend>
+          <div className="modes">
+            {modes.map((m) => (
+              <button
+                key={m}
+                aria-pressed={m === mode && !custom}
+                onClick={() => reset(m)}
+              >
+                {m}
+              </button>
+            ))}
+          </div>
+          <p>
+            {custom
+              ? "Your own selection, in the order shown."
+              : mode === "Highlights"
+                ? "We’ve picked your highlights. You can share them as they are."
+                : mode === "One picture"
+                  ? "Just the opening card for a quick update."
+                  : "Every available card, including extra statistics."}
+          </p>
+          {!edit && (
+            <button className="under" onClick={() => setEdit(true)}>
+              Choose and reorder cards
+            </button>
+          )}
+        </fieldset>
+        {edit && (
+          <section className="edit-cards">
+            <p>
+              Tick the cards to include. Use the arrows to change their order.
+              Choose Highlights for a shorter selection.
+            </p>
+            <div className="heading-row">
+              <h2>{cards.length} selected</h2>
+              <button className="under" onClick={() => reset()}>
+                Reset to all cards
+              </button>
+            </div>
+            {[
+              ...cards,
+              ...all.filter(
+                (c) => !cards.some((v) => identity(c) === identity(v)),
+              ),
+            ].map((c, i) => {
+              const on = i < cards.length;
+              const closing = identity(c) === "closing";
+              return (
+                <div className="edit-row" key={identity(c)}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      onChange={() => toggle(c)}
+                    />
+                    <Mini
+                      card={c}
+                      style={style}
+                      year={storyYear}
+                      format={format}
+                    />
+                    <span>
                       {c.title}
-                    </label>
-                    <button
-                      className="icon"
-                      aria-label={"Move " + c.title + " up"}
-                      disabled={i === 0}
-                      onClick={() => reorder(c.key, -1)}
+                      <small>
+                        {closing
+                          ? c.figure + " · Closing card with QR code"
+                          : c.key === "milestone"
+                            ? c.detail
+                            : c.key === "rank"
+                              ? c.detail
+                              : c.figure}
+                      </small>
+                    </span>
+                  </label>
+                  {on && !closing && (
+                    <>
+                      <button
+                        className="icon"
+                        aria-label={"Move " + c.title + " up"}
+                        disabled={!i}
+                        onClick={() => reorder(i, -1)}
+                      >
+                        <ArrowUpIcon />
+                      </button>
+                      <button
+                        className="icon"
+                        aria-label={"Move " + c.title + " down"}
+                        disabled={
+                          i === cards.length - 1 ||
+                          cards[i + 1]?.id === "closing"
+                        }
+                        onClick={() => reorder(i, 1)}
+                      >
+                        <ArrowDownIcon />
+                      </button>
+                    </>
+                  )}
+                </div>
+              );
+            })}
+            <button className="secondary" onClick={returnToCards}>
+              Back to my recap
+            </button>
+          </section>
+        )}
+        {edit && (
+          <>
+            <ThemePicker value={style} change={changeStyle} demo={isDemo} />
+            <ScrapbookButton book={scrapbook} card={active} />
+          </>
+        )}
+        <FormatPicker
+          value={format}
+          change={(format) => savePrefs({ ...prefs, format })}
+        />
+        {active?.key === "cover" && birdChoice("Featured bird", "cover")}
+        {active?.key === "photography" && (
+          <label>
+            Photographed bird
+            <select
+              value={picks.photograph ?? ""}
+              onChange={(e) => update({ photograph: e.target.value })}
+            >
+              <option value="">Suggested bird</option>
+              {stats.speciesMedia
+                .filter((b) => b.photo)
+                .map((b) => (
+                  <option key={b.key} value={b.key}>
+                    {b.name}
+                  </option>
+                ))}
+            </select>
+          </label>
+        )}
+        {stats.species > 0 && (
+          <details open={edit || undefined}>
+            <summary>Personalise your recap</summary>
+            {birdChoice(
+              scope === "year" ? "My bird of the year" : "My favourite bird",
+              "favourite",
+            )}
+            {picks.favourite && (
+              <label>
+                Personal caption
+                <input
+                  maxLength={85}
+                  key={choiceId + picks.favourite}
+                  defaultValue={picks.caption ?? ""}
+                  onBlur={(e) => update({ caption: e.target.value })}
+                />
+              </label>
+            )}
+            {(["firsts", "biggest"] as const).map((k) => {
+              const options =
+                k === "firsts" ? result.firstDates : result.bigDates;
+              return (
+                options.length > 1 && (
+                  <label key={k}>
+                    {k === "firsts" ? "Most first records" : "Biggest day"} ·{" "}
+                    {options.length} tied
+                    <select
+                      value={picks[k] ?? options[0].date}
+                      onChange={(e) => update({ [k]: e.target.value })}
                     >
-                      <ArrowUpIcon />
-                    </button>
-                    <button
-                      className="icon"
-                      aria-label={"Move " + c.title + " down"}
-                      disabled={i === ordered.length - 1}
-                      onClick={() => reorder(c.key, 1)}
+                      {options.map((d) => (
+                        <option key={d.date} value={d.date}>
+                          {dateText(d.date)} · {d.birds.length} species ·{" "}
+                          {d.firsts.length} firsts
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )
+              );
+            })}
+            {!!stats.lifers.length && (
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={stats.lifers.every((b) =>
+                    picks.confirmed?.includes(b.key),
+                  )}
+                  onChange={(e) =>
+                    update({
+                      confirmed: e.target.checked
+                        ? stats.lifers.map((b) => b.key)
+                        : [],
+                    })
+                  }
+                />
+                I confirm all {stats.lifers.length} first records were personal
+                lifers
+              </label>
+            )}
+            {eligible
+              .filter((e) => e.birds.length > 1)
+              .map((e) => {
+                const id = "milestone-" + e.scope + "-" + e.level;
+                return (
+                  <label key={id}>
+                    {levelName(e.level)} · {e.scope} · {dateText(e.date!)}
+                    <select
+                      value={picks.milestoneBirds?.[id] ?? ""}
+                      onChange={(ev) =>
+                        update({
+                          milestoneBirds: {
+                            ...picks.milestoneBirds,
+                            [id]: ev.target.value,
+                          },
+                        })
+                      }
                     >
-                      <ArrowDownIcon />
-                    </button>
-                  </div>
+                      <option value="">Show the group</option>
+                      {e.birds.map((k) => (
+                        <option key={k} value={k}>
+                          Confirm {data.species.find((b) => b.key === k)?.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
                 );
               })}
-          </div>
-          <button
-            disabled={!cards.length || deckPending || Boolean(exportProgress)}
-            onClick={() => void saveDeck()}
-          >
-            {exportProgress ?? "Download selected cards as ZIP"}
-          </button>
-        </details>
+            {!!prefs.patches?.length && (
+              <label>
+                My patch
+                <select
+                  value={picks.patch ?? ""}
+                  onChange={(e) => update({ patch: e.target.value })}
+                >
+                  <option value="">Choose a patch</option>
+                  {prefs.patches.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {scope === "year" && !!prefs.trips.length && (
+              <label>
+                Featured trip
+                <select
+                  value={picks.trip ?? ""}
+                  onChange={(e) => update({ trip: e.target.value })}
+                >
+                  <option value="">Suggested trip</option>
+                  {prefs.trips
+                    .filter(
+                      (t) => t.end >= period.start && t.start <= period.end,
+                    )
+                    .map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            )}
+          </details>
+        )}
+        {achievements.total > 0 && (
+          <details>
+            <summary>Milestone history</summary>
+            <p>
+              {achievements.total} species in your records · Next at{" "}
+              {nextLevel(achievements.total)}
+            </p>
+            {achievements.events.map((e) => (
+              <p key={e.scope + e.date + e.level}>
+                <b>{levelName(e.level)}</b> · {e.level} ·{" "}
+                {e.scope === "both" ? "life and year" : e.scope} ·{" "}
+                {e.date ? dateText(e.date) : "Date unknown"}
+              </p>
+            ))}
+          </details>
+        )}
         {stats.routes.length > 0 && (
           <WalkingDistance
             key={selectionKey}
@@ -662,11 +1275,9 @@ export default function Recaps({
             data={data}
             selected={walked}
             onChange={(ids) => setWalking({ key: selectionKey, ids })}
-            preview={() => {
-              const ix = cards.findIndex((c) => c.key === "distance");
-              if (ix >= 0) setIndex(ix);
-            }}
-            visible={cards.some((c) => c.key === "distance")}
+            preview={() => showCard("effort")}
+            included={cards.some((c) => c.key === "effort")}
+            visible={all.some((c) => c.key === "effort")}
           />
         )}
         <RarityReference
@@ -690,15 +1301,11 @@ export default function Recaps({
             })
           }
           preview={
-            cards.some((c) => c.key === "regional-rarity")
-              ? () => {
-                  setIndex(cards.findIndex((c) => c.key === "regional-rarity"));
-                  document
-                    .querySelector(".story-print")
-                    ?.scrollIntoView({ block: "center" });
-                }
+            all.some((c) => c.key === "regional-rarity")
+              ? () => showCard("regional-rarity")
               : undefined
           }
+          included={cards.some((c) => c.key === "regional-rarity")}
           demo={reference?.demo === true}
           key={data.manifest.hash}
           regions={[
@@ -707,33 +1314,13 @@ export default function Recaps({
           value={prefs.rarityReference}
           onChange={(ref) => savePrefs({ ...prefs, rarityReference: ref })}
         />
-        {publish && !cards.some((c) => localPicturesFor(c)?.size) && (
-          <button
-            className="secondary"
-            disabled={!cards.length || deckPending}
-            onClick={() =>
-              void publish(shareStory(cards, storyYear, style, places)).catch(
-                (e) => notify(e.message),
-              )
-            }
-          >
-            Publish selected cards
-          </button>
-        )}
       </div>
-      <StoryPlayer
-        deckPending={deckPending}
-        cards={cards}
-        year={storyYear}
-        style={style}
-        format={format}
-        index={index}
-        setIndex={setIndex}
-      />
       {cards[ix] && (
         <Evidence
-          key={cards[ix].key}
-          card={cards[ix].key}
+          key={identity(cards[ix])}
+          evidencePeriod={cards[ix].evidencePeriod}
+          date={cards[ix].dates?.[0]}
+          card={identity(cards[ix])}
           stats={stats}
           data={data}
           media={media}
@@ -745,5 +1332,22 @@ export default function Recaps({
         />
       )}
     </section>
+  );
+}
+const emptyPicks: Picks = {};
+function Mini(props: React.ComponentProps<typeof StoryCanvas>) {
+  const ref = useRef<HTMLSpanElement>(null),
+    [shown, setShown] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) =>
+      setShown(entries[0].isIntersecting),
+    );
+    observer.observe(ref.current!);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <span className="mini-card" aria-hidden ref={ref}>
+      {shown && <StoryCanvas {...props} />}
+    </span>
   );
 }

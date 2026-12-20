@@ -1,3 +1,4 @@
+import { PersonalPhotos } from "./PersonalPhotos";
 import { useState } from "react";
 import {
   frequencyLabel,
@@ -57,6 +58,7 @@ export default function RegionalReference({
   pictures,
   setPicture,
   preview,
+  included,
   demo,
   value,
   onChange,
@@ -69,6 +71,7 @@ export default function RegionalReference({
   pictures: ReadonlyMap<string, HTMLImageElement>;
   setPicture: (name: string, img?: HTMLImageElement) => void;
   preview?: () => void;
+  included: boolean;
   demo: boolean;
   value?: RarityReference;
   onChange: (r: RarityReference | undefined) => void;
@@ -77,10 +80,16 @@ export default function RegionalReference({
   const [years, setYears] = useState(value?.years ?? "");
   const [message, setMessage] = useState("");
   const [pictureError, setPictureError] = useState("");
+  const needed = missing.filter((name) => !pictures.has(name)).length;
   return (
     <details className="regional-reference">
-      <summary>Hardest to find</summary>
+      <summary>My standout finds</summary>
       <div className="detail-body">
+        <p>
+          We look for birds you recorded that appeared least often in the
+          comparison surveys. A rate of 2% means about 2 in 100 surveys recorded
+          that bird. It may be common elsewhere.
+        </p>
         {rows && (
           <div className="finds">
             <strong>
@@ -103,53 +112,102 @@ export default function RegionalReference({
         )}
         {atlasStatus && <p role="status">{atlasStatus}</p>}
         {automatic && !automatic.card && (
-          <p>No species from this period have a matching survey rate.</p>
+          <p>
+            {automatic.finds.length
+              ? "A standout card needs comparable rates for at least three birds and half the eligible species. You can still see the matches below."
+              : "No species from this period have a matching survey rate."}
+          </p>
+        )}
+        {preview && (
+          <button className="secondary" onClick={preview}>
+            {included ? "View standout card" : "Add standout card"}
+          </button>
         )}
         {automatic && <EncounterDetails comparison={automatic} />}
         {missing.length > 0 && (
           <>
-            <p>
-              Optional bird pictures for this card. Use transparent PNG or WebP
-              files. Pictures stay in this tab.
+            <p role="status">
+              {needed
+                ? "Your card works with names and percentages alone. No photos needed."
+                : "All the birds now have pictures."}
             </p>
-            {missing.map((name) => (
-              <label key={name}>
-                {name}
-                {pictures.has(name) ? (
-                  <button
-                    type="button"
-                    className="plain"
-                    onClick={() => setPicture(name)}
-                  >
-                    Remove picture
-                  </button>
-                ) : (
-                  <input
-                    type="file"
-                    accept="image/png,image/webp"
-                    aria-label={"Picture of " + name}
-                    onChange={async (e) => {
-                      const file = e.currentTarget.files?.[0];
-                      e.currentTarget.value = "";
-                      if (!file) return;
-                      setPictureError("");
-                      try {
-                        setPicture(name, await readCutout(file));
-                      } catch (err) {
-                        setPictureError((err as Error).message);
-                      }
-                    }}
-                  />
-                )}
-              </label>
-            ))}
-            {pictureError && <p role="alert">{pictureError}</p>}
+            <details>
+              <summary>Add bird pictures (optional)</summary>
+              <PersonalPhotos>
+                <p>
+                  To show the birds together, add a cutout for every missing
+                  bird. A cutout shows just the bird on a transparent
+                  background.
+                </p>
+                <p>
+                  Choose PNG or WebP files up to 8 MB, at least 480 pixels on
+                  the longest side and up to 24 megapixels. Pictures stay in
+                  this tab. They appear in your shared images and videos, never
+                  on public links.
+                </p>
+                <strong role="status">
+                  {needed} of {missing.length} still needed
+                </strong>
+                {missing.map((name) => (
+                  <label key={name}>
+                    {name}
+                    {pictures.has(name) ? (
+                      <>
+                        <canvas
+                          width={100}
+                          height={88}
+                          aria-label={name}
+                          role="img"
+                          ref={(canvas) => {
+                            if (!canvas) return;
+                            const img = pictures.get(name)!;
+                            const scale = Math.min(
+                              100 / img.naturalWidth,
+                              88 / img.naturalHeight,
+                            );
+                            const ctx = canvas.getContext("2d");
+                            ctx?.clearRect(0, 0, 100, 88);
+                            ctx?.drawImage(
+                              img,
+                              0,
+                              0,
+                              img.naturalWidth * scale,
+                              img.naturalHeight * scale,
+                            );
+                          }}
+                        />
+                        <button
+                          type="button"
+                          className="plain"
+                          onClick={() => setPicture(name)}
+                        >
+                          Remove picture of {name}
+                        </button>
+                      </>
+                    ) : (
+                      <input
+                        type="file"
+                        accept="image/png,image/webp"
+                        aria-label={"Picture of " + name}
+                        onChange={async (e) => {
+                          const file = e.currentTarget.files?.[0];
+                          e.currentTarget.value = "";
+                          if (!file) return;
+                          setPictureError("");
+                          try {
+                            setPicture(name, await readCutout(file));
+                          } catch (err) {
+                            setPictureError((err as Error).message);
+                          }
+                        }}
+                      />
+                    )}
+                  </label>
+                ))}
+                {pictureError && <p role="alert">{pictureError}</p>}
+              </PersonalPhotos>
+            </details>
           </>
-        )}
-        {preview && (
-          <button className="secondary" onClick={preview}>
-            Preview rare birds
-          </button>
         )}
         {value && (
           <div>
@@ -171,7 +229,8 @@ export default function RegionalReference({
         <details>
           <summary>Use your own regional chart</summary>
           <p>
-            On eBird, open the region’s all-year Bar Charts and select{" "}
+            Skip this unless you want to replace the comparison with local eBird
+            figures. On eBird, open the region’s all-year Bar Charts and select{" "}
             <b>Download Histogram Data</b>. Match that chart to the same state
             or province below.
           </p>

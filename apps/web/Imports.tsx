@@ -1,9 +1,9 @@
 "use client";
 import { sitePath } from "../../packages/core/app-address";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { UploadSimpleIcon } from "@phosphor-icons/react";
 import { availableYears } from "../../packages/core/metrics.ts";
-import { listSpecies } from "../../packages/core/sightings-list";
+
 import type {
   CommunityImport,
   SightingsList,
@@ -37,12 +37,216 @@ function GuideShot({
     </figure>
   );
 }
+const downloadURL = "https://ebird.org/downloadMyData";
+
+function ExportGuide({ onReady }: { onReady: () => void }) {
+  const [guideDevice, setGuideDevice] = useState<"phone" | "computer">(
+    "computer",
+  );
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 660px)").matches)
+      setGuideDevice("phone");
+  }, []);
+  const [copyMessage, setCopyMessage] = useState("");
+  const guide = useRef<HTMLDetailsElement>(null);
+  const phone = guideDevice === "phone";
+  const action = phone ? "Tap" : "Click";
+  async function copyAddress() {
+    try {
+      await navigator.clipboard.writeText(downloadURL);
+      setCopyMessage("Address copied.");
+    } catch {
+      setCopyMessage(
+        "Select the address above to copy it, or use the link to open eBird.",
+      );
+    }
+  }
+  return (
+    <details className="export-guide" ref={guide}>
+      <summary>Get my file from eBird</summary>
+      <p>
+        eBird will email you a link to your sightings. Keep this page open so
+        you can come back with your file.
+      </p>
+      <button
+        type="button"
+        className="link guide-skip"
+        onClick={() => {
+          if (guide.current) guide.current.open = false;
+          onReady();
+        }}
+      >
+        I already have my file
+      </button>
+      <div
+        className="guide-devices"
+        role="group"
+        aria-label="Instructions for your device"
+      >
+        {(["computer", "phone"] as const).map((device) => (
+          <button
+            type="button"
+            key={device}
+            aria-pressed={device === guideDevice}
+            onClick={() => setGuideDevice(device)}
+          >
+            {device === "phone" ? "Phone or tablet" : "Computer"}
+          </button>
+        ))}
+      </div>
+      <ol>
+        <li>
+          <strong>Open eBird in your browser</strong>
+          <a
+            className="guide-open"
+            href={downloadURL}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Open eBird’s download page&nbsp;<span aria-hidden="true">↗</span>
+          </a>
+          <div className="guide-address">
+            <span>{downloadURL}</span>
+            <button type="button" onClick={copyAddress}>
+              Copy address
+            </button>
+            <span role="status">{copyMessage}</span>
+          </div>
+          <p>
+            The link opens in a new tab. Sign in there with the account you use
+            for eBird or Merlin.
+          </p>
+          <details className="export-help">
+            <summary>Need help signing in?</summary>
+            <p>
+              Use your Cornell Lab username and password on eBird. If you’ve
+              forgotten them, use the help links below the sign-in button.
+            </p>
+            {phone && (
+              <GuideShot
+                image="phone-sign-in"
+                label="Cornell sign-in"
+                alt="Cornell sign-in screen with username and password fields and recovery links below Sign in"
+              />
+            )}
+            <p>
+              If you land on the eBird home page, {phone ? "tap" : "click"}{" "}
+              <b>My eBird</b>,{" "}
+              {phone && (
+                <>
+                  then <b>Manage</b>,{" "}
+                </>
+              )}
+              then <b>Download My Data</b>.
+            </p>
+          </details>
+        </li>
+        <li>
+          <strong>Request your own sightings</strong>
+          <p>
+            Find <b>My eBird Observations</b>. {action} the blue{" "}
+            <b>Request My Observations</b> button.
+          </p>
+          <GuideShot
+            image={phone ? "request-button" : "request-observations"}
+            label="eBird request button"
+            alt="Blue Request My Observations button under My eBird Observations"
+            caption={action + " the picture to enlarge it."}
+          />
+          <details className="export-help">
+            <summary>Seeing a sample or a research form?</summary>
+            <p>
+              That page offers records from many birders. Return to step 1 and
+              open the personal download page. Choose <b>Download My Data</b>{" "}
+              for your own sightings.
+            </p>
+          </details>
+        </li>
+        <li>
+          <strong>Save the file from your email</strong>
+          <p>
+            Open your email on the same {phone ? "phone or tablet" : "computer"}
+            . Look for <b>Your eBird data are now available for download</b>.
+          </p>
+          <p>
+            {action} the download link in that email. If asked, choose{" "}
+            <b>Download</b> or <b>Save</b>. Leave the file closed.
+          </p>
+          <details className="export-help">
+            <summary>Still waiting for the email?</summary>
+            <p>
+              It may take a while. Check the inbox for the address you use with
+              eBird. Search for “eBird” and look in Junk or Spam too.
+            </p>
+          </details>
+        </li>
+        <li>
+          <strong>Bring the file back here</strong>
+          <p>
+            Return to My Bird Year. {action} <b>Choose my eBird file</b> below.
+            Look in <b>Downloads</b> for <b>MyEBirdData.zip</b>.{" "}
+            {phone ? "Tap the file." : "Select it and click Open."}
+          </p>
+          <details className="export-help">
+            <summary>Where is my download?</summary>
+            {phone ? (
+              <>
+                <p>
+                  <b>iPhone or iPad</b> · Open the Files app. Tap Browse, then
+                  look for Downloads under iCloud Drive or On My iPhone or iPad.
+                </p>
+                <p>
+                  <b>Android</b> · Open Files or My Files, then tap Downloads.
+                  If you used Chrome, you can also tap the three dots and choose
+                  Downloads.
+                </p>
+              </>
+            ) : (
+              <>
+                <p>
+                  <b>Windows</b> · Open File Explorer using the yellow folder
+                  icon. Choose Downloads on the left.
+                </p>
+                <p>
+                  <b>Mac</b> · Open Finder using the smiling face icon. Choose
+                  Downloads on the left.
+                </p>
+              </>
+            )}
+            <p>
+              Search for <b>MyEBirdData</b> if you don’t see the file ending. If
+              your device opened the ZIP for you, choose <b>MyEBirdData.csv</b>{" "}
+              inside the folder.
+            </p>
+          </details>
+          <p>
+            Your journal opens automatically. {action} <b>View my recap</b> to
+            see your illustrated cards.
+          </p>
+          <details className="export-help">
+            <summary>Show me the buttons</summary>
+            <GuideShot
+              image={"choose-" + guideDevice}
+              label="file picker"
+              alt="Choose my eBird file on the My Bird Year page"
+            />
+            <GuideShot
+              image={"import-" + guideDevice}
+              label="journal recap"
+              alt="The View my recap button below the recap heading"
+              caption="Your year and bird counts will appear here."
+            />
+          </details>
+        </li>
+      </ol>
+    </details>
+  );
+}
+
 export default function Imports({
   landing = false,
   library,
   apply,
-  remember,
-  setRemember,
   account,
   notify,
   onList,
@@ -51,44 +255,96 @@ export default function Imports({
   landing?: boolean;
   library: Library;
   apply: (c: Change) => Promise<void>;
-  remember: boolean;
-  setRemember: (b: boolean) => void;
   account: boolean;
   notify: (s: string) => void;
   onList: (list: SightingsList) => void;
   onClose: () => void;
 }) {
-  const [entry, setEntry] = useState<CommunityImport | null>(null),
+  const [pending, setPending] = useState<{
+      result: Extract<CommunityImport, { kind: "journal" | "recording" }>;
+      base: string | null;
+      changes?: ReturnType<typeof checklistChanges>;
+      upload: boolean;
+    } | null>(null),
     [busy, setBusy] = useState(false),
     [file, setFile] = useState<File | null>(null),
     [message, setMessage] = useState(""),
-    [base, setBase] = useState<string | null>(null),
     [year, setYear] = useState(""),
     [cloudSave, setCloudSave] = useState(false);
-  const PreviewHeading = landing ? "h2" : "h3";
-  const [guideDevice, setGuideDevice] = useState<"phone" | "computer">(
-    "computer",
-  );
-  useEffect(() => {
-    if (window.matchMedia("(max-width: 660px)").matches)
-      setGuideDevice("phone");
-  }, []);
+  const StepHeading = landing ? "h2" : "h3";
+  const filePicker = useRef<HTMLInputElement>(null);
   const worker = useRef<Worker | null>(null);
   useEffect(() => () => worker.current?.terminate(), []);
-  const changes = useMemo(
-    () =>
-      entry?.kind === "journal" && library.active
-        ? checklistChanges(library.active, entry.data)
-        : null,
-    [entry, library.active],
-  );
+  const actionPanel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (pending || message) actionPanel.current?.focus();
+  }, [pending, message]);
+  async function openFile(
+    result: CommunityImport,
+    source: File,
+    base: string | null,
+    upload = false,
+  ) {
+    setBusy(true);
+    setMessage("");
+    try {
+      switch (result.kind) {
+        case "sightings-list":
+          if (!result.sightings.some((r) => r.date))
+            throw new Error(
+              "This list has no dated records for a yearly recap.",
+            );
+          onList(result);
+          break;
+        case "journal":
+          if (account && upload) {
+            await startCloudImport(source);
+            notify("Uploaded. Open Account to use your validated journal.");
+          } else {
+            await apply({
+              type: "activate",
+              base,
+              data: result.data,
+              fileName: source.name,
+            });
+          }
+          break;
+        case "media":
+          await apply({ type: "media", assets: result.assets });
+          notify("Media added.");
+          break;
+        case "recording": {
+          const r = result.recording,
+            y = r.year ?? Number(year);
+          if (!Number.isInteger(y) || y < 1800 || y > new Date().getFullYear())
+            throw Error("Enter the recording year.");
+          await apply({
+            type: "recording",
+            recording: {
+              ...r,
+              year: y,
+              yearSource: r.yearSource ?? "assigned",
+            },
+          });
+          notify("Recording duration added.");
+        }
+      }
+      setPending(null);
+      setFile(null);
+      onClose();
+    } catch (e) {
+      setMessage((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
   function pick(f?: File) {
     worker.current?.terminate();
-    setEntry(null);
+    setPending(null);
     setMessage("");
     setBusy(false);
     if (!f) return;
-    setBase(library.active?.manifest.hash ?? null);
+    const base = library.active?.manifest.hash ?? null;
     setFile(f);
     setYear("");
     setBusy(true);
@@ -102,302 +358,230 @@ export default function Imports({
     }
     worker.current = w;
     w.onmessage = (e) => {
-      setBusy(false);
+      if (worker.current !== w) return;
       w.terminate();
-      if (e.data.error) setMessage(e.data.error);
-      else setEntry(e.data.result);
+      setBusy(false);
+      if (e.data.error) {
+        setMessage(e.data.error);
+        return;
+      }
+      const result: CommunityImport = e.data.result;
+      if (result.kind === "journal") {
+        const changes = library.active
+          ? checklistChanges(library.active, result.data)
+          : undefined;
+        const upload = account && cloudSave;
+        if (upload || changes?.removed || changes?.changed) {
+          setPending({ result, base, changes, upload });
+          return;
+        }
+      }
+      if (result.kind === "recording" && result.recording.year === null) {
+        setPending({ result, base, upload: false });
+        return;
+      }
+      void openFile(result, f, base);
     };
     w.onerror = () => {
+      if (worker.current !== w) return;
       setBusy(false);
       w.terminate();
       setMessage("The importer stopped. Try a smaller CSV.");
     };
     w.postMessage({ file: f });
   }
-  async function confirm() {
-    if (!entry || !file) return;
-    setBusy(true);
-    try {
-      if (entry.kind === "sightings-list") {
-        onList(entry);
-        onClose();
-        return;
-      }
-      if (entry.kind === "journal" && cloudSave && account) {
-        await startCloudImport(file);
-        notify("Uploaded. Review the validated journal in Account.");
-      } else if (entry.kind === "journal") {
-        await apply({ type: "activate", base, data: entry.data });
-        notify("Journal imported.");
-      } else if (entry.kind === "media") {
-        await apply({ type: "media", assets: entry.assets });
-        notify("Media added.");
-      } else {
-        const r = entry.recording,
-          y = r.year ?? Number(year);
-        if (!Number.isInteger(y) || y < 1800 || y > new Date().getFullYear())
-          throw Error("Enter the recording year.");
-        await apply({
-          type: "recording",
-          recording: { ...r, year: y, yearSource: r.yearSource ?? "assigned" },
-        });
-        notify("Recording duration added.");
-      }
-      setEntry(null);
-      setFile(null);
-      onClose();
-    } catch (e) {
-      setMessage((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
   return (
     <div>
       {!landing && <h2>Import your records</h2>}
       <p>
         {landing
-          ? "Choose the ZIP or CSV from your eBird account."
+          ? "Make and share illustrated cards for free. You can use My Bird Year without signing up. Your file stays on this device."
           : "Choose your eBird export, Macaulay Library CSV, or a saved Merlin WAV."}
       </p>
-      <details className="export-guide">
-        <summary>How to export your eBird data</summary>
-        <div
-          className="guide-devices"
-          role="group"
-          aria-label="Screenshots for your device"
-        >
-          {(["computer", "phone"] as const).map((device) => (
-            <button
-              type="button"
-              key={device}
-              aria-pressed={device === guideDevice}
-              onClick={() => setGuideDevice(device)}
-            >
-              {device === "phone" ? "Phone" : "Computer"}
-            </button>
-          ))}
-        </div>
-        <ol>
-          <li>
-            <strong>Ask eBird for your file.</strong>{" "}
-            <a
-              href="https://ebird.org/downloadMyData"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Open eBird’s download page
-            </a>{" "}
-            in a new tab and sign in. Under <b>My eBird Observations</b>,{" "}
-            {guideDevice === "phone" ? "tap" : "click"}{" "}
-            <b>Request My Observations</b>.
-            {guideDevice === "phone" && (
-              <details className="export-help">
-                <summary>What does sign-in look like?</summary>
-                <GuideShot
-                  image="phone-sign-in"
-                  label="Cornell sign-in"
-                  alt="Cornell mobile sign-in form with Username, Password and a green Sign in button"
-                  caption="Use your eBird username and password. If eBird takes you to its homepage, open the download link above again."
-                />
-              </details>
-            )}
-            <GuideShot
-              image={
-                guideDevice === "phone"
-                  ? "request-button"
-                  : "request-observations"
-              }
-              label="eBird request button"
-              alt="Blue Request My Observations button in eBird"
-              caption={
-                guideDevice === "phone"
-                  ? "Button detail from the eBird website."
-                  : "The first request button on Download My Data."
-              }
-            />
-          </li>
-          <li>
-            <strong>Save the file from your email.</strong> eBird sends a link
-            to the email address on your eBird account. Look for{" "}
-            <b>Your eBird data are now available for download</b>. Open that
-            email and follow its link to save the ZIP file. You can leave it
-            zipped.
-          </li>
-          <li>
-            <strong>Come back to My Bird Year.</strong> Select{" "}
-            <b>Choose a file</b> below and pick the ZIP. If your device already
-            opened it, pick <b>MyEBirdData.csv</b> instead. Check the preview,
-            then select <b>Use this journal</b>.
-            <GuideShot
-              image={"choose-" + guideDevice}
-              label="file picker"
-              alt="Choose a file on the My Bird Year import page"
-            />
-            <GuideShot
-              image={"import-" + guideDevice}
-              label="import preview"
-              alt="My Bird Year preview with Use this journal highlighted"
-              caption="Select Use this journal to open your records."
-            />
-          </li>
-        </ol>
-        <details className="export-help">
-          <summary>Can’t find the email or file?</summary>
-          <p>
-            <b>Email</b> · Search for “eBird” and check your spam or junk
-            folder.
-          </p>
-          <p>
-            <b>Computer</b> · Look in your Downloads folder.
-          </p>
-          <p>
-            <b>iPhone or iPad</b> · Open Files and tap Browse. Look for
-            Downloads there or under iCloud Drive.
-          </p>
-          <p>
-            <b>Android</b> · Open your files app and look in Downloads.
-          </p>
-        </details>
-      </details>
+      <ExportGuide onReady={() => filePicker.current?.focus()} />
+      {account && (
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={cloudSave}
+            disabled={busy}
+            onChange={(e) => {
+              setCloudSave(e.target.checked);
+              setPending(null);
+            }}
+          />
+          Upload this file to my private account for validation
+        </label>
+      )}
       <label className="file-pick">
         <UploadSimpleIcon size={36} />
-        <b>Choose a file</b>
-        <span>CSV, ZIP or WAV · up to 100 MB</span>
+        <b>Choose my eBird file</b>
+        <span>ZIP or CSV · up to 100 MB</span>
         <input
+          ref={filePicker}
           aria-label="Choose import file"
           type="file"
-          accept=".csv,.zip,.wav"
+          disabled={busy}
+          accept=".csv,.zip"
           onChange={(e) => {
             pick(e.target.files?.[0]);
             e.target.value = "";
           }}
         />
       </label>
-      {busy && <p role="status">Processing file…</p>}
-      {message && <p role="alert">{message}</p>}
-      {entry && (
-        <div className="preview">
-          <PreviewHeading>Import preview</PreviewHeading>
-          <p>{file?.name}</p>
-          {entry.kind === "journal" && (
-            <>
-              <p>
-                {entry.data.lists.length.toLocaleString()} checklists ·{" "}
-                {entry.data.species.length.toLocaleString()} species ·{" "}
-                {availableYears(entry.data).join(", ") || "Undated history"}
-              </p>
-              <details>
-                <summary>Coverage and duplicates</summary>
-                <p>
-                  {entry.data.report.duplicates} duplicate rows ·{" "}
-                  {entry.data.report.unresolved} unrecognized records ·{" "}
-                  {entry.data.report.excluded} records outside species totals ·{" "}
-                  {entry.data.report.undatedLists} undated checklists
-                </p>
-                <p>{entry.data.manifest.taxonomy}</p>
-              </details>
-              {library.active && (
-                <p>
-                  {library.active.manifest.hash === entry.data.manifest.hash &&
-                  library.active.manifest.version ===
-                    entry.data.manifest.version &&
-                  library.active.manifest.taxonomy ===
-                    entry.data.manifest.taxonomy
-                    ? "This journal is already active."
-                    : "This replaces your active observation history. You can restore it for seven days."}
-                </p>
+      <details className="other-files">
+        <summary>Other files</summary>
+        <label>
+          Macaulay Library CSV or Merlin WAV
+          <input
+            type="file"
+            disabled={busy}
+            accept=".csv,.wav"
+            onChange={(e) => {
+              pick(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+        </label>
+      </details>
+      {busy && <p role="status">Reading your file…</p>}
+      {(message || pending) && (
+        <div className="import-action" ref={actionPanel} tabIndex={-1}>
+          {message && (
+            <p role="alert">
+              {message}{" "}
+              {!pending && (
+                <a href={downloadURL} target="_blank" rel="noreferrer">
+                  Get the full eBird file
+                </a>
               )}
-              {changes && (
-                <p>
-                  Checklists · {changes.added} added · {changes.changed} changed
-                  · {changes.removed} removed
-                </p>
-              )}
-              {account && (
-                <label className="check">
-                  <input
-                    type="checkbox"
-                    checked={cloudSave}
-                    onChange={(e) => setCloudSave(e.target.checked)}
-                  />{" "}
-                  Upload this file to my private account for validation
-                </label>
-              )}
-            </>
-          )}
-          {entry.kind === "sightings-list" && (
-            <>
-              <p>
-                eBird sightings list · {listSpecies(entry.sightings).size}{" "}
-                countable species · {entry.excluded} uncountable rows
-              </p>
-              <p>
-                The recap uses the dates on this list. For checklist totals and
-                field time, use Download My Data.
-              </p>
-              {!entry.sightings.some((r) => r.date) && (
-                <p>No dated countable records for an annual recap.</p>
-              )}
-            </>
-          )}
-          {entry.kind === "media" && (
-            <p>
-              {entry.assets.length} media assets · Overlapping catalog IDs merge
-              automatically.
             </p>
           )}
-          {entry.kind === "recording" && (
+          {pending && file && (
             <>
-              <p>
-                {entry.recording.seconds.toFixed(1)} seconds ·{" "}
-                {entry.recording.sampleRate.toLocaleString()} Hz
-              </p>
-              {entry.recording.year ? (
-                <p>Recorded in {entry.recording.year}</p>
+              {pending.result.kind === "recording" ? (
+                <>
+                  <StepHeading>When did you make this recording?</StepHeading>
+                  <label>
+                    Recording year
+                    <input
+                      type="number"
+                      min="1800"
+                      max={new Date().getFullYear()}
+                      value={year}
+                      onChange={(e) => setYear(e.target.value)}
+                    />
+                  </label>
+                </>
               ) : (
-                <label>
-                  Recording year
-                  <input
-                    type="number"
-                    min="1800"
-                    max={new Date().getFullYear()}
-                    value={year}
-                    onChange={(e) => setYear(e.target.value)}
-                  />
-                </label>
+                <>
+                  <StepHeading>
+                    {pending.upload
+                      ? "Upload to your account?"
+                      : "Replace your current records?"}
+                  </StepHeading>
+                  <p>{file.name}</p>
+                  {pending.changes && (
+                    <p>
+                      Checklists · {pending.changes.added} added ·{" "}
+                      {pending.changes.changed} changed ·{" "}
+                      {pending.changes.removed} removed
+                    </p>
+                  )}
+                  {!pending.upload && (
+                    <p>
+                      You can restore your previous journal from Account and
+                      data for seven days while it’s saved.
+                    </p>
+                  )}
+                </>
               )}
+              <div className="actions">
+                <button
+                  className="primary"
+                  disabled={busy}
+                  onClick={() =>
+                    void openFile(
+                      pending.result,
+                      file,
+                      pending.base,
+                      pending.upload,
+                    )
+                  }
+                >
+                  {pending.upload
+                    ? "Upload for validation"
+                    : pending.result.kind === "journal"
+                      ? "Replace records"
+                      : "Add to my journal"}
+                </button>
+                <button
+                  disabled={busy}
+                  onClick={() => {
+                    setPending(null);
+                    setFile(null);
+                    setMessage("");
+                    filePicker.current?.focus();
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
             </>
           )}
-          {!account && entry.kind !== "sightings-list" && (
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={remember}
-                onChange={(e) => setRemember(e.target.checked)}
-              />{" "}
-              Keep my journal on this device
-            </label>
-          )}
-          <button
-            className="primary"
-            disabled={
-              busy ||
-              (entry.kind === "sightings-list" &&
-                !entry.sightings.some((r) => r.date))
-            }
-            onClick={() => void confirm()}
-          >
-            {entry.kind === "sightings-list"
-              ? "Open list recap"
-              : entry.kind === "journal"
-                ? cloudSave
-                  ? "Upload for validation"
-                  : "Use this journal"
-                : "Add to my journal"}
-          </button>
         </div>
       )}
     </div>
+  );
+}
+
+export function ImportDetails({ library }: { library: Library }) {
+  const data = library.active;
+  return (
+    <>
+      <h2>Import details</h2>
+      {data && (
+        <>
+          <p>{library.fileName || "eBird observations"}</p>
+          <p>These totals cover all years in your file.</p>
+          <dl className="import-counts">
+            {[
+              ["Checklists", data.lists.length.toLocaleString()],
+              ["Species", data.species.length.toLocaleString()],
+              ["Years", availableYears(data).join(", ") || "Undated history"],
+              ["Rows in file", data.manifest.sourceRows.toLocaleString()],
+              ["Duplicate rows", data.report.duplicates],
+              ["Unrecognised records", data.report.unresolved],
+              ["Outside species totals", data.report.excluded],
+              ["Undated checklists", data.report.undatedLists],
+              ["Conflicting counts", data.report.conflictingCounts],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p>Bird classification · {data.manifest.taxonomy}</p>
+        </>
+      )}
+      {!!library.media.length && (
+        <p>
+          {library.media.length.toLocaleString()} media files. Repeated
+          catalogue numbers count once.
+        </p>
+      )}
+      {!!library.recordings.length && (
+        <details>
+          <summary>Recordings ({library.recordings.length})</summary>
+          {library.recordings.map((r) => (
+            <p key={r.id}>
+              {r.year} · {r.seconds.toFixed(1)} seconds ·{" "}
+              {r.sampleRate.toLocaleString()} Hz
+            </p>
+          ))}
+        </details>
+      )}
+    </>
   );
 }

@@ -1,6 +1,8 @@
 # My Bird Year Wrapped
 
-Turn your personal eBird history into a birding recap you can flick through and share. First-time visitors can import their eBird data or choose **Try the demo** to explore a labelled sample recap from a fictional Perth journal. Choose Poster, Field Journal, Calendar, Leafy Journal or Watercolour, pick a year, month or trip, then export individual cards or a ZIP of your selected deck in story, portrait or square format. Explore includes private species notes, favourites, media coverage, cumulative year comparisons, local patches, and trip summaries. Goals can cover a year, a selected date range, or a patch. The annual standings card accepts a dated entry from an eBird regional leaderboard.
+Turn your personal eBird history into a birding recap you can flick through and share. First-time visitors can import their eBird data or choose **See a sample recap** to explore a fictional Perth journal. Recaps open in Field Journal with all cards ready to share. Poster, Calendar, Leafy Journal, Watercolour, Air Mail and High Contrast are also available to guests. In the Wild and Instant Print are photo styles for signed-in birders. Try all nine in the fictional sample. Export a year, month or trip as individual pictures or an ordered ZIP in Story, Portrait or Square format. Explore includes private species notes, favourites, media coverage, cumulative year comparisons, local patches, and trip summaries. Goals can cover a year, a selected date range, or a patch. The annual standings card accepts a dated entry from an eBird regional leaderboard.
+
+New journals start with **All cards** in the Field Journal style and full-screen **Story** format. Choose **Highlights** for a shorter selection or **One picture** for a summary. Previously saved formats are preserved. See the [journal and recap release notes](docs/recap-redesign.md).
 
 ## Run locally
 
@@ -19,6 +21,8 @@ Open [the local app](http://localhost:4173). For live editing run `npm run dev`.
 ## Import and privacy
 
 Open **Import records**, choose the original eBird ZIP or CSV, review its coverage and activate the journal. Uploading a new observation export replaces that history. Supplemental Macaulay CSVs and Merlin WAV metadata merge separately. Guests can choose device storage, restore their previous import for seven days and clear their journal. The browser handles guests’ files locally. An eBird Sightings List CSV opens a separate recap of the countable species and dates in that list. Checklist frequency and field time require the full observation export.
+
+Personal photos for recap cards, standout galleries and saved outings require a signed-in account. Select **Personalise with your photos** below the style picker. In Scrapbook, tap a camera on the card or choose **Add photo** beside the bird’s name. **Restore original** brings the artwork back. Choose **Done** to hide the controls and keep your edits. Each replacement has an optional instant photo frame that matches the selected style. Recap edits last for the session and appear in image and video exports. Photos stay on the device and public links use the original artwork. Guests can try a sample photo on the demo cover, import their own eBird data and share illustrated recaps.
 
 Signed-in users can explicitly upload an observation export for private server validation, review the result and activate it in **Account**. Account preferences and supplemental metadata sync to that account. Checklist and species notes stay in the private journal. Raw WAV audio stays in the browser. Download a private account archive or request permanent deletion from **Account**. Deletion revokes published links immediately. The worker removes retained files and the login. Published recaps contain the selected card fields. Place names and regional standings require an additional opt-in. Revoke a public link in **Account**. Downloaded images and previously saved copies remain with their recipients.
 
@@ -43,6 +47,8 @@ The application and its synthetic journal are available under AGPL-3.0-or-later.
 
 ## Share your recap
 
-Every exported image includes a QR code opening the app. A configured custom domain also appears as a readable address. **Copy app link** copies the public homepage for a caption or a Story link sticker.
+Regular cards show only the website address in the footer. The optional closing portrait includes an invitation and QR code that opens the public homepage. Choosing a favourite changes the bird and caption on that card. **Copy app link** copies the public homepage for a caption or a Story link sticker.
 
-**Share card** opens the device share sheet when it accepts image files. **Share recap** prepares ordered images or a vertical H.264 MP4 on browsers with a compatible encoder. Choose a destination in the share sheet, or save the files and import them into your social app’s Story composer. The device and installed apps determine which destinations appear. [Web Share API](https://www.w3.org/TR/web-share/)
+**Share as a Story** prepares every selected card as a separate full-screen picture (9:16). **Share as a Post** prepares portrait pictures (4:5), or squares if you chose Square. Both keep your card order. Check privacy once for the whole set, then choose an app. Exact dates, places and regional standings start hidden. Your device and the receiving app decide whether they can take multiple pictures and which composer opens. Check the order before posting. If the app takes only one picture, save the numbered pictures individually or unzip the set and select them together. [Web Share API](https://www.w3.org/TR/web-share/)
+
+**Share picture** and **Save picture** use just the card on screen in the selected format. **Download video** beside the picture downloads saves the same reviewed cards as one vertical MP4 on supported browsers. **More options** retains video sharing and ordered images in the selected format.

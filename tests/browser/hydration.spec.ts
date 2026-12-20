@@ -19,9 +19,9 @@ for (const timezoneId of ["Pacific/Kiritimati", "Pacific/Honolulu"]) {
         await expect(
           page.getByRole("heading", { name: "Import your eBird data" }),
         ).toBeVisible();
-        await page.getByRole("link", { name: "Try the demo" }).click();
+        await page.getByRole("link", { name: "See a sample recap" }).click();
         await expect(
-          page.getByRole("button", { name: "Save this card", exact: true }),
+          page.getByRole("button", { name: "Save picture", exact: true }),
         ).toBeEnabled();
         await expect(page.locator("canvas")).toHaveAttribute(
           "data-card",

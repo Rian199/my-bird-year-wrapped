@@ -1,12 +1,14 @@
 "use client";
-import { useMemo, useState } from "react";
-import { StoryPlayer, ThemePicker } from "./Recaps";
+import { useEffect, useMemo, useState } from "react";
+import { useCardPhotos, ScrapbookButton } from "./CardPhotos";
+import { StoryPlayer, ThemePicker, FormatPicker } from "./Recaps";
 import { useEncounterAtlas } from "./use-encounter-atlas";
 import { EncounterDetails } from "./RarityReference";
 import { listEncounterRates } from "../../packages/core/rarity";
 import { sightingsCards } from "../../packages/core/sightings-list";
 import type { SightingsList } from "../../packages/core/types";
-import { formats, type Style, type Format } from "../../packages/core/stories";
+import { listSpecies } from "../../packages/core/sightings-list";
+import { type Style, type Format } from "../../packages/core/stories";
 
 export default function ListRecap({
   list,
@@ -19,6 +21,11 @@ export default function ListRecap({
   initialStyle: Style;
   initialFormat: Format;
 }) {
+  useEffect(() => {
+    const h = document.querySelector("h1");
+    h?.focus();
+    window.scrollTo(0, 0);
+  }, []);
   const years = useMemo(
     () =>
       [
@@ -46,17 +53,44 @@ export default function ListRecap({
         : null,
     [atlas, failed, list, year],
   );
-  const cards = useMemo(
-    () => sightingsCards(list.sightings, year, regions, comparison),
-    [list, year, regions, comparison],
+  const [chosen, choose] = useState<string[]>([]);
+  const birds = useMemo(
+    () =>
+      [
+        ...new Map(
+          list.sightings
+            .filter((r) => r.date?.startsWith(year + "-"))
+            .map((r) => [r.scientificName, r.name]),
+        ),
+      ].sort((a, b) => a[1].localeCompare(b[1])),
+    [list, year],
+  );
+  const source = useMemo(
+    () => sightingsCards(list.sightings, year, regions, comparison, chosen),
+    [list, year, regions, comparison, chosen],
+  );
+  const { cards, changePicture, scrapbook } = useCardPhotos(
+    source,
+    String(year),
   );
   return (
     <main className="main">
       <button className="under" onClick={close}>
         Back to journal
       </button>
-      <h1>Your sightings list</h1>
-      <div className="recap-layout">
+      <h1 tabIndex={-1}>Your sightings list</h1>
+      <details>
+        <summary>View import details</summary>
+        <p>
+          {listSpecies(list.sightings).size} countable species · {list.excluded}{" "}
+          entries excluded
+        </p>
+        <p>
+          These cards cover the dates on your list. For checklist totals and
+          time in the field, use Download My Data.
+        </p>
+      </details>
+      <div className="recap-layout list-recap">
         <div>
           <label>
             List year{" "}
@@ -64,6 +98,7 @@ export default function ListRecap({
               value={year}
               onChange={(e) => {
                 setYear(Number(e.target.value));
+                choose([]);
                 setIndex(0);
               }}
             >
@@ -72,8 +107,34 @@ export default function ListRecap({
               ))}
             </select>
           </label>
+          {birds.length > 1 && (
+            <details>
+              <summary>Choose gallery birds · {chosen.length} of 3</summary>
+              <p>Leave blank for suggested birds.</p>
+              <div className="target-list">
+                {birds.map(([sci, name]) => (
+                  <label className="check" key={sci}>
+                    <input
+                      type="checkbox"
+                      checked={chosen.includes(sci)}
+                      disabled={chosen.length === 3 && !chosen.includes(sci)}
+                      onChange={(e) => {
+                        choose(
+                          e.target.checked
+                            ? [...chosen, sci]
+                            : chosen.filter((n) => n !== sci),
+                        );
+                        setIndex(1);
+                      }}
+                    />
+                    {name}
+                  </label>
+                ))}
+              </div>
+            </details>
+          )}
           <details className="list-comparison">
-            <summary>Hardest to find</summary>
+            <summary>My standout finds</summary>
             {comparison ? (
               <EncounterDetails comparison={comparison} />
             ) : (
@@ -88,22 +149,13 @@ export default function ListRecap({
                   setIndex(cards.findIndex((c) => c.key === "regional-rarity"))
                 }
               >
-                Preview rare birds
+                View standout card
               </button>
             )}
           </details>
           <ThemePicker value={style} change={setStyle} />
-          <label>
-            Image format{" "}
-            <select
-              value={format}
-              onChange={(e) => setFormat(e.target.value as Format)}
-            >
-              {Object.keys(formats).map((f) => (
-                <option key={f}>{f}</option>
-              ))}
-            </select>
-          </label>
+          <ScrapbookButton book={scrapbook} card={cards[index]} />
+          <FormatPicker value={format} change={setFormat} />
           <label className="check">
             <input
               type="checkbox"
@@ -117,6 +169,8 @@ export default function ListRecap({
           </label>
         </div>
         <StoryPlayer
+          scrapbook={scrapbook}
+          changePicture={changePicture}
           deckPending={!atlas && !failed}
           cards={cards}
           year={year}
@@ -124,6 +178,7 @@ export default function ListRecap({
           format={format}
           index={index}
           setIndex={setIndex}
+          changeStyle={setStyle}
         />
       </div>
     </main>

@@ -310,6 +310,11 @@ export function summarize(
     presenceOnly,
     birds: birdRows,
     longestStreak,
+    daily: daysSorted.map((date) => ({
+      date,
+      birds: [...dailySpecies.get(date)!],
+    })),
+    firstDates: firstBird,
     richestDay,
     richestCount,
     richestTies,
@@ -342,12 +347,22 @@ export function goalProgress(
   data: Dataset,
   yearStats: MetricResult,
   goal: import("./library.ts").Goal,
+  assets: MediaAsset[] = [],
 ) {
-  if (!goal.start && !goal.end && !goal.patch) return yearStats[goal.metric];
   const period = yearPeriod(goal.year);
-  return summarize(data, {
-    start: goal.start ?? period.start,
-    end: goal.end ?? period.end,
-    places: goal.patch?.places,
-  })[goal.metric];
+  const stats =
+    !goal.start && !goal.end && !goal.patch
+      ? yearStats
+      : summarize(
+          data,
+          {
+            start: goal.start ?? period.start,
+            end: goal.end ?? period.end,
+            places: goal.patch?.places,
+          },
+          assets,
+        );
+  return goal.metric === "photographed"
+    ? stats.speciesMedia.filter((b) => b.photo).length
+    : stats[goal.metric];
 }

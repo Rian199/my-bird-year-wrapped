@@ -180,7 +180,7 @@ test.beforeAll(async () => {
 });
 
 for (const style of styles)
-  test(`${style}: every recap format keeps figures visible, text in bounds and QR linked to the app`, async ({
+  test(`${style}: every recap format keeps figures visible, text in bounds and QR only on the closing card`, async ({
     page,
   }) => {
     test.setTimeout(180000);
@@ -205,11 +205,9 @@ for (const style of styles)
         );
         const expectedArt =
           gallery && rows.length
-            ? card.key === "regional-rarity"
-              ? rows.filter((row) => birdArtwork(row.split(" · ")[0])).length
-              : rows.every((row) => birdArtwork(row.split(" · ")[0]))
-                ? rows.length
-                : 0
+            ? rows.every((row) => birdArtwork(row.split(" · ")[0]))
+              ? rows.length
+              : 0
             : Number(Boolean(card.photoSpecies || card.featherSpecies));
         const result = await page.evaluate(
           async ({ card, style, format, destination, expectedArt }) => {
@@ -276,10 +274,14 @@ for (const style of styles)
               }
             if (
               format === "Story" &&
-              [...layout.text, ...layout.artwork, layout.qr].some(
+              [
+                ...layout.text,
+                ...layout.artwork,
+                ...(layout.qr ? [layout.qr] : []),
+              ].some(
                 (b) =>
                   b.y < canvas.height * 0.11 ||
-                  b.y + b.height > canvas.height * 0.86 ||
+                  b.y + b.height > canvas.height - 300 ||
                   b.x < 87 ||
                   b.x + b.width > canvas.width - 87,
               )
@@ -396,11 +398,15 @@ for (const style of styles)
             const g = small.getContext("2d")!;
             g.drawImage(canvas, 0, 0, small.width, small.height);
             const image = g.getImageData(0, 0, small.width, small.height);
+            const qr = window.jsQR(image.data, image.width, image.height)?.data;
+            // Textured paper occasionally produces an empty decoder result.
+            // Check the renderer's QR region as well as any decoded payload.
             if (
-              window.jsQR(image.data, image.width, image.height)?.data !==
-              destination
+              card.key === "thanks"
+                ? !layout.qr || qr !== destination
+                : layout.qr || qr
             )
-              errors.push("QR does not open the app");
+              errors.push("Unexpected QR data " + JSON.stringify(qr));
             return errors;
           },
           { card, style, format, destination: appURL, expectedArt },

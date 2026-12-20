@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ZipReader, Uint8ArrayReader } from "@zip.js/zip.js";
 import AxeBuilder from "@axe-core/playwright";
-import { readFile, mkdir } from "node:fs/promises";
+import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { createRequire } from "node:module";
 import { appURL } from "../../packages/core/app-address.ts";
@@ -10,7 +10,7 @@ async function importFile(
   page: Page,
   name: string,
   keep = false,
-  label = "Use this journal",
+  replace = false,
 ) {
   if (!(await page.getByLabel("Choose import file").isVisible()))
     await page
@@ -20,14 +20,19 @@ async function importFile(
   await page
     .getByLabel("Choose import file")
     .setInputFiles(resolve(fixtures, name));
-  await expect(
-    page.getByRole("heading", { name: "Import preview" }),
-  ).toBeVisible();
-  if (keep)
+  if (replace)
     await page
-      .getByRole("checkbox", { name: "Keep my journal on this device" })
-      .check();
-  await page.getByRole("button", { name: label, exact: true }).click();
+      .getByRole("button", { name: "Replace records", exact: true })
+      .click();
+  if (name === "media.csv")
+    await expect(page.getByText("Media added.", { exact: true })).toBeVisible();
+  else await expect(page.locator(".overview-result")).toBeVisible();
+  if (keep) {
+    await page
+      .getByRole("button", { name: "Keep on this device", exact: true })
+      .click();
+    await expect(page.getByText("Journal saved on this device.")).toBeVisible();
+  }
   await expect(page.getByRole("dialog")).not.toBeVisible();
 }
 test("a first-time visitor can follow the export guide and import the emailed ZIP", async ({
@@ -35,7 +40,7 @@ test("a first-time visitor can follow the export guide and import the emailed ZI
 }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto("/");
-  const guide = page.getByText("How to export your eBird data", {
+  const guide = page.getByText("Get my file from eBird", {
     exact: true,
   });
   await expect(guide).toBeInViewport();
@@ -51,22 +56,63 @@ test("a first-time visitor can follow the export guide and import the emailed ZI
   );
   await expect(download).toHaveAttribute("target", "_blank");
   await expect(
-    page.getByRole("button", { name: "Phone", exact: true }),
+    page.getByRole("button", { name: "Phone or tablet", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
   await expect(
     page.getByRole("link", { name: /Enlarge eBird request/ }),
   ).toHaveAttribute("href", /request-button.webp$/);
+  await expect(
+    page.getByText("https://ebird.org/downloadMyData", { exact: true }),
+  ).toBeVisible();
+  await page.getByText("Where is my download?").click();
+  await expect(page.getByText(/under iCloud Drive/)).toBeVisible();
   await page.getByRole("button", { name: "Computer", exact: true }).click();
   await expect(
     page.getByRole("link", { name: /Enlarge eBird request/ }),
   ).toHaveAttribute("href", /request-observations.webp$/);
-  await page.getByText("Can’t find the email or file?").click();
-  await expect(page.getByText(/under iCloud Drive/)).toBeVisible();
+  await expect(page.getByText(/Open File Explorer/)).toBeVisible();
+  await page.getByText("Still waiting for the email?").click();
+  await expect(page.getByText(/Junk or Spam/)).toBeVisible();
+  await page.getByText("Show me the buttons").click();
+  await expect(
+    page.getByRole("link", { name: /Enlarge journal recap/ }),
+  ).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     320,
   );
+  await page.getByRole("button", { name: "I already have my file" }).click();
+  await expect(page.getByLabel("Choose import file")).toBeFocused();
   await importFile(page, "MyEBirdData.zip");
   await expect(page.locator(".journal-stats")).toContainText("3 birding days");
+  await expect(page.locator("main h1")).toBeFocused();
+  await expect(
+    page.getByRole("button", { name: "View my recap" }),
+  ).toBeInViewport();
+  await expect(page.locator(".storage-state")).toContainText(
+    "This session only",
+  );
+  const info = page.getByRole("button", { name: "View import details" });
+  await info.click();
+  const details = page.getByRole("dialog", { name: "Import details" });
+  await expect(details).toContainText("MyEBirdData.zip");
+  await expect(details).toContainText("2026, 2025");
+  await expect(details).toContainText("Duplicate rows");
+  await expect(details).toContainText("Undated checklists");
+  await page.keyboard.press("Escape");
+  await expect(details).not.toBeVisible();
+  await page.getByRole("button", { name: "View my recap" }).click();
+  await expect(
+    page.getByRole("button", { name: "All cards", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".player")).toHaveAttribute("data-format", "Story");
+  await expect(page.locator(".format-picker .format-heading")).toHaveText([
+    "Story 9:16",
+    "Portrait 4:5",
+    "Square 1:1",
+  ]);
+  await expect(
+    page.getByRole("button", { name: "Save picture" }),
+  ).toBeEnabled();
 });
 test("Field Journal default, story navigation, theme and social PNG dimensions", async ({
   page,
@@ -83,41 +129,55 @@ test("Field Journal default, story navigation, theme and social PNG dimensions",
   await expect(
     page.getByRole("heading", { name: "Import your eBird data" }),
   ).toBeVisible();
-  await expect(page.locator(".journal-stats, .story-print")).toHaveCount(0);
-  await page.getByRole("link", { name: "Try the demo" }).click();
+  await expect(page.locator(".journal-stats, .player")).toHaveCount(0);
+  await expect(
+    page.getByText(/Make and share illustrated cards for free/),
+  ).toBeVisible();
+  const sample = page.getByRole("link", {
+    name: "See a sample recap",
+    exact: true,
+  });
+  await expect(sample).toHaveText(/See a sample recap/);
+  await sample.click();
   await expect(
     page.getByRole("heading", { name: "Sample recap" }),
   ).toBeVisible();
   await expect(page.locator("canvas")).toHaveAccessibleName(/Sample recap/);
   await page.getByRole("button", { name: "Overview", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: /Sample bird year\s*2026/ }),
+    page.getByRole("heading", { name: /Sample 2026 recap/ }),
   ).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await mkdir("test-results/screens", { recursive: true });
   await page.screenshot({ path: "test-results/screens/overview.png" });
   await page.getByRole("button", { name: "Open sample recap" }).click();
+  await expect(page.getByText("Share all 13 cards")).toBeVisible();
+  await page.getByRole("button", { name: "Highlights", exact: true }).click();
+  await expect(page.getByText("Share all 6 cards")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Field Journal", exact: true }),
+    page.getByRole("button", { name: /^Field Journal / }),
   ).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Next card" }).click();
   await page.getByRole("button", { name: "Next card" }).click();
   await expect(page.locator("canvas")).toHaveAccessibleName(
-    /Australian Raven.*19 of your 47/,
+    /Two firsts in a day.*10 species.*2 new to my records/,
   );
   await expect(
-    page.getByRole("button", { name: "Save this card" }),
+    page.getByRole("button", { name: "Save picture" }),
   ).toBeEnabled();
-  await expect(page.locator("canvas")).toHaveAttribute("data-card", "top");
+  await expect(page.locator("canvas")).toHaveAttribute(
+    "data-card",
+    "firsts-day",
+  );
   expect(
     [...portraits].some((path) =>
-      path.endsWith("/illustrated/corvus-coronoides.png"),
+      path.endsWith("/illustrated/pardalotus-striatus.png"),
     ),
   ).toBe(true);
   await page.getByText("Artwork credits", { exact: true }).click();
   await expect(
     page.getByRole("link", {
-      name: "Australian Raven · AI artwork reference",
+      name: "Striated Pardalote · AI artwork reference",
       exact: true,
     }),
   ).toHaveAttribute("href", /^https:\/\/www\.inaturalist\.org\/photos\/\d+$/);
@@ -139,7 +199,9 @@ test("Field Journal default, story navigation, theme and social PNG dimensions",
       String(height),
     );
     const event = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Save this card" }).click();
+    await page.getByRole("button", { name: "Save picture" }).click();
+    await page.getByRole("button", { name: "Save image", exact: true }).click();
+    await page.getByRole("button", { name: "Close sharing" }).click();
     const png = await readFile((await (await event).path())!);
     const destination = await page.evaluate(async (encoded) => {
       const image = new Image();
@@ -156,7 +218,7 @@ test("Field Journal default, story navigation, theme and social PNG dimensions",
       ).jsQR;
       return reader(pixels.data, pixels.width, pixels.height)?.data;
     }, png.toString("base64"));
-    expect(destination).toBe(appURL);
+    expect(destination).toBeUndefined();
     expect(png.readUint32BE(16)).toEqual(1080);
     expect(png.readUint32BE(20)).toEqual(height);
   }
@@ -167,17 +229,19 @@ test("Field Journal default, story navigation, theme and social PNG dimensions",
     "Calendar",
     "Poster",
   ]) {
-    await page.getByRole("button", { name: theme, exact: true }).click();
+    await page
+      .getByRole("button", { name: new RegExp("^" + theme + " ") })
+      .click();
     await expect(
-      page.getByRole("button", { name: theme, exact: true }),
+      page.getByRole("button", { name: new RegExp("^" + theme + " ") }),
     ).toHaveAttribute("aria-pressed", "true");
   }
   await page.getByLabel("Recap viewer").focus();
   await page.keyboard.press("ArrowRight");
-  await expect(page.locator("canvas")).toHaveAccessibleName(/top five/i);
+  await expect(page.locator("canvas")).toHaveAccessibleName(/standout finds/i);
   expect(errors).toEqual([]);
 });
-test("guest ZIP preview, cancellation, device persistence, supplemental file, undo and clear", async ({
+test("direct guest ZIP, cancellation, device persistence, supplemental file, undo and clear", async ({
   page,
 }) => {
   await page.goto("/");
@@ -202,13 +266,20 @@ test("guest ZIP preview, cancellation, device persistence, supplemental file, un
     "Download My Data",
   );
   await page.getByRole("button", { name: "Close dialog" }).click();
-  await importFile(page, "replacement.csv");
+  await page.getByRole("button", { name: "Import records" }).first().click();
+  await page
+    .getByLabel("Choose import file")
+    .setInputFiles(resolve(fixtures, "replacement.csv"));
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.getByRole("button", { name: "Close dialog" }).click();
+  await expect(page.locator(".journal-stats")).toContainText("3 birding days");
+  await importFile(page, "replacement.csv", false, true);
   await expect(page.locator(".journal-stats")).toContainText("2 birding days");
   await page.getByRole("button", { name: "Account and data" }).click();
   await page.getByRole("button", { name: "Restore previous journal" }).click();
   await page.getByRole("button", { name: "Close dialog" }).click();
   await expect(page.locator(".journal-stats")).toContainText("3 birding days");
-  await importFile(page, "media.csv", false, "Add to my journal");
+  await importFile(page, "media.csv");
   await page.getByRole("button", { name: "Account and data" }).click();
   await page.getByText("Clear device data", { exact: true }).click();
   await page.getByRole("button", { name: "Confirm clear journal" }).click();
@@ -226,19 +297,28 @@ test("a sample recap keeps its data and style separate from a saved journal", as
   await expect(
     page.getByRole("heading", { name: "Sample recap" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Watercolour", exact: true }).click();
+  await page.getByRole("button", { name: /^Watercolour / }).click();
   await expect(page.locator("canvas")).toHaveAccessibleName(/Sample recap/);
   await page.getByRole("link", { name: "Back to my journal" }).click();
   await expect(page.locator(".journal-stats")).toContainText("4 species");
-  await expect(page.locator(".journal-hero")).toHaveAttribute(
+  await expect(page.locator(".overview-result")).toHaveAttribute(
     "data-style",
     "Field Journal",
   );
-  await page.getByRole("button", { name: "Open my recap" }).click();
+  await page.getByRole("button", { name: "View my recap" }).click();
   await expect(page.locator("canvas")).not.toHaveAccessibleName(/Sample recap/);
+  await page.getByRole("button", { name: /^Portrait 4:5/ }).click();
+  await expect(page.locator(".player")).toHaveAttribute(
+    "data-format",
+    "Portrait",
+  );
   await page.reload();
+  await expect(page.locator(".player")).toHaveAttribute(
+    "data-format",
+    "Portrait",
+  );
   await expect(
-    page.getByRole("heading", { name: "Your 2026 recap" }),
+    page.getByRole("heading", { name: "Your recap · 2026" }),
   ).toBeVisible();
 });
 test("explore, calendar, trip recap and goals use the imported history", async ({
@@ -250,6 +330,7 @@ test("explore, calendar, trip recap and goals use the imported history", async (
   await page.getByRole("searchbox").fill("Black Swan");
   await page.getByText("Black Swan", { exact: true }).click();
   await expect(page.getByText(/67% encounter rate/)).toBeVisible();
+  await page.getByRole("button", { name: "Places", exact: true }).click();
   await page.getByRole("button", { name: "Trips", exact: true }).click();
   await page.getByLabel("Trip name").fill("Summer walk");
   await page.getByLabel("From", { exact: true }).fill("2026-01-03");
@@ -259,13 +340,19 @@ test("explore, calendar, trip recap and goals use the imported history", async (
   await page.getByRole("button", { name: "Goals", exact: true }).click();
   await page.getByLabel("Target").fill("10");
   await page.getByRole("button", { name: "Save goal" }).click();
+  await page.getByRole("button", { name: "Continue for now" }).click();
   await expect(page.getByText(/4 of 10/)).toBeVisible();
   await page.getByRole("button", { name: "Recaps", exact: true }).click();
-  await page.getByText("Choose period and cards").click();
   await page
     .getByRole("combobox", { name: "Period", exact: true })
     .selectOption("trip");
-  await expect(page.locator("canvas")).toHaveAccessibleName(/birding trip/i);
+  await expect(page.locator("canvas")).toHaveAccessibleName(
+    /My birding trip.*3\. species.*2 first records/i,
+  );
+  await page.getByRole("button", { name: "Highlights", exact: true }).click();
+  await expect(page.locator("canvas")).toHaveAccessibleName(
+    /3 species.*2 new to my records/i,
+  );
 });
 test("narrow layout, story navigation, reading order and accessibility", async ({
   page,
@@ -274,9 +361,9 @@ test("narrow layout, story navigation, reading order and accessibility", async (
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.getByRole("link", { name: "Try the demo" }).click();
+  await page.getByRole("link", { name: "See a sample recap" }).click();
   await expect(
-    page.getByRole("button", { name: "Save this card" }),
+    page.getByRole("button", { name: "Save picture" }),
   ).toBeEnabled();
   await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 390);
   const viewer = page.locator(".print-wrap"),
@@ -308,7 +395,11 @@ test("narrow layout, story navigation, reading order and accessibility", async (
     await page.getByLabel("Recap viewer").focus();
     await page.keyboard.press("ArrowRight");
   }
-  await expect(page.locator("canvas")).toHaveAccessibleName(/submitted/);
+  await expect(page.locator("canvas")).toHaveAccessibleName(/First Flock/);
+  await expect(page.locator("canvas")).toHaveAttribute(
+    "data-card",
+    "milestone",
+  );
   await page.screenshot({ path: "test-results/screens/mobile.png" });
   const result = await new AxeBuilder({ page })
     .withTags([
@@ -327,29 +418,35 @@ test("exporting a selected deck preserves social aspect ratio, order, month and 
   page,
 }) => {
   await page.goto("/#demo");
-  await page.getByRole("button", { name: "Watercolour", exact: true }).click();
-  await page.getByText("Choose period and cards").click();
+  await page.getByRole("button", { name: /^Watercolour / }).click();
   await page
     .getByRole("combobox", { name: "Period", exact: true })
     .selectOption("month");
   await page
     .getByRole("combobox", { name: "Month", exact: true })
     .selectOption("02");
-  await page.getByRole("button", { name: "Move You submitted up" }).click();
-  await page
-    .getByRole("checkbox", { name: "See you in the field", exact: true })
-    .uncheck();
+  await expect(
+    page.getByRole("button", { name: "All cards", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Edit cards" }).click();
+  await page.getByRole("button", { name: "Move First Flock up" }).click();
+  await page.getByRole("checkbox", { name: /My time in the field/ }).uncheck();
+  await page.getByRole("button", { name: "Done editing" }).click();
+  await page.getByRole("button", { name: "More options" }).click();
+  await page.getByRole("button", { name: "Prepare images" }).click();
   const event = page.waitForEvent("download");
   await page
-    .getByRole("button", { name: "Download selected cards as ZIP" })
+    .getByRole("button", { name: "Download all images as ZIP" })
     .click();
   const archive = new ZipReader(
     new Uint8ArrayReader(await readFile((await (await event).path())!)),
   );
   const entries = await archive.getEntries();
   await archive.close();
-  expect(entries[0].filename).toBe("01-checklists.png");
-  expect(entries.some((e) => /patch|rank|thanks/.test(e.filename))).toBe(false);
+  expect(entries[0].filename).toBe("01-milestone.png");
+  expect(entries.some((e) => /patch|rank|thanks|effort/.test(e.filename))).toBe(
+    false,
+  );
   expect(entries.length).toBeGreaterThan(4);
 });
 
@@ -362,11 +459,10 @@ test("patch goals, private species history, reimport differences and source reco
   await buttonByName("Calendar").click();
   await page.getByText("Recorded effort and counts").click();
   await expect(page.getByText("95 min", { exact: true })).toBeVisible();
-  await buttonByName("Patches").click();
+  await buttonByName("Places").click();
+  await buttonByName("Group into a patch").click();
   await page.getByLabel("Patch name").fill("My garden");
-  await page
-    .getByLabel("Patch locations")
-    .selectOption({ label: "Banksia Loop" });
+  await page.getByRole("checkbox", { name: "Banksia Loop" }).check();
   await buttonByName("Save patch").click();
   await page.getByText("My garden", { exact: true }).click();
   await expect(
@@ -376,6 +472,7 @@ test("patch goals, private species history, reimport differences and source reco
   await page.getByText("Australian Magpie", { exact: true }).click();
   await expect(page.getByText(/FIELD_PRIVATE/).first()).toBeVisible();
   await buttonByName("Favourite species").click();
+  await page.getByText("Add a private note").click();
   await page.getByLabel("Private species note").fill("Favourite garden bird");
   await buttonByName("Save note").click();
   await buttonByName("Goals").click();
@@ -387,10 +484,8 @@ test("patch goals, private species history, reimport differences and source reco
   await buttonByName("Save goal").click();
   await expect(page.getByText(/of 9 · My garden/)).toBeVisible();
   await buttonByName("Overview").click();
-  await page.getByText("Compare species by year").click();
-  await expect(
-    page.getByRole("img", { name: /Cumulative species through/ }),
-  ).toBeVisible();
+  await expect(page.getByText(/Coverage is incomplete/)).toBeVisible();
+  await expect(page.getByText("Compare species by year")).toHaveCount(0);
   await buttonByName("Recaps").click();
   await page.getByText("How this was calculated").click();
   await page.getByText(/Supporting records ·/).click();
@@ -418,19 +513,43 @@ test("share hands the current image or ordered image deck to the device on a use
     Object.defineProperty(navigator, "share", {
       configurable: true,
       value: async (data: ShareData) => {
-        document.body.dataset.caption = data.text ?? "";
+        document.body.dataset.shareFields = Object.keys(data).join(",");
         document.body.dataset.shareFiles = JSON.stringify(
           data.files?.map((f) => [f.name, f.type, f.size]),
         );
         document.body.dataset.shareActive = String(
           navigator.userActivation?.isActive ?? true,
         );
+        document.body.dataset.dimensions = JSON.stringify(
+          await Promise.all(
+            (data.files ?? []).map(async (f) => {
+              const header = new DataView(await f.slice(16, 24).arrayBuffer());
+              return [header.getUint32(0), header.getUint32(4)];
+            }),
+          ),
+        );
       },
     });
   });
+  async function shareFilesOnly() {
+    const dialog = page.getByRole("dialog");
+    await expect(
+      dialog.getByText(/add a caption|edit caption|use suggested caption/i),
+    ).toHaveCount(0);
+    await dialog.getByRole("button", { name: "Choose an app" }).click();
+    await expect(dialog.locator(".download-guide")).toHaveCount(0);
+    await expect(page.locator("body")).toHaveAttribute(
+      "data-share-fields",
+      "files",
+    );
+  }
   await page.goto("/");
-  await page.getByRole("link", { name: "Try the demo" }).click();
-  await page.getByRole("button", { name: "Share card", exact: true }).click();
+  await page.getByRole("link", { name: "See a sample recap" }).click();
+  await page
+    .getByRole("button", { name: "Share picture", exact: true })
+    .click();
+  await shareFilesOnly();
+  await page.getByRole("button", { name: "Close sharing" }).click();
   await expect(page.locator("body")).toHaveAttribute(
     "data-share-files",
     /01-cover.png/,
@@ -440,26 +559,63 @@ test("share hands the current image or ordered image deck to the device on a use
     "true",
   );
   await page.getByRole("button", { name: "Next card" }).click();
-  await page.getByRole("button", { name: "Share card", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Share picture", exact: true })
+    .click();
+  await shareFilesOnly();
+  await page.getByRole("button", { name: "Close sharing" }).click();
   await expect(page.locator("body")).toHaveAttribute(
     "data-share-files",
-    /02-checklists.png/,
+    /02-milestone.png/,
   );
-  await page.getByRole("button", { name: "Share recap", exact: true }).click();
-  await page.getByRole("button", { name: "Images", exact: true }).click();
-  await page.getByRole("button", { name: "Choose an app" }).click();
-  await expect(page.locator("body")).toHaveAttribute("data-caption", "");
+  await page.getByRole("button", { name: /Share as a Post/ }).click();
+  const strip = page.getByRole("group", { name: "Pictures in sharing order" });
+  await expect(strip.getByRole("button")).toHaveCount(13);
+  await strip.getByRole("button", { name: /Picture 2 of 13/ }).click();
+  await expect(page.locator(".review canvas")).toHaveAttribute(
+    "data-card",
+    "milestone",
+  );
+  await shareFilesOnly();
   const files = JSON.parse(
     (await page.locator("body").getAttribute("data-share-files"))!,
   ) as Array<[string, string, number]>;
   expect(files[0][0]).toContain("01-cover.png");
-  expect(files.length).toBeGreaterThan(6);
+  expect(files.length).toBe(13);
+  expect(files.at(-1)?.[0]).toContain("13-keepsake.png");
   expect(
     files.every(
       ([name, type, size]) =>
         !name.includes("patches") && type === "image/png" && size > 1000,
     ),
   ).toBe(true);
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-dimensions",
+    JSON.stringify(Array(13).fill([1080, 1350])),
+  );
+  await page.getByRole("button", { name: "Close sharing" }).click();
+  await page.getByRole("button", { name: /Share as a Story/ }).click();
+  await shareFilesOnly();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-dimensions",
+    JSON.stringify(Array(13).fill([1080, 1920])),
+  );
+  const storyFiles = JSON.parse(
+    (await page.locator("body").getAttribute("data-share-files"))!,
+  ) as [string, string, number][];
+  expect(storyFiles.map((f) => f[0])).toEqual(files.map((f) => f[0]));
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-share-active",
+    "true",
+  );
+  await page.getByRole("button", { name: "Close sharing" }).click();
+  await page.getByRole("button", { name: /^Square 1:1/ }).click();
+  await page.getByRole("button", { name: /Share as a Post/ }).click();
+  await shareFilesOnly();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-dimensions",
+    JSON.stringify(Array(13).fill([1080, 1080])),
+  );
 });
 
 test("a browser without native sharing can save the current card for Stories", async ({
@@ -471,16 +627,61 @@ test("a browser without native sharing can save the current card for Stories", a
       value: () => false,
     }),
   );
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("link", { name: "Try the demo" }).click();
-  await page.getByRole("button", { name: "Share card", exact: true }).click();
+  await page.getByRole("link", { name: "See a sample recap" }).click();
+  await page
+    .getByRole("button", { name: "Share picture", exact: true })
+    .click();
   await expect(
     page.getByRole("dialog", { name: "Share your recap" }),
   ).toBeVisible();
+  const guide = page.locator(".download-guide");
+  await expect(guide).toContainText(
+    "Your browser can’t share this picture directly.",
+  );
+  await expect(guide).toContainText("upload the saved picture");
+  await expect(guide).not.toContainText("ZIP");
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Save image", exact: true }).click();
   expect((await download).suggestedFilename()).toContain("01-cover.png");
   await page.getByRole("button", { name: "Close sharing" }).click();
+  await page.getByRole("button", { name: /Share as a Story/ }).click();
+  const individual = page.locator(".individual-files button");
+  await expect(individual).toHaveCount(13);
+  await expect(guide).toBeInViewport({ ratio: 1 });
+  await expect(guide).toContainText(
+    "Your browser can’t share these cards directly.",
+  );
+  await expect(guide).toContainText("extract all 13 pictures");
+  await expect(guide).toContainText("save each card separately");
+  await expect(guide).toContainText(
+    "start a story and upload the pictures in number order",
+  );
+  await expect(
+    page.getByRole("button", { name: "Download all images as ZIP" }),
+  ).toHaveAccessibleDescription(
+    /Your browser can’t share these cards directly/,
+  );
+  const second = page.waitForEvent("download");
+  await individual.nth(1).click();
+  const file = await second;
+  expect(file.suggestedFilename()).toContain("02-milestone.png");
+  const bytes = await readFile((await file.path())!);
+  expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([
+    1080, 1920,
+  ]);
+  await page.getByRole("button", { name: "Close sharing" }).click();
+  await page.getByRole("button", { name: /Share as a Post/ }).click();
+  await expect(guide).toContainText(
+    "start a post and upload the pictures in number order",
+  );
+  await page.getByRole("button", { name: "Close sharing" }).click();
+  await page.getByRole("button", { name: "Save picture", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Save image", exact: true }),
+  ).toBeEnabled();
+  await expect(guide).toHaveCount(0);
 });
 
 test("region comparison and community photo intake are reachable from the journal", async ({
@@ -500,7 +701,7 @@ test("region comparison and community photo intake are reachable from the journa
   await page
     .getByRole("link", { name: "My Bird Year Wrapped", exact: true })
     .click();
-  await page.getByRole("link", { name: "Try the demo" }).click();
+  await page.getByRole("link", { name: "See a sample recap" }).click();
   await page.locator(".regional-reference > summary").click();
   const line = (name: string, n: number) =>
     [name, ...Array(48).fill(n)].join("\t");
@@ -516,14 +717,9 @@ test("region comparison and community photo intake are reachable from the journa
     ),
   });
   await expect(page.getByText("Regional comparison ready.")).toBeVisible();
-  await page.getByText("Choose period and cards").click();
-  await expect(
-    page.getByRole("checkbox", { name: "Regional reporting rate" }),
-  ).toBeChecked();
+  await expect(page.locator(".finds > div")).toHaveCount(1);
   await page.getByRole("button", { name: "Remove chart" }).click();
-  await expect(
-    page.getByRole("checkbox", { name: "Regional reporting rate" }),
-  ).toHaveCount(0);
+  await expect(page.locator(".finds > div")).toHaveCount(3);
 });
 
 test("a viewer can copy the public app address and a new visitor can start their own recap", async ({
@@ -581,11 +777,10 @@ test("a standalone recording owns its year and recap until the journal is cleare
   ]);
   await expect(page.getByText("1 recording", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Open my recap" }).click();
-  await expect(page.locator("canvas")).toHaveAccessibleName(/1 recording/);
-  await page.getByRole("button", { name: "Next card" }).click();
   await expect(page.locator("canvas")).toHaveAccessibleName(
-    /Your Merlin recordings/,
+    /My Merlin recordings.*1 WAV file/,
   );
+  await expect(page.getByRole("button", { name: "Next card" })).toBeDisabled();
   await page.getByRole("button", { name: "Account and data" }).click();
   await page.getByText("Clear device data", { exact: true }).click();
   await page.getByRole("button", { name: "Confirm clear journal" }).click();
@@ -607,27 +802,34 @@ test("sightings-list recap opens separately from an existing observation journal
     .getByLabel("Choose import file")
     .setInputFiles(resolve(fixtures, "sightings-list.csv"));
   await expect(
-    page.getByText(/3 countable species · 2 uncountable rows/),
+    page.getByRole("heading", { name: "Your sightings list" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Open list recap" }).click();
+  await page.getByText("View import details").click();
+  await expect(
+    page.getByText(/3 countable species · 2 entries excluded/),
+  ).toBeVisible();
   await expect(page.locator("canvas")).toHaveAccessibleName(
-    /2 species on your list/,
+    /2 species on my list/,
   );
-  await page
-    .getByRole("button", { name: "Leafy Journal", exact: true })
-    .click();
+  await page.getByRole("button", { name: /^Leafy Journal / }).click();
   await expect(page.locator("canvas")).toHaveAttribute(
     "data-render-key",
     /Leafy Journal/,
   );
+  await page.getByText(/Choose gallery birds/).click();
+  await page.getByRole("checkbox", { name: "Black Swan" }).check();
+  await expect(page.locator("canvas")).toHaveAccessibleName(/Black Swan/);
+  await expect(page.locator("canvas")).not.toHaveAccessibleName(
+    /Sacred Kingfisher/,
+  );
   await page.getByLabel("List year").selectOption("2021");
-  await page.getByRole("button", { name: "Watercolour", exact: true }).click();
+  await page.getByRole("button", { name: /^Watercolour / }).click();
   await expect(page.locator("canvas")).toHaveAttribute(
     "data-render-key",
     /Watercolour/,
   );
   await expect(page.locator("canvas")).toHaveAccessibleName(
-    /1 species on your list/,
+    /1 species on my list/,
   );
   await page.getByRole("button", { name: "Back to journal" }).click();
   await expect(page.locator(".journal-stats")).toContainText("4 species");
@@ -686,7 +888,16 @@ test("compact recap controls fit the journal and expose calendar values", async 
   await page.goto("/#demo");
   const byName = (name: string) =>
     page.getByRole("button", { name, exact: true });
-  await expect(byName("Save this card")).toBeEnabled();
+  await expect(byName("Save picture")).toBeEnabled();
+  const openStyles = page.getByRole("button", { name: /Larger previews/i });
+  await expect(openStyles).toBeVisible();
+  await expect(
+    page.getByText("Choose your format", { exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".theme-picker small")).toHaveCount(9);
+  await expect(page.locator(".format-picker small")).toHaveCount(3);
+  await expect(byName("Use Field Journal style")).toBeVisible();
+  await expect(byName("Portrait 4:5 For social posts")).toBeVisible();
   for (const style of [
     "Field Journal",
     "Leafy Journal",
@@ -694,40 +905,48 @@ test("compact recap controls fit the journal and expose calendar values", async 
     "Poster",
     "Calendar",
   ]) {
-    await byName(style).click();
-    await expect(byName(style)).toHaveAttribute("aria-pressed", "true");
+    await openStyles.click();
+    const dialog = page.getByRole("dialog", { name: "Choose your style" });
+    await dialog.getByRole("button", { name: style, exact: true }).click();
+    const choice = byName("Use " + style + " style");
+    await expect(choice).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 320);
     for (const name of ["Previous card", "Next card", style]) {
-      const bounds = (await byName(name).boundingBox())!;
+      const bounds = (await (
+        name === style ? choice : byName(name)
+      ).boundingBox())!;
       expect(Math.min(bounds.width, bounds.height)).toBeGreaterThanOrEqual(44);
     }
   }
   await expect(page.locator("canvas")).toHaveAccessibleName(
     /Birding days by month.*Feb 7.*Aug 7/,
   );
-  await byName("Share card").click();
+  await byName("Share picture").click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(byName("Share card")).toBeFocused();
+  await expect(byName("Share picture")).toBeFocused();
 });
 
 test("Poster stays in its own column when the totals determine the row height", async ({
   page,
 }) => {
   await page.goto("/#demo");
-  await page.getByRole("button", { name: "Poster", exact: true }).click();
+  await page.getByRole("button", { name: /^Poster / }).click();
   await page.getByRole("button", { name: "Overview", exact: true }).click();
-  await expect(page.locator(".cover-year")).toHaveText("2026");
+  await expect(page.locator(".overview-result")).toHaveAttribute(
+    "data-style",
+    "Poster",
+  );
   await page.evaluate(() => document.fonts.ready);
   for (const width of [
     320, 390, 640, 760, 761, 768, 820, 960, 1001, 1024, 1280, 1440,
   ]) {
     await page.setViewportSize({ width, height: 900 });
-    const poster = (await page.locator(".cover").boundingBox())!;
-    const stats = (await page.locator(".overview-numbers").boundingBox())!;
-    expect(poster.x + poster.width, "right edge at " + width).toBeLessThan(
-      stats.x,
-    );
+    const poster = (await page.locator(".cover-link").boundingBox())!;
+    const stats = (await page.locator(".overview-result>div").boundingBox())!;
+    expect(
+      stats.x + stats.width <= poster.x || stats.y + stats.height <= poster.y,
+    ).toBe(true);
     await expect(page.locator("body")).toHaveJSProperty("scrollWidth", width);
   }
 });
@@ -736,23 +955,32 @@ test("walking totals require confirmation and update the accessible card", async
   page,
 }) => {
   await page.goto("/#demo");
-  await page.getByText("Walking distance", { exact: true }).click();
-  await page.getByRole("button", { name: "Preview distance" }).click();
+  await page
+    .getByText("Distance travelled or walked?", { exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: /(?:Add|View) distance card/ })
+    .click();
   const card = page.locator("canvas");
   await expect(card).toHaveAccessibleName(/47\.6.*km travelled/);
-  const every = page.getByRole("checkbox", { name: "I walked every route" });
+  const every = page.getByRole("radio", { name: "I walked every route" });
   await every.check();
   await expect(card).toHaveAccessibleName(/47\.6.*km walked/);
-  await every.uncheck();
-  await page.getByText("Choose individual routes", { exact: true }).click();
+  await page
+    .getByRole("radio", { name: "Count only the routes I walked" })
+    .check();
+  await expect(page.getByText(/No walks selected yet/)).toBeVisible();
   await page.locator(".route-list input").first().check();
-  await expect(card).toHaveAccessibleName(/2\.6.*1 checklist.*km walked/);
-  await page.getByText("Choose period and cards", { exact: true }).click();
+  await expect(card).toHaveAccessibleName(/2\.6.*km walked/);
   await page
     .getByRole("combobox", { name: "Period", exact: true })
     .selectOption("month");
-  await page.getByText("Walking distance", { exact: true }).click();
-  await page.getByRole("button", { name: "Preview distance" }).click();
+  await page
+    .getByText("Distance travelled or walked?", { exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: /(?:Add|View) distance card/ })
+    .click();
   await expect(card).toHaveAccessibleName(/km travelled/);
 });
 
@@ -787,7 +1015,7 @@ test("regional charts override the automatic ranking and missing art never hides
     });
   await page.getByText("Use your own regional chart", { exact: true }).click();
   await upload("Australian Shelduck");
-  await page.getByRole("button", { name: "Preview rare birds" }).click();
+  await page.getByRole("button", { name: "View standout card" }).click();
   await expect(canvas).toHaveAccessibleName(
     /Australian Shelduck.*0.1%.*Galah.*2%.*Australian Raven.*4%.*12,000/,
   );
@@ -796,24 +1024,31 @@ test("regional charts override the automatic ranking and missing art never hides
   await page.getByText("Artwork credits", { exact: true }).click();
   await expect(page.locator(".photo-sources a")).toHaveCount(3);
   await upload("Australian Ringneck");
-  await expect(page.getByLabel("Picture of Australian Ringneck")).toBeVisible();
-  await page.getByRole("button", { name: "Preview rare birds" }).click();
+  await page.getByText("Add bird pictures (optional)").click();
+  await expect(page.getByLabel("Picture of Australian Ringneck")).toHaveCount(
+    0,
+  );
+  await expect(
+    page.locator(".regional-reference .photo-invitation"),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "View standout card" }).click();
   await expect(canvas).toHaveAccessibleName(/Australian Ringneck/);
   await expect(page.locator(".finds > div").first()).toHaveText(
     /Australian Ringneck/,
   );
   await page.getByRole("button", { name: "Remove chart" }).click();
   await importFile(page, "MyEBirdData.zip");
+  await page.getByRole("button", { name: "View my recap" }).click();
   await expect(page.locator(".regional-reference > summary")).toHaveText(
-    "Hardest to find",
+    "My standout finds",
   );
   await page.locator(".regional-reference > summary").click();
   await expect(page.locator(".finds > div")).toHaveCount(3);
   await page.getByText(/All birds in this comparison/).click();
   await expect(page.locator(".all-encounters li").first()).toBeVisible();
-  await page.getByText("Choose period and cards").click();
+  await page.getByRole("button", { name: "Edit cards" }).click();
   await expect(
-    page.getByRole("checkbox", { name: /hardest to find/i }),
+    page.getByRole("checkbox", { name: /standout finds/i }),
   ).toBeChecked();
 });
 
@@ -832,11 +1067,12 @@ test("a device with a two-photo share limit gets ordered batches from one recap"
     });
   });
   await page.goto("/#demo");
-  await page.getByRole("button", { name: "Share recap", exact: true }).click();
+  await page.getByRole("button", { name: /Share as a Story/ }).click();
   await page.getByRole("button", { name: /Share photos 1–2 of/ }).click();
+  await expect(page.locator(".download-guide")).toHaveCount(0);
   await expect(page.locator("body")).toHaveAttribute(
     "data-batch",
-    /01-cover.*02-checklists/,
+    /01-cover.*02-milestone/,
   );
   await page.getByRole("button", { name: /Share photos 3–4 of/ }).click();
   await expect(page.locator("body")).toHaveAttribute("data-batch", /03-.*04-/);
@@ -854,13 +1090,452 @@ test("a device that rejects a PNG handoff switches to usable export actions", as
     });
   });
   await page.goto("/#demo");
-  await page.getByRole("button", { name: "Share card", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Share picture", exact: true })
+    .click();
   const dialog = page.getByRole("dialog", { name: "Share your recap" });
-  await expect(dialog.getByText(/couldn’t hand off this file/)).toBeVisible();
+  await dialog.getByRole("button", { name: "Choose an app" }).click();
+  await expect(dialog.getByText(/couldn’t open direct sharing/)).toBeVisible();
+  await expect(dialog.locator(".download-guide")).toContainText(
+    "upload the saved picture",
+  );
   await expect(
     dialog.getByRole("button", { name: "Choose an app" }),
   ).toHaveCount(0);
   await expect(
     dialog.getByRole("button", { name: "Save image", exact: true }),
   ).toBeEnabled();
+});
+
+test("one-bird November opens a keepsake and January can recover", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await importFile(page, "mixed.csv");
+  await page.getByLabel("Journal year").selectOption("2025");
+  await page.getByRole("button", { name: "Recaps", exact: true }).click();
+  await page
+    .getByRole("combobox", { name: "Period", exact: true })
+    .selectOption("month");
+  const month = page.getByRole("combobox", { name: "Month", exact: true });
+  await expect(month).toHaveValue("11");
+  await expect(page.locator(".player canvas")).toHaveAttribute(
+    "data-card",
+    "keepsake",
+  );
+  await expect(page.locator(".player canvas")).toHaveAccessibleName(
+    /Australian Magpie/,
+  );
+  await month.selectOption("01");
+  await expect(
+    page.getByRole("heading", { name: "No records for January 2025" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Show Nov" }).click();
+  await expect(month).toHaveValue("11");
+});
+test("guests use illustrations and sensitive species and dates reset for each review", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#demo");
+  const byName = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await expect(byName("Share picture")).toBeInViewport();
+  await byName("Highlights").click();
+  const calls: string[] = [];
+  page.on("request", (req) => {
+    if (req.method() === "POST" || req.method() === "PUT")
+      calls.push(req.url());
+  });
+  await page
+    .getByRole("button", { name: /^Personalise with your photos/ })
+    .click();
+  await expect(page.locator(".card-photos .photo-invitation")).toBeVisible();
+  await expect(
+    page.locator('.card-photos input[type=file][accept*="avif"]'),
+  ).toHaveCount(0);
+  await expect(page.getByText("Large text", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: /Larger previews/i }).click();
+  await byName("Watercolour").click();
+  await page.getByRole("button", { name: /Share as a Story/ }).click();
+  const review = page.getByRole("dialog", { name: "Share your recap" });
+  await review.getByText("Privacy options").click();
+  await review.getByText("Omit sensitive birds").click();
+  await review.getByLabel("Splendid Fairywren", { exact: true }).check();
+  await expect(
+    review.getByText("4 of 6 selected pictures included"),
+  ).toBeVisible();
+  const preview = review.locator("canvas");
+  await expect(preview).toHaveAccessibleName(/Jan 2026/);
+  await expect(review.locator(".export-strip button")).toHaveCount(4, {
+    timeout: 15000,
+  });
+  await expect(preview).not.toHaveAccessibleName(/13 Jan/);
+  await review.getByLabel("Show exact dates").check();
+  await expect(preview).toHaveAccessibleName(/13 Jan 2026/);
+  await byName("Close sharing").click();
+  await page.getByRole("button", { name: /Share as a Story/ }).click();
+  await review.getByText("Privacy options").click();
+  await expect(review.getByLabel("Show exact dates")).not.toBeChecked();
+  await expect(
+    review.getByText("6 of 6 selected pictures included"),
+  ).toBeVisible();
+  expect(calls).toEqual([]);
+});
+
+test("full-year demo can compare matching periods", async ({ page }) => {
+  await page.goto("/#demo/overview");
+  await page.getByText("Compare species by year").click();
+  await expect(
+    page.getByRole("img", { name: /Cumulative species through/ }),
+  ).toBeVisible();
+});
+
+async function movieMetadata(page: Page, bytes: Buffer) {
+  return page.evaluate(
+    (encoded) =>
+      new Promise((resolve, reject) => {
+        const v = document.createElement("video");
+        v.onloadedmetadata = () =>
+          resolve([v.videoWidth, v.videoHeight, Math.round(v.duration)]);
+        v.onloadeddata = () => URL.revokeObjectURL(v.src);
+        v.onerror = () =>
+          reject(
+            Error(
+              "Unreadable movie " +
+                v.error?.message +
+                " " +
+                v.canPlayType('video/mp4; codecs="avc1.42001f"'),
+            ),
+          );
+        const data = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
+        v.src = URL.createObjectURL(new Blob([data], { type: "video/mp4" }));
+        v.load();
+      }),
+    bytes.toString("base64"),
+  );
+}
+
+test("Story and Post offer the reviewed MP4 beside the picture downloads", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "canShare", { value: () => false }),
+  );
+  await page.goto("/#demo");
+  const dialog = page.getByRole("dialog", { name: "Share your recap" });
+  const video = dialog.getByRole("button", { name: "Download video" });
+  const zip = dialog.getByRole("button", {
+    name: "Download all images as ZIP",
+  });
+  const supported = await page.evaluate(
+    () => typeof VideoEncoder === "function",
+  );
+  for (const destination of ["Story", "Post"]) {
+    await page
+      .getByRole("button", { name: new RegExp("Share as a " + destination) })
+      .click();
+    await expect(zip).toBeEnabled();
+    await expect(dialog.getByText("Save individual pictures")).toBeVisible();
+    if (!supported) {
+      await expect(
+        dialog.getByText(/Video download is unavailable/),
+      ).toBeVisible();
+    } else {
+      await expect(video).toBeInViewport({ ratio: 1 });
+      await expect(video).toHaveAccessibleDescription(/MP4 · 9:16/);
+      const info = dialog.locator("#video-info");
+      const seconds = async () =>
+        Number((await info.innerText()).match(/(\d+) sec/)![1]);
+      const fullDuration = await seconds();
+      await dialog.getByText("Privacy options").click();
+      await dialog.getByText("Omit sensitive birds").click();
+      await dialog.getByLabel("Splendid Fairywren", { exact: true }).check();
+      await expect(video).toBeEnabled();
+      const privateDuration = await seconds();
+      expect(privateDuration).toBeLessThan(fullDuration);
+      await dialog.getByLabel("Slower playback").check();
+      expect(await seconds()).toBe(privateDuration * 1.5);
+      await expect(zip).toBeEnabled();
+      if (destination === "Story") {
+        const fileEvent = page.waitForEvent("download", { timeout: 60000 });
+        await video.click();
+        const file = await fileEvent;
+        expect(file.suggestedFilename()).toMatch(/story\.mp4$/);
+        const bytes = await readFile((await file.path())!);
+        await writeFile(test.info().outputPath("reviewed-story.mp4"), bytes);
+        const metadata = await movieMetadata(page, bytes);
+        expect(metadata).toEqual([720, 1280, privateDuration * 1.5]);
+        await expect(dialog.getByText(/Video download started/)).toBeVisible();
+        await expect(zip).toBeEnabled();
+      }
+    }
+    await dialog.getByRole("button", { name: "Close sharing" }).click();
+  }
+});
+
+test("picture downloads remain available without a video encoder", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "VideoEncoder", { value: undefined }),
+  );
+  await page.goto("/#demo");
+  await page.getByRole("button", { name: /Share as a Story/ }).click();
+  await expect(page.getByText(/Video download is unavailable/)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Download all images as ZIP" }),
+  ).toBeEnabled();
+  await expect(page.locator(".individual-files button")).toHaveCount(13);
+});
+
+test("single summary exports a timed, playable slow Story on supported devices", async ({
+  page,
+}) => {
+  test.setTimeout(65000);
+  await page.goto("/#demo");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await button("One picture").click();
+  await button("More options").click();
+  if (!(await page.evaluate(() => typeof VideoEncoder === "function"))) {
+    await expect(button("Story video")).toHaveCount(0);
+    return;
+  }
+  await button("Story video").click();
+  await page
+    .getByRole("checkbox", { name: /Slower playback · 6 seconds/ })
+    .check();
+  await expect(page.getByText(/Slower playback · 9 seconds/)).toBeVisible();
+  await button("Prepare video").click();
+  const fallback = page.getByText(/can export the recap as images/);
+  await expect(
+    button("Save video").and(page.locator(":enabled")).or(fallback),
+  ).toBeVisible({ timeout: 50000 });
+  if (await fallback.isVisible()) return;
+  const event = page.waitForEvent("download");
+  await button("Save video").click();
+  const file = await event;
+  expect(file.suggestedFilename()).toMatch(/\.mp4$/);
+  const bytes = await readFile((await file.path())!);
+  await writeFile(test.info().outputPath("slow-story.mp4"), bytes);
+  const metadata = await movieMetadata(page, bytes);
+  expect(metadata).toEqual([720, 1280, 9]);
+  await test
+    .info()
+    .attach("slow-story.mp4", { body: bytes, contentType: "video/mp4" });
+});
+
+test("each style has equal space on phones, tablets and desktops", async ({
+  page,
+}) => {
+  await page.goto("/#demo");
+  const choices = page.locator(".theme-picker .themes button");
+  await expect(choices.first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 375, 430, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 870 });
+    if (width <= 960) {
+      const quick = page.locator(".style-tiles button");
+      await expect(quick).toHaveCount(9);
+      for (const tile of await quick.all()) {
+        await expect(tile).toBeInViewport({ ratio: 1 });
+        const rect = (await tile.boundingBox())!;
+        expect(Math.min(rect.width, rect.height)).toBeGreaterThanOrEqual(44);
+      }
+      await page.getByRole("button", { name: /Larger previews/i }).click();
+    }
+    const visibleChoices =
+      width <= 960 ? page.locator(".style-cards button") : choices;
+    await expect(visibleChoices).toHaveCount(9);
+    await expect(visibleChoices.last()).toBeVisible();
+    const sizes = await visibleChoices.evaluateAll((nodes) =>
+      nodes.map((node) => [node.clientWidth, node.clientHeight]),
+    );
+    if (width <= 960) await page.keyboard.press("Escape");
+    for (const axis of [0, 1]) {
+      const values = sizes.map((pair) => pair[axis]);
+      expect(Math.max(...values) - Math.min(...values)).toBeLessThanOrEqual(1);
+    }
+  }
+});
+test("guests can still save an outing without a personal picture", async ({
+  page,
+}) => {
+  await page.goto("/#demo/explore");
+  await page.getByRole("button", { name: "Calendar", exact: true }).click();
+  await page.locator(".cal-open").first().click();
+  await page.getByRole("button", { name: "View day" }).first().click();
+  await expect(page.locator("form .photo-invitation")).toBeVisible();
+  await expect(page.locator("input[name=photo]")).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Save as outing", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Make a card" }).first(),
+  ).toBeVisible();
+});
+
+test("phone style shortcuts switch the whole recap without losing the current card", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto("/#demo");
+  const quick = page.getByRole("group", { name: "Quick style choices" });
+  await expect(page.locator(".card-position")).toHaveText(/^Card 1 of 13\b/);
+  await expect(quick).toBeInViewport({ ratio: 1 });
+  await expect(quick.locator(".style-tiles button")).toHaveCount(9);
+  await expect(
+    page.getByRole("button", { name: /Share as a Story/ }),
+  ).toBeInViewport({ ratio: 1 });
+  await page.getByRole("button", { name: "Next card" }).click();
+  const card = page.locator(".player canvas");
+  await expect(card).toHaveAttribute("data-card", "milestone");
+  for (const style of [
+    "Leafy Journal",
+    "Calendar",
+    "Watercolour",
+    "Poster",
+    "Field Journal",
+    "Air Mail",
+    "High Contrast",
+    "In the Wild",
+    "Instant Print",
+  ]) {
+    const shortcut = quick.getByRole("button", {
+      name: "Use " + style + " style",
+    });
+
+    await expect(shortcut).toBeInViewport({ ratio: 1 });
+    const bounds = (await shortcut.boundingBox())!;
+    expect(Math.min(bounds.width, bounds.height)).toBeGreaterThanOrEqual(44);
+    await shortcut.click();
+    await expect(shortcut).toHaveAttribute("aria-pressed", "true");
+    await expect(card).toHaveAttribute("data-render-key", new RegExp(style));
+    await expect(
+      page.locator(".theme-picker button[aria-pressed=true]"),
+    ).toContainText(style);
+    await expect(page.locator(".card-position")).toHaveText(/^Card 2 of 13\b/);
+    await expect(card).toHaveAttribute("data-card", "milestone");
+  }
+  const open = quick.getByRole("button", { name: /Larger previews/i });
+  const grid = page.getByRole("dialog", { name: "Choose your style" });
+  for (const name of [
+    "Air Mail",
+    "High Contrast",
+    "In the Wild",
+    "Instant Print",
+  ]) {
+    await open.click();
+    await expect(grid.locator(".style-cards [aria-pressed=false]")).toHaveCount(
+      8,
+    );
+    await expect(grid.locator(".style-cards [aria-pressed=true]")).toHaveCount(
+      1,
+    );
+    await grid.getByRole("button", { name, exact: true }).click();
+    await expect(grid).not.toBeVisible();
+    await expect(open).toBeFocused();
+    await expect(card).toHaveAttribute("data-card", "milestone");
+    await expect(card).toHaveAttribute("data-render-key", new RegExp(name));
+    await expect(
+      quick.locator(".style-tiles [aria-pressed=true]"),
+    ).toBeInViewport({ ratio: 1 });
+    await expect(
+      page.getByRole("button", { name: /Share as a Post/ }),
+    ).toBeInViewport({ ratio: 1 });
+  }
+  await open.click();
+  await page.keyboard.press("Escape");
+  await expect(open).toBeFocused();
+  await page.setViewportSize({ width: 1440, height: 1024 });
+  await expect(quick).toBeHidden();
+  await expect(page.locator(".theme-picker")).toBeVisible();
+});
+
+test("guest photo styles explain sign-in and leave a shareable recap in place", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto("/");
+  await importFile(page, "MyEBirdData.zip");
+  await page.getByRole("button", { name: "View my recap" }).click();
+  const grid = page.getByRole("dialog", { name: "Choose your style" });
+  await page.getByRole("button", { name: /Larger previews/i }).click();
+  await grid.getByRole("button", { name: "Air Mail" }).click();
+  const card = page.locator(".player .stage canvas");
+  await expect(card).toHaveAttribute("data-render-key", /Air Mail/);
+  await page.getByRole("button", { name: /Larger previews/i }).click();
+  await grid
+    .getByRole("button", { name: "Instant Print, account required" })
+    .click();
+  const ask = page.getByRole("dialog", { name: "Photo style" });
+  await expect(ask).toBeVisible();
+  await ask.getByRole("button", { name: "Keep Air Mail" }).click();
+  await expect(grid).toBeVisible();
+  await grid.getByRole("button", { name: "Close styles" }).click();
+  await expect(card).toHaveAttribute("data-render-key", /Air Mail/);
+  await expect(
+    page.getByRole("button", { name: "Save picture" }),
+  ).toBeEnabled();
+});
+
+test("the final portrait becomes my favourite and keeps its position", async ({
+  page,
+}) => {
+  await page.goto("/#demo");
+  await page.getByRole("button", { name: "Highlights", exact: true }).click();
+  const card = page.locator(".player canvas");
+  await expect(card).toHaveAttribute("data-card", "cover");
+  await page.addScriptTag({
+    path: createRequire(import.meta.url).resolve("jsqr"),
+  });
+  const scan = () =>
+    card.evaluate((el: HTMLCanvasElement) => {
+      const small = document.createElement("canvas");
+      small.width = el.width / 2;
+      small.height = el.height / 2;
+      const ctx = small.getContext("2d")!;
+      ctx.drawImage(el, 0, 0, small.width, small.height);
+      const { data, width, height } = ctx.getImageData(
+        0,
+        0,
+        small.width,
+        small.height,
+      );
+      return window.jsQR(data, width, height)?.data;
+    });
+  expect(await scan()).toBeUndefined();
+  const next = page.getByRole("button", { name: "Next card" });
+  for (let i = 1; i < 6; i++) await next.click();
+  await expect(next).toBeDisabled();
+  await expect(card).toHaveAccessibleName(
+    /Until next time.*Striated Pardalote/,
+  );
+  await expect(card).toHaveAttribute("data-card", "keepsake");
+  await expect(card).toHaveAccessibleName(/Make your own bird recap.*QR code/);
+  expect(await scan()).toBe(appURL);
+  await page.getByText("Personalise your recap", { exact: true }).click();
+  const favourite = page.getByRole("combobox", { name: "My bird of the year" });
+  await favourite.selectOption({ label: "Galah" });
+  await expect(card).toHaveAccessibleName(/My bird of the year.*Galah/);
+  await expect(card).toHaveAttribute("data-card", "favourite");
+  expect(await scan()).toBe(appURL);
+  const caption = page.getByLabel("Personal caption");
+  await caption.fill("The pink flash in the gum tree.");
+  await caption.blur();
+  await expect(card).toHaveAccessibleName(/The pink flash in the gum tree/);
+  await expect(next).toBeDisabled();
+  await favourite.selectOption({ label: "Skip" });
+  await expect(card).toHaveAccessibleName(
+    /Until next time.*Striated Pardalote/,
+  );
+  await expect(next).toBeDisabled();
+  await expect(page.locator(".card-position")).toHaveText(/^Card 6 of 6\b/);
+  await page.getByRole("button", { name: "One picture", exact: true }).click();
+  await expect(page.locator(".card-position")).toHaveText(/^Card 1 of 1\b/);
+  await expect(card).toHaveAttribute("data-card", "cover");
+  await expect(next).toBeDisabled();
 });
