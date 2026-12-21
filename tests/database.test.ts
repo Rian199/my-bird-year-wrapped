@@ -41,6 +41,7 @@ test("PostgreSQL ownership, queue leases, staging, rollback, cleanup and revocab
     initdbFlags: ["--locale=C", "--encoding=UTF8"],
   });
   let db: pg.Pool | undefined;
+  const disconnected: Promise<void>[] = [];
   try {
     await cluster.initialise();
     await cluster.start();
@@ -50,6 +51,13 @@ test("PostgreSQL ownership, queue leases, staging, rollback, cleanup and revocab
       user: "postgres",
       password,
       database: "postgres",
+    });
+    // pg-pool can resolve end() before the last idle socket has closed.
+    // Let every client finish before stopping the embedded PostgreSQL server.
+    db.on("connect", (client) => {
+      disconnected.push(
+        new Promise<void>((resolve) => client.once("end", resolve)),
+      );
     });
     const pool = db;
     await db.query(`create role anon;create role authenticated;create schema auth;create schema storage;
@@ -442,6 +450,7 @@ test("PostgreSQL ownership, queue leases, staging, rollback, cleanup and revocab
     );
   } finally {
     await db?.end();
+    await Promise.all(disconnected);
     await cluster.stop().catch(() => {});
     await rm(dir, { recursive: true, force: true });
   }
