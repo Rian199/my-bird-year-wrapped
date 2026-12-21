@@ -43,7 +43,11 @@ export async function localPhoto(
     sessionPhotos.set(key, value);
     return;
   }
-  if (value !== undefined) sessionPhotos.delete(key);
+  // WebKit can decode a Blob yet reject the same Blob in IndexedDB.
+  // Prepare the bytes before opening the transaction. Keep reading older Blobs.
+  const stored = value
+    ? { bytes: await value.arrayBuffer(), type: value.type }
+    : undefined;
   const db = await new Promise<IDBDatabase>((ok, fail) => {
     const r = indexedDB.open("my-bird-year-photos", 1);
     r.onupgradeneeded = () => r.result.createObjectStore("pictures");
@@ -62,8 +66,18 @@ export async function localPhoto(
           ? store.get(key)
           : value === null
             ? store.delete(key)
-            : store.put(value, key);
-      tx.oncomplete = () => ok(r.result instanceof Blob ? r.result : undefined);
+            : store.put(stored, key);
+      tx.oncomplete = () => {
+        if (value !== undefined) sessionPhotos.delete(key);
+        const result = r.result;
+        ok(
+          result instanceof Blob
+            ? result
+            : result?.bytes instanceof ArrayBuffer
+              ? new Blob([result.bytes], { type: result.type })
+              : undefined,
+        );
+      };
       tx.onabort = () => fail(tx.error);
     });
   } finally {

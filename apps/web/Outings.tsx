@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import type { Dataset } from "../../packages/core/types";
 import type { Preferences, Memory } from "../../packages/core/library";
 import { summarize } from "../../packages/core/metrics";
@@ -8,7 +8,7 @@ import { preparePhoto, localPhoto } from "./local-photos";
 type Props = {
   data: Dataset;
   prefs: Preferences;
-  save: (p: Preferences) => void;
+  save: (p: Preferences) => void | Promise<boolean>;
 };
 export function PlacesPicker({
   data,
@@ -71,7 +71,7 @@ export function SavedOutings({
   data,
   prefs,
   save,
-  date,
+  date: chosenDate,
   openCard,
   notify,
 }: Props & {
@@ -81,57 +81,107 @@ export function SavedOutings({
 }) {
   const photoAccess = usePersonalPhotos();
   const list = prefs.memories ?? [],
-    current = list.find((m) => m.date === date),
-    [editing, set] = useState<Memory>();
+    [editing, set] = useState<Memory>(),
+    date = editing && !editing.review ? editing.date : chosenDate,
+    current = list.find((m) => m.date === date);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [file, pick] = useState<File>(),
+    [saved, showSaved] = useState<Blob>(),
+    [preview, show] = useState("");
+  const [saving, setSaving] = useState(false),
+    [error, report] = useState("");
+  const [revision, reset] = useState(0);
   const s = useMemo(
     () => summarize(data, { start: date, end: date }),
     [data, date],
   );
   const selected = editing ?? current;
+  useEffect(() => {
+    if (date) heading.current?.focus();
+  }, [date, editing]);
+  useEffect(() => {
+    let live = true;
+    pick(undefined);
+    showSaved(undefined);
+    report("");
+    if (photoAccess && selected)
+      void localPhoto(selected.id)
+        .then((blob) => {
+          if (live) showSaved(blob);
+        })
+        .catch(() => {
+          if (live) report("Couldn’t check for a photo on this device.");
+        });
+    return () => {
+      live = false;
+    };
+  }, [photoAccess, selected?.id, revision, editing]);
+  useEffect(() => {
+    const image = file ?? saved;
+    if (!image) {
+      show("");
+      return;
+    }
+    const url = URL.createObjectURL(image);
+    show(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file, saved]);
   return (
-    <section>
+    <section className="outings">
       {list.map((m) => (
         <div key={m.id} className="list-row">
           <div>
             <b>{dateText(m.date)}</b> ·{" "}
             {data.species.find((b) => b.key === m.bird)?.name ?? "Unknown bird"}
             <p>{m.note}</p>
-            {m.review ? (
-              <strong>
-                Check this outing against your new file. Choose its date above
-                and reconnect.
-              </strong>
-            ) : (
-              <button onClick={() => openCard("memory-" + m.id)}>
-                Make a card
+            <div className="outing-buttons">
+              {m.review ? (
+                <strong>
+                  Check this outing against your new file. Choose its date above
+                  and reconnect.
+                </strong>
+              ) : (
+                <button onClick={() => openCard("memory-" + m.id)}>
+                  Make a card
+                </button>
+              )}
+              <button
+                disabled={saving || (m.review && !chosenDate)}
+                onClick={() => {
+                  set(m);
+                  reset((n) => n + 1);
+                  if (m === editing) heading.current?.focus();
+                }}
+              >
+                {m.review ? "Reconnect" : "Edit"}
               </button>
-            )}
-            <button disabled={!date} onClick={() => set(m)}>
-              {m.review ? "Reconnect" : "Edit"}
-            </button>
-            <button
-              onClick={async () => {
-                try {
-                  await localPhoto(m.id, null);
-                  save({
-                    ...prefs,
-                    memories: list.filter((v) => v.id !== m.id),
-                  });
-                  set(undefined);
-                } catch {
-                  notify("Could not remove this local photo.");
-                }
-              }}
-            >
-              Remove outing
-            </button>
+              <button
+                onClick={async () => {
+                  try {
+                    if (
+                      (await save({
+                        ...prefs,
+                        memories: list.filter((v) => v.id !== m.id),
+                      })) === false
+                    )
+                      return;
+                    await localPhoto(m.id, null);
+                    set(undefined);
+                  } catch {
+                    notify("Could not remove this local photo.");
+                  }
+                }}
+              >
+                Remove outing
+              </button>
+            </div>
           </div>
         </div>
       ))}
       {date && (
         <form
           className="editor"
-          key={date + selected?.id}
+          key={date + selected?.id + ":" + revision}
           onSubmit={async (e) => {
             e.preventDefault();
             const f = new FormData(e.currentTarget),
@@ -139,16 +189,13 @@ export function SavedOutings({
               bird = String(f.get("bird")),
               photo = f.get("photo") as File;
             if (!s.birds.some((b) => b.key === bird)) return;
+            setSaving(true);
+            report("");
             try {
-              if (photoAccess && photo?.size) {
-                const { blob } = await preparePhoto(photo);
-                if (selected && !f.has("retain")) await localPhoto(id, null);
-                await localPhoto(id, blob, f.has("retain"));
-              } else if (
-                f.has("remove") ||
-                (selected && selected.bird !== bird)
-              )
-                await localPhoto(id, null);
+              const prepared =
+                photoAccess && photo?.size
+                  ? await preparePhoto(photo)
+                  : undefined;
               const memory = {
                 id,
                 date,
@@ -158,19 +205,40 @@ export function SavedOutings({
                   .filter((l) => l.date === date)
                   .map((l) => l.id),
               };
-              save({
-                ...prefs,
-                memories: [...list.filter((m) => m.id !== id), memory],
-              });
+              if (
+                (await save({
+                  ...prefs,
+                  memories: [...list.filter((m) => m.id !== id), memory],
+                })) === false
+              )
+                return;
+              try {
+                if (prepared) {
+                  if (selected && !f.has("retain")) await localPhoto(id, null);
+                  await localPhoto(id, prepared.blob, f.has("retain"));
+                } else if (
+                  f.has("remove") ||
+                  (selected && selected.bird !== bird)
+                )
+                  await localPhoto(id, null);
+              } catch {
+                report(
+                  "Your outing was saved, but the photo couldn’t be updated on this device. Check your browser storage and try again.",
+                );
+                return;
+              }
               set(undefined);
+              reset((n) => n + 1);
             } catch {
-              notify(
-                "Could not store photo. Try a smaller JPG or remove the photo.",
+              report(
+                "Couldn’t save the photo. Choose a JPG, PNG, AVIF or WebP up to 30 MB.",
               );
+            } finally {
+              setSaving(false);
             }
           }}
         >
-          <h3>
+          <h3 ref={heading} tabIndex={-1}>
             {dateText(date)} · {s.species} species
           </h3>
           <p>{s.birds.map((b) => b.name).join(", ")}</p>
@@ -193,28 +261,78 @@ export function SavedOutings({
             />
           </label>
           <PersonalPhotos>
-            <label>
-              Optional photo · this session only
-              <input
-                name="photo"
-                type="file"
-                accept="image/jpeg,image/webp,image/png,image/avif"
-              />
-            </label>
-            <label className="check">
-              <input type="checkbox" name="retain" />
-              Keep the new photo on this device until removed
-            </label>
+            <div className="outing-photo">
+              <label className="outing-pick">
+                {saved || file ? "Change photo" : "Add a photo (optional)"}
+                <input
+                  name="photo"
+                  type="file"
+                  accept="image/jpeg,image/webp,image/png,image/avif"
+                  disabled={saving}
+                  onChange={(e) => pick(e.target.files?.[0])}
+                />
+              </label>
+              {preview && (
+                <img
+                  src={preview}
+                  alt={file ? "Selected photo" : "Photo saved on this device"}
+                />
+              )}
+              {file && (
+                <button
+                  type="button"
+                  className="under"
+                  onClick={(e) => {
+                    const input = e.currentTarget.form?.elements.namedItem(
+                      "photo",
+                    ) as HTMLInputElement;
+                    input.value = "";
+                    pick(undefined);
+                  }}
+                >
+                  {saved ? "Keep previous photo" : "Clear selection"}
+                </button>
+              )}
+              {file ? (
+                <label className="check">
+                  <input type="checkbox" name="retain" />
+                  Keep the new photo on this device until removed
+                </label>
+              ) : saved ? (
+                <label className="check">
+                  <input type="checkbox" name="remove" />
+                  Remove saved photo
+                </label>
+              ) : null}
+              {(!saved || file) && (
+                <p>
+                  Photos stay in this tab unless you keep them on this device.
+                </p>
+              )}
+            </div>
           </PersonalPhotos>
-          {selected && (
-            <label className="check">
-              <input type="checkbox" name="remove" />
-              Remove saved photo
-            </label>
-          )}
-          <button className="primary" disabled={!s.species}>
-            {selected ? "Update outing" : "Save as outing"}
-          </button>
+          {error && <p role="alert">{error}</p>}
+          <div className="outing-buttons">
+            <button className="primary" disabled={!s.species || saving}>
+              {saving
+                ? "Saving…"
+                : selected
+                  ? "Update outing"
+                  : "Save as outing"}
+            </button>
+            {editing && (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => {
+                  set(undefined);
+                  reset((n) => n + 1);
+                }}
+              >
+                Cancel
+              </button>
+            )}
+          </div>
         </form>
       )}
     </section>

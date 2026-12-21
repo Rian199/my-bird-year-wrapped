@@ -185,7 +185,9 @@ export function CardPhotos({
         const top = (box.y / h) * 100;
         pins.set(name, {
           layer,
-          left: `clamp(17px, ${left}%, 100% - 17px)`,
+          left: gallery
+            ? `clamp(17px, ${left}%, 100% - 17px)`
+            : `clamp(22px, ${left}%, 100% - 22px)`,
           top: `max(20px, ${top}% - ${gallery ? 9 : 4}px)`,
           size: gallery ? `min(44px, ${85 / portraits.length}cqw)` : undefined,
         });
@@ -352,7 +354,29 @@ function PhotoRow({
       {(signedIn || demo) && (
         <div className="photo-row" role="group" aria-label={name}>
           <div className="photo-actions">
-            <strong>{name}</strong>
+            <strong>
+              {photo && (
+                <canvas
+                  className="photo-thumb"
+                  width={96}
+                  height={96}
+                  aria-hidden="true"
+                  ref={(canvas) => {
+                    const image = photo.image;
+                    const scale = Math.min(
+                      96 / image.naturalWidth,
+                      96 / image.naturalHeight,
+                    );
+                    const w = image.naturalWidth * scale,
+                      h = image.naturalHeight * scale;
+                    const ctx = canvas?.getContext("2d");
+                    ctx?.clearRect(0, 0, 96, 96);
+                    ctx?.drawImage(image, (96 - w) / 2, (96 - h) / 2, w, h);
+                  }}
+                />
+              )}
+              <span>{name}</span>
+            </strong>
             {signedIn && (
               <>
                 <input

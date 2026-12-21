@@ -55,7 +55,7 @@ import { localPhoto } from "./local-photos";
 import StoryCanvas from "./StoryCanvas";
 import Recaps, { StoryPlayer, ThemePicker } from "./Recaps";
 import Explore from "./Explore";
-import Goals from "./Goals";
+import Goals, { GoalMeter } from "./Goals";
 import Imports, { ImportDetails } from "./Imports";
 import Account from "./Account";
 import Calendar from "./Calendar";
@@ -314,7 +314,7 @@ export default function Journal({
       }
       if (justSignedIn) {
         setAuthProblem("");
-        notify("Signed in as " + address + ".");
+        setToast("");
         if (!guest.current) setModal(null);
       }
       setLoadingAccount(!!uid);
@@ -518,11 +518,17 @@ export default function Journal({
       setPending(p);
       return;
     }
-    void apply({
+    return apply({
       type: "preferences",
       preferences: p,
       baseRevision: state.current.revision,
-    }).catch((e) => notify(e.message));
+    }).then(
+      () => true,
+      (e) => {
+        notify(e.message);
+        return false;
+      },
+    );
   }
   function navigate(t: Tab) {
     setInitialCard("");
@@ -720,6 +726,11 @@ export default function Journal({
         </div>
       </header>
       <main id="main" className="main" tabIndex={-1}>
+        {email && (
+          <p className={welcome ? "signed-in" : "sr"} role="status">
+            Signed in as {email}
+          </p>
+        )}
         {loadingAccount && <p role="status">Opening your account…</p>}
         {welcome && !loadingAccount && (
           <section className="welcome">
@@ -789,23 +800,28 @@ export default function Journal({
         )}
         {!isDemo && !welcome && (
           <div className="storage-state">
-            {account && !usingGuest.current
-              ? lib.fileName
-                ? "This session only"
-                : "Saved to your account"
-              : remember
-                ? "Saved on this device"
-                : "This session only"}
+            <span>
+              {account && !usingGuest.current
+                ? lib.fileName
+                  ? "This session only"
+                  : "Saved to your account"
+                : remember
+                  ? "Saved on this device"
+                  : "This session only"}
+            </span>
             {visibleTab === "Overview" && (
               <>
-                {latest && " · Latest sighting " + dateText(latest)}
-                {lib.importedAt &&
-                  " · Imported " +
-                    new Date(lib.importedAt).toLocaleDateString("en-AU", {
+                {latest && <span>Latest sighting {dateText(latest)}</span>}
+                {lib.importedAt && (
+                  <span>
+                    Imported{" "}
+                    {new Date(lib.importedAt).toLocaleDateString("en-AU", {
                       day: "numeric",
                       month: "short",
                       year: "numeric",
                     })}
+                  </span>
+                )}
               </>
             )}
           </div>
@@ -1032,21 +1048,11 @@ export default function Journal({
                 {prefs.goals
                   .filter((g) => g.year === selected)
                   .map((g) => (
-                    <p className="list-row" key={g.id}>
-                      <b>
-                        {
-                          {
-                            species: "Species",
-                            placesFirstVisited: "New places",
-                            birdingDays: "Birding days",
-                            photographed: "Species photographed",
-                          }[g.metric]
-                        }
-                      </b>
-                      <span>
-                        {goalProgress(data, stats, g, media)} of {g.target}
-                      </span>
-                    </p>
+                    <GoalMeter
+                      key={g.id}
+                      goal={g}
+                      value={goalProgress(data, stats, g, media)}
+                    />
                   ))}
                 <button className="under" onClick={() => navigate("Goals")}>
                   {prefs.goals.some((g) => g.year === selected)
@@ -1137,17 +1143,28 @@ export default function Journal({
         onClose={() => setModal(null)}
         aria-label={modal ?? "Journal options"}
       >
-        <button
-          className="dialog-close icon"
-          onClick={() => setModal(null)}
-          aria-label="Close dialog"
-        >
-          <XIcon />
-        </button>
+        <div className={modal === "Account" ? "dialog-bar" : undefined}>
+          {modal === "Account" && (
+            <h2>
+              {!cloud
+                ? "Your journal"
+                : email
+                  ? "Your account"
+                  : "Sign in or create an account"}
+            </h2>
+          )}
+          <button
+            className="dialog-close icon"
+            onClick={() => setModal(null)}
+            aria-label="Close dialog"
+          >
+            <XIcon />
+          </button>
+        </div>
         {modal === "Import" && importer()}
         {modal === "Import details" && <ImportDetails library={lib} />}
         {modal === "Account" && (
-          <>
+          <div className="dialog-body" key={account?.id ?? "guest"}>
             <Account
               key={account?.id ?? "guest"}
               email={email}
@@ -1218,7 +1235,6 @@ export default function Journal({
                 setFocusImported(true);
                 setYear(availableYears(active)[0] ?? selected);
                 setModal(null);
-                notify("Cloud journal opened.");
               }}
             />
             {!email && hasJournal && (
@@ -1286,7 +1302,7 @@ export default function Journal({
                 </button>
               </details>
             )}
-          </>
+          </div>
         )}
         {modal === "Share" && (
           <>

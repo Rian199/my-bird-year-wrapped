@@ -12,6 +12,7 @@ import "@fontsource/caveat/latin-700.css";
 import "@fontsource/dm-serif-display/latin-400.css";
 import "@fontsource/dm-serif-display/latin-400-italic.css";
 import "./style.css";
+import "./journal-ui.css";
 import { appURL, sitePath } from "../packages/core/app-address";
 export const metadata: Metadata = {
   title: "My Bird Year Wrapped",

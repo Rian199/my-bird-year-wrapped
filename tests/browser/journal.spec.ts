@@ -1350,7 +1350,10 @@ test("each style has equal space on phones, tablets and desktops", async ({
       for (const tile of await quick.all()) {
         await expect(tile).toBeInViewport({ ratio: 1 });
         const rect = (await tile.boundingBox())!;
-        expect(Math.min(rect.width, rect.height)).toBeGreaterThanOrEqual(44);
+        // Match the shortcut test below. Firefox can report 44px as 43.9999847.
+        expect(
+          Math.round(Math.min(rect.width, rect.height) * 100) / 100,
+        ).toBeGreaterThanOrEqual(44);
       }
       await page.getByRole("button", { name: /Larger previews/i }).click();
     }

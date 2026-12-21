@@ -117,7 +117,6 @@ export default function Account({
   if (!cloud)
     return (
       <>
-        <h2>Your journal</h2>
         <p>
           Choose Keep on this device on Overview to save in this browser. On a
           shared computer, keep your journal open in this tab only.
@@ -129,8 +128,7 @@ export default function Account({
     void run("download", async () => download(await exportAccount()));
   return (
     <div className="account-panel">
-      <h2>Your account</h2>
-      <p>{email}</p>
+      <p className="account-email">{email}</p>
       {problem && <p role="alert">{problem}</p>}
       <p role="status" ref={message} tabIndex={-1}>
         {status}
@@ -146,7 +144,12 @@ export default function Account({
           </button>
         </>
       )}
-      <h3>Private journals</h3>
+      <div className="journal-heading">
+        <h3>Private journals</h3>
+        <button className="under" disabled={!!busy} onClick={reload}>
+          Refresh list
+        </button>
+      </div>
       {failed ? (
         <p role="alert">
           We couldn’t refresh your account. Check your connection.
@@ -163,8 +166,8 @@ export default function Account({
             !!j.expires_at && Date.parse(j.expires_at) <= Date.now();
           return (
             <div className="account-job" key={j.id}>
-              <b role="status">{expired ? "Expired" : labels[j.status]}</b> ·{" "}
-              {date(j.created_at)}
+              <b role="status">{expired ? "Expired" : labels[j.status]}</b>
+              <time dateTime={j.created_at}>{date(j.created_at)}</time>
               {j.preview && (
                 <p>
                   {j.preview.checklists} checklists · {j.preview.species}{" "}
@@ -182,16 +185,18 @@ export default function Account({
               {j.expires_at && !expired && (
                 <p>
                   {j.status === "previous" ? "Restore by" : "Available until"}{" "}
-                  {date(j.expires_at)}
+                  <time dateTime={j.expires_at}>{date(j.expires_at)}</time>
                 </p>
               )}
-              {j.status === "preview" && j.preview?.changes && (
-                <p>
-                  Checklists · {j.preview.changes.added} added ·{" "}
-                  {j.preview.changes.changed} changed ·{" "}
-                  {j.preview.changes.removed} removed
-                </p>
-              )}
+              {j.status === "preview" &&
+                list?.some((item) => item.status === "active") &&
+                j.preview?.changes && (
+                  <p>
+                    Checklists · {j.preview.changes.added} added ·{" "}
+                    {j.preview.changes.changed} changed ·{" "}
+                    {j.preview.changes.removed} removed
+                  </p>
+                )}
               {j.status === "failed" && (
                 <p>
                   We couldn’t process this file. Your current journal is
@@ -257,9 +262,7 @@ export default function Account({
             </div>
           );
         })}
-      <button disabled={!!busy} onClick={reload}>
-        Refresh list
-      </button>
+
       <h3>Published recaps</h3>
       {list && !failed && !shares.length && <p>No public links.</p>}
       {shares.map((s) => (

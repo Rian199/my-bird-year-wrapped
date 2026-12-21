@@ -187,7 +187,7 @@ export default function ShareCards({
     setMode(next);
     setOpen(true);
     dialog.current?.showModal();
-    dialog.current?.scrollTo(0, 0);
+    dialog.current?.querySelector(".dialog-body")?.scrollTo(0, 0);
   }
   function change(next: Mode) {
     if (next !== mode) {
@@ -210,7 +210,7 @@ export default function ShareCards({
     !saving && mode !== "link" && remaining.length > 0 && !batch.length;
   useEffect(() => {
     if (needsDownload && rejectedFile) {
-      dialog.current?.scrollTo(0, 0);
+      dialog.current?.querySelector(".dialog-body")?.scrollTo(0, 0);
     }
   }, [needsDownload, rejectedFile]);
   async function native(items: File[]) {
@@ -339,348 +339,354 @@ export default function ShareCards({
         }}
         aria-label="Share your recap"
       >
-        <button
-          className="icon dialog-close"
-          aria-label="Close sharing"
-          onClick={() => dialog.current?.close()}
-        >
-          <XIcon />
-        </button>
-        <h2>
-          {mode === "card"
-            ? saving
-              ? "Save this picture"
-              : "Share this picture"
-            : destination
-              ? "Share as a " + destination
-              : "Share your recap"}
-        </h2>
-        {mode !== "card" && !destination && (
-          <div className="formats">
-            <button
-              aria-pressed={mode === "images"}
-              onClick={() => change("images")}
-            >
-              Images
-            </button>
-            {typeof VideoEncoder === "function" && (
+        <div className="dialog-bar">
+          <h2>
+            {mode === "card"
+              ? saving
+                ? "Save this picture"
+                : "Share this picture"
+              : destination
+                ? "Share as a " + destination
+                : "Share your recap"}
+          </h2>
+          <button
+            className="icon dialog-close"
+            aria-label="Close sharing"
+            onClick={() => dialog.current?.close()}
+          >
+            <XIcon />
+          </button>
+        </div>
+        <div className="dialog-body">
+          {mode !== "card" && !destination && (
+            <div className="formats">
               <button
-                aria-pressed={mode === "video"}
-                onClick={() => change("video")}
+                aria-pressed={mode === "images"}
+                onClick={() => change("images")}
               >
-                Story video
+                Images
               </button>
-            )}
-            {publish && (
-              <button
-                aria-pressed={mode === "link"}
-                onClick={() => change("link")}
-              >
-                Public link
-              </button>
+              {typeof VideoEncoder === "function" && (
+                <button
+                  aria-pressed={mode === "video"}
+                  onClick={() => change("video")}
+                >
+                  Story video
+                </button>
+              )}
+              {publish && (
+                <button
+                  aria-pressed={mode === "link"}
+                  onClick={() => change("link")}
+                >
+                  Public link
+                </button>
+              )}
+            </div>
+          )}
+          <div role="status" aria-atomic="true">
+            {needsDownload && (
+              <DownloadGuide
+                count={chosen.length}
+                video={mode === "video"}
+                destination={destination}
+                rejected={remaining[0] === rejectedFile}
+                offset={fileOffset}
+              />
             )}
           </div>
-        )}
-        <div role="status" aria-atomic="true">
-          {needsDownload && (
-            <DownloadGuide
-              count={chosen.length}
-              video={mode === "video"}
-              destination={destination}
-              rejected={remaining[0] === rejectedFile}
-              offset={fileOffset}
-            />
+          {destination && (
+            <p className="review-summary">
+              {exact || places || rank
+                ? "Sharing " +
+                  [
+                    exact && "exact dates",
+                    places && "place names",
+                    rank && "standings",
+                  ]
+                    .filter(Boolean)
+                    .join(", ") +
+                  "."
+                : "Exact dates and places hidden."}{" "}
+              Notes stay private.
+            </p>
           )}
-        </div>
-        {destination && (
-          <p className="review-summary">
-            {exact || places || rank
-              ? "Sharing " +
-                [
-                  exact && "exact dates",
-                  places && "place names",
-                  rank && "standings",
-                ]
-                  .filter(Boolean)
-                  .join(", ") +
-                "."
-              : "Exact dates and places hidden."}{" "}
-            Notes stay private.
-          </p>
-        )}
-        {open && (
-          <details className="review-privacy" open={!destination || undefined}>
-            <summary>Privacy options</summary>
-            <div className="privacy">
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={exact}
-                  onChange={(e) => setExact(e.target.checked)}
-                />
-                Show exact dates
-              </label>
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={places}
-                  onChange={(e) => setPlaces(e.target.checked)}
-                />
-                Include place names
-              </label>
-              {selected.some((c) => c.key === "rank") && (
+          {open && (
+            <details
+              className="review-privacy"
+              open={!destination || undefined}
+            >
+              <summary>Privacy options</summary>
+              <div className="privacy">
                 <label className="check">
                   <input
                     type="checkbox"
-                    checked={rank}
-                    onChange={(e) => setRank(e.target.checked)}
+                    checked={exact}
+                    onChange={(e) => setExact(e.target.checked)}
                   />
-                  Include regional standings and area
+                  Show exact dates
                 </label>
-              )}
-              {!!species.length && (
-                <details>
-                  <summary>Omit sensitive birds</summary>
-                  <p>
-                    To protect a nest or roost, select a bird to leave out cards
-                    featuring it. Your journal and totals stay the same.
-                  </p>
-                  {species.map((n) => (
-                    <label className="check" key={n}>
-                      <input
-                        type="checkbox"
-                        checked={omit.includes(n)}
-                        onChange={(e) => {
-                          setOmit(
-                            e.target.checked
-                              ? [...omit, n]
-                              : omit.filter((v) => v !== n),
-                          );
-                        }}
-                      />
-                      {n}
-                    </label>
-                  ))}
-                </details>
-              )}
-            </div>
-          </details>
-        )}
-        {mode === "link" && (
-          <p>
-            Personal photos stay on your device. Check the artwork or text that
-            everyone with the link can see.
-          </p>
-        )}
-        {mode === "video" && (
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={slower}
-              onChange={(e) => {
-                setReady(undefined);
-                setSlower(e.target.checked);
-              }}
-            />
-            Slower playback · {duration} seconds
-          </label>
-        )}
-        <p>
-          {output.length} of {selected.length} selected pictures included
-        </p>
-        {open && output.length > 0 && (
-          <Review
-            cards={output}
-            year={year}
-            style={style}
-            format={exportFormat}
-            sequence={destination && chosen.length > 1 ? chosen : undefined}
-          />
-        )}
-        {!output.length && (
-          <p role="status">
-            Nothing to share yet. Change the options above or choose another
-            card.
-          </p>
-        )}
-        {mode === "link" && publish && (
-          <button
-            className="primary"
-            disabled={!output.length || sharing}
-            onClick={async () => {
-              setSharing(true);
-              try {
-                await publish(publicStory(output, year, style));
-                dialog.current?.close();
-              } catch (e) {
-                setError((e as Error).message);
-              } finally {
-                setSharing(false);
-              }
-            }}
-          >
-            Publish selected cards
-          </button>
-        )}
-        {(mode === "video" || mode === "images") && !prepare && (
-          <button
-            className="primary"
-            disabled={!output.length}
-            onClick={() => setPrepare(true)}
-          >
-            {mode === "video" ? "Prepare video" : "Prepare images"}
-          </button>
-        )}
-        {destination && batch.length > 0 && (
-          <p className="handoff-tip">
-            {partial
-              ? "Your device accepts smaller groups. Send each group in turn or save all the pictures."
-              : "Pick " +
-                destination +
-                " in your app." +
-                (chosen.length > 1 ? " Check the order before posting." : "")}
-          </p>
-        )}
-        <div
-          className={
-            destination && (batch.length || !chosen.length)
-              ? "send-sequence"
-              : undefined
-          }
-        >
-          <p role="status">{progress || error || shareStatus}</p>
-          <div className="actions">
-            {batch.length > 0 && (
-              <button
-                className={saving ? "plain" : "primary"}
-                disabled={sharing}
-                onClick={() => {
-                  setError("");
-                  void native(batch);
-                }}
-              >
-                <ShareNetworkIcon />{" "}
-                {partial
-                  ? "Share photos " +
-                    (fileOffset + 1) +
-                    "–" +
-                    (fileOffset + batch.length) +
-                    " of " +
-                    chosen.length
-                  : "Choose an app"}
-              </button>
-            )}
-            {mode !== "link" &&
-              prepare &&
-              !(mode === "images" && chosen.length) &&
-              !!output.length && (
-                <button
-                  className={batch.length && !saving ? "plain" : "primary"}
-                  disabled={!chosen.length}
-                  aria-describedby={
-                    needsDownload ? "download-guide" : undefined
-                  }
-                  onClick={() => void saveChosen()}
-                >
-                  <DownloadSimpleIcon />{" "}
-                  {mode === "video" ? "Save video" : "Save image"}
-                </button>
-              )}
-            {mode === "card" &&
-              current &&
-              typeof ClipboardItem !== "undefined" &&
-              typeof navigator.clipboard?.write === "function" && (
-                <button className="plain" onClick={() => void copyImage()}>
-                  Copy image
-                </button>
-              )}
-          </div>
-        </div>
-        {open && mode === "images" && chosen.length > 0 && (
-          <SequenceDownloads
-            cards={output}
-            year={year}
-            style={style}
-            needsDownload={needsDownload}
-            savePictures={saveChosen}
-            onVideoDownload={() => setDone(true)}
-          />
-        )}
-        {mode === "images" && chosen.length > 1 && (
-          <details
-            className="individual-files"
-            key={batch.length ? "share" : "save"}
-            open={!batch.length || undefined}
-          >
-            <summary>Save individual pictures</summary>
-            <p>Each button downloads one card as a separate picture.</p>
-            {chosen.map((file, i) => (
-              <button
-                className="plain"
-                key={file.name}
-                onClick={() => download(file)}
-              >
-                <DownloadSimpleIcon /> Save {i + 1}. {output[i].title}
-              </button>
-            ))}
-          </details>
-        )}
-        {open && copyAction}
-        {open && copyResult}
-        {done && (
-          <details>
-            <summary>Thank you for sharing your year</summary>
-            <a href={sitePath("/contribute/")}>
-              Offer a photo for the public artwork collection
-            </a>
-            <video
-              controls
-              playsInline
-              preload="none"
-              className="closing-video"
-              src={sitePath("/art/thank-you.mp4")}
-            />
-          </details>
-        )}
-        {!destination && (
-          <div className="share-instructions">
-            {batch.length > 0 && (
-              <p>
-                Pick Instagram or Facebook if it appears in your device’s share
-                menu. You review the post in that app.
-              </p>
-            )}
-            {mode === "images" && batch.length > 0 && chosen.length > 1 && (
-              <p>
-                For a carousel, unzip the download and select the numbered
-                photos together.
-              </p>
-            )}
-            {mode === "card" && !needsDownload && (
-              <p>
-                For a Story, save the image to Photos or Gallery and select it
-                when creating the Story.
-              </p>
-            )}
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={places}
+                    onChange={(e) => setPlaces(e.target.checked)}
+                  />
+                  Include place names
+                </label>
+                {selected.some((c) => c.key === "rank") && (
+                  <label className="check">
+                    <input
+                      type="checkbox"
+                      checked={rank}
+                      onChange={(e) => setRank(e.target.checked)}
+                    />
+                    Include regional standings and area
+                  </label>
+                )}
+                {!!species.length && (
+                  <details>
+                    <summary>Omit sensitive birds</summary>
+                    <p>
+                      To protect a nest or roost, select a bird to leave out
+                      cards featuring it. Your journal and totals stay the same.
+                    </p>
+                    {species.map((n) => (
+                      <label className="check" key={n}>
+                        <input
+                          type="checkbox"
+                          checked={omit.includes(n)}
+                          onChange={(e) => {
+                            setOmit(
+                              e.target.checked
+                                ? [...omit, n]
+                                : omit.filter((v) => v !== n),
+                            );
+                          }}
+                        />
+                        {n}
+                      </label>
+                    ))}
+                  </details>
+                )}
+              </div>
+            </details>
+          )}
+          {mode === "link" && (
             <p>
-              <a
-                href="https://www.instagram.com/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Open Instagram
-              </a>{" "}
-              ·{" "}
-              <a
-                href="https://www.facebook.com/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Open Facebook
-              </a>
+              Personal photos stay on your device. Check the artwork or text
+              that everyone with the link can see.
             </p>
+          )}
+          {mode === "video" && (
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={slower}
+                onChange={(e) => {
+                  setReady(undefined);
+                  setSlower(e.target.checked);
+                }}
+              />
+              Slower playback · {duration} seconds
+            </label>
+          )}
+          <p>
+            {output.length} of {selected.length} selected pictures included
+          </p>
+          {open && output.length > 0 && (
+            <Review
+              cards={output}
+              year={year}
+              style={style}
+              format={exportFormat}
+              sequence={destination && chosen.length > 1 ? chosen : undefined}
+            />
+          )}
+          {!output.length && (
+            <p role="status">
+              Nothing to share yet. Change the options above or choose another
+              card.
+            </p>
+          )}
+          {mode === "link" && publish && (
+            <button
+              className="primary"
+              disabled={!output.length || sharing}
+              onClick={async () => {
+                setSharing(true);
+                try {
+                  await publish(publicStory(output, year, style));
+                  dialog.current?.close();
+                } catch (e) {
+                  setError((e as Error).message);
+                } finally {
+                  setSharing(false);
+                }
+              }}
+            >
+              Publish selected cards
+            </button>
+          )}
+          {(mode === "video" || mode === "images") && !prepare && (
+            <button
+              className="primary"
+              disabled={!output.length}
+              onClick={() => setPrepare(true)}
+            >
+              {mode === "video" ? "Prepare video" : "Prepare images"}
+            </button>
+          )}
+          {destination && batch.length > 0 && (
+            <p className="handoff-tip">
+              {partial
+                ? "Your device accepts smaller groups. Send each group in turn or save all the pictures."
+                : "Pick " +
+                  destination +
+                  " in your app." +
+                  (chosen.length > 1 ? " Check the order before posting." : "")}
+            </p>
+          )}
+          <div
+            className={
+              destination && (batch.length || !chosen.length)
+                ? "send-sequence"
+                : undefined
+            }
+          >
+            <p role="status">{progress || error || shareStatus}</p>
+            <div className="actions">
+              {batch.length > 0 && (
+                <button
+                  className={saving ? "plain" : "primary"}
+                  disabled={sharing}
+                  onClick={() => {
+                    setError("");
+                    void native(batch);
+                  }}
+                >
+                  <ShareNetworkIcon />{" "}
+                  {partial
+                    ? "Share photos " +
+                      (fileOffset + 1) +
+                      "–" +
+                      (fileOffset + batch.length) +
+                      " of " +
+                      chosen.length
+                    : "Choose an app"}
+                </button>
+              )}
+              {mode !== "link" &&
+                prepare &&
+                !(mode === "images" && chosen.length) &&
+                !!output.length && (
+                  <button
+                    className={batch.length && !saving ? "plain" : "primary"}
+                    disabled={!chosen.length}
+                    aria-describedby={
+                      needsDownload ? "download-guide" : undefined
+                    }
+                    onClick={() => void saveChosen()}
+                  >
+                    <DownloadSimpleIcon />{" "}
+                    {mode === "video" ? "Save video" : "Save image"}
+                  </button>
+                )}
+              {mode === "card" &&
+                current &&
+                typeof ClipboardItem !== "undefined" &&
+                typeof navigator.clipboard?.write === "function" && (
+                  <button className="plain" onClick={() => void copyImage()}>
+                    Copy image
+                  </button>
+                )}
+            </div>
           </div>
-        )}
+          {open && mode === "images" && chosen.length > 0 && (
+            <SequenceDownloads
+              cards={output}
+              year={year}
+              style={style}
+              needsDownload={needsDownload}
+              savePictures={saveChosen}
+              onVideoDownload={() => setDone(true)}
+            />
+          )}
+          {mode === "images" && chosen.length > 1 && (
+            <details
+              className="individual-files"
+              key={batch.length ? "share" : "save"}
+              open={!batch.length || undefined}
+            >
+              <summary>Save individual pictures</summary>
+              <p>Each button downloads one card as a separate picture.</p>
+              {chosen.map((file, i) => (
+                <button
+                  className="plain"
+                  key={file.name}
+                  onClick={() => download(file)}
+                >
+                  <DownloadSimpleIcon /> Save {i + 1}. {output[i].title}
+                </button>
+              ))}
+            </details>
+          )}
+          {open && copyAction}
+          {open && copyResult}
+          {done && (
+            <details>
+              <summary>Thank you for sharing your year</summary>
+              <a href={sitePath("/contribute/")}>
+                Offer a photo for the public artwork collection
+              </a>
+              <video
+                controls
+                playsInline
+                preload="none"
+                className="closing-video"
+                src={sitePath("/art/thank-you.mp4")}
+              />
+            </details>
+          )}
+          {!destination && (
+            <div className="share-instructions">
+              {batch.length > 0 && (
+                <p>
+                  Pick Instagram or Facebook if it appears in your device’s
+                  share menu. You review the post in that app.
+                </p>
+              )}
+              {mode === "images" && batch.length > 0 && chosen.length > 1 && (
+                <p>
+                  For a carousel, unzip the download and select the numbered
+                  photos together.
+                </p>
+              )}
+              {mode === "card" && !needsDownload && (
+                <p>
+                  For a Story, save the image to Photos or Gallery and select it
+                  when creating the Story.
+                </p>
+              )}
+              <div className="social-links">
+                <a
+                  href="https://www.instagram.com/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Open Instagram
+                </a>
+                <a
+                  href="https://www.facebook.com/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Open Facebook
+                </a>
+              </div>
+            </div>
+          )}
+        </div>
       </dialog>
     </div>
   );

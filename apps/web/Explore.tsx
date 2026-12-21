@@ -28,7 +28,7 @@ export default function Explore({
   stats: MetricResult;
   year: number;
   prefs: Preferences;
-  save: (p: Preferences) => void;
+  save: (p: Preferences) => void | Promise<boolean>;
   notify: (m: string) => void;
   initial: string;
   openCard: (key: string) => void;
@@ -251,22 +251,45 @@ export default function Explore({
         <Patches data={data} prefs={prefs} save={save} year={year} />
       )}
       {tab === "Media" && (
-        <>
+        <section className="media-coverage">
           <h2>Media coverage</h2>
+          <div className="media-info">
+            <h3>Macaulay Library · {year}</h3>
+            {stats.media.photo || stats.media.audio || stats.media.video ? (
+              <p>
+                {stats.media.photo}{" "}
+                {stats.media.photo === 1 ? "photo" : "photos"} ·{" "}
+                {stats.media.audio}{" "}
+                {stats.media.audio === 1
+                  ? "audio recording"
+                  : "audio recordings"}{" "}
+                · {stats.media.video}{" "}
+                {stats.media.video === 1 ? "video" : "videos"}
+              </p>
+            ) : (
+              <p>
+                To see which birds have linked photos, videos or sounds, choose{" "}
+                <b>Update from eBird</b>, then <b>Other files</b> and add your
+                Macaulay Library CSV.
+              </p>
+            )}
+          </div>
+          <p>
+            Photos you add to outings or recap cards stay on your device and
+            don’t count towards these totals.
+          </p>
           <button
             onClick={() => {
               setTab("Birds");
               setFilter("No linked photo");
               setQuery("");
+              setOnlyFavourites(false);
+              setLimit(50);
             }}
           >
             Recorded without a linked photo
           </button>
-          <p>
-            {stats.media.photo} photos · {stats.media.audio} audio recordings ·{" "}
-            {stats.media.video} videos
-          </p>
-          {stats.speciesMedia.length ? (
+          {!!stats.speciesMedia.length && (
             <table>
               <thead>
                 <tr>
@@ -287,10 +310,8 @@ export default function Explore({
                 ))}
               </tbody>
             </table>
-          ) : (
-            <p>Import Macaulay Library metadata to see species coverage.</p>
           )}
-        </>
+        </section>
       )}
       {tab === "Places" && (
         <>
@@ -301,7 +322,8 @@ export default function Explore({
                 <span>{p.lists} checklists</span>
               </summary>
               <p>
-                {p.species} species · {p.days} distinct days · First visit{" "}
+                {p.species} species · {p.days} distinct{" "}
+                {p.days === 1 ? "day" : "days"} · First visit{" "}
                 {p.first ?? "undated"}
               </p>
             </details>
@@ -316,7 +338,9 @@ export default function Explore({
       {tab === "Calendar" && (
         <>
           <p>
-            {stats.birdingDays} days · Longest streak {stats.longestStreak} days
+            {stats.birdingDays} {stats.birdingDays === 1 ? "day" : "days"} ·
+            Longest streak {stats.longestStreak}{" "}
+            {stats.longestStreak === 1 ? "day" : "days"}
           </p>
           <Calendar
             data={data}
@@ -324,7 +348,10 @@ export default function Explore({
             entries={stats.calendar}
             selectDay={setDate}
           />
-          <SavedOutings {...{ date, data, prefs, save, notify, openCard }} />
+          <SavedOutings
+            key={date}
+            {...{ date, data, prefs, save, notify, openCard }}
+          />
           <Effort data={data} stats={stats} />
           <details>
             <summary>Daily checklist totals</summary>

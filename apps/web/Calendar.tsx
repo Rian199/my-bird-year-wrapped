@@ -31,6 +31,9 @@ export default function Calendar({
       >
         {Array.from({ length: 12 }, (_, month) => {
           const start = new Date(Date.UTC(year, month, 1)),
+            count = entries.filter(
+              ([d]) => +String(d).slice(5, 7) === month + 1,
+            ).length,
             total = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
           return (
             <div className="cal-month" key={month}>
@@ -42,10 +45,8 @@ export default function Calendar({
                     " " +
                     year +
                     " · " +
-                    entries.filter(
-                      ([d]) => +String(d).slice(5, 7) === month + 1,
-                    ).length +
-                    " days"
+                    count +
+                    (count === 1 ? " day" : " days")
                   }
                   aria-expanded={selected === month + 1}
                   onClick={() =>
@@ -91,7 +92,8 @@ export default function Calendar({
       {!compact && selected && (
         <section>
           <h3>
-            {months[selected - 1]} · {dates.length} birding days
+            {months[selected - 1]} · {dates.length} birding{" "}
+            {dates.length === 1 ? "day" : "days"}
           </h3>
           {dates.map(([day, n]) => {
             const lists = data?.lists.filter((l) => l.date === day) ?? [],
@@ -102,7 +104,7 @@ export default function Calendar({
               ),
               timed = lists.filter((l) => l.duration !== null);
             return (
-              <div key={day} className="list-row">
+              <div key={day} className="list-row calendar-day">
                 <span>
                   {dateText(String(day))} · {n}{" "}
                   {+n === 1 ? "checklist" : "checklists"}

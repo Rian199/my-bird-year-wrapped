@@ -402,13 +402,13 @@ export default function Imports({
   return (
     <div>
       {!landing && <h2>Import your records</h2>}
-      <p>
-        {landing && account
-          ? "Choose where to keep your eBird journal."
-          : landing
+      {!(landing && account) && (
+        <p>
+          {landing
             ? "Make and share illustrated cards for free. You can use My Bird Year without signing up. Your file stays on this device."
             : "Choose your eBird export, Macaulay Library CSV, or a saved Merlin WAV."}
-      </p>
+        </p>
+      )}
       <ExportGuide onReady={() => filePicker.current?.focus()} />
       {account && (
         <fieldset className="import-destination" disabled={busy}>
@@ -429,7 +429,7 @@ export default function Imports({
           ))}
           <p>
             {cloudSave
-              ? "Your eBird file will be uploaded for processing. Your private journal, preferences, notes and media details sync across devices. Personal photos stay here."
+              ? "Your eBird file will be uploaded. Your journal, notes, settings and media details stay private and sync across devices. Photos stay on this device."
               : "Your eBird file and new journal edits stay in this tab until you leave or sign out."}
           </p>
         </fieldset>

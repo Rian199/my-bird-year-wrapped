@@ -87,7 +87,6 @@ export function SignIn({
   }
   return (
     <>
-      <h2>Sign in or create an account</h2>
       {problem && !sent && <p role="alert">{problem}</p>}
       {choose ? (
         <div className="editor">

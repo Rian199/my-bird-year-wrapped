@@ -1,0 +1,492 @@
+/* Keep the account controls beside the wordmark and the main tabs together. */
+@media (max-width: 960px) {
+  .mast:has(> button.brand) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.15rem 0.55rem;
+    padding-block: 0.5rem 0;
+    min-height: 0;
+  }
+  .mast > button.brand {
+    font-size: clamp(1.1rem, 4.9vw, 1.5rem);
+    line-height: 1.07;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .mast:has(> button.brand) nav {
+    grid-column: 1/-1;
+    order: 2;
+    margin: 0;
+    justify-content: space-between;
+    gap: 0.15rem;
+  }
+  .mast:has(> button.brand) nav button {
+    padding-inline: 0.2rem;
+  }
+  .mast.welcome-mast:has(> button.brand) {
+    padding-bottom: 0.5rem;
+  }
+}
+.journal-tools:not(:has(.sample-label)) {
+  flex-wrap: wrap;
+}
+.storage-state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+.storage-state span:first-child {
+  color: #096960;
+  font-weight: 600;
+}
+.signed-in {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  margin-top: 1rem;
+}
+@media (max-width: 540px) {
+  .storage-state {
+    gap: 0.1rem;
+    flex-direction: column;
+  }
+  .journal-tools:not(:has(.sample-label)) {
+    font-size: 0.91rem;
+    gap: 0.35rem;
+  }
+}
+/* Keep the dismissal control outside the scrolling account and sharing content. */
+dialog[aria-label="Account"][open],
+dialog.sharing-dialog[open] {
+  --inset: clamp(1rem, 4vw, 1.6rem);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 0;
+  width: min(35rem, 100vw - 1rem);
+  max-width: none;
+  max-height: calc(100dvh - 1.5rem);
+  overflow: visible;
+}
+.dialog-bar,
+.journal-heading,
+.meter-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.dialog-bar {
+  padding: 0.65rem 0.6rem 0.55rem var(--inset);
+  border-bottom: 1px solid var(--line);
+}
+.dialog-bar h2,
+.account-panel .journal-heading h3 {
+  margin: 0;
+  padding: 0;
+}
+.dialog-bar .dialog-close {
+  position: static;
+}
+.dialog-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: 0.85rem var(--inset) 1.25rem;
+  scroll-padding-block: 1rem;
+}
+.dialog-body .editor {
+  margin: 0;
+  padding: 0.5rem 0;
+}
+.dialog-body .editor .primary {
+  justify-self: stretch;
+}
+.account-email {
+  margin: 0;
+  color: var(--muted);
+}
+.account-panel [role="status"]:not(:empty):is(p) {
+  background: var(--sea);
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+}
+.account-panel .actions,
+.import-action .actions,
+.goal-actions,
+.outing-buttons,
+.social-links {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.account-panel > .actions button {
+  flex: 1 1 auto;
+}
+.account-panel > .actions button:last-child {
+  flex-basis: 100%;
+}
+.journal-heading {
+  margin: 0.85rem 0 0.25rem;
+  flex-wrap: wrap;
+}
+.account-job {
+  border: 1px solid #b4d7d2;
+  background: var(--sea);
+  padding: 0.85rem;
+  border-radius: 0.8rem;
+  margin-bottom: 0.75rem;
+}
+.account-job time {
+  display: block;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+.account-job b {
+  font-size: 1.15rem;
+}
+.account-job p {
+  margin: 0.45rem 0;
+}
+.account-job .actions:not(:empty) {
+  margin: 0.85rem 0 0;
+}
+.account-job .actions:empty {
+  display: none;
+}
+.account-job .actions button,
+.import-action .actions button {
+  flex: auto;
+}
+.account-panel details {
+  margin: 0.3rem 0;
+  padding: 0.4rem 0;
+}
+.account-panel details:last-child summary {
+  color: #963e31;
+}
+.import-destination {
+  padding: 0.55rem;
+}
+.import-destination .check {
+  padding: 0.55rem;
+  border-radius: 0.5rem;
+}
+.import-destination .check:has(:checked) {
+  background: var(--sea);
+  font-weight: 600;
+}
+.import-destination p {
+  margin: 0.65rem 0.55rem 0.4rem;
+}
+.import-action {
+  overflow-wrap: anywhere;
+}
+.social-links {
+  margin-top: 0.75rem;
+  column-gap: 1.25rem;
+}
+.social-links a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+@media (max-width: 380px) {
+  .account-panel > .actions button,
+  .account-job .actions button,
+  .import-action .actions button {
+    flex-basis: 100%;
+  }
+  .studio .social-share > .actions {
+    column-gap: 0.25rem;
+  }
+  .studio .social-share > .actions button {
+    padding-inline: 0.1rem;
+    justify-content: center;
+  }
+}
+/* Native date and file inputs must shrink with the available grid track. */
+.editor,
+.editor label,
+.editor fieldset,
+.editor .pair,
+.editor :is(input, textarea, select),
+.outings,
+.outing-photo {
+  min-width: 0;
+  max-width: 100%;
+}
+.editor {
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+}
+.editor label:not(.check) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.editor :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
+  width: 100%;
+}
+.editor :is(input[type="date"], input[type="number"]) {
+  min-height: 44px;
+}
+.outing-buttons {
+  margin-top: 0.65rem;
+}
+.outings .list-row > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.outings .editor h3 {
+  scroll-margin: 1rem;
+}
+.outing-photo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+  padding: 0.8rem;
+  background: var(--sea);
+  border-radius: 0.7rem;
+}
+.outing-photo p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1rem;
+}
+.outing-photo img {
+  width: 100%;
+  max-height: 12rem;
+  object-fit: contain;
+}
+.photo-actions strong:has(canvas) {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-basis: 10rem;
+}
+.photo-thumb {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  background: var(--sea);
+  border-radius: 0.4rem;
+}
+.calendar-day {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.monthly-strip {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.monthly-strip span {
+  padding: 0.3rem 0.05rem;
+}
+@media (max-width: 760px) {
+  .monthly-strip {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.2rem;
+  }
+}
+@media (max-width: 510px) {
+  .calendar:not(.miniature) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+  .calendar:not(.miniature) .cal-month {
+    min-height: 48px;
+  }
+  .calendar-day button {
+    padding-inline: 0.6rem;
+  }
+  .outings .editor .primary {
+    flex: auto;
+  }
+}
+/* The overview and the editor use the same count, scope and progress scale. */
+.goal-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1rem, 4vw, 4rem);
+  max-width: 68rem;
+}
+.goal-list {
+  display: grid;
+  gap: 0.8rem;
+}
+.goal-list > button {
+  justify-self: start;
+}
+.goal-list > p {
+  color: var(--muted);
+  max-width: 40ch;
+}
+.goal-columns .goal,
+.goal-columns .editor {
+  display: grid;
+  gap: 1rem;
+  align-items: initial;
+  padding: clamp(1rem, 2vw, 1.45rem);
+  border-radius: 0.9rem;
+  border: 1px solid var(--line);
+  margin: 0;
+  max-width: 100%;
+}
+.goal-columns .goal {
+  background: var(--sea);
+  grid-template-columns: minmax(0, 1fr);
+}
+.goal-columns .editor .pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(6rem, 0.45fr);
+}
+.goal-columns .editor details {
+  padding: 0.35rem 0;
+}
+.goal-columns .editor details label {
+  margin-top: 0.65rem;
+}
+.goal-meter {
+  display: grid;
+  gap: 0.55rem;
+  overflow-wrap: anywhere;
+}
+.goal-meter strong {
+  color: #086960;
+  white-space: nowrap;
+}
+.meter-heading {
+  font-size: 1.1rem;
+}
+.goal-meter span,
+.goal-meter small {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 1rem;
+}
+.goal-meter progress {
+  width: 100%;
+  height: 0.7rem;
+  appearance: none;
+  display: block;
+  border: 0;
+  background: #cbdfdc;
+  border-radius: 2rem;
+  overflow: hidden;
+}
+.goal-meter progress::-webkit-progress-bar {
+  background: transparent;
+}
+.goal-meter progress::-webkit-progress-value {
+  background: #08776d;
+  border-radius: 2rem;
+}
+.goal-meter progress::-moz-progress-bar {
+  background: #08776d;
+  border-radius: 2rem;
+}
+.goal-actions button {
+  min-width: 5rem;
+}
+.goal-meter + .goal-meter {
+  margin-top: 1rem;
+}
+@media (max-width: 850px) {
+  .goal-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .goal-actions button {
+    flex: auto;
+  }
+}
+@media (max-width: 425px) {
+  .goal-columns .editor .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.outing-pick {
+  position: relative;
+  display: grid;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  font-weight: 600;
+  place-items: center;
+  min-height: 46px;
+  padding: 0.4rem;
+}
+.outing-pick:focus-within {
+  outline: 3px solid #056c85;
+  outline-offset: 3px;
+}
+.outing-pick input[type="file"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.outings .list-row .outing-buttons button {
+  flex: auto;
+}
+.outings .list-row .outing-buttons strong {
+  flex-basis: 100%;
+}
+@media (max-width: 420px) {
+  .outings .list-row .outing-buttons button:last-child {
+    flex-basis: 100%;
+    color: #92392c;
+  }
+  .journal-tools .sample-label {
+    min-width: 0;
+  }
+  .journal-tools:has(.sample-label) .link {
+    white-space: normal;
+    text-align: right;
+  }
+}
+dialog.sharing-dialog[open] {
+  width: min(29rem, 100vw - 1rem);
+  --inset: clamp(1rem, 4vw, 1.25rem);
+}
+.sharing-dialog[open] .dialog-bar h2 {
+  margin: 0;
+}
+.sharing-dialog .dialog-body {
+  padding-top: 0.3rem;
+}
+.media-coverage {
+  display: grid;
+  gap: 1rem;
+  max-width: 40rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.media-coverage p {
+  margin: 0;
+}
+.media-coverage button {
+  justify-self: start;
+}
+.media-coverage table {
+  overflow-wrap: anywhere;
+}
+.media-coverage th:first-child {
+  text-align: left;
+}
+.media-coverage .media-info {
+  background: var(--sea);
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+@media (max-width: 540px) {
+  .media-coverage table {
+    font-size: 0.94rem;
+    table-layout: fixed;
+  }
+  .media-coverage :is(th, td) {
+    padding: 0.45rem 0.15rem;
+  }
+  .media-coverage th:first-child {
+    width: 34%;
+  }
+}
