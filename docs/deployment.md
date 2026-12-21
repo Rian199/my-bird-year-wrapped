@@ -25,7 +25,7 @@ Check the preview and attach the apex name under [Custom domains](https://develo
 ## Enable cloud accounts
 
 1. Create a dedicated Supabase project. In a clean local installation, `npx supabase start` and `npx supabase db reset` apply the tracked migration. Reset is for disposable local databases. For a new hosted project, use `npx supabase link --project-ref YOUR_REF`, review `npx supabase db push --dry-run`, then `npx supabase db push`.
-2. Set the production site URL and allowed callback URL in Auth. Configure SMTP for email links. Google is optional. Keep NEXT_PUBLIC_GOOGLE_AUTH_ENABLED unset until a Google web client is configured in Supabase and the production callback is verified. Keep the Google secret in Supabase.
+2. Set the production site URL and allowed callback URL in Auth to the HTTPS app root, including its base path. Enable email and password sign-ups, email confirmation, secure password changes and confirmation from both inboxes for email changes. Match the local minimum of 12 characters in the hosted Auth settings. Configure SMTP for confirmation, sign-in and password reset emails. Keep the Supabase confirmation URL in all three templates so the app can distinguish recovery links. Google is optional. Keep NEXT_PUBLIC_GOOGLE_AUTH_ENABLED unset until a Google web client is configured in Supabase and the production callback is verified. Keep the Google secret in Supabase.
 3. Set the public URL and publishable key as web build arguments. Configure the worker with its server-only database connection, project URL and secret key. Use the PostgreSQL session pooler for the worker if direct IPv6 is unavailable. Keep verification of the database TLS certificate enabled. Use the private Storage buckets created by the migration. Raise the project’s Storage file limit to at least 100 MB if the plan supports it. The build works in local guest mode with empty public settings.
 4. Start both services with `docker compose --profile accounts up --build`. Test two independent accounts, upload the synthetic ZIP, preview, activate and revoke a shared link before inviting users.
 5. Configure automatic Postgres backups and independent backups of the private snapshot bucket. Supabase Database backups contain Storage metadata. Object bytes require a separate Storage backup. Keep retention and bucket lifecycle consistent with your published privacy terms.
@@ -49,6 +49,10 @@ Account deletion revokes shares and clears journal and preference rows in one tr
 Set a spending alert in each hosting provider before opening account sign-ups, and review resource usage after large imports. [Railway usage controls](https://docs.railway.com/pricing/cost-control) · [Supabase cost control](https://supabase.com/docs/guides/platform/cost-control)
 
 ## Account regression checks
+
+New users choose **Create account**, confirm their email and then use **Sign in with password**. People with an email-link account can choose **My account → Set or change password** or **Forgot password?** using the same address. The recovery email opens a password form for that account. No journal transfer is necessary. Passwords go directly to Supabase Auth and never into journal settings, files or exports.
+
+Before enabling public accounts, test registration and confirmation in a real inbox. Upload the synthetic ZIP, sign out, and sign in with the password on another device. Recover the password and verify that the new password opens the original journal. Check the same flow for an existing email-link user. Verify that the callback address no longer contains session details and that expired or reused links give a safe way back to sign-in.
 
 The Pages job runs the account browser tests with local Supabase, a worker and Mailpit before deploying. This covers the app code and local configuration. Verify the hosted site URL, secure change of email, custom SMTP sender, backup recovery and worker separately.
 

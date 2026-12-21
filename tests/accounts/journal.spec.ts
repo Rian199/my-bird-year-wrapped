@@ -1,26 +1,10 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { ZipReader, Uint8ArrayReader, TextWriter } from "@zip.js/zip.js";
 import { resolve } from "node:path";
 
-import { button, readLink, signIn } from "./helpers";
-
-async function activate(page: Page, fixture: string) {
-  if (!(await page.getByLabel("Choose import file").isVisible()))
-    await button(page, "Import records").first().click();
-  await page.getByRole("radio", { name: "Save to my account" }).check();
-  await expect(
-    page.getByText(/Your eBird file will be uploaded/),
-  ).toBeVisible();
-  await expect(page.getByText(/Your file stays on this device/)).toHaveCount(0);
-  await page
-    .getByLabel("Choose import file")
-    .setInputFiles(resolve("tests/fixtures", fixture));
-  await button(page, "Upload to my account").click();
-  await button(page, "Use saved journal").click({ timeout: 25000 });
-  await expect(page.getByRole("dialog")).toBeHidden();
-}
+import { activate, button, readLink, signIn } from "./helpers";
 
 test("two email accounts, private import, restore and public recap revocation", async ({
   browser,
@@ -324,16 +308,16 @@ test("changing email requires confirmation and retains the journal", async ({
   await page.getByLabel("New email").fill(updated);
   await button(page, "Send confirmation links").click();
   await expect(page.getByText(/Check both inboxes/)).toBeVisible();
-  await expect(page.getByText(address, { exact: true })).toBeVisible();
+  await expect(page.locator(".account-email")).toHaveText(address);
   const newLink = await readLink(page, updated);
   const oldLink = await readLink(page, address);
   await page.goto(oldLink);
   await button(page, "My account").click({ timeout: 5000 });
-  await expect(page.getByText(address, { exact: true })).toBeVisible();
+  await expect(page.locator(".account-email")).toHaveText(address);
   await page.goto(newLink);
   await expect(page.locator(".journal-stats")).toContainText("2 birding days");
   await button(page, "My account").click({ timeout: 5000 });
-  await expect(page.getByText(updated, { exact: true })).toBeVisible();
+  await expect(page.locator(".account-email")).toHaveText(updated);
 });
 
 test("opening the email in the original tab offers the saved guest recap", async ({

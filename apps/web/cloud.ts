@@ -24,7 +24,34 @@ function callbackState() {
   return params.has("access_token") ? "return" : null;
 }
 export const authReturn = callbackState();
-export const cloud = url && key ? createClient(url, key) : null;
+const recoveryCallback =
+  authReturn === "return" &&
+  new URLSearchParams(location.hash.slice(1)).get("type") === "recovery";
+export const cloud =
+  url && key
+    ? createClient(url, key, {
+        auth: {
+          detectSessionInUrl: (callback, params) => {
+            if (!params.access_token) return false;
+            // Supabase has already parsed the callback. Replace this history entry
+            // before it opens a session, including when a link proves invalid.
+            history.replaceState(history.state, "", callback.pathname);
+            return true;
+          },
+        },
+      })
+    : null;
+// Auth can finish processing the email before the journal mounts. Only the
+// tab that opened the reset link should prompt, even when other tabs sync.
+export let recoveryAccount: string | null = null;
+if (cloud && recoveryCallback) {
+  const { data } = cloud.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY" && session) {
+      recoveryAccount = session.user.id;
+      data.subscription.unsubscribe();
+    }
+  });
+}
 export async function rpc<T>(
   name: string,
   args: Record<string, unknown> = {},

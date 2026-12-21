@@ -9,7 +9,8 @@ import {
   type Job,
 } from "./cloud";
 import { download } from "./render";
-import { SignIn, authMessage } from "./SignIn";
+import { SignIn } from "./SignIn";
+import { authMessage, PasswordRequest } from "./Passwords";
 import type { Dataset } from "../../packages/core/types.ts";
 
 type Share = {
@@ -319,6 +320,7 @@ export default function Account({
             : "Download account data"}
         </button>
       </div>
+      <PasswordRequest email={email} />
       <details>
         <summary>Change email</summary>
         <p>

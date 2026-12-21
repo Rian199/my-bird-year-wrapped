@@ -61,7 +61,16 @@ import Account from "./Account";
 import Calendar from "./Calendar";
 import { YearComparison } from "./History";
 import { download } from "./render";
-import { authReturn, cloud, getSnapshot, jobs, publish, rpc } from "./cloud";
+import { ChoosePassword } from "./Passwords";
+import {
+  authReturn,
+  recoveryAccount,
+  cloud,
+  getSnapshot,
+  jobs,
+  publish,
+  rpc,
+} from "./cloud";
 const noRecordings: Library["recordings"] = [];
 const tabs = ["Overview", "Explore", "Recaps", "Goals"] as const;
 type Tab = (typeof tabs)[number];
@@ -101,6 +110,7 @@ export default function Journal({
     accountBase = useRef<Library | null>(null),
     usingGuest = useRef(false),
     [upload, setUpload] = useState(""),
+    [resetAccount, setResetAccount] = useState<string | null>(null),
     [authProblem, setAuthProblem] = useState(""),
     [loadingAccount, setLoadingAccount] = useState(false);
   const accountLabel = !cloud
@@ -263,6 +273,12 @@ export default function Journal({
       epoch = 0;
     async function sync(uid: string | null, address: string | null) {
       const local = ++epoch;
+      // Some browsers reapply the original fragment while completing navigation.
+      if (
+        authReturn === "return" &&
+        /(^#|&)(access_token|refresh_token)=/.test(location.hash)
+      )
+        history.replaceState(history.state, "", location.pathname);
       if (user.current !== uid) {
         if (!user.current && uid) {
           const old = state.current;
@@ -385,8 +401,16 @@ export default function Journal({
     }
     let initialized = false,
       scheduled: string | null = null;
-    const sub = cloud?.auth.onAuthStateChange((_event, session) => {
+    const sub = cloud?.auth.onAuthStateChange((event, session) => {
       const u = session?.user;
+      if (
+        u &&
+        (event === "PASSWORD_RECOVERY" || event === "INITIAL_SESSION") &&
+        recoveryAccount === u.id
+      )
+        setResetAccount(u.id);
+      else if (!u || u.id !== user.current)
+        setResetAccount((current) => (current === u?.id ? current : null));
       if (!initialized || scheduled !== (u?.id ?? null)) {
         scheduled = u?.id ?? null;
         initialized = true;
@@ -406,6 +430,9 @@ export default function Journal({
     };
   }, [notify, setState]);
   useEffect(() => {
+    if (resetAccount && account?.id === resetAccount) setModal("Account");
+  }, [resetAccount, account?.id]);
+  useEffect(() => {
     // A modal opened behind the loading screen would steal keyboard focus.
     if (!stylesReady) return;
     const d = dialog.current;
@@ -418,7 +445,9 @@ export default function Journal({
       )
         history.replaceState(history.state, "", location.pathname);
       d.scrollTop = 0;
-      d.querySelector<HTMLInputElement>("input[autocomplete=email]")?.focus();
+      d.querySelector<HTMLInputElement>(
+        "input[name=email],input[name=password]",
+      )?.focus();
     } else if (!modal && d?.open) d.close();
   }, [modal, stylesReady]);
   const [focusImported, setFocusImported] = useState(false);
@@ -1149,7 +1178,9 @@ export default function Journal({
               {!cloud
                 ? "Your journal"
                 : email
-                  ? "Your account"
+                  ? resetAccount === account?.id
+                    ? "Choose a new password"
+                    : "Your account"
                   : "Sign in or create an account"}
             </h2>
           )}
@@ -1165,78 +1196,87 @@ export default function Journal({
         {modal === "Import details" && <ImportDetails library={lib} />}
         {modal === "Account" && (
           <div className="dialog-body" key={account?.id ?? "guest"}>
-            <Account
-              key={account?.id ?? "guest"}
-              email={email}
-              upload={upload}
-              problem={authProblem}
-              hasGuest={hasJournal}
-              saveGuest={
-                !account && hasJournal && !remember ? keepJournal : undefined
-              }
-              returnGuest={
-                !loadingAccount &&
-                account &&
-                guest.current &&
-                !usingGuest.current
-                  ? () => {
-                      if (!guest.current || user.current !== account.id) return;
-                      usingGuest.current = true;
-                      setState(guest.current);
-                      setCloudChanges(null);
-                      setModal(null);
-                      leaveDemoRoute();
-                      navigate("Recaps");
-                    }
-                  : undefined
-              }
-              notify={notify}
-              load={(active, importedAt) => {
-                if (!account || user.current !== account.id) return;
-                leaveDemoRoute();
-                const old = accountBase.current;
-                if (!old) {
-                  notify("Reload the page to open your private journal.");
-                  return;
+            {email && resetAccount === account?.id ? (
+              <ChoosePassword
+                email={email}
+                done={() => setResetAccount(null)}
+              />
+            ) : (
+              <Account
+                key={account?.id ?? "guest"}
+                email={email}
+                upload={upload}
+                problem={authProblem}
+                hasGuest={hasJournal}
+                saveGuest={
+                  !account && hasJournal && !remember ? keepJournal : undefined
                 }
-                usingGuest.current = false;
-                const preferences = old.active
-                  ? reconcile(old.active, active, old.preferences)
-                  : old.preferences;
-                setState({
-                  ...old,
-                  active,
-                  preferences,
-                  importedAt,
-                  fileName: undefined,
-                  prior: null,
-                });
-                accountBase.current = state.current;
-                const replaced =
-                  old.active &&
-                  (old.active.manifest.hash !== active.manifest.hash ||
-                    old.active.manifest.taxonomy !== active.manifest.taxonomy);
-                setCloudChanges(
-                  replaced && old.active
-                    ? sinceImport(old.active, active)
-                    : null,
-                );
-                if (replaced)
-                  void apply({
-                    type: "preferences",
+                returnGuest={
+                  !loadingAccount &&
+                  account &&
+                  guest.current &&
+                  !usingGuest.current
+                    ? () => {
+                        if (!guest.current || user.current !== account.id)
+                          return;
+                        usingGuest.current = true;
+                        setState(guest.current);
+                        setCloudChanges(null);
+                        setModal(null);
+                        leaveDemoRoute();
+                        navigate("Recaps");
+                      }
+                    : undefined
+                }
+                notify={notify}
+                load={(active, importedAt) => {
+                  if (!account || user.current !== account.id) return;
+                  leaveDemoRoute();
+                  const old = accountBase.current;
+                  if (!old) {
+                    notify("Reload the page to open your private journal.");
+                    return;
+                  }
+                  usingGuest.current = false;
+                  const preferences = old.active
+                    ? reconcile(old.active, active, old.preferences)
+                    : old.preferences;
+                  setState({
+                    ...old,
+                    active,
                     preferences,
-                    baseRevision: old.revision,
-                  }).catch((e) => notify(e.message));
-                setInitialCard("");
-                setExploreStart("Birds");
-                setRecapTrip("");
-                location.hash = "overview";
-                setTab("Overview");
-                setFocusImported(true);
-                setYear(availableYears(active)[0] ?? selected);
-                setModal(null);
-              }}
-            />
+                    importedAt,
+                    fileName: undefined,
+                    prior: null,
+                  });
+                  accountBase.current = state.current;
+                  const replaced =
+                    old.active &&
+                    (old.active.manifest.hash !== active.manifest.hash ||
+                      old.active.manifest.taxonomy !==
+                        active.manifest.taxonomy);
+                  setCloudChanges(
+                    replaced && old.active
+                      ? sinceImport(old.active, active)
+                      : null,
+                  );
+                  if (replaced)
+                    void apply({
+                      type: "preferences",
+                      preferences,
+                      baseRevision: old.revision,
+                    }).catch((e) => notify(e.message));
+                  setInitialCard("");
+                  setExploreStart("Birds");
+                  setRecapTrip("");
+                  location.hash = "overview";
+                  setTab("Overview");
+                  setFocusImported(true);
+                  setYear(availableYears(active)[0] ?? selected);
+                  setModal(null);
+                }}
+              />
+            )}
             {!email && hasJournal && (
               <button
                 onClick={() =>
