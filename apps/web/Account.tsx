@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
   cloud,
   jobs,
@@ -9,47 +9,109 @@ import {
   type Job,
 } from "./cloud";
 import { download } from "./render";
+import { SignIn, authMessage } from "./SignIn";
 import type { Dataset } from "../../packages/core/types.ts";
+
+type Share = {
+  id: string;
+  year: string;
+  created_at: string;
+  card_count: number;
+};
+const date = (value: string) =>
+  new Date(value).toLocaleString("en-AU", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+const labels: Record<string, string> = {
+  active: "Current journal",
+  previous: "Previous journal",
+  preview: "Ready to open",
+  queued: "Waiting to process",
+  processing: "Preparing your journal…",
+  uploading: "Uploading…",
+  failed: "Import failed",
+};
+const working = (job: Job) =>
+  ["queued", "processing", "uploading"].includes(job.status);
+
 export default function Account({
   email,
   notify,
   load,
+  problem,
+  saveGuest,
+  hasGuest,
+  returnGuest,
+  upload,
 }: {
   email: string | null;
   notify: (s: string) => void;
   load: (data: Dataset, importedAt: number) => void;
+  problem: string;
+  saveGuest?: () => Promise<boolean>;
+  hasGuest: boolean;
+  returnGuest?: () => void;
+  upload: string;
 }) {
-  const [address, setAddress] = useState(""),
-    [list, setList] = useState<Job[]>([]),
-    [shares, setShares] = useState<{ id: string; year: string }[]>([]),
+  const [list, setList] = useState<Job[] | null>(null),
+    [shares, setShares] = useState<Share[]>([]),
     [status, setStatus] = useState(""),
-    [exporting, setExporting] = useState(false),
-    [deleting, setDeleting] = useState(false);
-  async function refresh() {
-    setList(await jobs());
-    setShares(await rpc("bird_list_shares"));
-  }
+    [failed, setFailed] = useState(false),
+    [busy, setBusy] = useState(""),
+    [refresh, setRefresh] = useState(0),
+    [newEmail, setNewEmail] = useState("");
+  const message = useRef<HTMLParagraphElement>(null);
+  const reload = () => setRefresh((n) => n + 1);
   useEffect(() => {
     if (!email || !cloud) return;
-    let live = true;
-    const tick = () => {
-      if (live)
-        refresh().catch((e) => {
-          if (live) setStatus(e.message);
-        });
-    };
-    tick();
-    const handle = setInterval(tick, 4000);
+    let live = true,
+      timer: ReturnType<typeof setTimeout>;
+    async function read(initial: boolean) {
+      try {
+        const [items, links] = await Promise.all([
+          jobs(),
+          initial ? rpc<Share[]>("bird_share_summary") : null,
+        ]);
+        if (!live) return;
+        setFailed(false);
+        setList(items);
+        if (links) setShares(links);
+        if (items.some(working))
+          timer = setTimeout(() => void read(false), 3000);
+      } catch {
+        if (live) setFailed(true);
+      }
+    }
+    void read(true);
     return () => {
       live = false;
-      clearInterval(handle);
+      clearTimeout(timer);
     };
-  }, [email]);
-  async function run(action: () => Promise<void>) {
+  }, [email, refresh]);
+  useEffect(() => {
+    if (status) message.current?.focus();
+  }, [status]);
+  async function run(name: string, action: () => Promise<void>) {
+    if (busy) return;
+    setBusy(name);
+    setStatus("");
     try {
       await action();
     } catch (e) {
-      setStatus((e as Error).message);
+      setStatus(
+        name === "email"
+          ? authMessage(e)
+          : name === "open"
+            ? "Couldn’t open this journal. Refresh the list and try again."
+            : "Couldn’t complete that request. Check your connection and try again.",
+      );
+      if (name === "open") reload();
+    } finally {
+      setBusy("");
     }
   }
   if (!cloud)
@@ -57,159 +119,161 @@ export default function Account({
       <>
         <h2>Your journal</h2>
         <p>
-          Choose Keep on this device on the Overview page to save your journal
-          in this browser. You can export and share recap images here.
+          Choose Keep on this device on Overview to save in this browser. On a
+          shared computer, keep your journal open in this tab only.
         </p>
       </>
     );
-  if (!email)
-    return (
-      <>
-        <h2>Sign in or create an account</h2>
-        <p>Use your email or Google to add your own photos to your cards.</p>
-        <form
-          className="editor"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void run(async () => {
-              const { error } = await cloud!.auth.signInWithOtp({
-                email: address,
-                options: {
-                  emailRedirectTo: location.origin + location.pathname,
-                },
-              });
-              if (error) throw error;
-              setStatus("Check your email for a sign-in link.");
-            });
-          }}
-        >
-          <label>
-            Email
-            <input
-              type="email"
-              required
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-            />
-          </label>
-          <button className="primary">Email me a sign-in link</button>
-        </form>
-        <button
-          onClick={() =>
-            void run(async () => {
-              const { error } = await cloud!.auth.signInWithOAuth({
-                provider: "google",
-                options: { redirectTo: location.origin + location.pathname },
-              });
-              if (error) throw error;
-            })
-          }
-        >
-          Continue with Google
-        </button>
-        <p role="status">{status}</p>
-      </>
-    );
+  if (!email) return <SignIn {...{ problem, saveGuest, hasGuest }} />;
+  const saveCopy = () =>
+    void run("download", async () => download(await exportAccount()));
   return (
-    <>
+    <div className="account-panel">
       <h2>Your account</h2>
       <p>{email}</p>
-      <button
-        onClick={() =>
-          void run(async () => {
-            const { error } = await cloud!.auth.signOut();
-            if (error) throw error;
-            notify("Signed out.");
-          })
-        }
-      >
-        Sign out
-      </button>
-      <h3>Cloud imports</h3>
-      {!list.length && (
-        <p>No uploads yet. Select cloud validation when importing a journal.</p>
+      {problem && <p role="alert">{problem}</p>}
+      <p role="status" ref={message} tabIndex={-1}>
+        {status}
+      </p>
+      {returnGuest && (
+        <>
+          <p>
+            Your guest journal is still here. You can use your own photos
+            without uploading the journal.
+          </p>
+          <button className="primary" onClick={returnGuest}>
+            Return to guest journal
+          </button>
+        </>
       )}
-      {list
-        .filter((j) => j.status !== "discarded")
-        .map((j) => (
-          <div className="account-job" key={j.id}>
-            <b>{j.status === "preview" ? "Ready to use" : j.status}</b> ·{" "}
-            {new Date(j.created_at).toLocaleDateString()}{" "}
-            {j.preview && (
-              <span>
-                {" "}
-                · {j.preview.checklists} checklists · {j.preview.species}{" "}
-                species
-              </span>
-            )}
-            {j.status === "preview" && j.preview?.changes && (
-              <p>
-                Checklists · {j.preview.changes.added} added ·{" "}
-                {j.preview.changes.changed} changed ·{" "}
-                {j.preview.changes.removed} removed
-              </p>
-            )}
-            {j.error_message && <p>{j.error_message}</p>}
-            <div className="actions">
-              {["preview", "active", "previous"].includes(j.status) && (
-                <button
-                  onClick={() =>
-                    void run(async () => {
-                      let target = j;
-                      const action =
-                        j.status === "previous"
-                          ? "restore"
-                          : j.status === "preview"
-                            ? "activate"
-                            : null;
-                      if (action) {
-                        const id = await rpc<string>("bird_import", {
-                          action,
+      <h3>Private journals</h3>
+      {failed ? (
+        <p role="alert">
+          We couldn’t refresh your account. Check your connection.
+        </p>
+      ) : !list ? (
+        <p role="status">Loading your journals…</p>
+      ) : !list.length ? (
+        <p>No uploads yet. Choose “Save to my account” when importing.</p>
+      ) : null}
+      {[...(list ?? [])]
+        .sort((a, b) => Number(b.id === upload) - Number(a.id === upload))
+        .map((j) => {
+          const expired =
+            !!j.expires_at && Date.parse(j.expires_at) <= Date.now();
+          return (
+            <div className="account-job" key={j.id}>
+              <b role="status">{expired ? "Expired" : labels[j.status]}</b> ·{" "}
+              {date(j.created_at)}
+              {j.preview && (
+                <p>
+                  {j.preview.checklists} checklists · {j.preview.species}{" "}
+                  species
+                </p>
+              )}
+              {working(j) && (
+                <p>
+                  You can close this window and return to My account.{" "}
+                  {Date.now() - Date.parse(j.created_at) > 60000
+                    ? "This is taking longer than usual. Your current journal is unchanged."
+                    : ""}
+                </p>
+              )}
+              {j.expires_at && !expired && (
+                <p>
+                  {j.status === "previous" ? "Restore by" : "Available until"}{" "}
+                  {date(j.expires_at)}
+                </p>
+              )}
+              {j.status === "preview" && j.preview?.changes && (
+                <p>
+                  Checklists · {j.preview.changes.added} added ·{" "}
+                  {j.preview.changes.changed} changed ·{" "}
+                  {j.preview.changes.removed} removed
+                </p>
+              )}
+              {j.status === "failed" && (
+                <p>
+                  We couldn’t process this file. Your current journal is
+                  unchanged. Try importing the original eBird export again.
+                </p>
+              )}
+              <div className="actions">
+                {!expired &&
+                  ["preview", "active", "previous"].includes(j.status) && (
+                    <button
+                      className={j.status === "preview" ? "primary" : ""}
+                      disabled={!!busy}
+                      onClick={() =>
+                        void run("open", async () => {
+                          const action =
+                            j.status === "previous"
+                              ? "restore"
+                              : j.status === "preview"
+                                ? "activate"
+                                : null;
+                          let target: Job | undefined = j;
+                          if (action) {
+                            const id = await rpc<string>("bird_import", {
+                              action,
+                              job: j.id,
+                            });
+                            target = (await jobs()).find((n) => n.id === id);
+                          }
+                          if (!target) throw Error();
+                          load(
+                            await getSnapshot(target),
+                            Date.parse(target.created_at),
+                          );
+                        })
+                      }
+                    >
+                      {j.status === "previous"
+                        ? "Restore previous journal"
+                        : j.status === "preview"
+                          ? "Use saved journal"
+                          : "Open journal"}
+                    </button>
+                  )}
+                {(working(j) ||
+                  j.status === "preview" ||
+                  j.status === "failed") && (
+                  <button
+                    disabled={!!busy}
+                    onClick={() =>
+                      void run("cancel", async () => {
+                        await rpc("bird_import", {
+                          action: "cancel",
                           job: j.id,
                         });
-                        target = (await jobs()).find((n) => n.id === id)!;
-                      }
-                      load(
-                        await getSnapshot(target),
-                        Date.parse(target.created_at),
-                      );
-                    })
-                  }
-                >
-                  {j.status === "previous"
-                    ? "Restore previous journal"
-                    : j.status === "preview"
-                      ? "Use saved journal"
-                      : "Open journal"}
-                </button>
-              )}
-              {["preview", "uploading", "queued", "processing"].includes(
-                j.status,
-              ) && (
-                <button
-                  onClick={() =>
-                    void run(async () => {
-                      await rpc("bird_import", { action: "cancel", job: j.id });
-                      await refresh();
-                    })
-                  }
-                >
-                  Cancel
-                </button>
-              )}
+                        reload();
+                      })
+                    }
+                  >
+                    {j.status === "failed" ? "Dismiss" : "Cancel"}
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
+      <button disabled={!!busy} onClick={reload}>
+        Refresh list
+      </button>
       <h3>Published recaps</h3>
-      {shares.length === 0 && <p>No public links.</p>}
+      {list && !failed && !shares.length && <p>No public links.</p>}
       {shares.map((s) => (
-        <div className="list-row" key={s.id}>
-          <a href={"?share=" + s.id}>{s.year} recap</a>
+        <div key={s.id} className="list-row">
+          <a href={"?share=" + s.id}>
+            {s.year} recap · {s.card_count}{" "}
+            {s.card_count === 1 ? "card" : "cards"} · {date(s.created_at)}
+          </a>
           <button
+            disabled={!!busy}
             onClick={() =>
-              void run(async () => {
+              void run("revoke", async () => {
                 await rpc("bird_revoke_share", { token: s.id });
-                await refresh();
+                reload();
               })
             }
           >
@@ -217,49 +281,115 @@ export default function Account({
           </button>
         </div>
       ))}
-      <h3>Account data</h3>
-      <button
-        disabled={exporting}
-        onClick={() =>
-          void run(async () => {
-            setExporting(true);
-            try {
-              download(await exportAccount());
-            } finally {
-              setExporting(false);
-            }
-          })
-        }
-      >
-        {exporting ? "Preparing download…" : "Download account data"}
-      </button>
-      <details>
-        <summary>Delete account</summary>
-        <p>
-          This revokes your links and permanently deletes your account, journals
-          and settings.
-        </p>
+      <h3>Sign-in and data</h3>
+      <p>Signing out leaves any guest journal saved in this browser.</p>
+      <div className="actions">
         <button
-          disabled={deleting}
+          disabled={!!busy}
           onClick={() =>
-            void run(async () => {
-              setDeleting(true);
-              try {
-                await rpc("bird_delete_account");
-                await cloud!.auth.signOut({ scope: "local" });
-                notify(
-                  "Deletion requested. Your public links have been revoked.",
-                );
-              } finally {
-                setDeleting(false);
-              }
+            void run("logout", async () => {
+              const { error } = await cloud!.auth.signOut({ scope: "local" });
+              if (error) throw error;
+              notify("Signed out on this browser.");
             })
           }
         >
-          Confirm permanent deletion
+          Sign out
         </button>
+        <button
+          disabled={!!busy}
+          onClick={() =>
+            void run("others", async () => {
+              const { error } = await cloud!.auth.signOut({ scope: "others" });
+              if (error) throw error;
+              setStatus(
+                "Other sessions will end when their current access expires.",
+              );
+            })
+          }
+        >
+          Sign out other devices
+        </button>
+        <button disabled={!!busy} onClick={saveCopy}>
+          {busy === "download"
+            ? "Preparing download…"
+            : "Download account data"}
+        </button>
+      </div>
+      <details>
+        <summary>Change email</summary>
+        <p>
+          Keep access to both inboxes until the change is confirmed. If you’ve
+          lost access, download your data first and contact your email provider.
+        </p>
+        <form
+          className="editor"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void run("email", async () => {
+              const { error } = await cloud!.auth.updateUser(
+                { email: newEmail.trim() },
+                { emailRedirectTo: location.origin + location.pathname },
+              );
+              if (error) throw error;
+              setStatus(
+                "Check both inboxes and follow the confirmation links to finish changing your email.",
+              );
+              setNewEmail("");
+            });
+          }}
+        >
+          <label>
+            New email
+            <input
+              type="email"
+              required
+              value={newEmail}
+              onChange={(e) => setNewEmail(e.target.value)}
+            />
+          </label>
+          <button
+            disabled={
+              !!busy || newEmail.trim().toLowerCase() === email.toLowerCase()
+            }
+          >
+            Send confirmation links
+          </button>
+        </form>
       </details>
-      <p role="status">{status}</p>
-    </>
+      <details>
+        <summary>Delete account</summary>
+        <p>
+          This immediately revokes public links and queues permanent deletion of
+          your account, private journals and settings. Guest journals, local
+          photos and downloaded files stay on this device.
+        </p>
+        <div className="actions">
+          <button disabled={!!busy} onClick={saveCopy}>
+            Download a copy first
+          </button>
+          <button
+            disabled={!!busy}
+            onClick={() =>
+              void run("delete", async () => {
+                await rpc("bird_delete_account");
+                notify(
+                  "Deletion requested. Your public links have been revoked.",
+                );
+                const result = await cloud!.auth
+                  .signOut({ scope: "local" })
+                  .catch(() => ({ error: true }));
+                if (result.error)
+                  setStatus(
+                    "Deletion requested. Sign out of this browser before leaving.",
+                  );
+              })
+            }
+          >
+            Confirm permanent deletion
+          </button>
+        </div>
+      </details>
+    </div>
   );
 }

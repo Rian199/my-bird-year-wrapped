@@ -3,6 +3,27 @@ import type { Dataset } from "../../packages/core/types.ts";
 import type { Story } from "../../packages/core/stories.ts";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
   key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+// Capture only the outcome before the auth client consumes the callback.
+function callbackState() {
+  if (!url || !key || typeof window === "undefined") return null;
+  const params = new URLSearchParams(location.hash.slice(1));
+  const query = new URLSearchParams(location.search);
+  const error =
+    params.get("error_code") ||
+    query.get("error_code") ||
+    params.get("error") ||
+    query.get("error");
+  if (error) {
+    history.replaceState(null, "", location.pathname);
+    return error === "otp_expired"
+      ? "This link has expired or has already been used."
+      : error === "access_denied"
+        ? "Sign-in was cancelled. You can try again."
+        : "We couldn’t complete sign-in. Request a new link.";
+  }
+  return params.has("access_token") ? "return" : null;
+}
+export const authReturn = callbackState();
 export const cloud = url && key ? createClient(url, key) : null;
 export async function rpc<T>(
   name: string,

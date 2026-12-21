@@ -11,7 +11,12 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
+  accounts:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/accounts.yml
   publish:
+    needs: accounts
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -34,6 +39,7 @@ jobs:
         env:
           NEXT_PUBLIC_APP_URL: https://${{ steps.pages.outputs.host }}${{ steps.pages.outputs.base_path }}
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          NEXT_PUBLIC_GOOGLE_AUTH_ENABLED: ${{ vars.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
       - uses: actions/upload-pages-artifact@v3

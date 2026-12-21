@@ -248,6 +248,8 @@ export default function Imports({
   library,
   apply,
   account,
+  localOnly,
+  uploaded,
   notify,
   onList,
   onClose,
@@ -256,6 +258,8 @@ export default function Imports({
   library: Library;
   apply: (c: Change) => Promise<void>;
   account: boolean;
+  localOnly: boolean;
+  uploaded: (id: string) => void;
   notify: (s: string) => void;
   onList: (list: SightingsList) => void;
   onClose: () => void;
@@ -298,8 +302,7 @@ export default function Imports({
           break;
         case "journal":
           if (account && upload) {
-            await startCloudImport(source);
-            notify("Uploaded. Open Account to use your validated journal.");
+            uploaded(await startCloudImport(source));
           } else {
             await apply({
               type: "activate",
@@ -333,7 +336,11 @@ export default function Imports({
       setFile(null);
       onClose();
     } catch (e) {
-      setMessage((e as Error).message);
+      setMessage(
+        upload
+          ? "Couldn’t finish the upload. Check My account before trying again."
+          : (e as Error).message,
+      );
     } finally {
       setBusy(false);
     }
@@ -386,7 +393,9 @@ export default function Imports({
       if (worker.current !== w) return;
       setBusy(false);
       w.terminate();
-      setMessage("The importer stopped. Try a smaller CSV.");
+      setMessage(
+        "Couldn’t read the file. Check your connection, reload this page and try again.",
+      );
     };
     w.postMessage({ file: f });
   }
@@ -394,24 +403,36 @@ export default function Imports({
     <div>
       {!landing && <h2>Import your records</h2>}
       <p>
-        {landing
-          ? "Make and share illustrated cards for free. You can use My Bird Year without signing up. Your file stays on this device."
-          : "Choose your eBird export, Macaulay Library CSV, or a saved Merlin WAV."}
+        {landing && account
+          ? "Choose where to keep your eBird journal."
+          : landing
+            ? "Make and share illustrated cards for free. You can use My Bird Year without signing up. Your file stays on this device."
+            : "Choose your eBird export, Macaulay Library CSV, or a saved Merlin WAV."}
       </p>
       <ExportGuide onReady={() => filePicker.current?.focus()} />
       {account && (
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={cloudSave}
-            disabled={busy}
-            onChange={(e) => {
-              setCloudSave(e.target.checked);
-              setPending(null);
-            }}
-          />
-          Upload this file to my private account for validation
-        </label>
+        <fieldset className="import-destination" disabled={busy}>
+          <legend>Where should your journal go?</legend>
+          {[false, true].map((value) => (
+            <label className="check" key={String(value)}>
+              <input
+                type="radio"
+                name="destination"
+                checked={cloudSave === value}
+                onChange={() => {
+                  setCloudSave(value);
+                  setPending(null);
+                }}
+              />
+              {value ? "Save to my account" : "Use in this browser only"}
+            </label>
+          ))}
+          <p>
+            {cloudSave
+              ? "Your eBird file will be uploaded for processing. Your private journal, preferences, notes and media details sync across devices. Personal photos stay here."
+              : "Your eBird file and new journal edits stay in this tab until you leave or sign out."}
+          </p>
+        </fieldset>
       )}
       <label className="file-pick">
         <UploadSimpleIcon size={36} />
@@ -431,6 +452,13 @@ export default function Imports({
       </label>
       <details className="other-files">
         <summary>Other files</summary>
+        {account && (
+          <p>
+            {localOnly
+              ? "New media details stay with this local journal."
+              : "Adding a file here saves its media details to your account. The photo or sound file stays on your device."}
+          </p>
+        )}
         <label>
           Macaulay Library CSV or Merlin WAV
           <input
@@ -444,7 +472,11 @@ export default function Imports({
           />
         </label>
       </details>
-      {busy && <p role="status">Reading your file…</p>}
+      {busy && (
+        <p role="status">
+          {pending?.upload ? "Uploading your file…" : "Reading your file…"}
+        </p>
+      )}
       {(message || pending) && (
         <div className="import-action" ref={actionPanel} tabIndex={-1}>
           {message && (
@@ -481,6 +513,13 @@ export default function Imports({
                       : "Replace your current records?"}
                   </StepHeading>
                   <p>{file.name}</p>
+                  {pending.upload && (
+                    <p>
+                      We’ll process your file and keep the journal privately in
+                      your account. You choose when to open it. You can restore
+                      the previous saved journal for seven days.
+                    </p>
+                  )}
                   {pending.changes && (
                     <p>
                       Checklists · {pending.changes.added} added ·{" "}
@@ -490,8 +529,8 @@ export default function Imports({
                   )}
                   {!pending.upload && (
                     <p>
-                      You can restore your previous journal from Account and
-                      data for seven days while it’s saved.
+                      You can restore your previous journal from Your journal
+                      for seven days while it’s saved.
                     </p>
                   )}
                 </>
@@ -510,7 +549,7 @@ export default function Imports({
                   }
                 >
                   {pending.upload
-                    ? "Upload for validation"
+                    ? "Upload to my account"
                     : pending.result.kind === "journal"
                       ? "Replace records"
                       : "Add to my journal"}

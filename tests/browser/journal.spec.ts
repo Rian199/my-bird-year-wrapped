@@ -276,12 +276,12 @@ test("direct guest ZIP, cancellation, device persistence, supplemental file, und
   await expect(page.locator(".journal-stats")).toContainText("3 birding days");
   await importFile(page, "replacement.csv", false, true);
   await expect(page.locator(".journal-stats")).toContainText("2 birding days");
-  await page.getByRole("button", { name: "Account and data" }).click();
+  await page.getByRole("button", { name: "Your journal" }).click();
   await page.getByRole("button", { name: "Restore previous journal" }).click();
   await page.getByRole("button", { name: "Close dialog" }).click();
   await expect(page.locator(".journal-stats")).toContainText("3 birding days");
   await importFile(page, "media.csv");
-  await page.getByRole("button", { name: "Account and data" }).click();
+  await page.getByRole("button", { name: "Your journal" }).click();
   await page.getByText("Clear device data", { exact: true }).click();
   await page.getByRole("button", { name: "Confirm clear journal" }).click();
   await expect(
@@ -782,7 +782,7 @@ test("a standalone recording owns its year and recap until the journal is cleare
     /My Merlin recordings.*1 WAV file/,
   );
   await expect(page.getByRole("button", { name: "Next card" })).toBeDisabled();
-  await page.getByRole("button", { name: "Account and data" }).click();
+  await page.getByRole("button", { name: "Your journal" }).click();
   await page.getByText("Clear device data", { exact: true }).click();
   await page.getByRole("button", { name: "Confirm clear journal" }).click();
   await expect(
@@ -916,7 +916,10 @@ test("compact recap controls fit the journal and expose calendar values", async 
       const bounds = (await (
         name === style ? choice : byName(name)
       ).boundingBox())!;
-      expect(Math.min(bounds.width, bounds.height)).toBeGreaterThanOrEqual(44);
+      // Firefox reports fractional pixels such as 43.999969 for a 44px control.
+      expect(
+        Math.round(Math.min(bounds.width, bounds.height) * 100) / 100,
+      ).toBeGreaterThanOrEqual(44);
     }
   }
   await expect(page.locator("canvas")).toHaveAccessibleName(
@@ -1153,10 +1156,8 @@ test("guests use illustrations and sensitive species and dates reset for each re
     if (req.method() === "POST" || req.method() === "PUT")
       calls.push(req.url());
   });
-  await page
-    .getByRole("button", { name: /^Personalise with your photos/ })
-    .click();
-  await expect(page.locator(".card-photos .photo-invitation")).toBeVisible();
+  await page.getByRole("button", { name: /^Try a sample photo Turn/ }).click();
+  await expect(page.locator(".card-photos .photo-invitation")).toHaveCount(0);
   await expect(
     page.locator('.card-photos input[type=file][accept*="avif"]'),
   ).toHaveCount(0);
@@ -1374,7 +1375,7 @@ test("guests can still save an outing without a personal picture", async ({
   await page.getByRole("button", { name: "Calendar", exact: true }).click();
   await page.locator(".cal-open").first().click();
   await page.getByRole("button", { name: "View day" }).first().click();
-  await expect(page.locator("form .photo-invitation")).toBeVisible();
+  await expect(page.locator("form .photo-invitation")).toHaveCount(0);
   await expect(page.locator("input[name=photo]")).toHaveCount(0);
   await page
     .getByRole("button", { name: "Save as outing", exact: true })
@@ -1416,7 +1417,10 @@ test("phone style shortcuts switch the whole recap without losing the current ca
 
     await expect(shortcut).toBeInViewport({ ratio: 1 });
     const bounds = (await shortcut.boundingBox())!;
-    expect(Math.min(bounds.width, bounds.height)).toBeGreaterThanOrEqual(44);
+    // Firefox reports fractional pixels such as 43.999969 for a 44px control.
+    expect(
+      Math.round(Math.min(bounds.width, bounds.height) * 100) / 100,
+    ).toBeGreaterThanOrEqual(44);
     await shortcut.click();
     await expect(shortcut).toHaveAttribute("aria-pressed", "true");
     await expect(card).toHaveAttribute("data-render-key", new RegExp(style));

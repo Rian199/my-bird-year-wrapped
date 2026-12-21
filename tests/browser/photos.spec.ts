@@ -63,7 +63,7 @@ test("personal pictures are local to the signed-in recap and clear on sign-out",
   });
   await page.addScriptTag({ content: fixture.outputFiles[0].text });
   const photos = page.getByRole("button", {
-    name: /^Personalise with your photos/,
+    name: /^(Personalise with your photos|Try a sample photo Turn)/,
   });
   const picker = page.locator('.card-photos input[type=file][accept*="avif"]');
   await photos.click();
@@ -430,9 +430,7 @@ test("the demo frame matches the downloaded story image and video", async ({
   const getImage = () =>
     preview.evaluate((el: HTMLCanvasElement) => el.toDataURL());
   const before = await getImage();
-  await page
-    .getByRole("button", { name: /^Personalise with your photos/ })
-    .click();
+  await page.getByRole("button", { name: /^Try a sample photo Turn/ }).click();
   await page.getByRole("button", { name: "Try a sample photo" }).click();
   await expect(
     page.getByRole("checkbox", { name: "Instant photo frame" }),
@@ -502,7 +500,7 @@ test("scrapbook controls follow the artwork and disappear after editing", async 
   const preview = page.locator(".print-wrap canvas");
   const pins = page.locator(".photo-pin");
   const personalise = page.getByRole("button", {
-    name: /^Personalise with your photos/,
+    name: /^Try a sample photo Turn/,
   });
   const capture = async (name: string) => {
     await page.evaluate(() => document.fonts.ready);
@@ -593,9 +591,7 @@ test("scrapbook cameras stay attached across nine styles and three formats on a 
 }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/#demo");
-  await page
-    .getByRole("button", { name: /^Personalise with your photos/ })
-    .click();
+  await page.getByRole("button", { name: /^Try a sample photo Turn/ }).click();
   const preview = page.locator(".print-wrap canvas");
   const pins = page.locator(".photo-pin");
   const next = page.getByRole("button", { name: "Next card", exact: true });

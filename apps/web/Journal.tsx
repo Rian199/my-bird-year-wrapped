@@ -61,7 +61,7 @@ import Account from "./Account";
 import Calendar from "./Calendar";
 import { YearComparison } from "./History";
 import { download } from "./render";
-import { cloud, getSnapshot, jobs, publish, rpc } from "./cloud";
+import { authReturn, cloud, getSnapshot, jobs, publish, rpc } from "./cloud";
 const noRecordings: Library["recordings"] = [];
 const tabs = ["Overview", "Explore", "Recaps", "Goals"] as const;
 type Tab = (typeof tabs)[number];
@@ -97,6 +97,17 @@ export default function Journal({
     cloudRevision = useRef(0),
     queue = useRef<Promise<unknown>>(Promise.resolve());
   const email = account?.email ?? null;
+  const guest = useRef<Library | null>(null),
+    accountBase = useRef<Library | null>(null),
+    usingGuest = useRef(false),
+    [upload, setUpload] = useState(""),
+    [authProblem, setAuthProblem] = useState(""),
+    [loadingAccount, setLoadingAccount] = useState(false);
+  const accountLabel = !cloud
+    ? "Your journal"
+    : email
+      ? "My account"
+      : "Sign in";
   const [publicMode, setPublicMode] = useState(false),
     [shared, setShared] = useState<Story | null>(null),
     [shareError, setShareError] = useState(""),
@@ -240,6 +251,10 @@ export default function Journal({
       if (hash === "import") setModal("Import");
       window.scrollTo({ top: 0 });
     };
+    if (authReturn && authReturn !== "return") {
+      setAuthProblem(authReturn);
+      setModal("Account");
+    }
     route();
     window.addEventListener("hashchange", route);
     let live = true,
@@ -247,12 +262,55 @@ export default function Journal({
     async function sync(uid: string | null, address: string | null) {
       const local = ++epoch;
       if (user.current !== uid) {
+        if (!user.current && uid) {
+          const old = state.current;
+          if (old.active || old.media.length || old.recordings.length)
+            guest.current = old;
+        }
+        if (user.current && uid) guest.current = null;
+        usingGuest.current = false;
+        accountBase.current = null;
+        setSightingsList(null);
+        setUpload("");
+        setInitialCard("");
+        setRecapTrip("");
+        setExploreStart("Birds");
+        setYear(new Date().getFullYear());
         setPublicUrl("");
         setCloudChanges(null);
         setPending(null);
         asked.current = false;
         setModal((current) => (current === "Account" ? current : null));
       }
+      const justSignedIn =
+        !!uid &&
+        !user.current &&
+        (authReturn === "return" || !!guest.current || dialog.current?.open);
+      if (uid && authReturn === "return") {
+        try {
+          const routeName = sessionStorage.getItem("mby-return");
+          if (
+            routeName &&
+            /^#(demo\/)?(overview|recaps|explore|goals)$/.test(routeName)
+          ) {
+            history.replaceState(null, "", location.pathname + routeName);
+            route();
+          }
+          sessionStorage.removeItem("mby-return");
+        } catch {
+          /* The normal landing page is still available. */
+        }
+      }
+      if (!uid && authReturn === "return" && !user.current) {
+        setAuthProblem("We couldn’t complete sign-in. Request a new link.");
+        setModal("Account");
+      }
+      if (justSignedIn) {
+        setAuthProblem("");
+        notify("Signed in as " + address + ".");
+        if (!guest.current) setModal(null);
+      }
+      setLoadingAccount(!!uid);
       user.current = uid;
       setAccount(uid ? { id: uid, email: address } : null);
       setState(emptyLibrary());
@@ -271,31 +329,54 @@ export default function Journal({
             snapshot = active ? await getSnapshot(active) : null;
           if (!live || local !== epoch) return;
           cloudRevision.current = settings?.revision ?? 0;
-          setState({
+          const loaded: Library = {
             ...emptyLibrary(),
             ...(settings?.payload ?? {}),
             active: snapshot,
             importedAt: active ? Date.parse(active.created_at) : undefined,
             prior: null,
-          });
+          };
+          accountBase.current = loaded;
+          setState(loaded);
         } else {
           const keep = localStorage.getItem("bird-remember") === "yes";
           setRemember(keep);
-          const stored = keep ? await deviceLibrary() : emptyLibrary();
-          if (live && local === epoch) setState(stored);
+          const stored = keep
+            ? await deviceLibrary()
+            : (guest.current ?? emptyLibrary());
+          if (live && local === epoch) {
+            setState(stored);
+            guest.current = null;
+          }
         }
       } catch (e) {
-        if (live && local === epoch) notify((e as Error).message);
+        if (live && local === epoch) {
+          const message = uid
+            ? "We couldn’t open your account. Check your connection and reload this page."
+            : "We couldn’t open the journal saved in this browser.";
+          notify(message);
+          if (uid) {
+            setAuthProblem(message);
+            setModal("Account");
+          }
+        }
+      } finally {
+        if (live && local === epoch) setLoadingAccount(false);
       }
     }
-    let initialized = false;
+    let initialized = false,
+      scheduled: string | null = null;
     const sub = cloud?.auth.onAuthStateChange((_event, session) => {
       const u = session?.user;
-      if (!initialized || user.current !== (u?.id ?? null)) {
+      if (!initialized || scheduled !== (u?.id ?? null)) {
+        scheduled = u?.id ?? null;
         initialized = true;
         setTimeout(() => {
-          if (live) void sync(u?.id ?? null, u?.email ?? null);
+          if (live && scheduled === (u?.id ?? null))
+            void sync(u?.id ?? null, u?.email ?? null);
         }, 0);
+      } else if (u && user.current === u.id) {
+        setAccount({ id: u.id, email: u.email ?? null });
       }
     });
     if (!cloud) void sync(null, null);
@@ -310,7 +391,10 @@ export default function Journal({
     if (!stylesReady) return;
     const d = dialog.current;
     if (modal && !d?.open) d?.showModal();
-    else if (!modal && d?.open) d.close();
+    if (modal === "Account" && d) {
+      d.scrollTop = 0;
+      d.querySelector<HTMLInputElement>("input[autocomplete=email]")?.focus();
+    } else if (!modal && d?.open) d.close();
   }, [modal, stylesReady]);
   const [focusImported, setFocusImported] = useState(false);
   useEffect(() => {
@@ -331,7 +415,10 @@ export default function Journal({
             throw Error("Account changed. Try again.");
           const old = state.current;
           let next: Library;
-          if (!owner && localStorage.getItem("bird-remember") === "yes") {
+          if (
+            (!owner || usingGuest.current) &&
+            localStorage.getItem("bird-remember") === "yes"
+          ) {
             next = await deviceLibrary(
               change,
               "guest",
@@ -342,6 +429,8 @@ export default function Journal({
           } else next = changeLibrary(old, change);
           if (
             owner &&
+            !usingGuest.current &&
+            !old.fileName &&
             ["recording", "media", "preferences"].includes(change.type)
           ) {
             const revision = await rpc<number>("bird_save_settings", {
@@ -360,6 +449,10 @@ export default function Journal({
           if (change.type === "clear")
             for (const m of old.preferences.memories ?? [])
               await localPhoto(m.id, null);
+          if (owner) {
+            if (usingGuest.current) guest.current = next;
+            else if (!next.fileName) accountBase.current = next;
+          }
           setState(next);
           if (
             change.type === "activate" ||
@@ -435,7 +528,7 @@ export default function Journal({
     }
   }
   async function keepJournal() {
-    if (user.current || remember) return;
+    if (user.current || remember) return false;
     try {
       toggleKeep(true);
       await apply({
@@ -444,11 +537,13 @@ export default function Journal({
         baseRevision: state.current.revision,
       });
       notify("Journal saved on this device.");
+      return true;
     } catch (e) {
       initialKeep.current = false;
       localStorage.removeItem("bird-remember");
       setRemember(false);
       notify((e as Error).message);
+      return false;
     }
   }
   async function share(story: Story) {
@@ -504,6 +599,12 @@ export default function Journal({
         onList={setSightingsList}
         apply={apply}
         account={Boolean(account)}
+        localOnly={!!lib.fileName || usingGuest.current}
+        uploaded={(id) => {
+          if (!account || user.current !== account.id) return;
+          setUpload(id);
+          setModal("Account");
+        }}
         notify={notify}
         onClose={() => {
           if (!landing)
@@ -585,17 +686,17 @@ export default function Journal({
             </button>
           )}
           <button
-            aria-label="Account and data"
-            title="Account and data"
-            className="icon"
+            className="account-trigger"
             onClick={() => setModal("Account")}
           >
-            <UserCircleIcon />
+            <UserCircleIcon aria-hidden="true" />
+            {accountLabel}
           </button>
         </div>
       </header>
       <main id="main" className="main" tabIndex={-1}>
-        {welcome && (
+        {loadingAccount && <p role="status">Opening your account…</p>}
+        {welcome && !loadingAccount && (
           <section className="welcome">
             <div className="welcome-import">
               <h1>Import your eBird data</h1>
@@ -663,7 +764,7 @@ export default function Journal({
         )}
         {!isDemo && !welcome && (
           <div className="storage-state">
-            {account
+            {account && !usingGuest.current
               ? lib.fileName
                 ? "This session only"
                 : "Saved to your account"
@@ -675,7 +776,11 @@ export default function Journal({
                 {latest && " · Latest sighting " + dateText(latest)}
                 {lib.importedAt &&
                   " · Imported " +
-                    new Date(lib.importedAt).toLocaleDateString("en-AU")}
+                    new Date(lib.importedAt).toLocaleDateString("en-AU", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
               </>
             )}
           </div>
@@ -1018,20 +1123,41 @@ export default function Journal({
         {modal === "Import details" && <ImportDetails library={lib} />}
         {modal === "Account" && (
           <>
-            {cloud && !account && hasJournal && !remember && (
-              <p>
-                Signing in opens a separate journal. To keep this one, choose{" "}
-                <b>Keep on this device</b> on Overview before signing in.
-              </p>
-            )}
             <Account
               key={account?.id ?? "guest"}
               email={email}
+              upload={upload}
+              problem={authProblem}
+              hasGuest={hasJournal}
+              saveGuest={
+                !account && hasJournal && !remember ? keepJournal : undefined
+              }
+              returnGuest={
+                !loadingAccount &&
+                account &&
+                guest.current &&
+                !usingGuest.current
+                  ? () => {
+                      if (!guest.current || user.current !== account.id) return;
+                      usingGuest.current = true;
+                      setState(guest.current);
+                      setCloudChanges(null);
+                      setModal(null);
+                      leaveDemoRoute();
+                      navigate("Recaps");
+                    }
+                  : undefined
+              }
               notify={notify}
               load={(active, importedAt) => {
                 if (!account || user.current !== account.id) return;
                 leaveDemoRoute();
-                const old = state.current;
+                const old = accountBase.current;
+                if (!old) {
+                  notify("Reload the page to open your private journal.");
+                  return;
+                }
+                usingGuest.current = false;
                 const preferences = old.active
                   ? reconcile(old.active, active, old.preferences)
                   : old.preferences;
@@ -1043,6 +1169,7 @@ export default function Journal({
                   fileName: undefined,
                   prior: null,
                 });
+                accountBase.current = state.current;
                 const replaced =
                   old.active &&
                   (old.active.manifest.hash !== active.manifest.hash ||
@@ -1095,18 +1222,27 @@ export default function Journal({
               </button>
             )}
             {!email && lib.prior && lib.prior.until > Date.now() && (
-              <button
-                onClick={() =>
-                  void apply({
-                    type: "restore",
-                    base: lib.active?.manifest.hash ?? null,
-                  })
-                    .then(() => notify("Previous journal restored."))
-                    .catch((e) => notify(e.message))
-                }
-              >
-                Restore previous journal
-              </button>
+              <>
+                <p>
+                  Restore by{" "}
+                  {new Date(lib.prior.until).toLocaleString("en-AU", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}
+                </p>
+                <button
+                  onClick={() =>
+                    void apply({
+                      type: "restore",
+                      base: lib.active?.manifest.hash ?? null,
+                    })
+                      .then(() => notify("Previous journal restored."))
+                      .catch((e) => notify(e.message))
+                  }
+                >
+                  Restore previous journal
+                </button>
+              </>
             )}
             {!email && hasJournal && (
               <details>

@@ -323,6 +323,15 @@ test("PostgreSQL ownership, queue leases, staging, rollback, cleanup and revocab
       as(owner, "select bird_publish($1)", [{ ...story, coordinates: [1, 2] }]),
       /Invalid recap/,
     );
+    await assert.rejects(
+      as(null, "select * from bird_share_summary()"),
+      /permission denied/,
+    );
+    assert.deepEqual(await as(other, "select * from bird_share_summary()"), []);
+    const [shareInfo] = await as(owner, "select * from bird_share_summary()");
+    assert.equal(shareInfo.card_count, story.cards.length);
+    assert.equal(shareInfo.id, token);
+    assert.ok(shareInfo.created_at);
     await as(other, "select bird_revoke_share($1)", [token]);
     assert.equal(
       (await as(owner, "select * from bird_list_shares()")).length,

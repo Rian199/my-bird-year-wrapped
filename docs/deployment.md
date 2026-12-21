@@ -12,7 +12,7 @@ For `mybirdyear.com`, set the repository's Pages custom domain to `mybirdyear.co
 
 The Pages workflow publishes the static guest app from this repository. It takes the host and base path from GitHub Pages settings and builds HTTPS links. After a domain change, regenerate the [preview image and closing film](art.md) with the new `NEXT_PUBLIC_APP_URL` and publish the updated assets. The app draws recap QR codes at runtime, while the preview and film have QR codes embedded in the files. Check all three after deployment. Visitors with guest journals need to reimport their files when the browser origin changes.
 
-For cloud accounts, set the repository Actions variables `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the dedicated project's URL and publishable key, then rerun **Publish website**. These two values are included in the public browser build. Configure the worker's database connection and server secret in its hosting service. With both public variables empty, the Pages build provides guest journals.
+Pages waits for the disposable account tests before deploying. Only after the worker and external sign-in emails have been verified, set the repository Actions variables `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the dedicated project's URL and publishable key, then rerun **Publish website**. These two values are included in the public browser build. Configure the worker's database connection and server secret in its hosting service. With both public variables empty, the Pages build provides guest journals.
 
 ## Cloudflare Pages
 
@@ -25,7 +25,7 @@ Check the preview and attach the apex name under [Custom domains](https://develo
 ## Enable cloud accounts
 
 1. Create a dedicated Supabase project. In a clean local installation, `npx supabase start` and `npx supabase db reset` apply the tracked migration. Reset is for disposable local databases. For a new hosted project, use `npx supabase link --project-ref YOUR_REF`, review `npx supabase db push --dry-run`, then `npx supabase db push`.
-2. Set the production site URL and allowed callback URL in Auth. Configure SMTP for email links. Set up a Google OAuth web client, register the redirect URI supplied by Supabase and enable Google in Auth. Keep the Google secret in Supabase.
+2. Set the production site URL and allowed callback URL in Auth. Configure SMTP for email links. Google is optional. Keep NEXT_PUBLIC_GOOGLE_AUTH_ENABLED unset until a Google web client is configured in Supabase and the production callback is verified. Keep the Google secret in Supabase.
 3. Set the public URL and publishable key as web build arguments. Configure the worker with its server-only database connection, project URL and secret key. Use the PostgreSQL session pooler for the worker if direct IPv6 is unavailable. Keep verification of the database TLS certificate enabled. Use the private Storage buckets created by the migration. Raise the project’s Storage file limit to at least 100 MB if the plan supports it. The build works in local guest mode with empty public settings.
 4. Start both services with `docker compose --profile accounts up --build`. Test two independent accounts, upload the synthetic ZIP, preview, activate and revoke a shared link before inviting users.
 5. Configure automatic Postgres backups and independent backups of the private snapshot bucket. Supabase Database backups contain Storage metadata. Object bytes require a separate Storage backup. Keep retention and bucket lifecycle consistent with your published privacy terms.
@@ -47,3 +47,9 @@ A stale preview cannot replace a newly activated dataset. The Account screen can
 Account deletion revokes shares and clears journal and preference rows in one transaction. The worker removes account objects from both private buckets before deleting the Auth identity. Failed Storage or Auth calls retry. Monitor the age of requests in `bird_private.account_deletions` and reconcile account erasures and revoked links before exposing any restored backup.
 
 Set a spending alert in each hosting provider before opening account sign-ups, and review resource usage after large imports. [Railway usage controls](https://docs.railway.com/pricing/cost-control) · [Supabase cost control](https://supabase.com/docs/guides/platform/cost-control)
+
+## Account regression checks
+
+The Pages job runs the account browser tests with local Supabase, a worker and Mailpit before deploying. This covers the app code and local configuration. Verify the hosted site URL, secure change of email, custom SMTP sender, backup recovery and worker separately.
+
+To repeat the concurrency test on an isolated local stack, use the local variables from the account workflow, start the worker and run `node tests/accounts/load.mjs 20`. The test accepts only loopback services, with a maximum of 25 synthetic accounts. It exercises simultaneous sign-in, conflicting edits, replacement and restoration, share ownership, download, revocation, returning sign-in and deletion. It writes timings to `test-results/account-load/`. Discard the test stack afterwards.

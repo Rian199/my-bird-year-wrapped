@@ -35,6 +35,7 @@ export type ChangePicture = (
 // output format and position of the card in the edited sequence.
 export function useCardPhotos(source: Card[], period: string) {
   const access = usePersonalPhotos();
+  const { openAccount } = useContext(PhotoAccess);
   const [edits, setEdits] = useState(new Map<string, LocalPicture | null>());
   const key = (card: Card, name: string) =>
     JSON.stringify([period, identity(card), name]);
@@ -69,7 +70,9 @@ export function useCardPhotos(source: Card[], period: string) {
     editing,
     setEditing,
     id,
-    available: cards.some((c) => photoSubjects(c).length > 0),
+    available: cards.some(
+      (c) => (access || openAccount || c.sample) && photoSubjects(c).length > 0,
+    ),
   };
   return { cards, changePicture, scrapbook };
 }
@@ -83,6 +86,7 @@ export function ScrapbookButton({
   book: Scrapbook;
   card?: Card;
 }) {
+  const { signedIn } = useContext(PhotoAccess);
   if (!book.available) return null;
   return (
     <button
@@ -97,7 +101,11 @@ export function ScrapbookButton({
       </span>
       <span>
         <strong>
-          {book.editing ? "Scrapbook" : "Personalise with your photos"}
+          {book.editing
+            ? "Scrapbook"
+            : card?.sample && !signedIn
+              ? "Try a sample photo"
+              : "Personalise with your photos"}
         </strong>
         <small>
           {!book.editing
