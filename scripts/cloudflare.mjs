@@ -11,6 +11,24 @@ if (!/^[A-Za-z0-9-]+\/[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(repo))
   throw Error("Use a GitHub owner/repository for SOURCE_REPOSITORY.");
 const entries = await readdir("out", { recursive: true, withFileTypes: true });
 const files = entries.filter((entry) => entry.isFile());
+if (files.length + 1 > 20000)
+  throw Error("Cloudflare Pages free file limit exceeded.");
+await writeFile(
+  "out/_headers",
+  `/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/album/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/art/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/runtime/*
+  Cache-Control: no-cache
+`,
+);
 const assetLimit = 25 * 1024 * 1024;
 let largest = 0;
 for (const file of files) {

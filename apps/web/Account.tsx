@@ -9,10 +9,12 @@ import {
   type Job,
 } from "./cloud";
 import { download } from "./render";
+import Operations from "./Operations";
 import { SignIn } from "./SignIn";
 import { authMessage, PasswordRequest } from "./Passwords";
 import type { Dataset } from "../../packages/core/types.ts";
 
+type Position = { ahead: number; seconds: number | null; online: boolean };
 type Share = {
   id: string;
   year: string;
@@ -48,6 +50,7 @@ export default function Account({
   hasGuest,
   returnGuest,
   upload,
+  openHere,
 }: {
   email: string | null;
   notify: (s: string) => void;
@@ -57,8 +60,10 @@ export default function Account({
   hasGuest: boolean;
   returnGuest?: () => void;
   upload: string;
+  openHere?: () => Promise<void>;
 }) {
   const [list, setList] = useState<Job[] | null>(null),
+    [positions, setPositions] = useState<Record<string, Position>>({}),
     [shares, setShares] = useState<Share[]>([]),
     [status, setStatus] = useState(""),
     [failed, setFailed] = useState(false),
@@ -80,11 +85,28 @@ export default function Account({
         if (!live) return;
         setFailed(false);
         setList(items);
+        if (items.some((j) => j.status === "queued")) {
+          const next = await rpc<Record<string, Position>>(
+            "bird_queue_progress",
+          ).catch(() => ({}));
+          if (!live) return;
+          setPositions(next);
+        }
         if (links) setShares(links);
         if (items.some(working))
-          timer = setTimeout(() => void read(false), 3000);
+          timer = setTimeout(
+            () => void read(false),
+            document.hidden
+              ? 30000
+              : items.some((j) => j.status === "processing")
+                ? 3000
+                : 6000,
+          );
       } catch {
-        if (live) setFailed(true);
+        if (live) {
+          setFailed(true);
+          timer = setTimeout(() => void read(initial), 15000);
+        }
       }
     }
     void read(true);
@@ -130,6 +152,7 @@ export default function Account({
   return (
     <div className="account-panel">
       <p className="account-email">{email}</p>
+      <Operations key={email} />
       {problem && <p role="alert">{problem}</p>}
       <p role="status" ref={message} tabIndex={-1}>
         {status}
@@ -163,6 +186,7 @@ export default function Account({
       {[...(list ?? [])]
         .sort((a, b) => Number(b.id === upload) - Number(a.id === upload))
         .map((j) => {
+          const place = positions[j.id];
           const expired =
             !!j.expires_at && Date.parse(j.expires_at) <= Date.now();
           return (
@@ -175,7 +199,44 @@ export default function Account({
                   species
                 </p>
               )}
-              {working(j) && (
+              {j.status === "queued" && place && (
+                <p>
+                  {place.ahead === 0
+                    ? "Next in line."
+                    : place.ahead + " ahead of you."}{" "}
+                  {!place.online
+                    ? "Processing is delayed. You can still use your file in this browser."
+                    : place.seconds === null
+                      ? ""
+                      : place.seconds < 60
+                        ? "Estimated time under a minute."
+                        : "About " +
+                          Math.ceil(place.seconds / 60) +
+                          " minutes remaining."}
+                </p>
+              )}
+              {openHere &&
+                j.id === upload &&
+                ["queued", "processing", "failed"].includes(j.status) && (
+                  <>
+                    <p>
+                      Use a temporary copy now. Changes here stay in this tab.
+                    </p>
+                    <button
+                      disabled={!!busy}
+                      onClick={() => void run("open", openHere)}
+                    >
+                      Open in this browser
+                    </button>
+                  </>
+                )}
+              {j.status === "uploading" && (
+                <p>
+                  Keep the upload tab open. If you closed it, cancel this entry
+                  and choose the file again.
+                </p>
+              )}
+              {working(j) && j.status !== "uploading" && (
                 <p>
                   You can close this window and return to My account.{" "}
                   {Date.now() - Date.parse(j.created_at) > 60000

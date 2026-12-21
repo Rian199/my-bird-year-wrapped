@@ -10,7 +10,7 @@ import type {
 } from "../../packages/core/types.ts";
 import type { Change, Library } from "../../packages/core/library.ts";
 import { checklistChanges } from "../../packages/core/changes.ts";
-import { startCloudImport } from "./cloud";
+import { accountLimit, startCloudImport } from "./cloud";
 function GuideShot({
   image,
   label,
@@ -259,7 +259,7 @@ export default function Imports({
   apply: (c: Change) => Promise<void>;
   account: boolean;
   localOnly: boolean;
-  uploaded: (id: string) => void;
+  uploaded: (id: string, openHere: () => Promise<void>) => void;
   notify: (s: string) => void;
   onList: (list: SightingsList) => void;
   onClose: () => void;
@@ -274,6 +274,7 @@ export default function Imports({
     [file, setFile] = useState<File | null>(null),
     [message, setMessage] = useState(""),
     [year, setYear] = useState(""),
+    [progress, setProgress] = useState(0),
     [cloudSave, setCloudSave] = useState(false);
   const StepHeading = landing ? "h2" : "h3";
   const filePicker = useRef<HTMLInputElement>(null);
@@ -302,7 +303,28 @@ export default function Imports({
           break;
         case "journal":
           if (account && upload) {
-            uploaded(await startCloudImport(source));
+            setProgress(0);
+            const id = await startCloudImport(
+              source,
+              setProgress,
+              result.data.manifest,
+            );
+            if (!id) {
+              setMessage(
+                "This file already matches your saved journal. No upload needed.",
+              );
+              setPending(null);
+              setFile(null);
+              return;
+            }
+            uploaded(id, () =>
+              apply({
+                type: "activate",
+                base,
+                data: result.data,
+                fileName: source.name,
+              }),
+            );
           } else {
             await apply({
               type: "activate",
@@ -338,7 +360,7 @@ export default function Imports({
     } catch (e) {
       setMessage(
         upload
-          ? "Couldn’t finish the upload. Check My account before trying again."
+          ? "Couldn’t finish the upload. You can open this file here now. Check My account before trying again."
           : (e as Error).message,
       );
     } finally {
@@ -378,6 +400,13 @@ export default function Imports({
           ? checklistChanges(library.active, result.data)
           : undefined;
         const upload = account && cloudSave;
+        if (upload && f.size > accountLimit) {
+          setMessage(
+            "Account uploads are limited to 50 MB. You can use this file in your browser up to 100 MB.",
+          );
+          setPending({ result, base, changes, upload: false });
+          return;
+        }
         if (upload || changes?.removed || changes?.changed) {
           setPending({ result, base, changes, upload });
           return;
@@ -429,7 +458,7 @@ export default function Imports({
           ))}
           <p>
             {cloudSave
-              ? "Your eBird file will be uploaded. Your journal, notes, settings and media details stay private and sync across devices. Photos stay on this device."
+              ? "Your eBird file will be uploaded. Your journal, notes, settings and media details stay private and sync across devices. Photos stay on this device. Upload limit 50 MB."
               : "Your eBird file and new journal edits stay in this tab until you leave or sign out."}
           </p>
         </fieldset>
@@ -474,7 +503,14 @@ export default function Imports({
       </details>
       {busy && (
         <p role="status">
-          {pending?.upload ? "Uploading your file…" : "Reading your file…"}
+          {pending?.upload ? (
+            <>
+              Uploading your file… {progress > 0 ? progress + "%" : ""} Keep
+              this tab open.
+            </>
+          ) : (
+            "Reading your file…"
+          )}
         </p>
       )}
       {(message || pending) && (
@@ -482,7 +518,7 @@ export default function Imports({
           {message && (
             <p role="alert">
               {message}{" "}
-              {!pending && (
+              {!pending && !message.includes("already matches") && (
                 <a href={downloadURL} target="_blank" rel="noreferrer">
                   Get the full eBird file
                 </a>
@@ -510,7 +546,9 @@ export default function Imports({
                   <StepHeading>
                     {pending.upload
                       ? "Upload to your account?"
-                      : "Replace your current records?"}
+                      : file.size > accountLimit && cloudSave
+                        ? "Use in this browser only?"
+                        : "Replace your current records?"}
                   </StepHeading>
                   <p>{file.name}</p>
                   {pending.upload && (
@@ -551,9 +589,21 @@ export default function Imports({
                   {pending.upload
                     ? "Upload to my account"
                     : pending.result.kind === "journal"
-                      ? "Replace records"
+                      ? file.size > accountLimit && cloudSave
+                        ? "Open in this browser"
+                        : "Replace records"
                       : "Add to my journal"}
                 </button>
+                {pending.upload && (
+                  <button
+                    disabled={busy}
+                    onClick={() =>
+                      void openFile(pending.result, file, pending.base, false)
+                    }
+                  >
+                    Open here without uploading
+                  </button>
+                )}
                 <button
                   disabled={busy}
                   onClick={() => {

@@ -60,12 +60,12 @@ test("PostgreSQL ownership, queue leases, staging, rollback, cleanup and revocab
       );
     });
     const pool = db;
-    await db.query(`create role anon;create role authenticated;create schema auth;create schema storage;
- create table auth.users(id uuid primary key);
+    await db.query(`create role anon;create role authenticated;create role service_role;create schema auth;create schema storage;
+ create table auth.users(id uuid primary key,created_at timestamptz default now(), email_confirmed_at timestamptz default now()); create table auth.sessions(id uuid primary key,user_id uuid);
  create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
  grant usage on schema auth,storage to anon,authenticated; grant execute on function auth.uid() to anon,authenticated;
  create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint);
- create table storage.objects(bucket_id text,name text,created_at timestamptz default now(),primary key(bucket_id,name));
+ create table storage.objects(bucket_id text,name text,metadata jsonb,created_at timestamptz default now(),primary key(bucket_id,name));
  alter table storage.objects enable row level security; grant select,insert on storage.objects to authenticated;`);
     const migrations = new URL("../supabase/migrations/", import.meta.url);
     for (const name of (await readdir(migrations))
@@ -75,7 +75,10 @@ test("PostgreSQL ownership, queue leases, staging, rollback, cleanup and revocab
     }
     const owner = crypto.randomUUID(),
       other = crypto.randomUUID();
-    await db.query("insert into auth.users values($1),($2)", [owner, other]);
+    await db.query("insert into auth.users(id) values($1),($2)", [
+      owner,
+      other,
+    ]);
     async function as(uid: string | null, sql: string, args: unknown[] = []) {
       const conn = await pool.connect();
       try {
@@ -454,4 +457,25 @@ test("PostgreSQL ownership, queue leases, staging, rollback, cleanup and revocab
     await cluster.stop().catch(() => {});
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test("free capacity readings retain zero, suppress unknown or changed allowances, and cap extra worker lanes", async () => {
+  const { limits, lanes } = await import("../apps/worker/capacity.ts");
+  assert.deepEqual(
+    limits({
+      emails: {
+        daily: { used: 0, limit: 100 },
+        monthly: { used: 2999, limit: 3000 },
+      },
+    }),
+    [0, 2999],
+  );
+  assert.deepEqual(limits({ emails: { daily: { used: 0, limit: 1000 } } }), [
+    null,
+    null,
+  ]);
+  assert.deepEqual(
+    [lanes(0), lanes(3), lanes(80), lanes(80, 99), lanes(80, NaN)],
+    [1, 2, 2, 3, 1],
+  );
 });

@@ -1,3 +1,5 @@
+import { task, type Backend } from "./tasks.ts";
+import { refreshMail, lanes } from "./capacity.ts";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
@@ -8,14 +10,12 @@ import type { Dataset } from "../../packages/core/types.ts";
 import { parseFile } from "../../packages/core/import.ts";
 import { availableYears } from "../../packages/core/metrics.ts";
 
-export async function processJob(db: pg.Pool, client: SupabaseClient) {
-  const {
-    rows: [job],
-  } = await db.query(`with candidate as (
- select id from public.bird_imports where (status='queued' or (status='processing' and lease_until<now())) and attempts<3
- order by created_at for update skip locked limit 1
- ) update public.bird_imports j set status='processing',attempts=attempts+1,lease=gen_random_uuid(),lease_until=now()+interval '10 minutes'
- from candidate where j.id=candidate.id returning j.*`);
+export async function processJob(
+  db: Backend,
+  client: SupabaseClient,
+  smallOnly = false,
+) {
+  const job = await task(db, "claim", [smallOnly]);
   if (!job) return false;
   const input = job.owner_id + "/" + job.id,
     output = input + "/" + job.lease + ".json.gz";
@@ -29,12 +29,7 @@ export async function processJob(db: pg.Pool, client: SupabaseClient) {
       throw Error("This upload requires the full eBird observation export.");
     let prior: Dataset | null = null;
     if (job.base_id) {
-      const {
-        rows: [base],
-      } = await db.query(
-        "select object_path from public.bird_imports where owner_id=$1 and id=$2",
-        [job.owner_id, job.base_id],
-      );
+      const base = await task(db, "base", [job.owner_id, job.base_id]);
       if (!base?.object_path)
         throw Error("Journal changed since upload. Import again.");
       const previous = await client.storage
@@ -49,6 +44,10 @@ export async function processJob(db: pg.Pool, client: SupabaseClient) {
       );
     }
     const normalized = gzipSync(JSON.stringify(result.data));
+    if (normalized.length > 50_000_000)
+      throw Error(
+        "This journal is too large to save online. Use it in this browser instead.",
+      );
     const save = await client.storage
       .from("bird-snapshots")
       .upload(output, normalized, {
@@ -64,14 +63,15 @@ export async function processJob(db: pg.Pool, client: SupabaseClient) {
       species: result.data.species.length,
       years: availableYears(result.data),
     };
-    const update = await db.query(
-      `update public.bird_imports set status='preview',source_hash=$3,preview=$4,object_path=$5,lease=null,lease_until=null,expires_at=now()+interval '24 hours' where id=$1 and status='processing' and lease=$2`,
-      [job.id, job.lease, result.data.manifest.hash, p, output],
-    );
-    if (!update.rowCount)
-      await client.storage.from("bird-snapshots").remove([output]);
-    if (update.rowCount)
-      await client.storage.from("bird-imports").remove([input]);
+    const update = await task(db, "complete", [
+      job.id,
+      job.lease,
+      result.data.manifest.hash,
+      p,
+      output,
+    ]);
+    if (!update) await client.storage.from("bird-snapshots").remove([output]);
+    if (update) await client.storage.from("bird-imports").remove([input]);
   } catch (e) {
     const message =
       e instanceof Error ? e.message : "Could not process that upload.";
@@ -80,27 +80,20 @@ export async function processJob(db: pg.Pool, client: SupabaseClient) {
       /retrieve the upload|retrieve the previous journal|save the validated journal/.test(
         message,
       );
-    const failure = await db.query(
-      "update public.bird_imports set status=$3,error_message=$4,lease=null,lease_until=null where id=$1 and status='processing' and lease=$2",
-      [job.id, job.lease, retry ? "queued" : "failed", message.slice(0, 240)],
-    );
-    if (!retry && failure.rowCount)
+    const failure = await task(db, "failure", [
+      job.id,
+      job.lease,
+      retry ? "queued" : "failed",
+      message.slice(0, 240),
+    ]);
+    if (!retry && failure)
       await client.storage.from("bird-imports").remove([input]);
   }
   return true;
 }
 
-export async function cleanup(db: pg.Pool, client: SupabaseClient) {
-  await db.query(`update public.bird_imports set status='discarded',lease=null,lease_until=null where
- (status in ('previous','preview') and expires_at<=now()) or (status in ('uploading','queued','processing') and created_at<now()-interval '23 hours');
- update public.bird_imports set status='failed',error_message='Processing timed out. Import again.',lease=null where status='processing' and lease_until<now() and attempts>=3;`);
-  const { rows } =
-    await db.query(`select o.bucket_id,o.name from storage.objects o
- where (o.bucket_id='bird-imports' and (o.created_at<now()-interval '23 hours' or not exists(
- select 1 from public.bird_imports j where o.name=j.owner_id::text||'/'||j.id::text and j.status in ('uploading','queued','processing'))))
- or (o.bucket_id='bird-snapshots' and o.created_at<now()-interval '15 minutes' and not exists(
- select 1 from public.bird_imports j where j.object_path=o.name and j.status in ('active','preview','previous')))
- limit 500`);
+export async function cleanup(db: Backend, client: SupabaseClient) {
+  const rows = await task(db, "cleanup");
   for (const bucket of ["bird-imports", "bird-snapshots"]) {
     const paths = rows.filter((r) => r.bucket_id === bucket).map((r) => r.name);
     if (paths.length) {
@@ -108,32 +101,16 @@ export async function cleanup(db: pg.Pool, client: SupabaseClient) {
       if (result.error) throw Error("Storage cleanup failed.");
     }
   }
-  await db.query(
-    "delete from public.bird_imports where status in ('failed','discarded') and created_at<now()-interval '7 days'",
-  );
 }
 
 export async function deletePendingAccount(
-  db: pg.Pool,
+  db: Backend,
   client: SupabaseClient,
 ) {
   // A committed lease lets another worker resume if the Storage or Auth call fails.
-  const {
-    rows: [request],
-  } = await db.query(`
-    with candidate as (
-      select owner_id from bird_private.account_deletions where retry_after<=now()
-      order by retry_after for update skip locked limit 1
-    ) update bird_private.account_deletions d set retry_after=now()+interval '30 seconds'
-    from candidate where d.owner_id=candidate.owner_id returning d.owner_id`);
+  const request = await task(db, "delete");
   if (!request) return false;
-  const { rows } = await db.query(
-    `
-    select distinct bucket_id,name from storage.objects
-    where bucket_id in ('bird-imports','bird-snapshots') and split_part(name,'/',1)=$1
-    limit 100`,
-    [request.owner_id],
-  );
+  const rows = request.files;
   for (const bucket of ["bird-imports", "bird-snapshots"]) {
     const names = rows.filter((o) => o.bucket_id === bucket).map((o) => o.name);
     if (names.length) {
@@ -142,10 +119,7 @@ export async function deletePendingAccount(
     }
   }
   if (rows.length === 100) {
-    await db.query(
-      "update bird_private.account_deletions set retry_after=now() where owner_id=$1",
-      [request.owner_id],
-    );
+    await task(db, "continue_delete", [request.owner_id]);
     return true;
   }
   const { error } = await client.auth.admin.deleteUser(request.owner_id);
@@ -155,20 +129,28 @@ export async function deletePendingAccount(
 
 async function main() {
   const { DATABASE_URL, SUPABASE_URL, SUPABASE_SECRET_KEY } = process.env;
-  if (!DATABASE_URL || !SUPABASE_URL || !SUPABASE_SECRET_KEY)
-    throw Error(
-      "Set DATABASE_URL, SUPABASE_URL and SUPABASE_SECRET_KEY for the worker.",
-    );
-  const db = new pg.Pool({
-    connectionString: DATABASE_URL,
-    max: 2,
-    application_name: "bird-year-import-worker",
-  });
+  if (!SUPABASE_URL || !SUPABASE_SECRET_KEY)
+    throw Error("Set SUPABASE_URL and SUPABASE_SECRET_KEY for the worker.");
+  const pool = DATABASE_URL
+    ? new pg.Pool({
+        connectionString: DATABASE_URL,
+        max: 4,
+        connectionTimeoutMillis: 8000,
+        statement_timeout: 30000,
+        application_name: "bird-year-import-worker",
+      })
+    : null;
+  pool?.on("error", () =>
+    console.warn("Database connection interrupted. Reconnecting."),
+  );
   const client = createClient(SUPABASE_URL, SUPABASE_SECRET_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  const db = pool ?? client;
   let running = true,
-    lastClean = 0;
+    lastClean = 0,
+    backlog = 0,
+    idle = 0;
   process.on("SIGTERM", () => {
     running = false;
   });
@@ -180,30 +162,46 @@ async function main() {
       try {
         if (Date.now() - lastClean > 60000) {
           await cleanup(db, client);
-          const {
-            rows: [health],
-          } = await db.query(`select
-            count(*) filter(where status='queued')::int as queued,
-            count(*) filter(where status='processing')::int as processing,
-            count(*) filter(where status='failed' and created_at>now()-interval '24 hours')::int as failed_last_day,
-            coalesce(extract(epoch from now()-min(created_at) filter(where status='queued'))::int,0) as oldest_queued_seconds,
-            (select count(*)::int from bird_private.account_deletions) as pending_deletions
-            from public.bird_imports`);
+          const health = await task(db, "health");
+          if (health.check_mail)
+            await refreshMail(db, process.env.RESEND_MONITOR_KEY).catch(() =>
+              console.warn("Email quota unavailable."),
+            );
           console.info(
             JSON.stringify({ event: "bird_worker_health", ...health }),
           );
+          backlog = health.queued;
           lastClean = Date.now();
         }
         const removed = await deletePendingAccount(db, client);
-        const worked = await processJob(db, client);
-        if (!worked && !removed) await delay(1500);
+        const count = lanes(
+          backlog,
+          Number(process.env.IMPORT_CONCURRENCY ?? 2),
+        );
+        const batch = await Promise.allSettled(
+          Array.from({ length: count }, (_, i) =>
+            processJob(db, client, i > 0),
+          ),
+        );
+        if (batch.some((r) => r.status === "rejected"))
+          throw Error("Database unavailable");
+        const worked = batch.filter(
+          (r) => r.status === "fulfilled" && r.value,
+        ).length;
+        if (worked) {
+          idle = 0;
+          backlog = await task(db, "backlog");
+        } else if (!removed) {
+          backlog = 0;
+          await delay(Math.min(5000, 1000 + 500 * idle++));
+        }
       } catch {
         console.error("Bird worker could not reach a dependency; retrying.");
         await delay(5000);
       }
     }
   } finally {
-    await db.end();
+    await pool?.end();
   }
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url)

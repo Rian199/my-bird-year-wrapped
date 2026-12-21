@@ -105,18 +105,79 @@ export async function jobs() {
     ...(history.data as Job[]).filter((j) => !found.has(j.id)),
   ];
 }
-export async function startCloudImport(file: File) {
+export const accountLimit = 50_000_000;
+export async function startCloudImport(
+  file: File,
+  progress: (percent: number) => void,
+  manifest: Dataset["manifest"],
+) {
+  if (file.size > accountLimit)
+    throw Error("Account uploads are limited to 50 MB.");
   if (!cloud) throw Error("Sign in first.");
   const { data, error } = await cloud.auth.getUser();
   if (error || !data.user) throw Error("Sign in first.");
+  const current = await cloud
+    .from("bird_imports")
+    .select("source_hash,preview")
+    .eq("status", "active")
+    .eq("owner_id", data.user.id)
+    .maybeSingle();
+  const saved = current.data;
+  if (
+    manifest.hash &&
+    saved?.source_hash === manifest.hash &&
+    saved.preview?.manifest?.taxonomy === manifest.taxonomy &&
+    saved.preview?.manifest?.version === manifest.version
+  )
+    return null;
   const id = await rpc<string>("bird_import", { action: "begin" });
   try {
-    const { error: upload } = await cloud.storage
-      .from("bird-imports")
-      .upload(data.user.id + "/" + id, file, {
-        contentType: "application/octet-stream",
+    if (file.size > 6 * 1024 * 1024) {
+      const client = cloud;
+      const { Upload } = await import("tus-js-client");
+      const endpoint = new URL("/storage/v1/upload/resumable", url);
+      if (endpoint.hostname.endsWith(".supabase.co"))
+        endpoint.hostname = endpoint.hostname.replace(
+          ".supabase.co",
+          ".storage.supabase.co",
+        );
+      await new Promise<void>((resolve, reject) => {
+        const task = new Upload(file, {
+          endpoint: endpoint.href,
+          chunkSize: 6 * 1024 * 1024,
+          retryDelays: [0, 1500, 3000, 6000, 12000, 24000],
+          storeFingerprintForResuming: false,
+          metadata: {
+            bucketName: "bird-imports",
+            objectName: data.user.id + "/" + id,
+            contentType: "application/octet-stream",
+          },
+          onBeforeRequest: async (req) => {
+            const session = (await client.auth.getSession()).data.session;
+            if (
+              !session ||
+              session.user.id !== data.user.id ||
+              new URL(req.getURL()).origin !== endpoint.origin
+            )
+              throw Error("Sign in again.");
+            req.setHeader("Authorization", "Bearer " + session.access_token);
+            req.setHeader("apikey", key!);
+          },
+          onProgress: (sent, total) =>
+            progress(Math.floor((sent * 100) / total)),
+          onError: reject,
+          onSuccess: () => resolve(),
+        });
+        task.start();
       });
-    if (upload) throw Error(upload.message);
+    } else {
+      const { error: upload } = await cloud.storage
+        .from("bird-imports")
+        .upload(data.user.id + "/" + id, file, {
+          contentType: "application/octet-stream",
+        });
+      if (upload) throw Error(upload.message);
+    }
     await rpc("bird_import", { action: "queue", job: id });
     return id;
   } catch (e) {

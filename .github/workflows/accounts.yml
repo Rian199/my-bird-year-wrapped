@@ -39,5 +39,6 @@ jobs:
           trap 'kill "$worker" "$web" 2>/dev/null || true' EXIT
           export ACCOUNT_TEST_URL=http://127.0.0.1:4173
           curl --silent --fail --retry 20 --retry-delay 1 --retry-connrefused "$ACCOUNT_TEST_URL" -o /dev/null
+          export DASHBOARD_TEST_DB="$DATABASE_URL"
           unset SUPABASE_SECRET_KEY DATABASE_URL
           npm run test:browser

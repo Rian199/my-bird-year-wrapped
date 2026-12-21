@@ -9,6 +9,8 @@ export function authMessage(
   fallback = "We couldn’t send the link. Check your connection and try again.",
 ) {
   const e = error as { status?: number; code?: string };
+  if (e?.code === "over_email_send_rate_limit")
+    return "Account emails have reached their limit. Try again later, sign in with your password or continue as a guest.";
   if (e?.status === 429 || e?.code?.includes("rate_limit"))
     return "Too many requests. Wait a few minutes before trying again.";
   switch (e?.code) {

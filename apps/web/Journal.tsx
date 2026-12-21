@@ -110,6 +110,7 @@ export default function Journal({
     accountBase = useRef<Library | null>(null),
     usingGuest = useRef(false),
     [upload, setUpload] = useState(""),
+    localUpload = useRef<null | (() => Promise<void>)>(null),
     [resetAccount, setResetAccount] = useState<string | null>(null),
     [authProblem, setAuthProblem] = useState(""),
     [loadingAccount, setLoadingAccount] = useState(false);
@@ -290,6 +291,7 @@ export default function Journal({
         accountBase.current = null;
         setSightingsList(null);
         setUpload("");
+        localUpload.current = null;
         setInitialCard("");
         setRecapTrip("");
         setExploreStart("Birds");
@@ -660,8 +662,9 @@ export default function Journal({
         apply={apply}
         account={Boolean(account)}
         localOnly={!!lib.fileName || usingGuest.current}
-        uploaded={(id) => {
+        uploaded={(id, openHere) => {
           if (!account || user.current !== account.id) return;
+          localUpload.current = openHere;
           setUpload(id);
           setModal("Account");
         }}
@@ -1206,6 +1209,20 @@ export default function Journal({
                 key={account?.id ?? "guest"}
                 email={email}
                 upload={upload}
+                openHere={
+                  account && !usingGuest.current && localUpload.current
+                    ? async () => {
+                        if (user.current !== account.id || !localUpload.current)
+                          return;
+                        await localUpload.current();
+                        localUpload.current = null;
+                        setModal(null);
+                        notify(
+                          "Open in this tab. Check My account for the saved copy.",
+                        );
+                      }
+                    : undefined
+                }
                 problem={authProblem}
                 hasGuest={hasJournal}
                 saveGuest={
@@ -1230,6 +1247,7 @@ export default function Journal({
                 }
                 notify={notify}
                 load={(active, importedAt) => {
+                  localUpload.current = null;
                   if (!account || user.current !== account.id) return;
                   leaveDemoRoute();
                   const old = accountBase.current;
