@@ -477,12 +477,18 @@ test("the demo frame matches the downloaded story image and video", async ({
           video.onloadeddata = () => resolve();
           video.onerror = () =>
             reject(Error("Could not decode the exported video"));
-          video.src = "data:video/mp4;base64," + mp4;
+          // Use the saved file as a Blob. A multi-megabyte data URL can
+          // exceed WebKit's URL limit even when the MP4 itself is valid.
+          const bytes = Uint8Array.from(atob(mp4), (c) => c.charCodeAt(0));
+          video.src = URL.createObjectURL(
+            new Blob([bytes], { type: "video/mp4" }),
+          );
         });
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
         original = pixels(el);
         result.push(diff(video));
+        URL.revokeObjectURL(video.src);
       }
       return result;
     },
