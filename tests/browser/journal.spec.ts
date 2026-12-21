@@ -1143,6 +1143,9 @@ test("one-bird November opens a keepsake and January can recover", async ({
 test("guests use illustrations and sensitive species and dates reset for each review", async ({
   page,
 }) => {
+  // Each change regenerates a full set of Watercolour Story images.
+  // Allow the same time as other multi-export tests on hosted WebKit.
+  test.setTimeout(90000);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#demo");
   const byName = (name: string) =>
@@ -1155,7 +1158,12 @@ test("guests use illustrations and sensitive species and dates reset for each re
       calls.push(req.url());
   });
   await page.getByRole("button", { name: /^Try a sample photo Turn/ }).click();
-  await expect(page.locator(".card-photos .photo-invitation")).toHaveCount(0);
+  const offersAccounts = await page
+    .getByRole("button", { name: "Sign in", exact: true })
+    .isVisible();
+  const invitation = page.locator(".card-photos .photo-invitation");
+  await expect(invitation).toHaveCount(offersAccounts ? 1 : 0);
+  if (offersAccounts) await expect(invitation).toContainText("free account");
   await expect(
     page.locator('.card-photos input[type=file][accept*="avif"]'),
   ).toHaveCount(0);
