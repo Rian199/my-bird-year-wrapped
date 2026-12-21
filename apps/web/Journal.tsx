@@ -252,6 +252,8 @@ export default function Journal({
       window.scrollTo({ top: 0 });
     };
     if (authReturn && authReturn !== "return") {
+      // Firefox may reapply a redirect fragment when the document finishes loading.
+      history.replaceState(history.state, "", location.pathname);
       setAuthProblem(authReturn);
       setModal("Account");
     }
@@ -286,6 +288,7 @@ export default function Journal({
         !!uid &&
         !user.current &&
         (authReturn === "return" || !!guest.current || dialog.current?.open);
+      let reopenGuest = false;
       if (uid && authReturn === "return") {
         try {
           const routeName = sessionStorage.getItem("mby-return");
@@ -296,7 +299,11 @@ export default function Journal({
             history.replaceState(null, "", location.pathname + routeName);
             route();
           }
+          reopenGuest =
+            sessionStorage.getItem("mby-guest") === "yes" &&
+            localStorage.getItem("bird-remember") === "yes";
           sessionStorage.removeItem("mby-return");
+          sessionStorage.removeItem("mby-guest");
         } catch {
           /* The normal landing page is still available. */
         }
@@ -338,6 +345,18 @@ export default function Journal({
           };
           accountBase.current = loaded;
           setState(loaded);
+          if (reopenGuest && !guest.current) {
+            const saved = await deviceLibrary().catch(() => null);
+            if (!live || local !== epoch) return;
+            if (
+              saved &&
+              (saved.active || saved.media.length || saved.recordings.length)
+            ) {
+              setRemember(true);
+              guest.current = saved;
+              setModal("Account");
+            }
+          }
         } else {
           const keep = localStorage.getItem("bird-remember") === "yes";
           setRemember(keep);
@@ -392,6 +411,12 @@ export default function Journal({
     const d = dialog.current;
     if (modal && !d?.open) d?.showModal();
     if (modal === "Account" && d) {
+      if (
+        authReturn &&
+        authReturn !== "return" &&
+        /(^#|&)error(_code)?=/.test(location.hash)
+      )
+        history.replaceState(history.state, "", location.pathname);
       d.scrollTop = 0;
       d.querySelector<HTMLInputElement>("input[autocomplete=email]")?.focus();
     } else if (!modal && d?.open) d.close();

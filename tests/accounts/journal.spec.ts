@@ -252,7 +252,9 @@ test("a used link and a cancelled sign-in offer a fresh link without exposing ca
   ).toBeVisible();
   await expect(page.getByLabel("Email", { exact: true })).toBeFocused();
   await expect(button(page, "Send a new link")).toBeVisible();
-  expect(page.url()).not.toContain("error_description");
+  await expect
+    .poll(() => page.evaluate(() => location.href))
+    .not.toContain("error_description");
   await page.goto(
     "/?error=access_denied&error_description=private-provider-text",
   );
@@ -379,4 +381,23 @@ test("changing email requires confirmation and retains the journal", async ({
   await expect(page.locator(".journal-stats")).toContainText("2 birding days");
   await button(page, "My account").click({ timeout: 5000 });
   await expect(page.getByText(updated, { exact: true })).toBeVisible();
+});
+
+test("opening the email in the original tab offers the saved guest recap", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByLabel("Choose import file")
+    .setInputFiles(resolve("tests/fixtures/replacement.csv"));
+  await button(page, "View my recap").click();
+  await button(page, "Sign in").click();
+  await button(page, "Keep this journal on this device").click();
+  const email = "resume-" + randomUUID() + "@example.test";
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await button(page, "Email me a sign-in link").click();
+  await page.goto(await readLink(page, email));
+  await button(page, "Return to guest journal").click({ timeout: 6000 });
+  await expect(page.locator(".player canvas")).toBeVisible();
+  await expect(page.getByText("Saved on this device")).toBeVisible();
 });

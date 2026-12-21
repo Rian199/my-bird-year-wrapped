@@ -44,7 +44,11 @@ export function SignIn({
   function callback() {
     // Only remember the screen. No identifiers, file contents or addresses.
     try {
-      sessionStorage.setItem("mby-return", location.hash);
+      if (/^#(demo\/)?(overview|recaps|explore|goals)$/.test(location.hash))
+        sessionStorage.setItem("mby-return", location.hash);
+      else sessionStorage.removeItem("mby-return");
+      if (hasGuest && !temporary) sessionStorage.setItem("mby-guest", "yes");
+      else sessionStorage.removeItem("mby-guest");
     } catch {
       /* Private browser storage may be blocked. */
     }
