@@ -38,7 +38,6 @@ import Evidence from "./Evidence";
 import RarityReference from "./RarityReference";
 import {
   regionalCard,
-  demoReference,
   journalEncounterRates,
 } from "../../packages/core/rarity";
 import {
@@ -681,22 +680,23 @@ export default function Recaps({
   const selectionKey = JSON.stringify([data.manifest.hash, scope, period]);
   const [walking, setWalking] = useState<{ key: string; ids: Set<string> }>();
   const walked = walking?.key === selectionKey ? walking.ids : undefined;
-  const requestedChart =
-    prefs.rarityReference ?? (isDemo ? demoReference : undefined);
+  const requestedChart = prefs.rarityReference;
   const chartCard = useMemo(
     () => requestedChart && regionalCard(data, period, requestedChart),
     [data, period, requestedChart],
   );
   const reference = chartCard ? requestedChart : undefined;
-  const needsSurvey = !reference && stats.birds.length > 0;
+  // The sample has no precise coordinates. Use the bundled Australian
+  // survey immediately instead of fetching a worldwide grid it cannot use.
+  const needsSurvey = !reference && !isDemo && stats.birds.length > 0;
   const { atlas, failed } = useEncounterAtlas(needsSurvey);
   const deckPending = needsSurvey && !atlas && !failed;
   const automatic = useMemo(
     () =>
-      !reference && (atlas || failed)
+      !reference && (isDemo || atlas || failed)
         ? journalEncounterRates(data, period, atlas)
         : undefined,
-    [data, period, reference, atlas, failed],
+    [data, period, reference, isDemo, atlas, failed],
   );
   const regional = chartCard ?? automatic?.card;
   const [localArt, setLocalArt] = useState<Map<string, HTMLImageElement>>(

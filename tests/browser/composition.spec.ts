@@ -25,11 +25,11 @@ let renderer: string;
 let cards: Card[];
 test.beforeAll(async () => {
   const journal = parseCsv(
-    await readFile("public/demo/MyEBirdData.csv", "utf8"),
+    await readFile("tests/fixtures/perth/MyEBirdData.csv", "utf8"),
     "demo.csv",
   );
   const media = parseCsv(
-    await readFile("public/demo/Macaulay.csv", "utf8"),
+    await readFile("tests/fixtures/perth/Macaulay.csv", "utf8"),
     "media.csv",
   );
   if (journal.kind !== "journal" || media.kind !== "media")

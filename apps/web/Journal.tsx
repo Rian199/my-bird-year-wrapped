@@ -35,14 +35,19 @@ import {
 } from "../../packages/core/metrics.ts";
 import {
   changeLibrary,
-  defaults,
   deviceLibrary,
   emptyLibrary,
   type Change,
   type Library,
   type Preferences,
 } from "../../packages/core/library.ts";
-import type { Story } from "../../packages/core/stories.ts";
+import {
+  samplePreferences,
+  sampleYear,
+  unpackDemo,
+  type PackedDemo,
+} from "../../packages/core/demo.ts";
+import type { Card, Story } from "../../packages/core/stories.ts";
 import { birdCutout } from "../../packages/core/photos";
 import { levelName } from "../../packages/core/achievements";
 import {
@@ -80,20 +85,22 @@ function tabFromRoute(route: string): Tab {
 }
 export default function Journal({
   demo,
+  sampleCover,
   demoMedia,
   initialToday,
 }: {
-  demo: Dataset;
+  demo: PackedDemo;
+  sampleCover: Card;
   demoMedia: MediaAsset[];
   initialToday: string;
 }) {
   const [lib, setLib] = useState(emptyLibrary),
     state = useRef(lib),
     [isDemo, setIsDemo] = useState(false),
-    [demoPrefs, setDemoPrefs] = useState(defaults),
+    [demoPrefs, setDemoPrefs] = useState(() => samplePreferences(demo)),
     [tab, setTab] = useState<Tab>("Overview"),
     [recapTrip, setRecapTrip] = useState(""),
-    [year, setYear] = useState(2026),
+    [year, setYear] = useState(sampleYear),
     [modal, setModal] = useState<Modal>(null),
     [toast, setToast] = useState(""),
     [remember, setRemember] = useState(false),
@@ -150,7 +157,10 @@ export default function Journal({
   );
   const welcome = !hasJournal && !isDemo;
   const visibleTab = welcome ? null : tab;
-  const data = isDemo ? demo : (lib.active ?? emptyData);
+  const data = useMemo(
+    () => (isDemo ? unpackDemo(demo) : (lib.active ?? emptyData)),
+    [isDemo, demo, lib.active, emptyData],
+  );
   const recordings = isDemo ? noRecordings : lib.recordings;
   const media = isDemo ? demoMedia : lib.media;
   const signedIn = Boolean(account && email);
@@ -772,23 +782,10 @@ export default function Journal({
               <a className="demo-link" href="#demo">
                 <span className="sample-print" aria-hidden="true">
                   <StoryCanvas
-                    year={2026}
+                    year={sampleYear}
                     style="Field Journal"
                     format={demoPrefs.format}
-                    card={{
-                      key: "cover",
-                      layout: "summary",
-                      title: "My year in birds",
-                      figure: "35",
-                      detail: "species",
-                      photoSpecies: "Splendid Fairywren",
-                      sample: true,
-                      stats: [
-                        { value: "47", label: "checklists" },
-                        { value: "47", label: "birding days" },
-                        { value: "12", label: "first records" },
-                      ],
-                    }}
+                    card={sampleCover}
                   />
                 </span>
                 See a sample recap <span aria-hidden="true">→</span>
@@ -806,7 +803,7 @@ export default function Journal({
         {!welcome && (
           <div className="journal-tools">
             <span className={isDemo ? "sample-label" : undefined}>
-              {isDemo ? "Fictional Perth journal" : "My journal"}
+              {isDemo ? "Fictional south-west WA journal" : "My journal"}
             </span>
             <label className="year">
               <span className="sr">Journal year</span>
@@ -1392,7 +1389,8 @@ export default function Journal({
             </p>
             <p>
               Regional standings are dated entries supplied by the birder. The
-              sample journal uses fictional sightings around Perth.
+              sample journal uses fictional sightings in south-west Western
+              Australia.
             </p>
             <p>
               Feather images are photographs. For birds, we use our own AI

@@ -178,7 +178,7 @@ test("regional card ranks the three lowest positive rates, reports ties and neve
   const { regionalCard } = await import("./rarity.ts");
   const { readFile } = await import("node:fs/promises");
   const journal = parseCsv(
-    await readFile("public/demo/MyEBirdData.csv", "utf8"),
+    await readFile("tests/fixtures/perth/MyEBirdData.csv", "utf8"),
     "demo",
   );
   assert.equal(journal.kind, "journal");

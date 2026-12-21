@@ -1,6 +1,6 @@
 # Journal and recap release notes
 
-The fictional Perth journal opens at [the demo](http://127.0.0.1:4272/#demo) when the local preview is running on port 4272. The first six Highlights are the 35-species summary, lifetime First Flock, two first records on 21 April, standout finds, the photography year and time in the field. The seventh is an illustrated “Until next time” portrait with an invitation and QR code for the public homepage. The other cards use a small centred address with the period above the title. Choosing a bird of the year replaces that ending with your bird and caption. The sample uses fictional rates. Personal journals use their own observations and separately described survey references.
+The [sample recap](https://mybirdyear.com/#demo) uses fictional observations from south-west Western Australia. Its 2026 Highlights include 218 species, the Scarlet Robin that took the life list to 200, three first records in one day, standout finds, photography, time in the field and a Red-tailed Black-Cockatoo as bird of the year. Select September to see the Little Penguin monthly cover.
 
 ## What to try
 

@@ -117,7 +117,7 @@ export function regionalFinds(
     .map((b) => ({ name: b.name, rate: chart.rates[b.key] }))
     .sort((a, b) => a.rate - b.rate || a.name.localeCompare(b.name));
 }
-// Fictional comparison for the bundled sample journal only. Never use for an import.
+// Fictional comparison for the legacy Perth test fixture only. Never use for an import.
 export const demoReference: RarityReference = {
   region: "AU-WA",
   years: "Demo data",

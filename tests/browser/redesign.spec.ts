@@ -16,10 +16,13 @@ import { parseCsv } from "../../packages/core/import.ts";
 import { appURL, appAddressLabel } from "../../packages/core/app-address.ts";
 import { demoReference, regionalCard } from "../../packages/core/rarity.ts";
 const demo = parseCsv(
-    readFileSync("public/demo/MyEBirdData.csv", "utf8"),
+    readFileSync("tests/fixtures/perth/MyEBirdData.csv", "utf8"),
     "sample",
   ),
-  media = parseCsv(readFileSync("public/demo/Macaulay.csv", "utf8"), "media");
+  media = parseCsv(
+    readFileSync("tests/fixtures/perth/Macaulay.csv", "utf8"),
+    "media",
+  );
 if (demo.kind !== "journal" || media.kind !== "media")
   throw Error("Missing fixtures");
 const data = demo.data,

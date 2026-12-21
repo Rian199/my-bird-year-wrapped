@@ -9,12 +9,12 @@ test("personal pictures are local to the signed-in recap and clear on sign-out",
   page,
 }, info) => {
   const journal = parseCsv(
-    readFileSync("public/demo/MyEBirdData.csv", "utf8"),
+    readFileSync("tests/fixtures/perth/MyEBirdData.csv", "utf8"),
     "sample",
   );
   if (journal.kind !== "journal") throw Error("Expected sample journal");
   const media = parseCsv(
-    readFileSync("public/demo/Macaulay.csv", "utf8"),
+    readFileSync("tests/fixtures/perth/Macaulay.csv", "utf8"),
     "sample-media",
   );
   if (media.kind !== "media") throw Error("Expected sample media");
@@ -435,7 +435,7 @@ test("the demo frame matches the downloaded story image and video", async ({
   await expect(
     page.getByRole("checkbox", { name: "Instant photo frame" }),
   ).toBeChecked();
-  const subject = /Sample framed photograph of Splendid Fairywren/;
+  const subject = /Sample framed photograph of Sacred Kingfisher/;
   await expect(preview).toHaveAccessibleName(subject);
   await expect.poll(async () => (await getImage()) !== before).toBe(true);
   await page.getByRole("button", { name: /Share as a Story/ }).click();
@@ -517,14 +517,14 @@ test("scrapbook controls follow the artwork and disappear after editing", async 
   await personalise.click();
   await expect(pins).toHaveCount(1);
   await expect(pins).toHaveAccessibleName(
-    /Try sample photo of Splendid Fairywren/,
+    /Try sample photo of Sacred Kingfisher/,
   );
   await capture("editing");
   await pins.click();
   const frame = page.getByRole("checkbox", { name: "Instant photo frame" });
   await expect(frame).toBeChecked();
   await expect(pins).toHaveAccessibleName(
-    /Edit sample photo of Splendid Fairywren/,
+    /Edit sample photo of Sacred Kingfisher/,
   );
   await expect(
     page.getByRole("dialog", { name: "Full-screen recap" }),
@@ -543,17 +543,17 @@ test("scrapbook controls follow the artwork and disappear after editing", async 
   await page.getByRole("button", { name: "Restore original" }).click();
   await expect(preview).not.toHaveAccessibleName(/Sample framed photograph/);
   const next = page.getByRole("button", { name: "Next card", exact: true });
-  for (let i = 1; i < 13; i++) {
+  for (let i = 1; i < 17; i++) {
     await next.click();
     await expect(page.locator(".card-position")).toContainText(
-      "Card " + (i + 1) + " of 13",
+      "Card " + (i + 1) + " of 17",
     );
     await expect(
       page.getByRole("button", { name: "Save picture" }),
     ).toBeEnabled();
     await capture("card-" + (i + 1));
-    if (i === 7 || i === 3 || i === 8) {
-      await expect(pins).toHaveCount(i === 7 ? 5 : i === 3 ? 2 : 1);
+    if (i === 12 || i === 7 || i === 5) {
+      await expect(pins).toHaveCount(i === 12 ? 5 : i === 7 ? 3 : 1);
       const blocked = await pins.evaluateAll((buttons) =>
         buttons
           .filter((button) => {
@@ -570,7 +570,7 @@ test("scrapbook controls follow the artwork and disappear after editing", async 
     }
   }
   await page.locator(".player .scrapbook-button").click();
-  for (let i = 1; i < 13; i++)
+  for (let i = 1; i < 17; i++)
     await page.getByRole("button", { name: "Previous card" }).click();
   await expect(preview).toHaveAttribute("data-card", "cover");
   for (const [width, height] of [
@@ -595,7 +595,7 @@ test("scrapbook cameras stay attached across nine styles and three formats on a 
   const preview = page.locator(".print-wrap canvas");
   const pins = page.locator(".photo-pin");
   const next = page.getByRole("button", { name: "Next card", exact: true });
-  for (let n = 1; n < 8; n++) await next.click();
+  for (let n = 1; n < 13; n++) await next.click();
   await expect(preview).toHaveAttribute("data-card", "five");
   for (const format of ["Story", "Portrait", "Square"]) {
     await page
@@ -621,7 +621,7 @@ test("scrapbook cameras stay attached across nine styles and three formats on a 
   }
   await next.click();
   await expect(preview).toHaveAttribute("data-card", "effort");
-  await expect(pins).toHaveAccessibleName(/Australian Pelican/);
+  await expect(pins).toHaveAccessibleName(/Red-tailed Black-Cockatoo/);
   await next.click();
   await expect(pins).toHaveCount(0);
   await page.getByRole("button", { name: "Next card with a picture" }).click();

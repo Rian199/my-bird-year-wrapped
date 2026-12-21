@@ -123,7 +123,7 @@ test("Field Journal default, story navigation, theme and social PNG dimensions",
   const portraits = new Set<string>();
   page.on("response", (response) => {
     const path = new URL(response.url()).pathname;
-    if (response.ok() && /\/art\/(cutouts|illustrated)\//.test(path))
+    if (response.ok() && /\/(art\/(cutouts|illustrated)|album)\//.test(path))
       portraits.add(path);
   });
   await page.goto("/");
@@ -152,7 +152,7 @@ test("Field Journal default, story navigation, theme and social PNG dimensions",
   await mkdir("test-results/screens", { recursive: true });
   await page.screenshot({ path: "test-results/screens/overview.png" });
   await page.getByRole("button", { name: "Open sample recap" }).click();
-  await expect(page.getByText("Share all 13 cards")).toBeVisible();
+  await expect(page.getByText("Share all 17 cards")).toBeVisible();
   await page.getByRole("button", { name: "Highlights", exact: true }).click();
   await expect(page.getByText("Share all 7 cards")).toBeVisible();
   await expect(
@@ -161,7 +161,7 @@ test("Field Journal default, story navigation, theme and social PNG dimensions",
   await page.getByRole("button", { name: "Next card" }).click();
   await page.getByRole("button", { name: "Next card" }).click();
   await expect(page.locator("canvas")).toHaveAccessibleName(
-    /Two firsts in a day.*10 species.*2 new to my records/,
+    /3 firsts in a day.*41 species.*3 new to my records/,
   );
   await expect(
     page.getByRole("button", { name: "Save picture" }),
@@ -171,17 +171,15 @@ test("Field Journal default, story navigation, theme and social PNG dimensions",
     "firsts-day",
   );
   expect(
-    [...portraits].some((path) =>
-      path.endsWith("/illustrated/pardalotus-striatus.png"),
-    ),
+    [...portraits].some((path) => path.endsWith("/album/D514DE80.webp")),
   ).toBe(true);
   await page.getByText("Artwork credits", { exact: true }).click();
   await expect(
     page.getByRole("link", {
-      name: "Striated Pardalote · AI artwork reference",
+      name: "Western Rosella · Bird Album by Huashu · AI illustration · CC BY 4.0",
       exact: true,
     }),
-  ).toHaveAttribute("href", /^https:\/\/www\.inaturalist\.org\/photos\/\d+$/);
+  ).toHaveAttribute("href", "https://birdalbum.com/birds/western-rosella/");
   await page.getByText("Artwork credits", { exact: true }).click();
   await page.screenshot({ path: "test-results/screens/story.png" });
   await page.addScriptTag({
@@ -425,7 +423,7 @@ test("exporting a selected deck preserves social aspect ratio, order, month and 
     .selectOption("month");
   await page
     .getByRole("combobox", { name: "Month", exact: true })
-    .selectOption("02");
+    .selectOption("01");
   await expect(
     page.getByRole("button", { name: "All cards", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
@@ -571,8 +569,8 @@ test("share hands the current image or ordered image deck to the device on a use
   );
   await page.getByRole("button", { name: /Share as a Post/ }).click();
   const strip = page.getByRole("group", { name: "Pictures in sharing order" });
-  await expect(strip.getByRole("button")).toHaveCount(13);
-  await strip.getByRole("button", { name: /Picture 2 of 13/ }).click();
+  await expect(strip.getByRole("button")).toHaveCount(17);
+  await strip.getByRole("button", { name: /Picture 2 of 17/ }).click();
   await expect(page.locator(".review canvas")).toHaveAttribute(
     "data-card",
     "milestone",
@@ -582,8 +580,8 @@ test("share hands the current image or ordered image deck to the device on a use
     (await page.locator("body").getAttribute("data-share-files"))!,
   ) as Array<[string, string, number]>;
   expect(files[0][0]).toContain("01-cover.png");
-  expect(files.length).toBe(13);
-  expect(files.at(-1)?.[0]).toContain("13-keepsake.png");
+  expect(files.length).toBe(17);
+  expect(files.at(-1)?.[0]).toContain("17-favourite.png");
   expect(
     files.every(
       ([name, type, size]) =>
@@ -592,14 +590,14 @@ test("share hands the current image or ordered image deck to the device on a use
   ).toBe(true);
   await expect(page.locator("body")).toHaveAttribute(
     "data-dimensions",
-    JSON.stringify(Array(13).fill([1080, 1350])),
+    JSON.stringify(Array(17).fill([1080, 1350])),
   );
   await page.getByRole("button", { name: "Close sharing" }).click();
   await page.getByRole("button", { name: /Share as a Story/ }).click();
   await shareFilesOnly();
   await expect(page.locator("body")).toHaveAttribute(
     "data-dimensions",
-    JSON.stringify(Array(13).fill([1080, 1920])),
+    JSON.stringify(Array(17).fill([1080, 1920])),
   );
   const storyFiles = JSON.parse(
     (await page.locator("body").getAttribute("data-share-files"))!,
@@ -615,7 +613,7 @@ test("share hands the current image or ordered image deck to the device on a use
   await shareFilesOnly();
   await expect(page.locator("body")).toHaveAttribute(
     "data-dimensions",
-    JSON.stringify(Array(13).fill([1080, 1080])),
+    JSON.stringify(Array(17).fill([1080, 1080])),
   );
 });
 
@@ -649,12 +647,12 @@ test("a browser without native sharing can save the current card for Stories", a
   await page.getByRole("button", { name: "Close sharing" }).click();
   await page.getByRole("button", { name: /Share as a Story/ }).click();
   const individual = page.locator(".individual-files button");
-  await expect(individual).toHaveCount(13);
+  await expect(individual).toHaveCount(17);
   await expect(guide).toBeInViewport({ ratio: 1 });
   await expect(guide).toContainText(
     "Your browser can’t share these cards directly.",
   );
-  await expect(guide).toContainText("extract all 13 pictures");
+  await expect(guide).toContainText("extract all 17 pictures");
   await expect(guide).toContainText("save each card separately");
   await expect(guide).toContainText(
     "start a story and upload the pictures in number order",
@@ -923,7 +921,7 @@ test("compact recap controls fit the journal and expose calendar values", async 
     }
   }
   await expect(page.locator("canvas")).toHaveAccessibleName(
-    /Birding days by month.*Feb 7.*Aug 7/,
+    /Birding days by month.*Feb 6.*Aug 10.*Sep 15/,
   );
   await byName("Share picture").click();
   await expect(page.getByRole("dialog")).toBeVisible();
@@ -966,16 +964,16 @@ test("walking totals require confirmation and update the accessible card", async
     .getByRole("button", { name: /(?:Add|View) distance card/ })
     .click();
   const card = page.locator("canvas");
-  await expect(card).toHaveAccessibleName(/47\.6.*km travelled/);
+  await expect(card).toHaveAccessibleName(/303\.6.*km travelled/);
   const every = page.getByRole("radio", { name: "I walked every route" });
   await every.check();
-  await expect(card).toHaveAccessibleName(/47\.6.*km walked/);
+  await expect(card).toHaveAccessibleName(/303\.6.*km walked/);
   await page
     .getByRole("radio", { name: "Count only the routes I walked" })
     .check();
   await expect(page.getByText(/No walks selected yet/)).toBeVisible();
   await page.locator(".route-list input").first().check();
-  await expect(card).toHaveAccessibleName(/2\.6.*km walked/);
+  await expect(card).toHaveAccessibleName(/1\.8.*km walked/);
   await page
     .getByRole("combobox", { name: "Period", exact: true })
     .selectOption("month");
@@ -993,11 +991,11 @@ test("regional charts use the local Bird Album fallback for a ranked bird", asyn
 }) => {
   await page.goto("/#demo");
   const next = page.getByRole("button", { name: "Next card", exact: true });
-  for (let n = 0; n < 4; n++) await next.click();
+  for (let n = 0; n < 9; n++) await next.click();
   const canvas = page.locator("canvas");
   await expect(canvas).toHaveAttribute("data-card", "regional-rarity");
   await expect(canvas).toHaveAccessibleName(
-    /Sooty Oystercatcher.*0.25%.*Sacred Kingfisher.*0.5%.*Splendid Fairywren.*0.8%.*Demo data/,
+    /Pectoral Sandpiper.*0.14%.*Long-toed Stint.*0.18%.*Sanderling.*0.29%.*177\/218 matched/,
   );
   await page.locator(".regional-reference > summary").click();
   const line = (name: string, n: number) =>
@@ -1028,9 +1026,9 @@ test("regional charts use the local Bird Album fallback for a ranked bird", asyn
   await page.getByText("Artwork credits", { exact: true }).click();
   await expect(page.locator(".photo-sources a")).toHaveCount(3);
   const album = page.waitForResponse((r) =>
-    new URL(r.url()).pathname.endsWith("/album/0F0DAFFA.webp"),
+    new URL(r.url()).pathname.endsWith("/album/3EDF8B55.webp"),
   );
-  await upload("Australian Ringneck");
+  await upload("Rainbow Bee-eater");
   await page.getByRole("button", { name: "View standout card" }).click();
   const image = await album;
   expect(image.ok()).toBeTruthy();
@@ -1039,11 +1037,11 @@ test("regional charts use the local Bird Album fallback for a ranked bird", asyn
   await expect(
     page
       .locator(".photo-sources a")
-      .filter({ hasText: /Australian Ringneck.*Bird Album/ }),
-  ).toHaveAttribute("href", "https://birdalbum.com/birds/australian-ringneck/");
-  await expect(canvas).toHaveAccessibleName(/Australian Ringneck/);
+      .filter({ hasText: /Rainbow Bee-eater.*Bird Album/ }),
+  ).toHaveAttribute("href", "https://birdalbum.com/birds/rainbow-bee-eater/");
+  await expect(canvas).toHaveAccessibleName(/Rainbow Bee-eater/);
   await expect(page.locator(".finds > div").first()).toHaveText(
-    /Australian Ringneck/,
+    /Rainbow Bee-eater/,
   );
   await page.getByRole("button", { name: "Remove chart" }).click();
   await importFile(page, "MyEBirdData.zip");
@@ -1168,18 +1166,19 @@ test("guests use illustrations and sensitive species and dates reset for each re
   const review = page.getByRole("dialog", { name: "Share your recap" });
   await review.getByText("Privacy options").click();
   await review.getByText("Omit sensitive birds").click();
+  await review.getByLabel("Sacred Kingfisher", { exact: true }).check();
   await review.getByLabel("Splendid Fairywren", { exact: true }).check();
   await expect(
     review.getByText("5 of 7 selected pictures included"),
   ).toBeVisible();
   const preview = review.locator("canvas");
-  await expect(preview).toHaveAccessibleName(/Jan 2026/);
+  await expect(preview).toHaveAccessibleName(/Aug 2026/);
   await expect(review.locator(".export-strip button")).toHaveCount(5, {
     timeout: 15000,
   });
-  await expect(preview).not.toHaveAccessibleName(/13 Jan/);
+  await expect(preview).not.toHaveAccessibleName(/6 Aug/);
   await review.getByLabel("Show exact dates").check();
-  await expect(preview).toHaveAccessibleName(/13 Jan 2026/);
+  await expect(preview).toHaveAccessibleName(/6 Aug 2026/);
   await byName("Close sharing").click();
   await page.getByRole("button", { name: /Share as a Story/ }).click();
   await review.getByText("Privacy options").click();
@@ -1295,7 +1294,7 @@ test("picture downloads remain available without a video encoder", async ({
   await expect(
     page.getByRole("button", { name: "Download all images as ZIP" }),
   ).toBeEnabled();
-  await expect(page.locator(".individual-files button")).toHaveCount(13);
+  await expect(page.locator(".individual-files button")).toHaveCount(17);
 });
 
 test("single summary exports a timed, playable slow Story on supported devices", async ({
@@ -1394,7 +1393,7 @@ test("phone style shortcuts switch the whole recap without losing the current ca
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/#demo");
   const quick = page.getByRole("group", { name: "Quick style choices" });
-  await expect(page.locator(".card-position")).toHaveText(/^Card 1 of 13\b/);
+  await expect(page.locator(".card-position")).toHaveText(/^Card 1 of 17\b/);
   await expect(quick).toBeInViewport({ ratio: 1 });
   await expect(quick.locator(".style-tiles button")).toHaveCount(9);
   await expect(
@@ -1430,7 +1429,7 @@ test("phone style shortcuts switch the whole recap without losing the current ca
     await expect(
       page.locator(".theme-picker button[aria-pressed=true]"),
     ).toContainText(style);
-    await expect(page.locator(".card-position")).toHaveText(/^Card 2 of 13\b/);
+    await expect(page.locator(".card-position")).toHaveText(/^Card 2 of 17\b/);
     await expect(card).toHaveAttribute("data-card", "milestone");
   }
   const open = quick.getByRole("button", { name: /Larger previews/i });
@@ -1532,9 +1531,9 @@ test("the final portrait becomes my favourite and keeps its position", async ({
   for (let i = 1; i < 7; i++) await next.click();
   await expect(next).toBeDisabled();
   await expect(card).toHaveAccessibleName(
-    /Until next time.*Striated Pardalote/,
+    /My bird of the year.*Red-tailed Black-Cockatoo/,
   );
-  await expect(card).toHaveAttribute("data-card", "keepsake");
+  await expect(card).toHaveAttribute("data-card", "favourite");
   await expect(card).toHaveAccessibleName(/Make your own bird recap.*QR code/);
   expect(await scan()).toBe(appURL);
   await page.getByText("Personalise your recap", { exact: true }).click();
@@ -1549,13 +1548,35 @@ test("the final portrait becomes my favourite and keeps its position", async ({
   await expect(card).toHaveAccessibleName(/The pink flash in the gum tree/);
   await expect(next).toBeDisabled();
   await favourite.selectOption({ label: "Skip" });
-  await expect(card).toHaveAccessibleName(
-    /Until next time.*Striated Pardalote/,
-  );
+  await expect(card).toHaveAccessibleName(/Until next time.*Australian Magpie/);
   await expect(next).toBeDisabled();
   await expect(page.locator(".card-position")).toHaveText(/^Card 7 of 7\b/);
   await page.getByRole("button", { name: "One picture", exact: true }).click();
   await expect(page.locator(".card-position")).toHaveText(/^Card 1 of 1\b/);
   await expect(card).toHaveAttribute("data-card", "cover");
   await expect(next).toBeDisabled();
+});
+
+test("the WA sample opens the published annual and September recaps", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "See a sample recap" }).click();
+  const preview = page.locator(".player canvas");
+  await expect(preview).toHaveAccessibleName(
+    /218.*species.*149 checklists.*111 birding days.*42 first records.*Sacred Kingfisher/,
+  );
+  await page
+    .getByRole("combobox", { name: "Period", exact: true })
+    .selectOption("month");
+  await page
+    .getByRole("combobox", { name: "Month", exact: true })
+    .selectOption("09");
+  await expect(preview).toHaveAccessibleName(
+    /My month in birds.*121.*species.*20 checklists.*15 birding days.*6 first records.*Little Penguin/,
+  );
+  await page
+    .getByRole("combobox", { name: "Period", exact: true })
+    .selectOption("year");
+  await expect(preview).toHaveAccessibleName(/218.*Sacred Kingfisher/);
 });

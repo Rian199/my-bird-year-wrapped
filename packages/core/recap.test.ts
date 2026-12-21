@@ -15,8 +15,8 @@ import { summarize, yearPeriod } from "./metrics.ts";
 import { demoReference, regionalCard } from "./rarity.ts";
 import { reconcile, sinceImport } from "./changes.ts";
 const csv = (name: string) => parseCsv(readFileSync(name, "utf8"), name);
-const sample = csv("public/demo/MyEBirdData.csv"),
-  media = csv("public/demo/Macaulay.csv");
+const sample = csv("tests/fixtures/perth/MyEBirdData.csv"),
+  media = csv("tests/fixtures/perth/Macaulay.csv");
 if (sample.kind !== "journal" || media.kind !== "media")
   throw Error("Invalid sample");
 const d = sample.data,

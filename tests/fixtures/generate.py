@@ -7,7 +7,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 FIXTURES = Path(__file__).resolve().parent
-DEMO = FIXTURES.parent.parent / "public" / "demo"
+DEMO = FIXTURES / "perth"
 CHECKLIST_FIELDS = (
     "Submission ID|Common Name|Scientific Name|Taxonomic Order|Count|State/Province|"
     "County|Location ID|Location|Latitude|Longitude|Date|Time|Protocol|Duration (Min)|"

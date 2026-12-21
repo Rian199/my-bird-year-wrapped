@@ -16,7 +16,7 @@ import type { Dataset } from "./types.ts";
 
 async function fixture(name: string, demo = false) {
   const path = new URL(
-    (demo ? "../../public/demo/" : "../../tests/fixtures/") + name,
+    (demo ? "../../tests/fixtures/perth/" : "../../tests/fixtures/") + name,
     import.meta.url,
   );
   return parseFile(new Blob([new Uint8Array(await readFile(path))]), name);
@@ -81,7 +81,7 @@ test("replacement import removes a checklist and corrects counts", async () => {
   assert.equal(stats.individuals, 9);
   assert.equal(stats.presenceOnly, 1);
 });
-test("all three demo years independently reconcile", async () => {
+test("all three Perth fixture years independently reconcile", async () => {
   const data = await journal("MyEBirdData.csv", true);
   assert.equal(data.manifest.sourceRows, expected.demo.sourceRows);
   assert.equal(data.lists.length, expected.demo.totalChecklists);
