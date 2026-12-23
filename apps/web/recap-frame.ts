@@ -52,7 +52,8 @@ export function recapFrame(
   const bottom =
     end -
     (closing ? size + (story ? 76 : 56) : story ? 98 : 83) -
-    (reserveCredit ? 50 : 0);
+    (reserveCredit ? 50 : 0) -
+    42 * (composition.credits?.length ?? 0);
 
   function finish() {
     // The full-bleed scene and painted paper must be in place before the type.
@@ -72,6 +73,22 @@ export function recapFrame(
         Infinity,
         center ? "center" : "left",
       );
+    composition.credits?.forEach((credit, i) => {
+      const inset = water || leafy ? 124 : pad;
+      text(
+        "Photo © " + credit,
+        inset,
+        bottom + 12 + (composition.album ? 50 : 0) + i * 42,
+        32,
+        g.canvas.width - 2 * inset,
+        color,
+        sans,
+        1,
+        true,
+        39,
+        "center",
+      );
+    });
     if (composition.album) {
       const inset = water || leafy ? 124 : pad;
       text(

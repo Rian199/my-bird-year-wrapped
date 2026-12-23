@@ -10,7 +10,22 @@ import {
   ArrowCounterClockwiseIcon,
 } from "@phosphor-icons/react";
 import { sitePath } from "../../packages/core/app-address";
-import { speciesPhoto } from "../../packages/core/photos";
+import { CloudImage } from "./CloudImage";
+import {
+  cloudPhotos,
+  cloudCopy,
+  readPhoto,
+  photoPage,
+  speciesKey,
+  photoRequest,
+  type Library,
+} from "./photo-cloud";
+import { photoImage } from "./local-photos";
+import {
+  communityPhotos,
+  communityUrl,
+  speciesPhoto,
+} from "../../packages/core/photos";
 import { identity } from "../../packages/core/recap";
 import {
   PersonalPhotos,
@@ -35,7 +50,76 @@ export type ChangePicture = (
 // output format and position of the card in the edited sequence.
 export function useCardPhotos(source: Card[], period: string) {
   const access = usePersonalPhotos();
-  const { openAccount } = useContext(PhotoAccess);
+  const { openAccount, owner } = useContext(PhotoAccess);
+  const [library, setLibrary] = useState<Library>();
+  const [saved, setSaved] = useState(new Map<string, LocalPicture>());
+  const [warning, warn] = useState("");
+  const [revision, refresh] = useState(0);
+  const images = useRef(new Map<string, Promise<HTMLImageElement>>());
+  const pending = useRef(Promise.resolve());
+  const active =
+    cloudPhotos && access && owner && !source.some((c) => c.sample);
+  const subjects = active
+    ? JSON.stringify(
+        source.map((c) => [identity(c), photoSubjects(c).map(speciesKey)]),
+      )
+    : "";
+  useEffect(() => {
+    if (!active || !owner) return;
+    const onFocus = () => refresh((n) => n + 1);
+    window.addEventListener("focus", onFocus);
+    let stop = false;
+    const matching = new Map<string, string[]>(JSON.parse(subjects));
+    pending.current
+      .then(() => photoRequest<Library>(owner, "list"))
+      .then(async (list) => {
+        if (stop) return;
+        setLibrary(list);
+        const live = new Set(list.items.map((p) => p.id));
+        for (const id of images.current.keys())
+          if (!live.has(id)) images.current.delete(id);
+        const restored = new Map<string, LocalPicture>();
+        await Promise.all(
+          list.links
+            .filter(
+              (l) =>
+                l.period === period &&
+                matching.get(l.card)?.includes(l.species),
+            )
+            .map(async (link) => {
+              const item = list.items.find((p) => p.id === link.photo_id);
+              if (!item) return;
+              if (!images.current.has(item.id))
+                images.current.set(
+                  item.id,
+                  readPhoto(owner, item.id)
+                    .then(photoImage)
+                    .catch((e) => {
+                      images.current.delete(item.id);
+                      throw e;
+                    }),
+                );
+              const image = await images.current.get(item.id)!;
+              restored.set(JSON.stringify([period, link.card, item.label]), {
+                image,
+                cloudId: item.id,
+                framed: link.framed,
+              });
+            }),
+        );
+        if (!stop) {
+          setSaved(restored);
+          setEdits((old) => new Map([...old].filter(([, p]) => !p?.cloudId)));
+        }
+      })
+      .catch((e) => {
+        if (!stop) warn(e.message || "Saved photos could not load.");
+      });
+    return () => {
+      stop = true;
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [active, owner, period, revision, subjects]);
   const [edits, setEdits] = useState(new Map<string, LocalPicture | null>());
   const key = (card: Card, name: string) =>
     JSON.stringify([period, identity(card), name]);
@@ -45,7 +129,12 @@ export function useCardPhotos(source: Card[], period: string) {
         const base = localPicturesFor(card);
         const pictures = new Map(access ? base : undefined);
         for (const name of photoSubjects(card)) {
-          const edit = edits.get(key(card, name));
+          const id = key(card, name);
+          const edit = edits.has(id)
+            ? edits.get(id)
+            : active
+              ? saved.get(id)
+              : undefined;
           if (edit === null) pictures.delete(name);
           else if (edit && (access || (card.sample && edit.sample)))
             pictures.set(name, edit);
@@ -54,9 +143,35 @@ export function useCardPhotos(source: Card[], period: string) {
           ? withLocalPictures({ ...card }, pictures)
           : card;
       }),
-    [source, edits, period, access],
+    [source, edits, period, access, saved, active],
   );
   const changePicture: ChangePicture = (card, name, photo) => {
+    const species = speciesKey(name);
+    if (
+      active &&
+      owner &&
+      species &&
+      (photo?.cloudId ||
+        (!photo &&
+          (localPicturesFor(card)?.get(name)?.cloudId ||
+            saved.has(key(card, name)))))
+    ) {
+      if (photo?.cloudId)
+        images.current.set(photo.cloudId, Promise.resolve(photo.image));
+      const op = photo ? "link" : "unlink";
+      pending.current = pending.current
+        .then(async () => {
+          await photoRequest(owner, op, {
+            period,
+            card: identity(card),
+            species,
+            id: photo?.cloudId,
+            framed: photo?.framed,
+          });
+          refresh((n) => n + 1);
+        })
+        .catch((e) => warn("Card change only on this device. " + e.message));
+    }
     setEdits((old) => {
       const next = new Map(old);
       // A removal also hides a saved outing photo for this recap only.
@@ -67,6 +182,8 @@ export function useCardPhotos(source: Card[], period: string) {
   const [editing, setEditing] = useState(false);
   const id = useId();
   const scrapbook = {
+    library: active ? library : undefined,
+    warning,
     editing,
     setEditing,
     id,
@@ -154,7 +271,16 @@ export function MissingArtwork({
         {names.length === 1
           ? "No illustration available for "
           : "No illustrations available for "}
-        <strong>{list}</strong>.
+        <strong>{list}</strong>.{" "}
+        {cloudPhotos && (
+          <a
+            href={photoPage("submit", speciesKey(names[0]))}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Contribute a photo
+          </a>
+        )}
       </span>
       {(signedIn || openAccount) && (
         <button
@@ -265,7 +391,8 @@ export function CardPhotos({
             <>
               {names.map((name) => (
                 <PhotoRow
-                  key={name}
+                  library={book.library}
+                  key={identity(card) + name}
                   card={card}
                   name={name}
                   photo={photos?.get(name)}
@@ -288,10 +415,14 @@ export function CardPhotos({
                     photo instead.
                   </p>
                 )}
+                {book.warning && <p role="alert">{book.warning}</p>}
                 <PersonalPhotos>
                   <p>
-                    Photos stay on this device for this session. Pictures and
-                    videos include them. Public links use the original artwork.
+                    {book.library
+                      ? "Photos stay on this device unless you save them to My photos."
+                      : "Photos stay on this device for this session."}{" "}
+                    Pictures and videos include them. Public links use the
+                    original artwork.
                   </p>
                 </PersonalPhotos>
               </div>
@@ -304,6 +435,7 @@ export function CardPhotos({
 }
 
 function PhotoRow({
+  library,
   card,
   name,
   photo,
@@ -323,12 +455,45 @@ function PhotoRow({
   signedIn: boolean;
   pin?: Pin;
   invite: () => void;
+  library?: Library;
 }) {
   const file = useRef<HTMLInputElement>(null);
   const frame = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const run = useRef(0);
+  const [save, setSave] = useState(false);
+  const species = speciesKey(name);
+  const mine = library?.items.filter((p) => p.kind === "private") ?? [];
+  const canSave = library?.canSave && mine.length < 10;
+  const published = communityPhotos(
+    name,
+    card.featherSpecies ? "feather" : "bird",
+  );
+  async function usePicture(id: string, url?: string, credit?: string) {
+    const current = ++run.current;
+    setBusy(true);
+    setError("");
+    try {
+      let image: HTMLImageElement;
+      if (url) {
+        image = new Image();
+        image.src = url;
+        await image.decode();
+      } else image = await photoImage(await readPhoto(library!.owner, id));
+      if (current === run.current)
+        change(card, name, {
+          image,
+          framed: photo?.framed ?? true,
+          cloudId: url ? undefined : id,
+          credit,
+        });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not load this photo.");
+    } finally {
+      setBusy(false);
+    }
+  }
   useEffect(
     () => () => {
       run.current++;
@@ -341,8 +506,30 @@ function PhotoRow({
     setError("");
     try {
       let image: HTMLImageElement;
-      if (f) ({ image } = await preparePhoto(f));
-      else {
+      let cloudId: string | undefined;
+      if (f) {
+        if (save && canSave && library) {
+          try {
+            const copy = await cloudCopy(f);
+            image = await photoImage(copy.file);
+            if (request !== run.current) return;
+            cloudId = (
+              await photoRequest<{ id: string }>(
+                library.owner,
+                "upload",
+                { kind: "private", species },
+                copy,
+              )
+            ).id;
+          } catch (e) {
+            ({ image } = await preparePhoto(f));
+            setError(
+              "Used on this device only. " +
+                (e instanceof Error ? e.message : "Cloud save failed."),
+            );
+          }
+        } else ({ image } = await preparePhoto(f));
+      } else {
         image = new Image();
         image.src = sitePath(
           "/art/photographs/" + speciesPhoto(name)!.file + ".webp",
@@ -354,6 +541,7 @@ function PhotoRow({
           image,
           framed: photo?.framed ?? true,
           sample: !f,
+          cloudId,
         });
     } catch {
       if (request === run.current)
@@ -469,6 +657,68 @@ function PhotoRow({
               </button>
             )}
           </div>
+          {signedIn && library && species && (
+            <div className="photo-library">
+              {photo?.cloudId && <strong>Saved privately</strong>}
+              {canSave ? (
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={save}
+                    onChange={(e) => setSave(e.target.checked)}
+                  />{" "}
+                  Save my next photo privately ({mine.length}/10)
+                </label>
+              ) : (
+                <span>
+                  {mine.length >= 10
+                    ? "All 10 spaces in use."
+                    : "Cloud saves paused."}{" "}
+                  You can still use a device photo.
+                </span>
+              )}
+              {mine
+                .filter((p) => p.species === species)
+                .map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    disabled={busy}
+                    onClick={() => usePicture(p.id)}
+                  >
+                    <CloudImage owner={library.owner} item={p} />{" "}
+                    {p.id === photo?.cloudId ? "In use" : "Use saved photo"}
+                  </button>
+                ))}
+              <a
+                href={photoPage("library", species)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                My photos
+              </a>
+              <a
+                href={photoPage("submit", species, photo?.cloudId)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Contribute a photo
+              </a>
+            </div>
+          )}
+          {signedIn &&
+            published.map((p) => (
+              <div className="photo-library" key={p.id}>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => usePicture(p.id, communityUrl(p), p.credit)}
+                >
+                  <img src={communityUrl(p)} alt={p.label} /> Use photo ©{" "}
+                  {p.credit}
+                </button>
+              </div>
+            ))}
           {card.featherSpecies && !photo && (
             <p>A bird photo replaces the feather on this card.</p>
           )}

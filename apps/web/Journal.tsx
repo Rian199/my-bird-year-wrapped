@@ -654,7 +654,10 @@ export default function Journal({
     );
   if (sightingsList)
     return (
-      <PhotoAccess.Provider key={account?.id ?? "guest"} value={{ signedIn }}>
+      <PhotoAccess.Provider
+        key={account?.id ?? "guest"}
+        value={{ signedIn, owner: account?.id }}
+      >
         <ListRecap
           list={sightingsList}
           initialStyle={prefs.style}
@@ -1137,6 +1140,7 @@ export default function Journal({
           key={account?.id ?? "guest"}
           value={{
             signedIn: Boolean(account && email),
+            owner: account?.id,
             openAccount: cloud ? () => setModal("Account") : undefined,
           }}
         >
@@ -1433,7 +1437,8 @@ export default function Journal({
             </p>
             <p>
               Feather images are photographs. For birds, we use our own AI
-              illustrations and public-domain photos. Additional bird
+              illustrations and public-domain photos. Credited community photos
+              remain the property of their photographers. Additional bird
               illustrations are resized AI artwork from{" "}
               <a href="https://github.com/alchaincyf/huashu-bird-sticker">
                 Bird Album by Huashu

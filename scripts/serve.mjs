@@ -9,6 +9,7 @@ const types = {
   ".map": "application/json",
   ".json": "application/json",
   ".webp": "image/webp",
+  ".wasm": "application/wasm",
   ".png": "image/png",
   ".woff2": "font/woff2",
   ".gz": "application/gzip",

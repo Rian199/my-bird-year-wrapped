@@ -36,13 +36,22 @@ jobs:
           path: public/album
           key: bird-album-${{ runner.os }}-${{ hashFiles('scripts/bird-album.mjs', 'packages/core/bird-album.json', 'packages/taxonomy/lookup.json', 'package-lock.json') }}
       - run: npm test
+      - name: Photo release prepare
+        if: vars.NEXT_PUBLIC_CLOUD_PHOTOS == 'true'
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          PHOTO_RELEASE_TOKEN: ${{ secrets.PHOTO_RELEASE_TOKEN }}
+        run: node scripts/photo-release.mjs prepare
       - run: npm run build
         env:
+          NEXT_PUBLIC_CLOUD_PHOTOS: ${{ vars.NEXT_PUBLIC_CLOUD_PHOTOS }}
           NEXT_PUBLIC_APP_URL: https://${{ steps.pages.outputs.host }}${{ steps.pages.outputs.base_path }}
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           NEXT_PUBLIC_GOOGLE_AUTH_ENABLED: ${{ vars.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      - run: node scripts/photo-release.mjs size
       - id: upload
         uses: actions/upload-pages-artifact@v3
         with:
@@ -63,7 +72,22 @@ jobs:
           done
           echo "::error::The uploaded site is still missing from the artifact list."
           exit 1
+      - name: Photo release check
+        if: vars.NEXT_PUBLIC_CLOUD_PHOTOS == 'true'
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          PHOTO_RELEASE_TOKEN: ${{ secrets.PHOTO_RELEASE_TOKEN }}
+        run: node scripts/photo-release.mjs check
       - id: deployment
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
+      - name: Photo release confirm
+        if: vars.NEXT_PUBLIC_CLOUD_PHOTOS == 'true'
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          PHOTO_RELEASE_TOKEN: ${{ secrets.PHOTO_RELEASE_TOKEN }}
+          NEXT_PUBLIC_APP_URL: https://${{ steps.pages.outputs.host }}${{ steps.pages.outputs.base_path }}
+        run: node scripts/photo-release.mjs confirm

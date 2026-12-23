@@ -26,6 +26,7 @@
     "@fontsource/dm-serif-display": "5.3.1",
     "@fontsource/instrument-serif": "5.3.1",
     "@fontsource/special-elite": "5.3.1",
+    "@jsquash/webp": "1.5.0",
     "@phosphor-icons/react": "2.1.10",
     "@supabase/supabase-js": "2.120.0",
     "@zip.js/zip.js": "2.25.1",

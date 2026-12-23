@@ -1,4 +1,5 @@
 "use client";
+import { cloudPhotos, photoPage } from "./photo-cloud";
 import { useEffect, useState } from "react";
 import { rpc } from "./cloud";
 
@@ -143,6 +144,13 @@ export default function Operations() {
       onToggle={(e) => show(e.currentTarget.open)}
     >
       <summary>{title}</summary>
+      {cloudPhotos && (
+        <p>
+          <a href={photoPage("review")} target="_blank" rel="noreferrer">
+            Review photos and storage
+          </a>
+        </p>
+      )}
       {open && (
         <>
           <div className="ops-head">

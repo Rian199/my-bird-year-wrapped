@@ -94,7 +94,12 @@ export async function processJob(
 
 export async function cleanup(db: Backend, client: SupabaseClient) {
   const rows = await task(db, "cleanup");
-  for (const bucket of ["bird-imports", "bird-snapshots"]) {
+  for (const bucket of [
+    "bird-imports",
+    "bird-snapshots",
+    "bird-user-photos",
+    "bird-contributions",
+  ]) {
     const paths = rows.filter((r) => r.bucket_id === bucket).map((r) => r.name);
     if (paths.length) {
       const result = await client.storage.from(bucket).remove(paths);
@@ -111,7 +116,12 @@ export async function deletePendingAccount(
   const request = await task(db, "delete");
   if (!request) return false;
   const rows = request.files;
-  for (const bucket of ["bird-imports", "bird-snapshots"]) {
+  for (const bucket of [
+    "bird-imports",
+    "bird-snapshots",
+    "bird-user-photos",
+    "bird-contributions",
+  ]) {
     const names = rows.filter((o) => o.bucket_id === bucket).map((o) => o.name);
     if (names.length) {
       const { error } = await client.storage.from(bucket).remove(names);

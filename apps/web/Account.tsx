@@ -1,4 +1,5 @@
 "use client";
+import { cloudPhotos, photoPage } from "./photo-cloud";
 import { useEffect, useState, useRef } from "react";
 import {
   cloud,
@@ -153,6 +154,22 @@ export default function Account({
     <div className="account-panel">
       <p className="account-email">{email}</p>
       <Operations key={email} />
+      {cloudPhotos && (
+        <p>
+          <a
+            className="secondary"
+            href={photoPage("library")}
+            target="_blank"
+            rel="noreferrer"
+          >
+            My photos
+          </a>
+          {" · "}
+          <a href={photoPage("mine")} target="_blank" rel="noreferrer">
+            My contributions
+          </a>
+        </p>
+      )}
       {problem && <p role="alert">{problem}</p>}
       <p role="status" ref={message} tabIndex={-1}>
         {status}
@@ -429,6 +446,8 @@ export default function Account({
           This immediately revokes public links and queues permanent deletion of
           your account, private journals and settings. Guest journals, local
           photos and downloaded files stay on this device.
+          {cloudPhotos &&
+            " Saved photos will be deleted. Contributions will be withdrawn from future releases. Existing downloads can remain."}
         </p>
         <div className="actions">
           <button disabled={!!busy} onClick={saveCopy}>

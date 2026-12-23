@@ -469,7 +469,7 @@ export default function Imports({
           ))}
           <p>
             {cloudSave
-              ? "Your sightings file will be uploaded. Your journal, notes, settings and media details stay private and sync across devices. Photos stay on this device. Upload limit 50 MB."
+              ? "Your sightings file will be uploaded. Your journal, notes, settings and media details stay private and sync across devices. This upload excludes photos. Upload limit 50 MB."
               : "Your sightings file and new journal edits stay in this tab until you leave or sign out."}
           </p>
         </fieldset>

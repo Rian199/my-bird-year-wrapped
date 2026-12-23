@@ -233,6 +233,26 @@ export async function exportAccount() {
       ),
     ),
   );
+  if (process.env.NEXT_PUBLIC_CLOUD_PHOTOS === "true") {
+    const { photoRequest, readPhoto } = await import("./photo-cloud");
+    const library = await photoRequest<import("./photo-cloud").Library>(
+      data.user.id,
+      "list",
+    );
+    await zip.add(
+      "photos.json",
+      new TextReader(
+        JSON.stringify({ items: library.items, links: library.links }, null, 2),
+      ),
+    );
+    for (const p of library.items)
+      if (!p.expired)
+        await zip.add(
+          "photos/" + p.id + ".webp",
+          new BlobReader(await readPhoto(data.user.id, p.id)),
+          { level: 0 },
+        );
+  }
   for (const job of report.imports) {
     if (!job.snapshot) continue;
     const result = await cloud.storage

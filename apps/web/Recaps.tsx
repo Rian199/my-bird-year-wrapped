@@ -299,6 +299,11 @@ export function StoryPlayer({
     if (name) {
       const local = localPicturesFor(card)?.get(name);
       if (local) {
+        if (local.credit)
+          imageSources.set(name, {
+            label: name + " · Photo © " + local.credit,
+            url: local.image.src,
+          });
         const sample = local.sample && speciesPhoto(name);
         if (sample)
           imageSources.set(name, {
@@ -310,16 +315,19 @@ export function StoryPlayer({
       const artwork = birdArtwork(name);
       const reference =
         artwork?.references.find((url) => url.includes("/photos/")) ??
-        artwork?.references[0];
+        artwork?.references[0] ??
+        (artwork?.credit ? artwork.url : undefined);
       if (artwork && reference)
         imageSources.set(name, {
           label:
             name +
-            (artwork.album
-              ? " · Bird Album by Huashu · AI illustration · CC BY 4.0"
-              : artwork.kind === "illustration"
-                ? " · AI artwork reference"
-                : " · photograph"),
+            (artwork.credit
+              ? " · Photo © " + artwork.credit
+              : artwork.album
+                ? " · Bird Album by Huashu · AI illustration · CC BY 4.0"
+                : artwork.kind === "illustration"
+                  ? " · AI artwork reference"
+                  : " · photograph"),
           url: reference,
         });
     }
@@ -338,7 +346,10 @@ export function StoryPlayer({
   const feather = card.featherSpecies && speciesFeather(card.featherSpecies);
   if (feather && !localPicturesFor(card)?.has(card.featherSpecies!))
     imageSources.set(feather.photo, {
-      label: card.featherSpecies + " feather",
+      label:
+        card.featherSpecies +
+        " feather" +
+        (feather.credit ? " · Photo © " + feather.credit : ""),
       url: feather.photo,
     });
   function move(n: number) {

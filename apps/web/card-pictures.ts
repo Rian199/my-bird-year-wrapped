@@ -5,6 +5,8 @@ export type LocalPicture = {
   image: HTMLImageElement;
   framed: boolean;
   sample?: boolean;
+  cloudId?: string;
+  credit?: string;
 };
 export function galleryBirds(card: Card) {
   const five =
@@ -58,9 +60,10 @@ export function describePictures(card: Card, style: Style) {
     ...Array.from(
       photos ?? [],
       ([name, p]) =>
-        (p.sample ? "Sample" : "Personal") +
+        (p.credit ? "Community" : p.sample ? "Sample" : "Personal") +
         (p.framed ? " framed photograph of " : " photograph of ") +
-        name,
+        name +
+        (p.credit ? " by " + p.credit : ""),
     ),
   ].join(". ");
 }

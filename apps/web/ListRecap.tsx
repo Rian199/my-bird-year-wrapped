@@ -71,7 +71,7 @@ export default function ListRecap({
   );
   const { cards, changePicture, scrapbook } = useCardPhotos(
     source,
-    String(year),
+    "list:" + year,
   );
   return (
     <main className="main">

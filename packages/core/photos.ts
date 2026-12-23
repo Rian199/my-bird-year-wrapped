@@ -5,11 +5,38 @@ import illustrationCatalogue from "./illustrations.json" with { type: "json" };
 import { resolveTaxon } from "../taxonomy/index.ts";
 import album from "./bird-album.json" with { type: "json" };
 
+import community from "./community.json" with { type: "json" };
+export type CommunityPhoto = {
+  id: string;
+  species: string;
+  label: string;
+  credit: string;
+  kind: "bird" | "feather";
+  source_url: string;
+};
+export const contributions = community as CommunityPhoto[];
+export function communityPhotos(
+  name: string,
+  kind: CommunityPhoto["kind"] = "bird",
+) {
+  if (!contributions.length) return [];
+  const taxon = resolveTaxon("", name);
+  return contributions.filter(
+    (p) =>
+      p.label === name &&
+      p.kind === kind &&
+      p.species === taxon.key &&
+      taxon.sourceCategory === "species",
+  );
+}
+export const communityUrl = (photo: CommunityPhoto) =>
+  sitePath("/community/" + photo.id + ".webp");
 const matched = new Set(album.ids);
 const exceptions: Record<string, string | null> = album.exceptions;
 export const albumSource = "https://github.com/alchaincyf/huashu-bird-sticker";
 export type BirdArtwork = {
   album?: boolean;
+  credit?: string;
   url: string;
   kind: "photograph" | "illustration";
   references: string[];
@@ -52,7 +79,17 @@ export function speciesPhoto(name: string) {
 }
 
 export function speciesFeather(name: string) {
-  return Object.hasOwn(feathers, name) ? feathers[name] : undefined;
+  if (Object.hasOwn(feathers, name))
+    return { ...feathers[name], url: undefined, credit: undefined };
+  const photo = communityPhotos(name, "feather")[0];
+  if (photo)
+    return {
+      file: photo.id,
+      photo: photo.source_url || communityUrl(photo),
+      credit: photo.credit,
+      url: communityUrl(photo),
+      bounds: undefined,
+    };
 }
 
 export function birdCutout(name: string) {
@@ -95,7 +132,17 @@ export function birdArtwork(name: string): BirdArtwork | undefined {
   )
     return;
   const id = taxon.key.slice(8);
-  if (!matched.has(id)) return;
+  if (!matched.has(id)) {
+    const p = communityPhotos(name)[0];
+    return p
+      ? {
+          url: communityUrl(p),
+          kind: "photograph",
+          credit: p.credit,
+          references: p.source_url ? [p.source_url] : [],
+        }
+      : undefined;
+  }
   const slug = Object.hasOwn(exceptions, id)
     ? exceptions[id]
     : name.toLowerCase().replaceAll("'", "").replaceAll(" ", "-");

@@ -1,4 +1,5 @@
 "use client";
+import { cloudPhotos, photoPage } from "./photo-cloud";
 import { EncounterDetails } from "./RarityReference";
 import { useEncounterAtlas } from "./use-encounter-atlas";
 import { journalEncounterRates } from "../../packages/core/rarity";
@@ -189,9 +190,23 @@ export default function Explore({
                     />
                   )}
                   {b.name}
+                  {birdArtwork(b.name)?.credit && (
+                    <small>Photo © {birdArtwork(b.name)?.credit}</small>
+                  )}
                 </b>
                 <span>{b.lists} ›</span>
               </summary>
+              {cloudPhotos && (
+                <p>
+                  <a
+                    href={photoPage("submit", b.key)}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Contribute a photo of {b.name}
+                  </a>
+                </p>
+              )}
               <p>
                 <i>{b.scientificName}</i> · First in your history{" "}
                 {b.first ? dateText(b.first) : "undated"} · Last in this period{" "}
@@ -275,8 +290,8 @@ export default function Explore({
             )}
           </div>
           <p>
-            Photos you add to outings or recap cards stay on your device and
-            don’t count towards these totals.
+            Photos you add to outings or recap cards don’t count towards these
+            totals.
           </p>
           <button
             onClick={() => {

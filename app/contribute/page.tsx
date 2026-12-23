@@ -1,3 +1,4 @@
+import PhotoPortal from "../../apps/web/PhotoPortal";
 import { sitePath } from "../../packages/core/app-address";
 import type { Metadata } from "next";
 import { birdArtwork } from "../../packages/core/photos";
@@ -8,6 +9,12 @@ export const metadata: Metadata = {
 const form =
   "https://github.com/Rian199/my-bird-year-wrapped/issues/new?template=photo.yml";
 export default function ContributePhotos() {
+  if (
+    process.env.NEXT_PUBLIC_CLOUD_PHOTOS === "true" &&
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  )
+    return <PhotoPortal />;
   const artwork = birdArtwork("Northern Cardinal")!;
   const reference =
     artwork.references.find((url) => url.includes("/photos/")) ??

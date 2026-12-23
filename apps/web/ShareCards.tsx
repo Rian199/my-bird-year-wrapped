@@ -474,7 +474,7 @@ export default function ShareCards({
           )}
           {mode === "link" && (
             <p>
-              Personal photos stay on your device. Check the artwork or text
+              Public links leave out personal photos. Check the artwork or text
               that everyone with the link can see.
             </p>
           )}

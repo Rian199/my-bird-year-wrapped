@@ -1,0 +1,268 @@
+.photo-portal {
+  width: min(100% - 2rem, 960px);
+  margin: clamp(1.5rem, 5vw, 5rem) auto 6rem;
+  overflow-wrap: anywhere;
+}
+.photo-portal h1 {
+  font:
+    600 clamp(2.25rem, 6.5vw, 4.2rem)/1.06 Fraunces,
+    serif;
+  letter-spacing: -0.045em;
+  margin: 1.5rem 0 0.5rem;
+}
+.photo-portal h2 {
+  font:
+    600 1.55rem/1.1 Fraunces,
+    serif;
+  margin: 0.4rem 0;
+}
+.photo-portal fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.photo-portal nav,
+.photo-tools,
+.photo-library {
+  display: flex;
+  gap: 0.7rem 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.photo-portal nav {
+  border-bottom: 1px solid var(--line);
+  gap: 0.1rem 1.2rem;
+}
+.photo-portal nav a {
+  padding: 0.65rem 0;
+  text-decoration: none;
+  font-weight: 700;
+  border-bottom: 3px solid transparent;
+}
+.photo-portal nav [aria-current] {
+  border-color: var(--coral);
+  color: var(--ink);
+}
+.photo-welcome,
+.photo-form,
+.photo-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.photo-welcome {
+  align-items: center;
+}
+.photo-welcome img,
+.photo-preview img,
+.photo-expand img {
+  display: block;
+  object-fit: contain;
+  width: 100%;
+  height: clamp(160px, 28vw, 320px);
+}
+.photo-form,
+.photo-entry,
+.photo-note {
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: #f6faf7;
+}
+.photo-note,
+.photo-grid,
+.photo-tools {
+  margin-block: 1rem;
+}
+.photo-fields,
+.photo-grid,
+.photo-portal label,
+.photo-portal details[open] label,
+.photo-preview {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+}
+.photo-fields,
+.photo-grid {
+  gap: 1rem;
+}
+.photo-preview {
+  justify-items: center;
+  text-align: center;
+  background: white;
+  padding: 1rem;
+  border-radius: 1rem;
+  border: 1px dashed #96b7af;
+}
+.photo-preview .example-art {
+  height: 160px;
+}
+.photo-portal label,
+.photo-portal summary {
+  font-weight: 700;
+}
+.photo-portal :is(input:not([type="checkbox"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  background: white;
+  font:
+    400 1rem/1.4 "DM Sans",
+    sans-serif;
+  padding: 0.72rem;
+  border: 1px solid #8da8a7;
+  border-radius: 0.6rem;
+}
+.photo-portal label small,
+.photo-portal i,
+.photo-portal figcaption,
+.photo-preview span {
+  color: var(--muted);
+  font-weight: 400;
+}
+.photo-portal details label {
+  margin-block: 0.6rem;
+}
+.photo-form > .photo-tools,
+.photo-form > .photo-consent {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.photo-portal label.photo-consent,
+.photo-portal details label.photo-consent {
+  grid-template-columns: 1.25rem 1fr;
+  align-items: start;
+  font-weight: 400;
+  font-size: 0.95rem;
+}
+.photo-consent input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: #075964;
+  margin: 2px 0;
+}
+.photo-portal meter {
+  display: block;
+  width: 100%;
+}
+.photo-portal [role="alert"] {
+  color: #962f21;
+}
+.photo-feedback:not(:empty) {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 4;
+  background: var(--sea);
+  padding: 0.75rem 1rem;
+  border-radius: 0.7rem;
+}
+.photo-matches {
+  display: grid;
+  gap: 0.25rem;
+}
+.photo-matches button {
+  text-align: left;
+}
+.photo-entry {
+  grid-template-columns: minmax(150px, 30%) minmax(0, 1fr);
+  background: white;
+}
+.photo-entry:has(.photo-expand[aria-expanded="true"]) {
+  grid-template-columns: 1fr;
+}
+.photo-expand {
+  background: var(--sea);
+  color: #075964;
+  border: none;
+  font-weight: bold;
+  width: 100%;
+}
+.photo-expand img {
+  height: 155px;
+  margin-bottom: 0.6rem;
+}
+.photo-expand[aria-expanded="true"] img {
+  height: auto;
+  max-height: 75vh;
+}
+.photo-entry figure {
+  margin: 0;
+}
+.photo-entry figure img {
+  max-width: 145px;
+  max-height: 135px;
+}
+.photo-library {
+  margin: 0.55rem 0;
+  font-size: 0.88rem;
+}
+.photo-library button img {
+  width: 3rem;
+  height: 3rem;
+  object-fit: contain;
+  vertical-align: middle;
+}
+.photo-library a {
+  font-weight: 600;
+}
+@media (max-width: 650px) {
+  .photo-form,
+  .photo-entry,
+  .photo-welcome {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .photo-portal nav {
+    font-size: 0.88rem;
+    column-gap: 0.9rem;
+  }
+  .photo-welcome img {
+    display: none;
+  }
+  .photo-preview:has(.example-art) {
+    display: none;
+  }
+  .photo-portal h1 {
+    margin-top: 1rem;
+  }
+}
+.photo-heading {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  justify-content: space-between;
+  margin: 1.45rem 0 0.8rem;
+}
+.photo-heading h1 {
+  margin: 0;
+}
+.photo-portal fieldset > p {
+  margin: 0.45rem 0 0.9rem;
+}
+.photo-portal .photo-form {
+  margin-top: 1.25rem;
+}
+.photo-preview .example-art {
+  color: #5b827a;
+}
+.photo-portal .photo-fields details > summary {
+  font-size: 1rem;
+}
+.photo-portal .photo-form .photo-tools {
+  justify-content: flex-end;
+}
+.photo-portal .photo-form .primary {
+  min-height: 46px;
+  padding-inline: 1.65rem;
+}
+@media (max-width: 650px) {
+  .photo-portal .photo-form .primary {
+    width: 100%;
+  }
+  .photo-heading h1 {
+    font-size: 2rem;
+  }
+}

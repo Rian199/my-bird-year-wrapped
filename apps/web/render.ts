@@ -45,6 +45,7 @@ export type Art = {
   local?: boolean;
   sample?: boolean;
   album?: boolean;
+  credit?: string;
 };
 export type DrawText = (
   value: string,
@@ -62,6 +63,7 @@ export type DrawText = (
 ) => Box;
 export type CardComposition = {
   missingPictures?: string[];
+  credits?: string[];
   album?: boolean;
   figure?: Box;
   artwork: Box[];
@@ -97,6 +99,7 @@ async function loadBird(name: string): Promise<Art | null> {
       image: await loadArt(art.url),
       bounds: art.bounds,
       album: art.album,
+      credit: art.credit,
     };
   } catch {
     return null;
@@ -213,6 +216,7 @@ export async function drawCard(
           image: local.image,
           framed: local.framed,
           sample: local.sample,
+          credit: local.credit,
           local: true,
         }
       : loadBird(name);
@@ -222,9 +226,10 @@ export async function drawCard(
       photoName ? resolveBird(photoName) : null,
       Promise.all(subjects.map(resolveBird)),
       specimen
-        ? loadArt(sitePath("/art/feathers/" + specimen.file + ".webp")).catch(
-            () => null,
-          )
+        ? loadArt(
+            specimen.url ??
+              sitePath("/art/feathers/" + specimen.file + ".webp"),
+          ).catch(() => null)
         : null,
       style === "Leafy Journal" || style === "Watercolour"
         ? loadBotanicals(loadArt, style)
@@ -233,7 +238,11 @@ export async function drawCard(
       Promise.all(fonts.map(loadFont)),
     ]);
   const feather: Art | null = featherImage
-    ? { image: featherImage, bounds: specimen?.bounds }
+    ? {
+        image: featherImage,
+        bounds: specimen?.bounds,
+        credit: specimen?.credit,
+      }
     : null;
   canvas.width = w;
   canvas.height = h;
@@ -370,6 +379,14 @@ export async function drawCard(
     }
     return box;
   };
+  const credits = [
+    ...new Set(
+      [mainPhoto, feather, ...rowPhotos].flatMap((a) =>
+        a?.credit ? [a.credit] : [],
+      ),
+    ),
+  ];
+  if (credits.length) composition.credits = credits;
   const frame = recapFrame(
     g,
     card,
