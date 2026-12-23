@@ -548,7 +548,7 @@ export default function Studio({ edits, setEdits }) {
               <CameraPlus size={23} weight="bold" aria-hidden="true" />
               {hasCustom
                 ? "Add or edit your photos"
-                : "Add your own photos to the cards"}
+                : "Replace illustrations with your own photos"}
               {!hasCustom && photoCard && (
                 <svg
                   className="photoArrow"

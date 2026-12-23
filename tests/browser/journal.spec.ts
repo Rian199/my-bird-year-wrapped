@@ -76,7 +76,7 @@ test("mobile sample exports offer personal photos immediately and restore sample
   await page.getByRole("button", { name: "Customise & export" }).click();
   const studio = page.getByRole("dialog", { name: "Customise and export" });
   const add = studio.getByRole("button", {
-    name: "Add your own photos to the cards",
+    name: "Replace illustrations with your own photos",
   });
   await expect(add).toBeInViewport({ ratio: 1 });
   await expect(

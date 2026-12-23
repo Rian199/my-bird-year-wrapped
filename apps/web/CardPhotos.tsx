@@ -109,7 +109,9 @@ export function ScrapbookButton({
         </strong>
         <small>
           {!book.editing
-            ? "Turn your recap into a scrapbook."
+            ? card?.sample && !signedIn
+              ? "Turn your recap into a scrapbook."
+              : "Replace bird illustrations with your own photos."
             : card && photoSubjects(card).length
               ? "Tap a camera on the card."
               : "No picture on this card."}

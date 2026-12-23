@@ -22,7 +22,7 @@ Open [the local app](http://localhost:4173). For live editing run `npm run dev`.
 
 The homepage links to the interactive [south-west WA sample](https://mybirdyear.com/sample/). Its explorer and story player use the fictional 2026 export. The build generates the sample from the same catalogue and reporting code as the personal journal. Leafy Journal is the default for new preferences. Wild Gallery is available in the sample export picker. Private journals, sign-in and previously shared links remain on their original routes.
 
-In the sample export preview, choose **Add your own photos to the cards** above Privacy to replace a bird picture, adjust its frame or restore the original. Edits apply to that bird on that card for the selected period. They stay in the current tab until reload and are included in exported pictures, ZIPs and videos. The signed-in Scrapbook is unchanged.
+In the sample export preview, choose **Replace illustrations with your own photos** above Privacy to replace a bird picture, adjust its frame or restore the original. Edits apply to that bird on that card for the selected period. They stay in the current tab until reload and are included in exported pictures, ZIPs and videos. The same option in signed-in journals is labelled **Personalise with your photos**.
 
 ## Import and privacy
 
