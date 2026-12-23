@@ -51,7 +51,7 @@ export default function ShareCards({
   const dialog = useRef<HTMLDialogElement>(null);
   const [mode, setMode] = useState<Mode>("card"),
     [open, setOpen] = useState(false);
-  const [exact, setExact] = useState(false),
+  const [exact, setExact] = useState(true),
     [places, setPlaces] = useState(false),
     [rank, setRank] = useState(false),
     [slower, setSlower] = useState(false),
@@ -181,7 +181,7 @@ export default function ShareCards({
     setProgress("");
     setError("");
     setRank(false);
-    setExact(false);
+    setExact(true);
     setPlaces(false);
     setOmit([]);
     setMode(next);

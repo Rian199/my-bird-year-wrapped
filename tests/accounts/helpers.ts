@@ -54,17 +54,17 @@ export async function readLink(page: Page, address: string, reset = false) {
 }
 
 export async function activate(page: Page, fixture: string) {
-  const picker = page.getByLabel("Choose import file");
+  const picker = page.getByLabel("Choose my sightings file");
   await expect(picker.or(button(page, "Import records")).first()).toBeVisible();
   if (!(await picker.isVisible()))
     await button(page, "Import records").first().click();
   await page.getByRole("radio", { name: "Save to my account" }).check();
   await expect(
-    page.getByText(/Your eBird file will be uploaded/),
+    page.getByText(/Your sightings file will be uploaded/),
   ).toBeVisible();
   await expect(page.getByText(/Your file stays on this device/)).toHaveCount(0);
   await page
-    .getByLabel("Choose import file")
+    .getByLabel("Choose my sightings file")
     .setInputFiles(resolve("tests/fixtures", fixture));
   await button(page, "Upload to my account").click();
   await button(page, "Use saved journal").click({ timeout: 25000 });

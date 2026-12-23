@@ -1131,7 +1131,9 @@ export function App() {
           </button>
         ) : (
           <button className="location" onClick={() => show({ type: "about" })}>
-            South-west WA · 2026 <CaretDown />
+            <span>Sample journal</span>
+            <span className="sample-region">· South-west WA · 2026</span>
+            <CaretDown />
           </button>
         )}
         <button

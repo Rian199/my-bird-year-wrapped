@@ -13,13 +13,13 @@ async function importFile(
   replace = false,
 ) {
   await expect(page.locator(".style-startup")).toBeHidden();
-  if (!(await page.getByLabel("Choose import file").isVisible()))
+  if (!(await page.getByLabel("Choose my sightings file").isVisible()))
     await page
       .getByRole("button", { name: "Import records", exact: true })
       .first()
       .click();
   await page
-    .getByLabel("Choose import file")
+    .getByLabel("Choose my sightings file")
     .setInputFiles(resolve(fixtures, name));
   if (replace)
     await page
@@ -36,12 +36,64 @@ async function importFile(
   }
   await expect(page.getByRole("dialog")).not.toBeVisible();
 }
+test("phone visitors see their own import first and both examples stay labelled", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  const guide = page.getByText("Get my eBird or Merlin file", { exact: true });
+  await expect(guide).toBeInViewport();
+  await expect(
+    page.getByText(/saved to your Merlin Life List/).filter({ visible: true }),
+  ).toBeVisible();
+  const picker = page.getByLabel("Choose my sightings file");
+  const examples = page.getByRole("complementary", {
+    name: "What will my journal look like?",
+  });
+  await expect(examples).toContainText("fictional sightings");
+  const pickBox = await picker.boundingBox();
+  expect((await examples.boundingBox())!.y).toBeGreaterThanOrEqual(
+    pickBox!.y + pickBox!.height,
+  );
+  for (const [name, hash] of [
+    ["Open sample journal", "overview"],
+    ["Play sample recap", "recaps"],
+  ]) {
+    await examples.getByRole("link", { name }).click();
+    await expect(page).toHaveURL(new RegExp("/sample/#" + hash + "$"));
+    await expect(
+      page.getByRole("button", { name: /Sample journal/ }),
+    ).toBeInViewport();
+    await page.goBack();
+  }
+});
+
+test("sample exports show exact dates by default and respect an opt-out across months", async ({
+  page,
+}) => {
+  await page.goto("/sample/#recaps");
+  await page.getByRole("button", { name: "Customise & export" }).click();
+  const studio = page.getByRole("dialog", { name: "Customise and export" });
+  const exact = studio.getByLabel("Show exact dates");
+  const period = studio.getByLabel("Recap period");
+  await studio.getByText("Privacy", { exact: true }).click();
+  await expect(exact).toBeChecked();
+  await studio.getByRole("button", { name: "Next export card" }).click();
+  const preview = studio.getByRole("img", { name: /First Flock/ });
+  await expect(preview).toHaveAccessibleName(/7 Jan 2026/);
+  await exact.uncheck();
+  await expect(preview).toHaveAccessibleName(/Jan 2026/);
+  await expect(preview).not.toHaveAccessibleName(/7 Jan 2026/);
+  await period.selectOption("2026-04");
+  await expect(exact).not.toBeChecked();
+});
+
 test("a first-time visitor can follow the export guide and import the emailed ZIP", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto("/");
-  const guide = page.getByText("Get my file from eBird", {
+  const guide = page.getByText("Get my eBird or Merlin file", {
     exact: true,
   });
   await expect(guide).toBeInViewport();
@@ -82,7 +134,7 @@ test("a first-time visitor can follow the export guide and import the emailed ZI
     320,
   );
   await page.getByRole("button", { name: "I already have my file" }).click();
-  await expect(page.getByLabel("Choose import file")).toBeFocused();
+  await expect(page.getByLabel("Choose my sightings file")).toBeFocused();
   await importFile(page, "MyEBirdData.zip");
   await expect(page.locator(".journal-stats")).toContainText("3 birding days");
   await expect(page.locator("main h1")).toBeFocused();
@@ -128,17 +180,15 @@ test("Leafy Journal default, story navigation, theme and social PNG dimensions",
   });
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Import your eBird data" }),
+    page.getByRole("heading", { name: "Start with eBird or Merlin" }),
   ).toBeVisible();
   await expect(page.locator(".journal-stats, .player")).toHaveCount(0);
-  await expect(
-    page.getByText(/Make and share illustrated cards for free/),
-  ).toBeVisible();
+  await expect(page.getByText(/No sign-up needed/)).toBeVisible();
   const sample = page.getByRole("link", {
-    name: "See a sample recap",
+    name: "Sample recap editor",
     exact: true,
   });
-  await expect(sample).toHaveText(/See a sample recap/);
+  await expect(sample).toHaveText(/Sample recap editor/);
   await sample.click();
   await expect(
     page.getByRole("heading", { name: "Sample recap" }),
@@ -259,7 +309,7 @@ test("direct guest ZIP, cancellation, device persistence, supplemental file, und
     .first()
     .click();
   await page
-    .getByLabel("Choose import file")
+    .getByLabel("Choose my sightings file")
     .setInputFiles(resolve(fixtures, "partial-life-list.csv"));
   await expect(page.getByRole("dialog").getByRole("alert")).toContainText(
     "Download My Data",
@@ -267,7 +317,7 @@ test("direct guest ZIP, cancellation, device persistence, supplemental file, und
   await page.getByRole("button", { name: "Close dialog" }).click();
   await page.getByRole("button", { name: "Import records" }).first().click();
   await page
-    .getByLabel("Choose import file")
+    .getByLabel("Choose my sightings file")
     .setInputFiles(resolve(fixtures, "replacement.csv"));
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await page.getByRole("button", { name: "Close dialog" }).click();
@@ -283,7 +333,7 @@ test("direct guest ZIP, cancellation, device persistence, supplemental file, und
   await page.getByText("Clear device data", { exact: true }).click();
   await page.getByRole("button", { name: "Confirm clear journal" }).click();
   await expect(
-    page.getByRole("heading", { name: "Import your eBird data" }),
+    page.getByRole("heading", { name: "Start with eBird or Merlin" }),
   ).toBeVisible();
 });
 test("a sample recap keeps its data and style separate from a saved journal", async ({
@@ -360,7 +410,7 @@ test("narrow layout, story navigation, reading order and accessibility", async (
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.getByRole("link", { name: "See a sample recap" }).click();
+  await page.getByRole("link", { name: "Sample recap editor" }).click();
   await expect(
     page.getByRole("button", { name: "Save picture" }),
   ).toBeEnabled();
@@ -491,7 +541,7 @@ test("patch goals, private species history, reimport differences and source reco
   await expect(page.getByText(/S990000001/).first()).toBeVisible();
   await buttonByName("Import records").first().click();
   await page
-    .getByLabel("Choose import file")
+    .getByLabel("Choose my sightings file")
     .setInputFiles(resolve(fixtures, "replacement.csv"));
   await expect(
     page.getByText(/Checklists · \d+ added · \d+ changed · \d+ removed/),
@@ -543,7 +593,7 @@ test("share hands the current image or ordered image deck to the device on a use
     );
   }
   await page.goto("/");
-  await page.getByRole("link", { name: "See a sample recap" }).click();
+  await page.getByRole("link", { name: "Sample recap editor" }).click();
   await page
     .getByRole("button", { name: "Share picture", exact: true })
     .click();
@@ -628,7 +678,7 @@ test("a browser without native sharing can save the current card for Stories", a
   );
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("link", { name: "See a sample recap" }).click();
+  await page.getByRole("link", { name: "Sample recap editor" }).click();
   await page
     .getByRole("button", { name: "Share picture", exact: true })
     .click();
@@ -700,7 +750,7 @@ test("region comparison and community photo intake are reachable from the journa
   await page
     .getByRole("link", { name: "My Bird Year Wrapped", exact: true })
     .click();
-  await page.getByRole("link", { name: "See a sample recap" }).click();
+  await page.getByRole("link", { name: "Sample recap editor" }).click();
   await page.locator(".regional-reference > summary").click();
   const line = (name: string, n: number) =>
     [name, ...Array(48).fill(n)].join("\t");
@@ -756,9 +806,9 @@ test("a viewer can copy the public app address and a new visitor can start their
   ).toHaveAttribute("href", appURL);
   await page.goto("/#recaps");
   await expect(
-    page.getByRole("heading", { name: "Import your eBird data" }),
+    page.getByRole("heading", { name: "Start with eBird or Merlin" }),
   ).toBeVisible();
-  await expect(page.getByLabel("Choose import file")).toBeVisible();
+  await expect(page.getByLabel("Choose my sightings file")).toBeVisible();
 });
 
 test("a standalone recording owns its year and recap until the journal is cleared", async ({
@@ -766,7 +816,7 @@ test("a standalone recording owns its year and recap until the journal is cleare
 }) => {
   await page.goto("/");
   await page
-    .getByLabel("Choose import file")
+    .getByLabel("Choose my sightings file")
     .setInputFiles(resolve(fixtures, "sample.wav"));
   await page.getByLabel("Recording year").fill("2019");
   await page.getByRole("button", { name: "Add to my journal" }).click();
@@ -784,7 +834,7 @@ test("a standalone recording owns its year and recap until the journal is cleare
   await page.getByText("Clear device data", { exact: true }).click();
   await page.getByRole("button", { name: "Confirm clear journal" }).click();
   await expect(
-    page.getByRole("heading", { name: "Import your eBird data" }),
+    page.getByRole("heading", { name: "Start with eBird or Merlin" }),
   ).toBeVisible();
 });
 
@@ -798,7 +848,7 @@ test("sightings-list recap opens separately from an existing observation journal
     .first()
     .click();
   await page
-    .getByLabel("Choose import file")
+    .getByLabel("Choose my sightings file")
     .setInputFiles(resolve(fixtures, "sightings-list.csv"));
   await expect(
     page.getByRole("heading", { name: "Your sightings list" }),
@@ -1140,7 +1190,7 @@ test("one-bird November opens a keepsake and January can recover", async ({
   await page.getByRole("button", { name: "Show Nov" }).click();
   await expect(month).toHaveValue("11");
 });
-test("guests use illustrations and sensitive species and dates reset for each review", async ({
+test("guest reviews start with exact dates on and reset species omissions", async ({
   page,
 }) => {
   // Each change regenerates a full set of Watercolour Story images.
@@ -1180,17 +1230,20 @@ test("guests use illustrations and sensitive species and dates reset for each re
     review.getByText("5 of 7 selected pictures included"),
   ).toBeVisible();
   const preview = review.locator("canvas");
+  const exactDates = review.getByLabel("Show exact dates");
+  await expect(exactDates).toBeChecked();
+  await expect(review.getByLabel("Include place names")).not.toBeChecked();
+  await expect(preview).toHaveAccessibleName(/6 Aug 2026/);
+  await exactDates.uncheck();
   await expect(preview).toHaveAccessibleName(/Aug 2026/);
+  await expect(preview).not.toHaveAccessibleName(/6 Aug/);
   await expect(review.locator(".export-strip button")).toHaveCount(5, {
     timeout: 15000,
   });
-  await expect(preview).not.toHaveAccessibleName(/6 Aug/);
-  await review.getByLabel("Show exact dates").check();
-  await expect(preview).toHaveAccessibleName(/6 Aug 2026/);
   await byName("Close sharing").click();
   await page.getByRole("button", { name: /Share as a Story/ }).click();
   await review.getByText("Privacy options").click();
-  await expect(review.getByLabel("Show exact dates")).not.toBeChecked();
+  await expect(exactDates).toBeChecked();
   await expect(
     review.getByText("7 of 7 selected pictures included"),
   ).toBeVisible();
@@ -1570,7 +1623,7 @@ test("the WA sample opens the published annual and September recaps", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "See a sample recap" }).click();
+  await page.getByRole("link", { name: "Sample recap editor" }).click();
   const preview = page.locator(".player canvas");
   await expect(preview).toHaveAccessibleName(
     /218.*species.*149 checklists.*111 birding days.*42 first records.*Sacred Kingfisher/,

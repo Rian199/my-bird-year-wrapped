@@ -155,7 +155,7 @@ test("account controls stay aligned through import, editing, photography and rev
   await button(page, "Close dialog").click();
   await page.getByRole("radio", { name: "Save to my account" }).check();
   await check("02-private", true);
-  await page.getByLabel("Choose import file").setInputFiles({
+  await page.getByLabel("Choose my sightings file").setInputFiles({
     name: "MyEBirdData-" + "internationalwetlands".repeat(4) + ".zip",
     mimeType: "application/zip",
     buffer: await (

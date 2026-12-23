@@ -165,7 +165,7 @@ export default function Studio({ edits, setEdits }) {
   const [one, setOne] = useState("cover"),
     [custom, setCustom] = useState([]);
   const [omit, setOmit] = useState([]),
-    [exact, setExact] = useState(false),
+    [exact, setExact] = useState(true),
     [places, setPlaces] = useState(false);
   const [current, setCurrent] = useState("cover"),
     [slower, setSlower] = useState(false);
@@ -310,7 +310,6 @@ export default function Studio({ edits, setEdits }) {
           onChange={(e) => {
             setPeriod(e.target.value);
             reset("All cards");
-            setExact(false);
             setPlaces(false);
           }}
         >

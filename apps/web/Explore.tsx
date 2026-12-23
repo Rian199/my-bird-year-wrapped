@@ -269,8 +269,8 @@ export default function Explore({
             ) : (
               <p>
                 To see which birds have linked photos, videos or sounds, choose{" "}
-                <b>Update from eBird</b>, then <b>Other files</b> and add your
-                Macaulay Library CSV.
+                <b>Update from eBird or Merlin</b>, then <b>Other files</b> and
+                add your Macaulay Library CSV.
               </p>
             )}
           </div>

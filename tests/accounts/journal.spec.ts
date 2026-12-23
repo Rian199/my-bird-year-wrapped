@@ -159,7 +159,7 @@ test("two email accounts, private import, restore and public recap revocation", 
     ).toBeVisible();
     await button(page, "Close dialog").click();
     await expect(
-      page.getByRole("heading", { name: "Import your eBird data" }),
+      page.getByRole("heading", { name: "Start with eBird or Merlin" }),
     ).toBeVisible();
     await publicPage.goto(lastShare);
     await expect(
@@ -208,7 +208,7 @@ for (const keep of [true, false]) {
       await page.setViewportSize({ width: 375, height: 667 });
       await page.goto("/");
       await page
-        .getByLabel("Choose import file")
+        .getByLabel("Choose my sightings file")
         .setInputFiles(resolve("tests/fixtures/replacement.csv"));
       await expect(page.locator(".journal-stats")).toContainText(
         "2 birding days",
@@ -253,7 +253,8 @@ for (const keep of [true, false]) {
         await expect(page.locator(".journal-stats")).toContainText(
           "2 birding days",
         );
-      else await expect(page.getByLabel("Choose import file")).toBeVisible();
+      else
+        await expect(page.getByLabel("Choose my sightings file")).toBeVisible();
     },
   );
 }
@@ -287,7 +288,7 @@ test("email correction, throttling and local-only preferences", async ({
       writes.push(req.method());
   });
   await page
-    .getByLabel("Choose import file")
+    .getByLabel("Choose my sightings file")
     .setInputFiles(resolve("tests/fixtures/replacement.csv"));
   await button(page, "Goals").click();
   await page.getByLabel("Target").fill("20");
@@ -325,7 +326,7 @@ test("opening the email in the original tab offers the saved guest recap", async
 }) => {
   await page.goto("/");
   await page
-    .getByLabel("Choose import file")
+    .getByLabel("Choose my sightings file")
     .setInputFiles(resolve("tests/fixtures/replacement.csv"));
   await button(page, "View my recap").click();
   await button(page, "Sign in").click();
