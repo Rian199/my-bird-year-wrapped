@@ -203,7 +203,12 @@ export default function Studio({ edits, setEdits }) {
     ),
     card = cards[index];
   const names = card ? photoSubjects(card) : [];
-  const hasCustom = names.some((n) => edits.has(photoKey(period, card, n)));
+  const photoCard = names.length
+    ? card
+    : cards.find((c) => photoSubjects(c).length > 0);
+  const hasCustom = cards.some((c) =>
+    photoSubjects(c).some((n) => edits.has(photoKey(period, c, n))),
+  );
   const duration =
     cards.reduce((s, c) => s + secondsFor(c), 0) * (slower ? 1.5 : 1);
   const ordered = [
@@ -341,25 +346,7 @@ export default function Studio({ edits, setEdits }) {
             >
               <ArrowLeft />
             </button>
-            {editing || !names.length ? (
-              <b className="photoCardTitle">{card?.title}</b>
-            ) : (
-              <button
-                className="editPhotos"
-                ref={photoButton}
-                disabled={busy || loading}
-                onClick={() => edit(true)}
-              >
-                <CameraPlus />{" "}
-                {hasCustom
-                  ? names.length > 1
-                    ? "Edit photos"
-                    : "Edit photo"
-                  : names.length > 1
-                    ? "Add photos"
-                    : "Add photo"}
-              </button>
-            )}
+            <b className="photoCardTitle">{card?.title}</b>
             <button
               className="icon"
               aria-label="Next export card"
@@ -547,6 +534,42 @@ export default function Studio({ edits, setEdits }) {
               Use sample photos where available
             </label>
           )}
+          <div className="photoPrompt">
+            <button
+              type="button"
+              className="editPhotos"
+              ref={photoButton}
+              disabled={!photoCard}
+              onClick={() => {
+                setCurrent(identity(photoCard));
+                edit(true);
+              }}
+            >
+              <CameraPlus size={23} weight="bold" aria-hidden="true" />
+              {hasCustom
+                ? "Add or edit your photos"
+                : "Add your own photos to the cards"}
+              {!hasCustom && photoCard && (
+                <svg
+                  className="photoArrow"
+                  aria-hidden="true"
+                  width="46"
+                  height="28"
+                  viewBox="0 0 52 28"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M49 4Q40 23 5 16M16 7 5 16 17 25" />
+                </svg>
+              )}
+            </button>
+            {!photoCard && cards.length > 0 && (
+              <small>Choose a card with a bird picture to add a photo.</small>
+            )}
+          </div>
           <details className="privacy">
             <summary>
               <LockSimple /> Privacy{" "}

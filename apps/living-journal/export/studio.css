@@ -514,7 +514,6 @@ dialog.wide[aria-label="Customise and export"] > .inside {
   font-weight: 700;
   font-size: 14px;
 }
-.editPhotos,
 .pickPhoto {
   background: var(--paper);
   border: 1px solid #07483f55;
@@ -522,9 +521,62 @@ dialog.wide[aria-label="Customise and export"] > .inside {
   padding: 0 13px;
   cursor: pointer;
 }
-.editPhotos:hover,
 .pickPhoto:hover {
   border-color: var(--teal);
+}
+.studio .setup:not(.photoEditor) {
+  padding-bottom: 0;
+  scroll-padding-bottom: 74px;
+}
+.studio .privacy {
+  padding-bottom: 15px;
+}
+.photoPrompt {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding: 8px 0;
+  background: var(--paper);
+}
+.studio .editPhotos {
+  width: 100%;
+  min-height: 50px;
+  padding: 9px 10px;
+  border: 1px solid #dc8068;
+  border-radius: 10px;
+  background: #ffede4;
+  font-size: clamp(14px, 1.35vw, 16px);
+  line-height: 1.25;
+  gap: clamp(7px, 1vw, 14px);
+  text-align: center;
+  text-wrap: balance;
+  cursor: pointer;
+}
+.editPhotos svg {
+  flex-shrink: 0;
+}
+.studio .editPhotos:enabled:hover {
+  background: #ffe1d4;
+  border-color: #ad4936;
+}
+.studio .editPhotos:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+.editPhotos .photoArrow {
+  color: #b44933;
+  width: clamp(30px, 8vw, 46px);
+  height: auto;
+}
+@keyframes pointToPhotos {
+  50% {
+    transform: translateX(-6px) rotate(-5deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site:not(.still) .editPhotos:enabled .photoArrow {
+    animation: pointToPhotos 1.25s ease-in-out 3;
+  }
 }
 .photoCardTitle {
   font-size: 13px;
@@ -637,7 +689,6 @@ dialog.wide[aria-label="Customise and export"] > .inside {
   .flip {
     padding-bottom: 40px;
   }
-  .flip .editPhotos,
   .flip .photoCardTitle {
     position: absolute;
     bottom: 6px;

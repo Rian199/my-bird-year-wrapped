@@ -68,6 +68,43 @@ test("phone visitors see their own import first and both examples stay labelled"
   }
 });
 
+test("mobile sample exports offer personal photos immediately and restore sample photos", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/sample/#recaps");
+  await page.getByRole("button", { name: "Customise & export" }).click();
+  const studio = page.getByRole("dialog", { name: "Customise and export" });
+  const add = studio.getByRole("button", {
+    name: "Add your own photos to the cards",
+  });
+  await expect(add).toBeInViewport({ ratio: 1 });
+  await expect(
+    studio.locator(".samplePhotos + .photoPrompt + .privacy"),
+  ).toHaveCount(1);
+  await add.click();
+  const preview = studio.locator(".proof canvas");
+  const personal = /Personal framed photograph of Sacred Kingfisher/;
+  await studio
+    .getByLabel("Add photo of Sacred Kingfisher")
+    .setInputFiles(resolve("public/art/photographs/todiramphus-sanctus.webp"));
+  await expect(preview).toHaveAccessibleName(personal);
+  await studio.getByRole("button", { name: "Done" }).click();
+  const edit = studio.getByRole("button", { name: "Add or edit your photos" });
+  await expect(edit).toBeFocused();
+  await studio.getByLabel("Use sample photos where available").check();
+  await expect(preview).toHaveAccessibleName(personal);
+  await edit.click();
+  await studio
+    .getByRole("button", { name: "Remove photo of Sacred Kingfisher" })
+    .click();
+  await expect(preview).toHaveAccessibleName(
+    /Sample framed photograph of Sacred Kingfisher/,
+  );
+  await studio.getByRole("button", { name: "Done" }).click();
+  await expect(add).toBeFocused();
+});
+
 test("sample exports show exact dates by default and respect an opt-out across months", async ({
   page,
 }) => {
