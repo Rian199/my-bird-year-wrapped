@@ -248,7 +248,7 @@ test("only genuinely new achievements are announced on replacement", () => {
   assert.equal(only.highlights[0].photoSpecies, undefined);
   assert.equal(only.highlights[0].periodLabel, "My records");
 });
-test("exact calendar dates and private evidence are opt-in and local respectively", () => {
+test("calendar dates appear by default and can be hidden, while private evidence stays local", () => {
   const prefs = defaults();
   prefs.patches = [
     { id: "p", places: [d.places[0].key], name: "Private garden" },
@@ -264,7 +264,9 @@ test("exact calendar dates and private evidence are opt-in and local respectivel
     /evidencePeriod|Private garden/,
   );
   const calendar = result.all.find((c) => c.key === "calendar")!;
-  assert.deepEqual(printCard(calendar, true).days, calendar.days);
+  assert.ok(calendar.days?.length);
+  assert.deepEqual(printCard(calendar).days, calendar.days);
+  assert.equal(printCard(calendar, false).days, undefined);
 });
 
 test("clubs build up in order and a single addition identifies the milestone species", () => {

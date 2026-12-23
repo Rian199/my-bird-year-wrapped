@@ -68,6 +68,26 @@ test("phone visitors see their own import first and both examples stay labelled"
   }
 });
 
+test("sample exports show exact dates by default and respect an opt-out across months", async ({
+  page,
+}) => {
+  await page.goto("/sample/#recaps");
+  await page.getByRole("button", { name: "Customise & export" }).click();
+  const studio = page.getByRole("dialog", { name: "Customise and export" });
+  const exact = studio.getByLabel("Show exact dates");
+  const period = studio.getByLabel("Recap period");
+  await studio.getByText("Privacy", { exact: true }).click();
+  await expect(exact).toBeChecked();
+  await studio.getByRole("button", { name: "Next export card" }).click();
+  const preview = studio.getByRole("img", { name: /First Flock/ });
+  await expect(preview).toHaveAccessibleName(/7 Jan 2026/);
+  await exact.uncheck();
+  await expect(preview).toHaveAccessibleName(/Jan 2026/);
+  await expect(preview).not.toHaveAccessibleName(/7 Jan 2026/);
+  await period.selectOption("2026-04");
+  await expect(exact).not.toBeChecked();
+});
+
 test("a first-time visitor can follow the export guide and import the emailed ZIP", async ({
   page,
 }) => {
@@ -1170,7 +1190,7 @@ test("one-bird November opens a keepsake and January can recover", async ({
   await page.getByRole("button", { name: "Show Nov" }).click();
   await expect(month).toHaveValue("11");
 });
-test("guests use illustrations and sensitive species and dates reset for each review", async ({
+test("guest reviews start with exact dates on and reset species omissions", async ({
   page,
 }) => {
   // Each change regenerates a full set of Watercolour Story images.
@@ -1210,17 +1230,20 @@ test("guests use illustrations and sensitive species and dates reset for each re
     review.getByText("5 of 7 selected pictures included"),
   ).toBeVisible();
   const preview = review.locator("canvas");
+  const exactDates = review.getByLabel("Show exact dates");
+  await expect(exactDates).toBeChecked();
+  await expect(review.getByLabel("Include place names")).not.toBeChecked();
+  await expect(preview).toHaveAccessibleName(/6 Aug 2026/);
+  await exactDates.uncheck();
   await expect(preview).toHaveAccessibleName(/Aug 2026/);
+  await expect(preview).not.toHaveAccessibleName(/6 Aug/);
   await expect(review.locator(".export-strip button")).toHaveCount(5, {
     timeout: 15000,
   });
-  await expect(preview).not.toHaveAccessibleName(/6 Aug/);
-  await review.getByLabel("Show exact dates").check();
-  await expect(preview).toHaveAccessibleName(/6 Aug 2026/);
   await byName("Close sharing").click();
   await page.getByRole("button", { name: /Share as a Story/ }).click();
   await review.getByText("Privacy options").click();
-  await expect(review.getByLabel("Show exact dates")).not.toBeChecked();
+  await expect(exactDates).toBeChecked();
   await expect(
     review.getByText("7 of 7 selected pictures included"),
   ).toBeVisible();
