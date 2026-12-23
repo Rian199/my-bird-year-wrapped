@@ -9,16 +9,13 @@ import {
   FilmStrip,
   ShareNetwork,
   LockSimple,
+  CameraPlus,
 } from "@phosphor-icons/react";
 import { styles as themes, formats } from "../../../packages/core/stories";
 import { secondsFor, identity } from "../../../packages/core/recap";
 import { styleThumbnail } from "../../web/editions";
 import { birds, king, get } from "../data.js";
-import {
-  photoSubjects,
-  withLocalPictures,
-  describePictures,
-} from "../../web/card-pictures";
+import { photoSubjects, describePictures } from "../../web/card-pictures";
 import { drawCard, download } from "../../web/render";
 import { canShareFiles, makeShareFiles, zipFiles } from "../../web/share-files";
 import {
@@ -38,6 +35,8 @@ import "@fontsource/dm-serif-display/latin-400-italic.css";
 import "@fontsource/caveat/latin-700.css";
 import "@fontsource/dm-sans/latin-500-italic.css";
 import "@fontsource/dm-sans/latin-600.css";
+import PhotoEditor from "./PhotoEditor";
+import { composePhotos, photoKey } from "./photo-edits";
 import "./studio.css";
 
 function useSamplePhotos() {
@@ -145,7 +144,16 @@ function usePreference(key, options, initial) {
     },
   ];
 }
-export default function Studio() {
+export default function Studio({ edits, setEdits }) {
+  const [editing, edit] = useState(false),
+    [loading, setLoading] = useState(false);
+  const photoButton = useRef(null);
+  function back() {
+    edit(false);
+    requestAnimationFrame(() =>
+      photoButton.current?.focus({ preventScroll: true }),
+    );
+  }
   const [style, setStyle] = usePreference("style", styles, defaultStyle);
   const [format, setFormat] = usePreference(
     "format",
@@ -181,10 +189,10 @@ export default function Studio() {
   const cards = useMemo(() => {
     if (framed && !photos) return [];
     const safe = review(chosen, omit, exact, places);
-    return framed && photos
-      ? safe.map((c) => withLocalPictures(c, photos))
-      : safe;
-  }, [chosen, omit, exact, places, framed, photos]);
+    return safe.map((c) =>
+      composePhotos(c, period, edits, framed ? photos : null),
+    );
+  }, [chosen, omit, exact, places, framed, photos, period, edits]);
   const subjects = [
     ...new Set([...omit, ...source.all.flatMap(photoSubjects)]),
   ].sort();
@@ -194,6 +202,8 @@ export default function Studio() {
       cards.findIndex((c) => identity(c) === current),
     ),
     card = cards[index];
+  const names = card ? photoSubjects(card) : [];
+  const hasCustom = names.some((n) => edits.has(photoKey(period, card, n)));
   const duration =
     cards.reduce((s, c) => s + secondsFor(c), 0) * (slower ? 1.5 : 1);
   const ordered = [
@@ -220,7 +230,7 @@ export default function Studio() {
     setMode("Custom");
   }
   async function make(kind) {
-    if (job.current || !card) return;
+    if (job.current || loading || !card) return;
     const controller = new AbortController();
     job.current = controller;
     setBusy(true);
@@ -295,7 +305,7 @@ export default function Studio() {
         <h2>Customise &amp; export</h2>
         <select
           aria-label="Recap period"
-          disabled={busy}
+          disabled={busy || loading}
           value={period}
           onChange={(e) => {
             setPeriod(e.target.value);
@@ -327,28 +337,72 @@ export default function Studio() {
             <button
               className="icon"
               aria-label="Previous export card"
-              disabled={busy || !index}
+              disabled={busy || loading || !index}
               onClick={prev}
             >
               <ArrowLeft />
             </button>
-            <span aria-live="polite">
-              {card ? index + 1 : 0} / {cards.length}
-            </span>
+            {editing || !names.length ? (
+              <b className="photoCardTitle">{card?.title}</b>
+            ) : (
+              <button
+                className="editPhotos"
+                ref={photoButton}
+                disabled={busy || loading}
+                onClick={() => edit(true)}
+              >
+                <CameraPlus />{" "}
+                {hasCustom
+                  ? names.length > 1
+                    ? "Edit photos"
+                    : "Edit photo"
+                  : names.length > 1
+                    ? "Add photos"
+                    : "Add photo"}
+              </button>
+            )}
             <button
               className="icon"
               aria-label="Next export card"
-              disabled={busy || index + 1 >= cards.length}
+              disabled={busy || loading || index + 1 >= cards.length}
               onClick={next}
             >
               <ArrowRight />
             </button>
           </div>
-          <small>
-            {styleName(style)} · {formats[format].join(" × ")} px
+          <small className="proofCaption">
+            <span aria-live="polite">
+              {card ? index + 1 : 0} / {cards.length}
+            </span>
+            <span>
+              {styleName(style)} · {formats[format].join(" × ")} px
+            </span>
           </small>
         </section>
-        <fieldset key={period} disabled={busy} className="setup">
+        {editing && (
+          <PhotoEditor
+            key={period + ":" + (card ? identity(card) : "empty")}
+            {...{
+              card,
+              period,
+              edits,
+              setEdits,
+              back,
+              busy,
+              loading,
+              setLoading,
+              framed,
+              setPhotos,
+            }}
+            hasSamples={photos?.size > 0}
+          />
+        )}
+        <fieldset
+          hidden={editing}
+          key={period}
+          disabled={busy || loading}
+          className="setup"
+        >
           <div className="setupLabel">
             <strong>Cards</strong>
             <span>
@@ -554,7 +608,7 @@ export default function Studio() {
             <>
               <button
                 className="primary"
-                disabled={!card || !ready}
+                disabled={loading || !card || !ready}
                 onClick={() => make(cards.length > 1 ? "zip" : "single")}
               >
                 <DownloadSimple />
@@ -565,7 +619,7 @@ export default function Studio() {
               {cards.length > 1 && (
                 <button
                   className="outlined"
-                  disabled={!ready}
+                  disabled={loading || !ready}
                   onClick={() => make("single")}
                 >
                   Save current PNG
@@ -573,7 +627,7 @@ export default function Studio() {
               )}
               <button
                 className="outlined"
-                disabled={!card || !ready}
+                disabled={loading || !card || !ready}
                 onClick={() => make("video")}
               >
                 <FilmStrip />
@@ -582,7 +636,7 @@ export default function Studio() {
               {typeof navigator.share === "function" && (
                 <button
                   className="outlined"
-                  disabled={!card || !ready}
+                  disabled={loading || !card || !ready}
                   onClick={files.length ? send : () => make("share")}
                 >
                   <ShareNetwork />

@@ -43,6 +43,7 @@ export type Art = {
   bounds?: Box;
   framed?: boolean;
   local?: boolean;
+  sample?: boolean;
   album?: boolean;
 };
 export type DrawText = (
@@ -210,6 +211,7 @@ export async function drawCard(
       ? {
           image: local.image,
           framed: local.framed,
+          sample: local.sample,
           local: true,
         }
       : loadBird(name);

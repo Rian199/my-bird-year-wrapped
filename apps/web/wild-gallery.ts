@@ -166,9 +166,9 @@ export function cinematicCard(
       }
       if (art)
         picture(
-          art.framed ? { ...art, framed: false } : art,
+          art.framed && art.sample ? { ...art, framed: false } : art,
           { x: left, y: at + 9, width: width * 0.32, height: step - 18 },
-          name,
+          "",
         );
       const x = left + width * 0.35;
       const max = width * (score ? 0.45 : 0.64);

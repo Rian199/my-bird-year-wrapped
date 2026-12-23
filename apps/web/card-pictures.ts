@@ -1,5 +1,5 @@
 import type { Card, Style } from "../../packages/core/stories";
-import { describe, printCard } from "../../packages/core/recap";
+import { describe, printCard } from "../../packages/core/recap.ts";
 
 export type LocalPicture = {
   image: HTMLImageElement;

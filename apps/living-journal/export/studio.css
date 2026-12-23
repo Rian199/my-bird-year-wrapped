@@ -487,3 +487,208 @@ dialog.wide[aria-label="Customise and export"] > .inside {
     gap: 12px;
   }
 }
+.studio .setup[hidden] {
+  display: none;
+}
+.proofCaption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.72em;
+}
+.proofCaption span:first-child {
+  font-weight: 700;
+  border-right: 1px solid var(--line);
+  padding-right: 0.72em;
+}
+.editPhotos,
+.returnStyle,
+.pickPhoto,
+.photoActions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--teal);
+  min-height: 40px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.editPhotos,
+.pickPhoto {
+  background: var(--paper);
+  border: 1px solid #07483f55;
+  border-radius: 8px;
+  padding: 0 13px;
+  cursor: pointer;
+}
+.editPhotos:hover,
+.pickPhoto:hover {
+  border-color: var(--teal);
+}
+.photoCardTitle {
+  font-size: 13px;
+  max-width: 168px;
+  text-align: center;
+  line-height: 1.15;
+}
+.studio .returnStyle {
+  background: var(--teal);
+  color: white;
+  border-radius: 7px;
+  padding: 0 15px;
+}
+.photoEditor .setupLabel {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  padding: 6px 0;
+  z-index: 1;
+}
+.studio .photoEditor {
+  font-size: 15px;
+}
+.photoEditor .setupLabel {
+  align-items: center;
+}
+.photoEditor .setupLabel strong {
+  font-size: 28px;
+}
+.photoEditor .setupLabel strong:focus {
+  outline: none;
+}
+.photoEditor p.photoNote {
+  margin: 6px 0 20px;
+  color: #395754;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.photoNote svg {
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+.photoEntry {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.photoRow {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.photoRow img,
+.photoRow canvas {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+}
+.photoRow b,
+.photoRow small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.photoRow small {
+  color: #395754;
+  margin-top: 2px;
+}
+.photoActions,
+.photoActions label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.photoActions {
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 7px;
+}
+.photoActions button {
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.photoEditor [role="alert"] {
+  color: var(--red);
+}
+.pickPhoto {
+  position: relative;
+  overflow: hidden;
+}
+.pickPhoto input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.pickPhoto:focus-within {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .proof {
+    height: clamp(180px, 30dvh, 310px);
+    padding-bottom: 48px;
+    grid-template-rows: 1fr;
+  }
+  .flip {
+    padding-bottom: 40px;
+  }
+  .flip .editPhotos,
+  .flip .photoCardTitle {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 13px;
+    min-height: 36px;
+    white-space: nowrap;
+  }
+  .flip .photoCardTitle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: normal;
+    max-width: 62%;
+    width: 100%;
+  }
+  .proofCaption {
+    position: absolute;
+    bottom: 15px;
+    left: 14px;
+  }
+  .proofCaption span:first-child {
+    border: none;
+    padding: 0;
+  }
+  .proofCaption span:last-child {
+    position: fixed;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .photoRow {
+    grid-template-columns: 43px minmax(0, 1fr) auto;
+    gap: 9px;
+  }
+  .photoRow img,
+  .photoRow canvas {
+    width: 43px;
+    height: 43px;
+  }
+  .pickPhoto {
+    padding: 0 9px;
+    font-size: 13px;
+  }
+  .photoEditor .setupLabel strong {
+    font-size: 23px;
+  }
+
+  .studio .photoEditor {
+    font-size: 14px;
+  }
+}

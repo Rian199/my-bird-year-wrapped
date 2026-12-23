@@ -997,6 +997,7 @@ function Goals() {
   );
 }
 export function App() {
+  const [edits, setEdits] = state(() => new Map());
   const [page, setPage] = state(
       nav.find((n) => location.hash === "#" + n.toLowerCase()) || "Home",
     ),
@@ -1183,7 +1184,9 @@ export function App() {
           label={modal.type === "share" ? "Customise and export" : modal.type}
           wide={["bird", "photo", "share"].includes(modal.type)}
         >
-          {modal.type === "share" && <Studio />}
+          {modal.type === "share" && (
+            <Studio edits={edits} setEdits={setEdits} />
+          )}
           {modal.type === "menu" && (
             <div className="menu">
               <h2>MyBirdYear</h2>
@@ -1203,7 +1206,8 @@ export function App() {
               </p>
               <p>
                 Favourites, goals and private notes are saved only in this
-                browser. Photos are sample images.
+                browser. Photos added to your recap stay in this tab until you
+                reload.
               </p>
               <button className="primary" onClick={() => go("Overview")}>
                 Open journal <ArrowRight />
