@@ -1,4 +1,3 @@
-import "./living-journal.mjs";
 import sharp from "sharp";
 import { build } from "esbuild";
 import { mkdir } from "node:fs/promises";
@@ -17,3 +16,6 @@ await build({
   target: "es2022",
   legalComments: "eof",
 });
+
+// The sample catalogue includes the generated fairywren portrait above.
+await import("./living-journal.mjs");
