@@ -105,6 +105,52 @@ test("mobile sample exports offer personal photos immediately and restore sample
   await expect(add).toBeFocused();
 });
 
+test("an unavailable illustration offers a local photo on the preview only", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/art/illustrated/todiramphus-sanctus.png", (route) =>
+    route.abort(),
+  );
+  await page.goto("/sample/#recaps");
+  await page.getByRole("button", { name: "Customise & export" }).click();
+  const studio = page.getByRole("dialog", { name: "Customise and export" });
+  const warning = studio.getByRole("button", {
+    name: /No illustration available for Sacred Kingfisher.*Add your own photo/,
+  });
+  await expect(warning).toBeInViewport({ ratio: 1 });
+  await expect(studio.locator(".proof canvas")).not.toHaveAccessibleName(
+    /No illustration/,
+  );
+  await warning.click();
+  await expect(
+    studio.getByText("No illustration available", { exact: true }),
+  ).toBeVisible();
+  await studio
+    .getByLabel("Add photo of Sacred Kingfisher")
+    .setInputFiles(resolve("public/art/photographs/todiramphus-sanctus.webp"));
+  await expect(studio.locator(".proof canvas")).toHaveAccessibleName(
+    /Personal framed photograph of Sacred Kingfisher/,
+  );
+  const done = studio.getByRole("button", { name: "Done" });
+  await done.click();
+  await expect(
+    studio.getByRole("button", { name: "Add or edit your photos" }),
+  ).toBeVisible();
+  await expect(warning).toHaveCount(0);
+  await studio.getByRole("button", { name: "Add or edit your photos" }).click();
+  await studio
+    .getByRole("button", { name: "Remove photo of Sacred Kingfisher" })
+    .click();
+  await done.click();
+  await expect(warning).toBeVisible();
+  await studio.getByRole("button", { name: "Next export card" }).click();
+  await expect(studio.locator(".proof canvas")).toHaveAccessibleName(
+    /First Flock/,
+  );
+  await expect(warning).toHaveCount(0);
+});
+
 test("sample exports show exact dates by default and respect an opt-out across months", async ({
   page,
 }) => {

@@ -3600,6 +3600,36 @@ html:has(.zoom-card[open]) {
 .player .scrapbook-button {
   display: none;
 }
+.player .missing-artwork {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.8rem;
+  max-width: 32rem;
+  margin: 0.55rem auto;
+  padding: 0.65rem 0.85rem;
+  background: #ffede4;
+  border: 1px solid #dc8068;
+  border-radius: 0.8rem;
+  text-align: left;
+  color: #703f33;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.missing-artwork button.under {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #075f58;
+  min-height: 44px;
+  font-weight: 700;
+}
+.photo-actions strong small {
+  display: block;
+  color: #87432f;
+  font-weight: 500;
+}
 .player .card-photos {
   margin: 0.35rem auto;
   max-width: 32rem;

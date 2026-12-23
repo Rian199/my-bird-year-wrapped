@@ -38,6 +38,7 @@ export default function PhotoEditor({
   busy,
   loading,
   setLoading,
+  missing,
   framed,
   setPhotos,
   hasSamples,
@@ -102,14 +103,27 @@ export default function PhotoEditor({
         const key = photoKey(period, card, name);
         const picture = localPicturesFor(card)?.get(name);
         const custom = edits.get(key);
+        const noArt = !picture && missing.includes(name);
         return (
           <div className="photoEntry" key={key}>
             <div className="photoRow">
-              <Thumb photo={picture} name={name} />
+              {noArt ? (
+                <span className="missingThumb" aria-hidden="true">
+                  <CameraPlus />
+                </span>
+              ) : (
+                <Thumb photo={picture} name={name} />
+              )}
               <div>
                 <b>{name}</b>
                 <small>
-                  {custom ? "Your photo" : picture ? "Sample photo" : "Artwork"}
+                  {custom
+                    ? "Your photo"
+                    : picture
+                      ? "Sample photo"
+                      : noArt
+                        ? "No illustration available"
+                        : "Artwork"}
                 </small>
               </div>
               <label className="pickPhoto">

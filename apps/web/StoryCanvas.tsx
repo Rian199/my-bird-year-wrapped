@@ -110,7 +110,9 @@ export default function StoryCanvas({
                   card.photoSpecies
                     ? (birdArtwork(card.photoSpecies)?.kind === "illustration"
                         ? "Illustration: "
-                        : "Photograph: ") + card.photoSpecies
+                        : birdArtwork(card.photoSpecies)
+                          ? "Photograph: "
+                          : "") + card.photoSpecies
                     : "",
                   card.featherSpecies
                     ? "Feather photograph: " + card.featherSpecies

@@ -563,6 +563,23 @@ dialog.wide[aria-label="Customise and export"] > .inside {
   outline: 3px solid var(--teal);
   outline-offset: 2px;
 }
+.missingArt span {
+  display: block;
+  margin-bottom: 3px;
+  color: #703f33;
+  font-size: 0.9em;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.missingThumb {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  border: 1px dashed #ba705a;
+  background: #ffede4;
+  color: var(--teal);
+}
 .editPhotos .photoArrow {
   color: #b44933;
   width: clamp(30px, 8vw, 46px);

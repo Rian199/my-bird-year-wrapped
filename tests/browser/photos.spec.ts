@@ -4,6 +4,65 @@ import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
 import { parseCsv } from "../../packages/core/import.ts";
 
+test("the journal preview names only the birds without a picture", async ({
+  page,
+}) => {
+  const fixture = await build({
+    stdin: {
+      loader: "tsx",
+      resolveDir: process.cwd(),
+      contents: `
+        import {createRoot} from 'react-dom/client';
+        import {useState} from 'react';
+        import {PhotoAccess} from './apps/web/PersonalPhotos';
+        import {StoryPlayer} from './apps/web/Recaps';
+        import {useCardPhotos} from './apps/web/CardPhotos';
+        const source=[
+          {key:'lifers',title:'New to my records',figure:'3',detail:'',rows:['Sacred Kingfisher','Pacific Swift','Black Swan']},
+          {key:'effort',title:'My time in the field',figure:'5',detail:'hours'}
+        ];
+        function Fixture(){
+          const [index,setIndex]=useState(0);
+          const pictures=useCardPhotos(source,'2026');
+          return <StoryPlayer {...pictures} year={2026} style="Leafy Journal" format="Story" index={index} setIndex={setIndex}/>;
+        }
+        const host = document.createElement("main");
+        host.className = "main";
+        document.body.appendChild(host);
+        createRoot(host).render(<PhotoAccess.Provider value={{signedIn:true}}><Fixture/></PhotoAccess.Provider>);
+      `,
+    },
+    define: {
+      "process.env.NEXT_PUBLIC_BASE_PATH": '""',
+      "process.env.NEXT_PUBLIC_APP_URL": '"https://mybirdyear.com/"',
+    },
+    bundle: true,
+    write: false,
+    jsx: "automatic",
+  });
+  await page.goto("/");
+  await page.addScriptTag({ content: fixture.outputFiles[0].text });
+  const player = page.getByRole("group", { name: "Recap viewer" });
+  const notice = player.locator(".missing-artwork");
+  await expect(notice.getByRole("status")).toHaveText(
+    "No illustration available for Pacific Swift.",
+  );
+  await notice.getByRole("button", { name: "Add your own photo" }).click();
+  await expect(
+    player.getByRole("button", { name: "Add my photo of Pacific Swift" }),
+  ).toBeFocused();
+  await expect(
+    player.getByText("No illustration available", { exact: true }),
+  ).toHaveCount(1);
+  await player.getByRole("button", { name: "Done", exact: true }).click();
+  await player.getByRole("button", { name: "Next card", exact: true }).click();
+  await expect(player.locator("canvas.story-print")).toHaveAttribute(
+    "data-card",
+    "effort",
+  );
+  await expect(notice).toHaveCount(0);
+});
+
 // Exercise both UI states on a guest-only build without contacting an identity service.
 test("personal pictures are local to the signed-in recap and clear on sign-out", async ({
   page,

@@ -50,6 +50,7 @@ import {
 import type { CardComposition } from "./render";
 import {
   CardPhotos,
+  MissingArtwork,
   ScrapbookButton,
   useCardPhotos,
   type ChangePicture,
@@ -280,6 +281,7 @@ export function StoryPlayer({
   // the current artwork is ready, so tab order follows the new card.
   const readyCanvas = canvas?.dataset.renderKey === renderKey ? canvas : null;
   if (!card) return <p>Choose a card to preview.</p>;
+  const missing = readyCanvas && layout?.missingPictures;
   const imageSources = new Map<string, { label: string; url: string }>();
   const examples = galleryBirds(card);
   const loaded = examples.filter(
@@ -553,7 +555,11 @@ export function StoryPlayer({
       </dialog>
       {scrapbook && changePicture && (
         <>
-          <ScrapbookButton book={scrapbook} card={card} />
+          {missing && !scrapbook.editing ? (
+            <MissingArtwork names={missing} book={scrapbook} />
+          ) : (
+            <ScrapbookButton book={scrapbook} card={card} />
+          )}
           <CardPhotos
             key={identity(card)}
             card={card}

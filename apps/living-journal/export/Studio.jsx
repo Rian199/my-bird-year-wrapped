@@ -87,18 +87,20 @@ function Pick({ items, chosen, select, label, children }) {
     </div>
   );
 }
-function Proof({ card, style, format, onReady }) {
+function Proof({ card, style, format, onReady, onMissing }) {
   const ref = useRef(null);
   useEffect(() => {
+    onMissing([]);
     if (!card) return;
     let live = true;
     const canvas = document.createElement("canvas");
     drawCard(canvas, card, 2026, style, format)
-      .then(() => {
+      .then((layout) => {
         if (!live) return;
         ref.current.width = canvas.width;
         ref.current.height = canvas.height;
         ref.current.getContext("2d").drawImage(canvas, 0, 0);
+        onMissing(layout.missingPictures ?? []);
         onReady(true);
       })
       .catch(() => {
@@ -107,7 +109,7 @@ function Proof({ card, style, format, onReady }) {
     return () => {
       live = false;
     };
-  }, [card, style, format, onReady]);
+  }, [card, style, format, onReady, onMissing]);
   return card ? (
     <canvas
       ref={ref}
@@ -148,6 +150,7 @@ export default function Studio({ edits, setEdits }) {
   const [editing, edit] = useState(false),
     [loading, setLoading] = useState(false);
   const photoButton = useRef(null);
+  const [missing, onMissing] = useState([]);
   function back() {
     edit(false);
     requestAnimationFrame(() =>
@@ -331,7 +334,7 @@ export default function Studio({ edits, setEdits }) {
             {framed && !photos ? (
               <p role="status">Loading photographs…</p>
             ) : (
-              <Proof {...{ card, style, format, onReady }} />
+              <Proof {...{ card, style, format, onReady, onMissing }} />
             )}
             {ready === false && card && (
               <p role="alert">Preview unavailable. Choose another style.</p>
@@ -377,6 +380,7 @@ export default function Studio({ edits, setEdits }) {
               busy,
               loading,
               setLoading,
+              missing,
               framed,
               setPhotos,
             }}
@@ -546,9 +550,24 @@ export default function Studio({ edits, setEdits }) {
               }}
             >
               <CameraPlus size={23} weight="bold" aria-hidden="true" />
-              {hasCustom
-                ? "Add or edit your photos"
-                : "Replace illustrations with your own photos"}
+              {card && missing.length ? (
+                <span className="missingArt" aria-live="polite">
+                  <span>
+                    {missing.length === 1
+                      ? "No illustration available for " + missing[0]
+                      : "No illustrations available for " +
+                        missing.length +
+                        " birds on this card"}
+                  </span>
+                  {missing.length === 1
+                    ? "Add your own photo"
+                    : "Add your own photos"}
+                </span>
+              ) : hasCustom ? (
+                "Add or edit your photos"
+              ) : (
+                "Replace illustrations with your own photos"
+              )}
               {!hasCustom && photoCard && (
                 <svg
                   className="photoArrow"

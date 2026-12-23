@@ -113,7 +113,9 @@ export function ScrapbookButton({
               ? "Turn your recap into a scrapbook."
               : "Replace bird illustrations with your own photos."
             : card && photoSubjects(card).length
-              ? "Tap a camera on the card."
+              ? signedIn
+                ? "Use the photo controls beside each bird."
+                : "Tap a camera on the card."
               : "No picture on this card."}
         </small>
       </span>
@@ -125,6 +127,51 @@ export function ScrapbookButton({
         <CaretRightIcon aria-hidden="true" weight="bold" />
       )}
     </button>
+  );
+}
+
+export function MissingArtwork({
+  names,
+  book,
+}: {
+  names: string[];
+  book: Scrapbook;
+}) {
+  const { signedIn, openAccount } = useContext(PhotoAccess);
+  const list = new Intl.ListFormat("en-AU").format(names);
+  function showMissingBird() {
+    book.setEditing(true);
+    requestAnimationFrame(() => {
+      document
+        .getElementById(book.id)
+        ?.querySelector<HTMLButtonElement>(".photo-row[data-missing] button")
+        ?.focus();
+    });
+  }
+  return (
+    <div className="missing-artwork">
+      <span role="status">
+        {names.length === 1
+          ? "No illustration available for "
+          : "No illustrations available for "}
+        <strong>{list}</strong>.
+      </span>
+      {(signedIn || openAccount) && (
+        <button
+          type="button"
+          className="under"
+          aria-controls={signedIn ? book.id : undefined}
+          onClick={signedIn ? showMissingBird : openAccount}
+        >
+          <CameraPlusIcon aria-hidden="true" weight="bold" />
+          {signedIn
+            ? names.length === 1
+              ? "Add your own photo"
+              : "Add your own photos"
+            : "Sign in to add your own photo"}
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -222,6 +269,7 @@ export function CardPhotos({
                   card={card}
                   name={name}
                   photo={photos?.get(name)}
+                  missing={layout?.missingPictures?.includes(name)}
                   change={change}
                   demo={!!card.sample && !signedIn && !!speciesPhoto(name)}
                   signedIn={signedIn}
@@ -259,6 +307,7 @@ function PhotoRow({
   card,
   name,
   photo,
+  missing,
   change,
   demo,
   signedIn,
@@ -268,6 +317,7 @@ function PhotoRow({
   card: Card;
   name: string;
   photo?: LocalPicture;
+  missing?: boolean;
   change: ChangePicture;
   demo: boolean;
   signedIn: boolean;
@@ -354,7 +404,12 @@ function PhotoRow({
           pin.layer,
         )}
       {(signedIn || demo) && (
-        <div className="photo-row" role="group" aria-label={name}>
+        <div
+          className="photo-row"
+          role="group"
+          aria-label={name}
+          data-missing={missing && !photo ? "" : undefined}
+        >
           <div className="photo-actions">
             <strong>
               {photo && (
@@ -377,7 +432,10 @@ function PhotoRow({
                   }}
                 />
               )}
-              <span>{name}</span>
+              <span>
+                {name}
+                {missing && !photo && <small> No illustration available</small>}
+              </span>
             </strong>
             {signedIn && (
               <>

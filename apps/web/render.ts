@@ -61,6 +61,7 @@ export type DrawText = (
   withinPrint?: boolean,
 ) => Box;
 export type CardComposition = {
+  missingPictures?: string[];
   album?: boolean;
   figure?: Box;
   artwork: Box[];
@@ -271,6 +272,12 @@ export async function drawCard(
   }
   const pad = story ? 92 : 74;
   const composition: CardComposition = { artwork: [], captions: [], text: [] };
+  // Report only requested pictures, never decoration or intentionally text-only cards.
+  // This belongs to the preview layout, not the exported card or its pixels.
+  const missing = new Set(subjects.filter((_, i) => !rowPhotos[i]));
+  const featured = card.photoSpecies ?? card.featherSpecies;
+  if (featured && !mainPhoto && !feather) missing.add(featured);
+  if (missing.size) composition.missingPictures = [...missing];
   const usable = w - 2 * pad;
   function font(size: number, family: string) {
     g.font = family.replace("SIZE", String(size));
