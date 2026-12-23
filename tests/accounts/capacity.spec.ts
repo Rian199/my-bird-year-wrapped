@@ -29,7 +29,7 @@ test("email quota and unavailable account services leave guest recaps available"
   await page.route("**/auth/v1/**", (route) => route.abort());
   await page.reload();
   await page
-    .getByLabel("Choose import file")
+    .getByLabel("Choose my sightings file")
     .setInputFiles(resolve("tests/fixtures/mixed.csv"));
   await expect(page.locator(".journal-stats")).toContainText("4 species");
   await button(page, "Recaps").click();
@@ -71,7 +71,7 @@ test("a large phone upload resumes at the last accepted chunk after a disconnect
       Array.from({ length: 6200 }, (_, i) => "S" + (i + 1) + line).join(""),
   );
   await page.getByRole("radio", { name: "Save to my account" }).check();
-  await page.getByLabel("Choose import file").setInputFiles({
+  await page.getByLabel("Choose my sightings file").setInputFiles({
     name: "MyEBirdData.csv",
     mimeType: "text/csv",
     buffer: file,

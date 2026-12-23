@@ -15,6 +15,7 @@ import {
   BirdIcon,
   CalendarBlankIcon,
   ChartBarIcon,
+  PlayIcon,
   PlusIcon,
   UserCircleIcon,
   XIcon,
@@ -782,19 +783,9 @@ export default function Journal({
                 <br />
                 <em>in birds.</em>
               </h1>
-              <div className="welcome-actions">
-                <a
-                  className="journal-sample"
-                  href={sitePath("/sample/#overview")}
-                >
-                  <BirdIcon weight="bold" aria-hidden="true" />
-                  Open sample journal
-                </a>
-                <a href={sitePath("/sample/#recaps")}>Play recap ↗</a>
-              </div>
-              <h2>Import your eBird data</h2>
+              <h2>Start with eBird or Merlin</h2>
               {modal !== "Import" && importer(true)}
-              <a className="demo-link" href="#demo">
+              <aside className="welcome-sample" aria-labelledby="sample-title">
                 <span className="sample-print" aria-hidden="true">
                   <StoryCanvas
                     year={sampleYear}
@@ -803,8 +794,24 @@ export default function Journal({
                     card={sampleCover}
                   />
                 </span>
-                See a sample recap <span aria-hidden="true">→</span>
-              </a>
+                <div>
+                  <h2 id="sample-title">What will my journal look like?</h2>
+                  <p>
+                    Take a look before you add your file. These examples use
+                    fictional sightings from south-west WA.
+                  </p>
+                </div>
+                <div className="welcome-actions">
+                  <a href={sitePath("/sample/#overview")}>
+                    <BirdIcon weight="bold" aria-hidden="true" />
+                    Open sample journal
+                  </a>
+                  <a href={sitePath("/sample/#recaps")}>
+                    <PlayIcon weight="fill" aria-hidden="true" />
+                    Play sample recap
+                  </a>
+                </div>
+              </aside>
             </div>
             <figure className="welcome-art">
               <img
@@ -847,7 +854,9 @@ export default function Journal({
               </a>
             ) : (
               <button className="link" onClick={() => setModal("Import")}>
-                {isDemo ? "Import your eBird data" : "Update from eBird"}
+                {isDemo
+                  ? "Add your eBird or Merlin sightings"
+                  : "Update from eBird or Merlin"}
               </button>
             )}
           </div>
@@ -987,7 +996,7 @@ export default function Journal({
                   dates.
                 </p>
                 <button onClick={() => setModal("Import")}>
-                  Update from eBird
+                  Update from eBird or Merlin
                 </button>
               </section>
             )}
@@ -1185,7 +1194,11 @@ export default function Journal({
       </main>
       <footer>
         <button onClick={() => setModal("About")}>Data & credits</button>
-        {!welcome && <a href={sitePath("/sample/")}>Sample journal</a>}
+        {welcome ? (
+          <a href="#demo">Sample recap editor</a>
+        ) : (
+          <a href={sitePath("/sample/")}>Sample journal</a>
+        )}
         <a href={sitePath("/art-packs/")}>Bird art packs</a>
         <a href={sitePath("/contribute/")}>Contribute a photo</a>
         <a href={sitePath("/source.tar.gz")} download>

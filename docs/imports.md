@@ -1,11 +1,13 @@
 # Importing your bird records
 
-## Get the full observation export
+## Get your sightings from eBird or Merlin
+
+Both apps use the same Cornell Lab account. If you only use Merlin, sign in to eBird with that account to download the birds you saved to your Life List.
 
 1. Open [https://ebird.org/downloadMyData](https://ebird.org/downloadMyData) in a browser. Sign in with the Cornell Lab account you use for eBird or Merlin. You can also find **Download My Data** in **My eBird**, under **Manage** on a phone.
 2. Under **My eBird Observations**, choose **Request My Observations**. If you see a sample dataset or a research application, return to the address above.
 3. Check your email on the same device. Search for “eBird” and check Junk or Spam. Follow the download link in the email and save the file. You can leave the ZIP closed.
-4. Return to My Bird Year and select **Choose my eBird file**. Look in Downloads for `MyEBirdData.zip`. If your device opened the ZIP, choose `MyEBirdData.csv` inside the folder. On iPhone or iPad, look in Files → Browse → iCloud Drive → Downloads. On Android use Files or My Files. On Windows use File Explorer and on Mac use Finder.
+4. Return to My Bird Year and select **Choose my sightings file**. Look in Downloads for `MyEBirdData.zip`. If your device opened the ZIP, choose `MyEBirdData.csv` inside the folder. On iPhone or iPad, look in Files → Browse → iCloud Drive → Downloads. On Android use Files or My Files. On Windows use File Explorer and on Mac use Finder.
 5. Your journal opens automatically. Choose **View my recap** to read the recap or **View import details** for totals across all years, duplicates and exclusions. To reopen a guest journal later, choose **Keep on this device** on your own device. Otherwise the journal lasts for this session.
 
 Changes to or removals of existing checklists require a replacement choice. A private account upload requires explicit permission. A supported Sightings List opens separately without replacing the journal.

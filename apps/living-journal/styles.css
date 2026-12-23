@@ -1118,9 +1118,8 @@ summary {
   }
 }
 @media (max-width: 1000px) {
-  .location {
-    font-size: 0;
-    width: 44px;
+  header .sample-region {
+    display: none;
   }
   .location svg {
     width: 22px;
@@ -1166,9 +1165,15 @@ summary {
     font-size: 32px;
   }
   header nav,
-  header .location,
   header .outlined {
     display: none;
+  }
+  header .location {
+    font-size: 14px;
+    gap: 4px;
+    margin-left: auto;
+    padding-inline: 3px;
+    font-weight: 600;
   }
   .mobile {
     display: flex;
@@ -1655,5 +1660,17 @@ nav button {
   }
   .frame .gallery figcaption {
     font-size: clamp(21px, 6vw, 36px);
+  }
+}
+
+@media (max-width: 395px) {
+  header .brand {
+    font-size: 26px;
+  }
+  header .location {
+    font-size: 13px;
+  }
+  header .location svg {
+    display: none;
   }
 }

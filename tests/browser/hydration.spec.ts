@@ -17,9 +17,9 @@ for (const timezoneId of ["Pacific/Kiritimati", "Pacific/Honolulu"]) {
         page.on("pageerror", (error) => errors.push(error.message));
         await page.goto(route);
         await expect(
-          page.getByRole("heading", { name: "Import your eBird data" }),
+          page.getByRole("heading", { name: "Start with eBird or Merlin" }),
         ).toBeVisible();
-        await page.getByRole("link", { name: "See a sample recap" }).click();
+        await page.getByRole("link", { name: "Sample recap editor" }).click();
         await expect(
           page.getByRole("button", { name: "Save picture", exact: true }),
         ).toBeEnabled();

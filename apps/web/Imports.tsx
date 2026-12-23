@@ -39,6 +39,16 @@ function GuideShot({
 }
 const downloadURL = "https://ebird.org/downloadMyData";
 
+function FilePrompt() {
+  return (
+    <>
+      <UploadSimpleIcon size={36} aria-hidden="true" />
+      <b>Choose my sightings file</b>
+      <span>ZIP or CSV · up to 100 MB</span>
+    </>
+  );
+}
+
 function ExportGuide({ onReady }: { onReady: () => void }) {
   const [guideDevice, setGuideDevice] = useState<"phone" | "computer">(
     "computer",
@@ -63,10 +73,11 @@ function ExportGuide({ onReady }: { onReady: () => void }) {
   }
   return (
     <details className="export-guide" ref={guide}>
-      <summary>Get my file from eBird</summary>
+      <summary>Get my eBird or Merlin file</summary>
       <p>
-        eBird will email you a link to your sightings. Keep this page open so
-        you can come back with your file.
+        Both apps use the same Cornell Lab account. Request your file on eBird
+        and you’ll get a download link by email. Keep this page open so you can
+        bring the file back here.
       </p>
       <button
         type="button"
@@ -119,7 +130,7 @@ function ExportGuide({ onReady }: { onReady: () => void }) {
           <details className="export-help">
             <summary>Need help signing in?</summary>
             <p>
-              Use your Cornell Lab username and password on eBird. If you’ve
+              Use your eBird or Merlin username and password. If you’ve
               forgotten them, use the help links below the sign-in button.
             </p>
             {phone && (
@@ -143,6 +154,10 @@ function ExportGuide({ onReady }: { onReady: () => void }) {
         </li>
         <li>
           <strong>Request your own sightings</strong>
+          <p>
+            In Merlin, only birds you saved to your Life List are included.
+            Sound ID suggestions alone don’t count.
+          </p>
           <p>
             Find <b>My eBird Observations</b>. {action} the blue{" "}
             <b>Request My Observations</b> button.
@@ -176,15 +191,15 @@ function ExportGuide({ onReady }: { onReady: () => void }) {
             <summary>Still waiting for the email?</summary>
             <p>
               It may take a while. Check the inbox for the address you use with
-              eBird. Search for “eBird” and look in Junk or Spam too.
+              eBird or Merlin. Search for “eBird” and look in Junk or Spam too.
             </p>
           </details>
         </li>
         <li>
           <strong>Bring the file back here</strong>
           <p>
-            Return to My Bird Year. {action} <b>Choose my eBird file</b> below.
-            Look in <b>Downloads</b> for <b>MyEBirdData.zip</b>.{" "}
+            Return to My Bird Year. {action} <b>Choose my sightings file</b>{" "}
+            below. Look in <b>Downloads</b> for <b>MyEBirdData.zip</b>.{" "}
             {phone ? "Tap the file." : "Select it and click Open."}
           </p>
           <details className="export-help">
@@ -225,11 +240,9 @@ function ExportGuide({ onReady }: { onReady: () => void }) {
           </p>
           <details className="export-help">
             <summary>Show me the buttons</summary>
-            <GuideShot
-              image={"choose-" + guideDevice}
-              label="file picker"
-              alt="Choose my eBird file on the My Bird Year page"
-            />
+            <div className="file-pick guide-picker" aria-hidden="true">
+              <FilePrompt />
+            </div>
             <GuideShot
               image={"import-" + guideDevice}
               label="journal recap"
@@ -431,13 +444,11 @@ export default function Imports({
   return (
     <div>
       {!landing && <h2>Import your records</h2>}
-      {!(landing && account) && (
-        <p>
-          {landing
-            ? "Make and share illustrated cards for free. You can use My Bird Year without signing up. Your file stays on this device."
-            : "Choose your eBird export, Macaulay Library CSV, or a saved Merlin WAV."}
-        </p>
-      )}
+      <p className="sightings-intro">
+        Use your eBird checklists or birds you’ve saved to your Merlin Life
+        List. If you only use Merlin, sign in to eBird with your Merlin account
+        to download your sightings.
+      </p>
       <ExportGuide onReady={() => filePicker.current?.focus()} />
       {account && (
         <fieldset className="import-destination" disabled={busy}>
@@ -458,18 +469,16 @@ export default function Imports({
           ))}
           <p>
             {cloudSave
-              ? "Your eBird file will be uploaded. Your journal, notes, settings and media details stay private and sync across devices. Photos stay on this device. Upload limit 50 MB."
-              : "Your eBird file and new journal edits stay in this tab until you leave or sign out."}
+              ? "Your sightings file will be uploaded. Your journal, notes, settings and media details stay private and sync across devices. Photos stay on this device. Upload limit 50 MB."
+              : "Your sightings file and new journal edits stay in this tab until you leave or sign out."}
           </p>
         </fieldset>
       )}
       <label className="file-pick">
-        <UploadSimpleIcon size={36} />
-        <b>Choose my eBird file</b>
-        <span>ZIP or CSV · up to 100 MB</span>
+        <FilePrompt />
         <input
           ref={filePicker}
-          aria-label="Choose import file"
+          aria-label="Choose my sightings file"
           type="file"
           disabled={busy}
           accept=".csv,.zip"
@@ -479,6 +488,11 @@ export default function Imports({
           }}
         />
       </label>
+      {landing && !account && (
+        <p className="local-file-note">
+          It’s free. No sign-up needed. Your file stays on this device.
+        </p>
+      )}
       <details className="other-files">
         <summary>Other files</summary>
         {account && (

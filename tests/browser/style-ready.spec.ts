@@ -61,9 +61,9 @@ test("a missing style offers recovery instead of locking the journal", async ({
     .getByRole("button", { name: "Continue with available styles" })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Import your eBird data" }),
+    page.getByRole("heading", { name: "Start with eBird or Merlin" }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "See a sample recap" }).click();
+  await page.getByRole("link", { name: "Sample recap editor" }).click();
   await expect(page.locator(".player canvas")).toHaveAttribute(
     "data-card",
     "cover",
@@ -84,5 +84,5 @@ test("a direct import link waits to open its dialog until a retry succeeds", asy
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   await expect(dialog.locator(":focus")).toHaveCount(1);
-  await expect(dialog.getByLabel("Choose import file")).toBeVisible();
+  await expect(dialog.getByLabel("Choose my sightings file")).toBeVisible();
 });

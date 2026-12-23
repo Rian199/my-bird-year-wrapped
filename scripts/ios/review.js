@@ -17,7 +17,7 @@
     );
   }
   try {
-    const current = () => document.querySelector("canvas[data-card]");
+    const current = () => document.querySelector(".player canvas[data-card]");
     const button = (label) =>
       [...document.querySelectorAll("button")].find(
         (b) => b.textContent.trim() === label,
@@ -26,7 +26,8 @@
       ready(() => current() && button("Save this card")?.disabled === false);
     await ready(
       () =>
-        document.querySelector("h1")?.textContent === "Import your eBird data",
+        document.querySelector(".welcome-import h2")?.textContent ===
+        "Start with eBird or Merlin",
     );
     if (current() || !document.querySelector('input[type="file"]'))
       throw Error("Expected the import screen on first visit");

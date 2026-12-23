@@ -2033,37 +2033,50 @@ body:has(.welcome-mast) {
   text-decoration: underline 0.035em #e77c5d;
   text-underline-offset: 0.065em;
 }
-.journal-sample {
-  display: inline-flex;
-  gap: 0.65rem;
+.welcome-sample {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(60px, 6vw, 84px);
+  gap: 0.55rem 1.2rem;
   align-items: center;
-  padding: 0.9rem 1.3rem;
-  min-height: 52px;
-  background: #09232a;
-  color: white;
-  border-radius: 7px;
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 1.12rem;
+  margin-top: 1.5rem;
+  border-top: 1px solid #b9c6b9;
+  padding-top: 1.55rem;
+  padding-right: 0.6rem;
+}
+.welcome .welcome-sample h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 1.9vw, 1.75rem);
+  text-wrap: balance;
+}
+.welcome-sample p {
+  margin: 0.55rem 0 0;
+  color: var(--muted);
+}
+.welcome-sample .sample-print {
+  grid-area: 1 / 2;
+  transform: rotate(5deg);
+  box-shadow: 0 3px 10px #23393221;
 }
 .welcome-actions {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.2rem;
+  gap: 0 1.5rem;
+}
+.welcome-actions a {
+  display: inline-flex;
   align-items: center;
-}
-.welcome-actions a + a {
+  gap: 0.45em;
   font-weight: 700;
+  min-height: 44px;
   color: #07483f;
-  padding: 0.6rem 0;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.22em;
 }
-.journal-sample:hover {
-  background: #07483f;
+.welcome-actions svg {
+  font-size: 1.2em;
 }
-.journal-sample svg {
-  width: 1.35em;
-  height: 1.35em;
+.welcome-actions a:hover {
+  color: #963f28;
 }
 .welcome h2 {
   font:
@@ -2072,12 +2085,19 @@ body:has(.welcome-mast) {
   letter-spacing: -0.03em;
   margin: 1.1em 0 0.25em;
 }
-.welcome-import > div > p:first-child {
-  margin-top: 0;
+.sightings-intro {
+  margin: 0.5rem 0 1rem;
+  color: #324f50;
+  line-height: 1.5;
 }
-.welcome-import > div > p {
+.welcome-import .local-file-note {
+  margin: 0.6rem 0;
   color: var(--muted);
-  max-width: 34ch;
+  font-size: 0.94rem;
+}
+.file-pick.guide-picker {
+  display: grid;
+  cursor: default;
 }
 .welcome .file-pick {
   display: grid;
@@ -2089,24 +2109,11 @@ body:has(.welcome-mast) {
   width: 1.5rem;
   height: 1.5rem;
 }
-.welcome .demo-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  margin-top: 1.4rem;
-  padding: 0.55rem 1.1rem;
-  border: 1px solid #9daea1;
-  border-radius: 2rem;
-  font-weight: 700;
-  text-decoration: none;
-  color: var(--ink);
-}
 .welcome-art {
   grid-area: art;
   position: relative;
   aspect-ratio: 1;
-  margin: -6% 0 0;
+  margin: -6% 5% 0 0;
   align-self: start;
 }
 .welcome-art img {
@@ -2153,10 +2160,10 @@ body:has(.welcome-mast) {
   }
   .welcome-art {
     position: absolute;
-    top: 1rem;
-    /* Allow for the perch extending 4% beyond the illustration. */
-    right: min(1.52%, 0.68svh);
-    width: min(38%, 17svh);
+    top: 0.65rem;
+    /* Keep the perch inside the right edge of the welcome area. */
+    right: 1.5%;
+    width: min(36%, 17svh);
     margin: 0;
     pointer-events: none;
   }
@@ -2164,13 +2171,14 @@ body:has(.welcome-mast) {
     display: none;
   }
   .welcome h1 {
-    font-size: clamp(2.7rem, 10.6vw, 4rem);
+    font-size: clamp(2.5rem, 10.6vw, 4rem);
+    min-height: min(32vw, 15svh);
     margin-bottom: 0.6em;
   }
-  .journal-sample {
-    font-size: 1rem;
-    padding: 0.7rem 1rem;
-    min-height: 46px;
+  .welcome-sample {
+    column-gap: 0.9rem;
+    margin-top: 1rem;
+    padding-top: 1.25rem;
   }
   .welcome h2 {
     margin-top: 1em;
@@ -2199,12 +2207,6 @@ body:has(.welcome-mast) {
 }
 
 /* Journal, reading mode and export review */
-.sample-print {
-  width: 68px;
-  display: inline-block;
-  vertical-align: middle;
-  margin-right: 1rem;
-}
 .welcome-import .export-guide > summary {
   color: #075964;
   font-weight: 700;
