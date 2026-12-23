@@ -18,6 +18,10 @@ npm start
 
 Open [the local app](http://localhost:4173). For live editing run `npm run dev`. Both modes work with the bundled demo. Every release includes a source archive under **Download source**. [Try the live app](https://mybirdyear.com/).
 
+## Living Journal
+
+The homepage links to the interactive [south-west WA sample](https://mybirdyear.com/sample/). Its explorer and story player use the fictional 2026 export. The build generates the sample from the same catalogue and reporting code as the personal journal. Leafy Journal is the default for new preferences. Wild Gallery is available in the sample export picker. Private journals, sign-in and previously shared links remain on their original routes.
+
 ## Import and privacy
 
 Open **Import records**, choose the original eBird ZIP or CSV, review its coverage and activate the journal. Uploading a new observation export replaces that history. Supplemental Macaulay CSVs and Merlin WAV metadata merge separately. Guests can choose device storage, restore their previous import for seven days and clear their journal. The browser handles guests’ files locally. An eBird Sightings List CSV opens a separate recap of the countable species and dates in that list. Checklist frequency and field time require the full observation export.

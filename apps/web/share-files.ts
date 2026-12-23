@@ -1,4 +1,5 @@
-import type { Card, Style, Format } from "../../packages/core/stories";
+import type { Card, Format } from "../../packages/core/stories";
+import type { ExportStyle } from "./render";
 import { drawCard, savePng } from "./render";
 
 export function imageName(card: Card, year: number, index: number) {
@@ -21,7 +22,7 @@ export function canShareFiles(files: File[]) {
 export async function makeShareFiles(
   cards: Card[],
   year: number,
-  style: Style,
+  style: ExportStyle,
   format: Format,
   signal: AbortSignal,
   progress: (text: string) => void,

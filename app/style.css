@@ -2001,24 +2001,79 @@ button,
 .welcome-mast .header-tools {
   margin-left: auto;
 }
+body:has(.welcome-mast) {
+  background: #fcf8ef var(--botanical-paper) repeat;
+  background-size: 760px;
+  background-blend-mode: soft-light;
+}
 .welcome {
   display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  grid-template-columns: 52% minmax(0, 1fr);
+  grid-template-areas: "art journal";
   align-items: center;
-  gap: clamp(1.5rem, 6vw, 6rem);
-  max-width: 70rem;
-  margin: clamp(1.5rem, 5vw, 5rem) auto;
-  padding: clamp(1.5rem, 5vw, 5rem);
-  background: #f6f6ed;
-  border-radius: 1rem;
+  min-height: calc(100svh - 6rem);
+  padding: clamp(1.5rem, 4vw, 4rem) 0;
+}
+.welcome-import {
+  grid-area: journal;
+  max-width: 34rem;
 }
 .welcome h1 {
   font:
-    italic 400 clamp(3.2rem, 6vw, 6rem)/0.99 "Instrument Serif",
+    400 clamp(4.6rem, 7.8vw, 8.5rem)/0.96 "DM Serif Display",
     serif;
-  letter-spacing: -0.035em;
-  margin-bottom: 1.2rem;
-  text-wrap: balance;
+  letter-spacing: -0.057em;
+  margin: 0 0 0.4em;
+}
+.welcome h1 em {
+  font:
+    italic 400 1.14em/0.98 "Instrument Serif",
+    serif;
+  letter-spacing: -0.02em;
+  text-decoration: underline 0.035em #e77c5d;
+  text-underline-offset: 0.065em;
+}
+.journal-sample {
+  display: inline-flex;
+  gap: 0.65rem;
+  align-items: center;
+  padding: 0.9rem 1.3rem;
+  min-height: 52px;
+  background: #09232a;
+  color: white;
+  border-radius: 7px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.12rem;
+}
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.2rem;
+  align-items: center;
+}
+.welcome-actions a + a {
+  font-weight: 700;
+  color: #07483f;
+  padding: 0.6rem 0;
+  text-underline-offset: 0.2em;
+}
+.journal-sample:hover {
+  background: #07483f;
+}
+.journal-sample svg {
+  width: 1.35em;
+  height: 1.35em;
+}
+.welcome h2 {
+  font:
+    400 clamp(1.6rem, 2.4vw, 2.4rem)/1.15 "DM Serif Display",
+    serif;
+  letter-spacing: -0.03em;
+  margin: 1.1em 0 0.25em;
+}
+.welcome-import > div > p:first-child {
+  margin-top: 0;
 }
 .welcome-import > div > p {
   color: var(--muted);
@@ -2047,37 +2102,79 @@ button,
   text-decoration: none;
   color: var(--ink);
 }
-.welcome figure {
-  margin: 0;
-  text-align: center;
+.welcome-art {
+  grid-area: art;
+  position: relative;
+  aspect-ratio: 1;
+  margin: -6% 0 0;
+  align-self: start;
 }
-.welcome figure img {
+.welcome-art img {
+  position: absolute;
   display: block;
-  width: 100%;
-  max-height: 25rem;
   object-fit: contain;
 }
-.welcome figcaption {
-  color: var(--muted);
+.welcome-art .welcome-branch {
+  width: 111%;
+  top: -3%;
+  left: -7%;
+  pointer-events: none;
+}
+.welcome-art .welcome-bird {
+  height: 86%;
+  width: 66%;
+  left: 22%;
+  top: 10%;
+  object-position: bottom center;
+}
+.welcome-art figcaption {
+  position: absolute;
+  left: 16%;
+  top: 14%;
   font:
-    italic 0.85rem/1.4 Georgia,
-    serif;
+    600 clamp(1.5rem, 2.7vw, 3.3rem)/0.92 Caveat,
+    cursive;
+  transform: rotate(-9deg);
+  text-decoration: underline 2px #e4785e;
+  text-underline-offset: 0.15em;
 }
 .sample-label {
   font-weight: 700;
   color: #27594e;
 }
-@media (max-width: 660px) {
+@media (max-width: 760px) {
   .welcome {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.2rem;
-    margin-block: 1.25rem;
+    display: block;
+    position: relative;
+    max-width: 34rem;
+    margin: auto;
+    min-height: 0;
+    padding: 1.5rem 0;
   }
-  .welcome figure img {
-    height: clamp(6rem, 22vh, 11rem);
+  .welcome-art {
+    position: absolute;
+    top: 1rem;
+    right: 0;
+    width: min(38%, 17svh);
+    margin: 0;
+    pointer-events: none;
+  }
+  .welcome-art figcaption {
+    display: none;
+  }
+  .welcome h1 {
+    font-size: clamp(2.7rem, 10.6vw, 4rem);
+    margin-bottom: 0.6em;
+  }
+  .journal-sample {
+    font-size: 1rem;
+    padding: 0.7rem 1rem;
+    min-height: 46px;
+  }
+  .welcome h2 {
+    margin-top: 1em;
   }
 }
-
 .all-encounters {
   max-height: 22rem;
   overflow: auto;
@@ -3676,29 +3773,57 @@ html:has(.zoom-card[open]) {
 .account-trigger {
   display: inline-flex;
   align-items: center;
-  gap: .35rem;
+  gap: 0.35rem;
   min-height: 44px;
-  padding: .4rem .65rem;
+  padding: 0.4rem 0.65rem;
   font-size: 1rem;
   white-space: nowrap;
 }
-.account-trigger svg { width: 1.4rem; height: 1.4rem; }
-.account-panel, dialog .editor { overflow-wrap: anywhere; }
-.account-panel details, dialog .editor, .account-panel .actions { margin-block: 1rem; }
-.account-panel h3 { margin-top: 1.5rem; }
-.account-panel p:empty { margin: 0; }
+.account-trigger svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.account-panel,
+dialog .editor {
+  overflow-wrap: anywhere;
+}
+.account-panel details,
+dialog .editor,
+.account-panel .actions {
+  margin-block: 1rem;
+}
+.account-panel h3 {
+  margin-top: 1.5rem;
+}
+.account-panel p:empty {
+  margin: 0;
+}
 .import-destination {
   margin: 1rem 0;
   border: 1px solid var(--line);
-  border-radius: .75rem;
-  padding: .65rem 1rem;
+  border-radius: 0.75rem;
+  padding: 0.65rem 1rem;
   min-width: 0;
 }
-.import-destination legend { font-weight: 700; }
-.import-destination label { min-height: 44px; }
-.import-destination p { font-size: 1rem; margin: .5rem 0; color: var(--muted); }
+.import-destination legend {
+  font-weight: 700;
+}
+.import-destination label {
+  min-height: 44px;
+}
+.import-destination p {
+  font-size: 1rem;
+  margin: 0.5rem 0;
+  color: var(--muted);
+}
 @media (max-width: 480px) {
-  .account-trigger svg { display: none; }
-  .account-trigger { padding-inline: .4rem; }
-  .mast .header-tools { gap: .25rem; }
+  .account-trigger svg {
+    display: none;
+  }
+  .account-trigger {
+    padding-inline: 0.4rem;
+  }
+  .mast .header-tools {
+    gap: 0.25rem;
+  }
 }

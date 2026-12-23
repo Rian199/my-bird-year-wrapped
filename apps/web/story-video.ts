@@ -1,3 +1,4 @@
+import { revealFrame } from "./wild-gallery";
 import { secondsFor } from "../../packages/core/recap";
 import {
   Output,
@@ -6,13 +7,14 @@ import {
   CanvasSource,
   canEncodeVideo,
 } from "mediabunny";
-import type { Card, Style } from "../../packages/core/stories";
+import type { Card } from "../../packages/core/stories";
+import type { ExportStyle } from "./render";
 import { drawCard } from "./render";
 
 export async function makeMovie(
   cards: Card[],
   year: number,
-  style: Style,
+  style: ExportStyle,
   signal: AbortSignal,
   progress: (s: string) => void,
   slower = false,
@@ -20,7 +22,7 @@ export async function makeMovie(
   const bitrate = 4_000_000;
   if (!(await canEncodeVideo("avc", { width: 720, height: 1280, bitrate })))
     throw Error(
-      "This browser can export the recap as images. Choose Images below.",
+      "This browser cannot create MP4 video. Download pictures or try another browser.",
     );
   signal.throwIfAborted();
   const print = document.createElement("canvas"),
@@ -46,6 +48,8 @@ export async function makeMovie(
       const seconds = secondsFor(card) * (slower ? 1.5 : 1);
       for (let j = 0; j < fps * seconds; j++) {
         signal.throwIfAborted();
+        if (style === "Cinematic" && j <= 12)
+          revealFrame(graphics, print, j / 12);
         await source.add(offset + j / fps, 1 / fps, { keyFrame: j === 0 });
       }
       offset += seconds;

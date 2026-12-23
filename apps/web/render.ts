@@ -160,13 +160,17 @@ export async function prepareStyles(progress: (fraction: number) => void) {
   );
 }
 
+// Export-only styles never enter stored preferences or public share records.
+export type ExportStyle = Style | "Cinematic";
 export async function drawCard(
   canvas: HTMLCanvasElement,
   card: Card,
   year: number,
-  style: Style,
+  selectedStyle: ExportStyle,
   format: Format,
 ): Promise<CardComposition> {
+  const wild = selectedStyle === "Cinematic";
+  const style = selectedStyle === "Cinematic" ? "Field Journal" : selectedStyle;
   const privateArt = localPicturesFor(card);
   if (card.dates) card = printCard(card);
   const [w, h] = formats[format];
@@ -380,7 +384,7 @@ export async function drawCard(
   }
   function paintPicture(art: Art, box: Box, name: string) {
     if (art.framed)
-      return photoPrint(g, style, art, box, name, text, composition);
+      return photoPrint(g, selectedStyle, art, box, name, text, composition);
     const source = art.bounds ?? {
       x: 0,
       y: 0,
@@ -501,6 +505,18 @@ export async function drawCard(
       g.fillRect(x + step * 0.17, base - bar, step * 0.66, bar);
       text(months[i], x, base + 18, 35, step, fg, sans, 1, true, 36, "center");
     });
+  }
+  if (wild) {
+    const { cinematicCard } = await import("./wild-gallery");
+    return cinematicCard(
+      g,
+      card,
+      frame,
+      text,
+      picture,
+      mainPhoto ?? feather,
+      rowPhotos,
+    );
   }
   if (card.layout)
     return journalCard(

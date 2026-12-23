@@ -9,6 +9,7 @@ const paths = [
   "tests",
   "supabase/migrations",
   "public/art",
+  "public/sample",
   "public/demo",
   "public/design-review",
   "public/licenses",

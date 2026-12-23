@@ -777,13 +777,28 @@ export default function Journal({
         {welcome && !loadingAccount && (
           <section className="welcome">
             <div className="welcome-import">
-              <h1>Import your eBird data</h1>
+              <h1>
+                Your year,
+                <br />
+                <em>in birds.</em>
+              </h1>
+              <div className="welcome-actions">
+                <a
+                  className="journal-sample"
+                  href={sitePath("/sample/#overview")}
+                >
+                  <BirdIcon weight="bold" aria-hidden="true" />
+                  Open sample journal
+                </a>
+                <a href={sitePath("/sample/#recaps")}>Play recap ↗</a>
+              </div>
+              <h2>Import your eBird data</h2>
               {modal !== "Import" && importer(true)}
               <a className="demo-link" href="#demo">
                 <span className="sample-print" aria-hidden="true">
                   <StoryCanvas
                     year={sampleYear}
-                    style="Field Journal"
+                    style="Leafy Journal"
                     format={demoPrefs.format}
                     card={sampleCover}
                   />
@@ -791,12 +806,22 @@ export default function Journal({
                 See a sample recap <span aria-hidden="true">→</span>
               </a>
             </div>
-            <figure>
+            <figure className="welcome-art">
               <img
+                className="welcome-branch"
+                src={sitePath("/art/journal-branch.png")}
+                alt=""
+              />
+              <img
+                className="welcome-bird"
                 src={birdCutout("Splendid Fairywren")}
                 alt="Illustration of a male Splendid Fairywren"
               />
-              <figcaption>Splendid Fairywren</figcaption>
+              <figcaption>
+                Splendid
+                <br />
+                Fairywren
+              </figcaption>
             </figure>
           </section>
         )}
@@ -1160,6 +1185,7 @@ export default function Journal({
       </main>
       <footer>
         <button onClick={() => setModal("About")}>Data & credits</button>
+        {!welcome && <a href={sitePath("/sample/")}>Sample journal</a>}
         <a href={sitePath("/art-packs/")}>Bird art packs</a>
         <a href={sitePath("/contribute/")}>Contribute a photo</a>
         <a href={sitePath("/source.tar.gz")} download>

@@ -115,7 +115,7 @@ test("a first-time visitor can follow the export guide and import the emailed ZI
     page.getByRole("button", { name: "Save picture" }),
   ).toBeEnabled();
 });
-test("Field Journal default, story navigation, theme and social PNG dimensions", async ({
+test("Leafy Journal default, story navigation, theme and social PNG dimensions", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -156,7 +156,7 @@ test("Field Journal default, story navigation, theme and social PNG dimensions",
   await page.getByRole("button", { name: "Highlights", exact: true }).click();
   await expect(page.getByText("Share all 7 cards")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: /^Field Journal / }),
+    page.getByRole("button", { name: /^Leafy Journal / }),
   ).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Next card" }).click();
   await page.getByRole("button", { name: "Next card" }).click();
@@ -302,7 +302,7 @@ test("a sample recap keeps its data and style separate from a saved journal", as
   await expect(page.locator(".journal-stats")).toContainText("4 species");
   await expect(page.locator(".overview-result")).toHaveAttribute(
     "data-style",
-    "Field Journal",
+    "Leafy Journal",
   );
   await page.getByRole("button", { name: "View my recap" }).click();
   await expect(page.locator("canvas")).not.toHaveAccessibleName(/Sample recap/);

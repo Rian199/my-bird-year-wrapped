@@ -62,7 +62,7 @@ export function defaults(): Preferences {
     goals: [],
     trips: [],
     ranks: [],
-    style: "Field Journal",
+    style: "Leafy Journal",
     format: "Story",
   };
 }

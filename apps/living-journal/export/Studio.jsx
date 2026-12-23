@@ -1,0 +1,615 @@
+import React, { useState, useMemo, useRef, useEffect } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowDown,
+  ArrowUp,
+  Check,
+  DownloadSimple,
+  FilmStrip,
+  ShareNetwork,
+  LockSimple,
+} from "@phosphor-icons/react";
+import { styles as themes, formats } from "../../../packages/core/stories";
+import { secondsFor, identity } from "../../../packages/core/recap";
+import { styleThumbnail } from "../../web/editions";
+import { birds, king, get } from "../data.js";
+import {
+  photoSubjects,
+  withLocalPictures,
+  describePictures,
+} from "../../web/card-pictures";
+import { drawCard, download } from "../../web/render";
+import { canShareFiles, makeShareFiles, zipFiles } from "../../web/share-files";
+import {
+  label,
+  selectCards,
+  review,
+  styleDeck,
+  defaultStyle,
+  styleName,
+} from "./selection";
+import decks from "./decks.json";
+import "@fontsource/barlow-condensed/latin-800.css";
+import "@fontsource/barlow-condensed/latin-700.css";
+import "@fontsource/archivo-black/latin-400.css";
+import "@fontsource/special-elite/latin-400.css";
+import "@fontsource/dm-serif-display/latin-400-italic.css";
+import "@fontsource/caveat/latin-700.css";
+import "@fontsource/dm-sans/latin-500-italic.css";
+import "@fontsource/dm-sans/latin-600.css";
+import "./studio.css";
+
+function useSamplePhotos() {
+  const [photos, setPhotos] = useState(null);
+  useEffect(() => {
+    let live = true;
+    const images = birds
+      .filter((b) => b.pic)
+      .map(async (b) => {
+        const image = new Image();
+        image.src = b.pic;
+        await image.decode();
+        return [b.name, { image, framed: true, sample: true }];
+      });
+    Promise.allSettled(images).then((results) => {
+      if (live)
+        setPhotos(
+          new Map(
+            results.filter((r) => r.status === "fulfilled").map((r) => r.value),
+          ),
+        );
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return photos;
+}
+const styles = [...themes, "Cinematic"];
+const presets = ["All cards", "Highlights", "One picture"];
+const ratio = { Story: "9:16", Portrait: "4:5", Square: "1:1" };
+const periodName = (k) =>
+  k === "2026"
+    ? "Full year · 2026"
+    : new Date(k + "-01T12:00:00Z").toLocaleDateString("en-AU", {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      });
+function Pick({ items, chosen, select, label, children }) {
+  return (
+    <div className="options" role="group" aria-label={label}>
+      {items.map((n) => (
+        <button key={n} aria-pressed={chosen === n} onClick={() => select(n)}>
+          {children(n)}
+        </button>
+      ))}
+    </div>
+  );
+}
+function Proof({ card, style, format, onReady }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!card) return;
+    let live = true;
+    const canvas = document.createElement("canvas");
+    drawCard(canvas, card, 2026, style, format)
+      .then(() => {
+        if (!live) return;
+        ref.current.width = canvas.width;
+        ref.current.height = canvas.height;
+        ref.current.getContext("2d").drawImage(canvas, 0, 0);
+        onReady(true);
+      })
+      .catch(() => {
+        if (live) onReady(false);
+      });
+    return () => {
+      live = false;
+    };
+  }, [card, style, format, onReady]);
+  return card ? (
+    <canvas
+      ref={ref}
+      role="img"
+      aria-label={describePictures(card, style)}
+      width={formats[format][0]}
+      height={formats[format][1]}
+    />
+  ) : (
+    <p>No cards to export. Check your selection and privacy settings.</p>
+  );
+}
+function orderSwap(ids, i, by) {
+  const next = ids.slice();
+  next.splice(i + by, 0, ...next.splice(i, 1));
+  return next;
+}
+function usePreference(key, options, initial) {
+  const [value, set] = useState(() => {
+    try {
+      const v = localStorage.getItem("mbyp-" + key);
+      return options.includes(v) ? v : initial;
+    } catch {
+      return initial;
+    }
+  });
+  return [
+    value,
+    (v) => {
+      set(v);
+      try {
+        localStorage.setItem("mbyp-" + key, v);
+      } catch {}
+    },
+  ];
+}
+export default function Studio() {
+  const [style, setStyle] = usePreference("style", styles, defaultStyle);
+  const [format, setFormat] = usePreference(
+    "format",
+    Object.keys(formats),
+    "Story",
+  );
+  const [mode, setMode] = useState("All cards"),
+    [period, setPeriod] = useState("2026");
+  const [one, setOne] = useState("cover"),
+    [custom, setCustom] = useState([]);
+  const [omit, setOmit] = useState([]),
+    [exact, setExact] = useState(false),
+    [places, setPlaces] = useState(false);
+  const [current, setCurrent] = useState("cover"),
+    [slower, setSlower] = useState(false);
+  const [progress, status] = useState(""),
+    [error, setError] = useState(""),
+    [files, readyFiles] = useState([]);
+  const [busy, setBusy] = useState(false),
+    [ready, onReady] = useState(null);
+  const job = useRef(null);
+  const source = useMemo(
+    () => styleDeck(decks[period], period, style),
+    [period, style],
+  );
+  const chosen = useMemo(
+    () => selectCards(source, mode, custom, one),
+    [source, mode, custom, one],
+  );
+  const photos = useSamplePhotos();
+  const [photoChoice, setPhotos] = useState(null);
+  const framed = photoChoice ?? style === "Cinematic";
+  const cards = useMemo(() => {
+    if (framed && !photos) return [];
+    const safe = review(chosen, omit, exact, places);
+    return framed && photos
+      ? safe.map((c) => withLocalPictures(c, photos))
+      : safe;
+  }, [chosen, omit, exact, places, framed, photos]);
+  const subjects = [
+    ...new Set([...omit, ...source.all.flatMap(photoSubjects)]),
+  ].sort();
+  const ids = chosen.map(identity);
+  const index = Math.max(
+      0,
+      cards.findIndex((c) => identity(c) === current),
+    ),
+    card = cards[index];
+  const duration =
+    cards.reduce((s, c) => s + secondsFor(c), 0) * (slower ? 1.5 : 1);
+  const ordered = [
+    ...chosen,
+    ...source.all.filter((c) => !ids.includes(identity(c))),
+  ];
+  useEffect(() => () => job.current?.abort(), []);
+  useEffect(() => onReady(null), [card, style, format]);
+  useEffect(() => {
+    status("");
+    setError("");
+    readyFiles([]);
+  }, [card, style, format, cards, slower]);
+  const prev = () => setCurrent(identity(cards[index - 1]));
+  const next = () => setCurrent(identity(cards[index + 1]));
+  function reset(mode) {
+    setMode(mode);
+    setCurrent("cover");
+    setOne("cover");
+    setCustom([]);
+  }
+  function manual(list) {
+    setCustom(list);
+    setMode("Custom");
+  }
+  async function make(kind) {
+    if (job.current || !card) return;
+    const controller = new AbortController();
+    job.current = controller;
+    setBusy(true);
+    status("Preparing…");
+    setError("");
+    readyFiles([]);
+    try {
+      const isVideo = kind === "video",
+        single = kind === "single";
+      const result = await makeShareFiles(
+        single ? [card] : cards,
+        2026,
+        style,
+        isVideo ? "Story" : format,
+        controller.signal,
+        status,
+        isVideo,
+        slower,
+        single ? index : 0,
+      );
+      controller.signal.throwIfAborted();
+      if (kind === "share") {
+        if (!canShareFiles(result))
+          throw new Error(
+            "This browser cannot share these files directly. Download them instead.",
+          );
+        readyFiles(result);
+        status("Pictures ready. Choose an app to share them.");
+        return;
+      }
+      if (kind === "zip") status("Packing the numbered pictures…");
+      const file =
+        kind === "zip"
+          ? await zipFiles(
+              result,
+              "MyBirdYear-" + period + "-" + format + ".zip",
+            )
+          : result[0];
+      controller.signal.throwIfAborted();
+      const output =
+        period.length === 4 || kind === "zip"
+          ? file
+          : new File([file], file.name.replace("2026", period), {
+              type: file.type,
+            });
+      download(output);
+      status(output.name + " · Download started");
+    } catch (err) {
+      if (controller.signal.aborted) status("Export cancelled.");
+      else {
+        status("");
+        setError(err.message || "Export failed. Please try again.");
+      }
+    } finally {
+      job.current = null;
+      setBusy(false);
+    }
+  }
+  async function send() {
+    try {
+      await navigator.share({ files });
+      status("Shared.");
+      readyFiles([]);
+    } catch (e) {
+      if (e.name !== "AbortError")
+        setError("Sharing failed. You can still download the pictures.");
+    }
+  }
+  return (
+    <div className="studio">
+      <div className="studioTitle">
+        <h2>Customise &amp; export</h2>
+        <select
+          aria-label="Recap period"
+          disabled={busy}
+          value={period}
+          onChange={(e) => {
+            setPeriod(e.target.value);
+            reset("All cards");
+            setExact(false);
+            setPlaces(false);
+          }}
+        >
+          {Object.keys(decks).map((k) => (
+            <option key={k} value={k}>
+              {periodName(k)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="studioGrid">
+        <section className="proof" aria-label="Export preview">
+          <div className="canvasBox">
+            {framed && !photos ? (
+              <p role="status">Loading photographs…</p>
+            ) : (
+              <Proof {...{ card, style, format, onReady }} />
+            )}
+            {ready === false && card && (
+              <p role="alert">Preview unavailable. Choose another style.</p>
+            )}
+          </div>
+          <div className="flip">
+            <button
+              className="icon"
+              aria-label="Previous export card"
+              disabled={busy || !index}
+              onClick={prev}
+            >
+              <ArrowLeft />
+            </button>
+            <span aria-live="polite">
+              {card ? index + 1 : 0} / {cards.length}
+            </span>
+            <button
+              className="icon"
+              aria-label="Next export card"
+              disabled={busy || index + 1 >= cards.length}
+              onClick={next}
+            >
+              <ArrowRight />
+            </button>
+          </div>
+          <small>
+            {styleName(style)} · {formats[format].join(" × ")} px
+          </small>
+        </section>
+        <fieldset key={period} disabled={busy} className="setup">
+          <div className="setupLabel">
+            <strong>Cards</strong>
+            <span>
+              {chosen.length !== cards.length
+                ? chosen.length - cards.length + " hidden · "
+                : ""}
+              {cards.length} included
+            </span>
+          </div>
+          <Pick
+            label="Card selection"
+            items={presets}
+            chosen={mode}
+            select={reset}
+          >
+            {(n) => (
+              <>
+                {n}
+                <small>
+                  {n === "All cards"
+                    ? source.all.length
+                    : n === "Highlights"
+                      ? source.highlights.length
+                      : 1}
+                </small>
+              </>
+            )}
+          </Pick>
+          {mode === "One picture" && (
+            <select
+              aria-label="Choose one picture"
+              value={one}
+              onChange={(e) => {
+                setOne(e.target.value);
+                setCurrent(e.target.value);
+              }}
+            >
+              {source.all.map((c) => (
+                <option key={identity(c)} value={identity(c)}>
+                  {label(c)}
+                </option>
+              ))}
+            </select>
+          )}
+          {mode !== "One picture" && (
+            <details className="order">
+              <summary>
+                {mode === "Custom" ? "Custom set · " : ""}Choose and reorder
+                cards
+              </summary>
+              <div>
+                {ordered.map((c, i) => {
+                  const id = identity(c),
+                    on = ids.includes(id);
+                  return (
+                    <div className="reorder" key={id}>
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={on}
+                          onChange={() =>
+                            manual(
+                              on ? ids.filter((x) => x !== id) : [...ids, id],
+                            )
+                          }
+                        />
+                        {label(c)}
+                      </label>
+                      {on && (
+                        <>
+                          <button
+                            className="icon"
+                            aria-label={"Move " + label(c) + " up"}
+                            disabled={i === 0}
+                            onClick={() => manual(orderSwap(ids, i, -1))}
+                          >
+                            <ArrowUp />
+                          </button>
+                          <button
+                            className="icon"
+                            aria-label={"Move " + label(c) + " down"}
+                            disabled={i === ids.length - 1}
+                            onClick={() => manual(orderSwap(ids, i, 1))}
+                          >
+                            <ArrowDown />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </details>
+          )}
+          <div className="setupLabel">
+            <strong>Style</strong>
+            <span>{styleName(style)}</span>
+          </div>
+          <div className="swatches">
+            {styles.map((s) => (
+              <button
+                key={s}
+                aria-pressed={style === s}
+                onClick={() => setStyle(s)}
+              >
+                {s === "Cinematic" ? (
+                  <div className="cinematicSwatch" aria-hidden="true">
+                    <b>218</b>
+                    <img src={get(king).pic} alt="" />
+                  </div>
+                ) : (
+                  <img src={styleThumbnail(s)} alt="" />
+                )}
+                <span>{styleName(s)}</span>
+                {s === style && <Check weight="bold" />}
+              </button>
+            ))}
+          </div>
+          <div className="setupLabel">
+            <strong>Social format</strong>
+            <span>Pictures</span>
+          </div>
+          <Pick
+            items={Object.keys(formats)}
+            chosen={format}
+            label="Picture format"
+            select={setFormat}
+          >
+            {(n) => (
+              <>
+                {n}
+                <small>{ratio[n]}</small>
+              </>
+            )}
+          </Pick>
+          {photos?.size > 0 && (
+            <label className="samplePhotos">
+              <input
+                type="checkbox"
+                checked={framed}
+                onChange={() => setPhotos(!framed)}
+              />
+              Use sample photos where available
+            </label>
+          )}
+          <details className="privacy">
+            <summary>
+              <LockSimple /> Privacy{" "}
+              {omit.length > 0 ? "· " + omit.length + " omitted" : ""}
+            </summary>
+            <p>Private notes never appear in exports. Totals stay unchanged.</p>
+            <label>
+              <input
+                type="checkbox"
+                checked={exact}
+                onChange={() => setExact(!exact)}
+              />
+              Show exact dates
+            </label>
+            {source.all.some((c) => c.placeLabel) && (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={places}
+                  onChange={() => setPlaces(!places)}
+                />
+                Show place names
+              </label>
+            )}
+            <h4>Omit species</h4>
+            <p>Hide every card featuring a ticked species.</p>
+            <div>
+              {subjects.map((n) => (
+                <label key={n}>
+                  <input
+                    type="checkbox"
+                    checked={omit.includes(n)}
+                    onChange={() =>
+                      setOmit(
+                        omit.includes(n)
+                          ? omit.filter((x) => x !== n)
+                          : [...omit, n],
+                      )
+                    }
+                  />
+                  {n}
+                </label>
+              ))}
+            </div>
+          </details>
+        </fieldset>
+      </div>
+      <div className="studioFoot">
+        <div className="exportActions">
+          {busy ? (
+            <>
+              <span role="status">{progress}</span>
+              <button className="outlined" onClick={() => job.current?.abort()}>
+                Cancel
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                className="primary"
+                disabled={!card || !ready}
+                onClick={() => make(cards.length > 1 ? "zip" : "single")}
+              >
+                <DownloadSimple />
+                {cards.length > 1
+                  ? "Download " + cards.length + " cards · ZIP"
+                  : "Download PNG"}
+              </button>
+              {cards.length > 1 && (
+                <button
+                  className="outlined"
+                  disabled={!ready}
+                  onClick={() => make("single")}
+                >
+                  Save current PNG
+                </button>
+              )}
+              <button
+                className="outlined"
+                disabled={!card || !ready}
+                onClick={() => make("video")}
+              >
+                <FilmStrip />
+                Download video
+              </button>
+              {typeof navigator.share === "function" && (
+                <button
+                  className="outlined"
+                  disabled={!card || !ready}
+                  onClick={files.length ? send : () => make("share")}
+                >
+                  <ShareNetwork />
+                  {files.length ? "Choose app" : "Share pictures"}
+                </button>
+              )}
+            </>
+          )}
+        </div>
+        <div className="videoInfo">
+          <span>
+            Video · 9:16 · {Math.floor(duration / 60)}:
+            {String(duration % 60).padStart(2, "0")}
+          </span>
+          <label>
+            <input
+              type="checkbox"
+              checked={slower}
+              disabled={busy}
+              onChange={() => setSlower(!slower)}
+            />
+            Slower playback
+          </label>
+        </div>
+        {!busy && progress && <div role="status">{progress}</div>}
+        {error && <div role="alert">{error}</div>}
+      </div>
+    </div>
+  );
+}

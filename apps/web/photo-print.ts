@@ -1,4 +1,4 @@
-import type { Style } from "../../packages/core/stories";
+import type { ExportStyle as Style } from "./render";
 import type { Art, Box, CardComposition, DrawText } from "./render";
 
 // The print, its mount and its caption rotate together. Leave every pixel
@@ -7,6 +7,12 @@ const mounts: Record<
   Style,
   { paper: string; ink: string; tape: string; angle: number }
 > = {
+  Cinematic: {
+    paper: "#fcf8ef",
+    ink: "#071d25",
+    tape: "transparent",
+    angle: 0.052,
+  },
   "Field Journal": {
     paper: "#fffef9",
     ink: "#122d34",
@@ -78,7 +84,11 @@ export function photoPrint(
     2 * edge -
     tapeH;
   const font =
-    style === "High Contrast" ? '700 SIZEpx "DM Sans"' : '700 SIZEpx "Caveat"';
+    style === "Cinematic"
+      ? 'italic 400 SIZEpx "Instrument Serif"'
+      : style === "High Contrast"
+        ? '700 SIZEpx "DM Sans"'
+        : '700 SIZEpx "Caveat"';
   const size = style === "High Contrast" ? 39 : 52;
   const gap = Math.min(16, edge * 0.85);
   const maxLip = Math.min(100, maxH * 0.31);

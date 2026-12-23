@@ -1,3 +1,4 @@
+import "./living-journal.mjs";
 import sharp from "sharp";
 import { build } from "esbuild";
 import { mkdir } from "node:fs/promises";
