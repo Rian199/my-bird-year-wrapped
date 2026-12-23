@@ -1534,7 +1534,8 @@ test("the final portrait becomes my favourite and keeps its position", async ({
       );
       return window.jsQR(data, width, height)?.data;
     });
-  expect(await scan()).toBeUndefined();
+  // jsQR can return an empty string for the leaf pattern. Only the final card carries a payload.
+  expect(await scan()).toBeFalsy();
   const next = page.getByRole("button", { name: "Next card" });
   for (let i = 1; i < 7; i++) await next.click();
   await expect(next).toBeDisabled();

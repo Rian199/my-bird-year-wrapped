@@ -2154,7 +2154,8 @@ body:has(.welcome-mast) {
   .welcome-art {
     position: absolute;
     top: 1rem;
-    right: 0;
+    /* Allow for the perch extending 4% beyond the illustration. */
+    right: min(1.52%, 0.68svh);
     width: min(38%, 17svh);
     margin: 0;
     pointer-events: none;
