@@ -113,6 +113,18 @@ test("overlapping supplemental spreadsheets join only once and WAV has no inferr
   assert.equal(w.recording.seconds, 1.5);
   assert.equal(stats.recordingSeconds, 1.5);
 });
+test("header-only observation, media and list exports cannot activate an empty import", async () => {
+  for (const example of ["mixed.csv", "media.csv", "sightings-list.csv"]) {
+    const csv = await readFile(
+      new URL("../../tests/fixtures/" + example, import.meta.url),
+      "utf8",
+    );
+    const empty = csv.split(/\r?\n/)[0] + "\r\n , , \r\n";
+    assert.throws(() => parseCsv(empty, "empty"), /no records/);
+    await assert.rejects(parseFile(new Blob([empty]), example), /no records/);
+  }
+});
+
 test("partial export offers full-export recovery", async () => {
   await assert.rejects(fixture("partial-life-list.csv"), /Download My Data/);
 });

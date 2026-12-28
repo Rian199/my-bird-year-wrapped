@@ -45,16 +45,24 @@ export async function makeShareFiles(
   return files;
 }
 
-export async function zipFiles(files: File[], filename: string) {
+export async function zipFiles(
+  files: File[],
+  filename: string,
+  signal?: AbortSignal,
+) {
   const { ZipWriter, BlobWriter, BlobReader } = await import("@zip.js/zip.js");
   const zip = new ZipWriter(new BlobWriter("application/zip"), {
     useWebWorkers: false,
     level: 0,
   });
-  for (const file of files)
+  for (const file of files) {
+    signal?.throwIfAborted();
     await zip.add(
       file.name.replace(/^my-bird-year-\d{4}-/, ""),
       new BlobReader(file),
+      { signal },
     );
+  }
+  signal?.throwIfAborted();
   return new File([await zip.close()], filename, { type: "application/zip" });
 }

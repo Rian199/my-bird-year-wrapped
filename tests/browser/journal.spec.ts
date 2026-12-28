@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ZipReader, Uint8ArrayReader } from "@zip.js/zip.js";
 import AxeBuilder from "@axe-core/playwright";
-import { readFile, mkdir, writeFile } from "node:fs/promises";
+import { readFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { createRequire } from "node:module";
 import { appURL } from "../../packages/core/app-address.ts";
@@ -151,6 +151,71 @@ test("an unavailable illustration offers a local photo on the preview only", asy
   await expect(warning).toHaveCount(0);
 });
 
+test("phone visitors can return to their favourites after removing the last bird on a page", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "mbyp-favourites",
+      JSON.stringify([
+        "Black Swan",
+        "Splendid Fairywren",
+        "Sacred Kingfisher",
+        "Western Rosella",
+      ]),
+    );
+  });
+  await page.goto("/sample/#explore");
+  await page.getByLabel("Filter species").selectOption("Favourites");
+  await page.getByLabel("Next plates").click();
+  const last = page.getByRole("button", { name: /Western Rosella/ });
+  await last.click();
+  await page.keyboard.press("Escape");
+  await expect(last).toBeFocused();
+  await last.click();
+  await page.getByRole("button", { name: "Favourited" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".plate")).toHaveCount(3);
+  await expect(page.locator(".plate").first()).toBeFocused();
+  await expect(page.getByLabel("Next plates")).toBeDisabled();
+});
+
+test("phone visitors see privacy and image downloads when sample video is unavailable", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "VideoEncoder", { value: undefined }),
+  );
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/sample/#recaps");
+  await page.getByRole("button", { name: "Customise & export" }).click();
+  const studio = page.getByRole("dialog", { name: "Customise and export" });
+  await expect(studio.getByText("Exact dates on")).toBeInViewport({ ratio: 1 });
+  await expect(
+    studio.getByText(/Video export is unavailable/),
+  ).toBeInViewport();
+  await expect(
+    studio.getByRole("button", { name: "Download video" }),
+  ).toHaveCount(0);
+  await expect(
+    studio.getByRole("button", { name: "Save current PNG" }),
+  ).toBeEnabled();
+  await studio.getByText("Privacy", { exact: true }).click();
+  await studio.getByLabel("Show exact dates").uncheck();
+  await expect(studio.getByText("Exact dates off")).toBeInViewport({
+    ratio: 1,
+  });
+  await studio.getByText("Privacy", { exact: true }).click();
+  await expect(
+    studio.getByRole("button", { name: /Replace illustrations/ }),
+  ).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Escape");
+  await expect(
+    page.getByRole("button", { name: "Customise & export" }),
+  ).toBeFocused();
+});
+
 test("sample exports show exact dates by default and respect an opt-out across months", async ({
   page,
 }) => {
@@ -169,6 +234,25 @@ test("sample exports show exact dates by default and respect an opt-out across m
   await expect(preview).not.toHaveAccessibleName(/7 Jan 2026/);
   await period.selectOption("2026-04");
   await expect(exact).not.toBeChecked();
+});
+
+test("an empty observation export stays on the import screen and a retry works", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator(".style-startup")).toBeHidden();
+  const header = (await readFile(resolve(fixtures, "mixed.csv"), "utf8")).split(
+    "\n",
+  )[0];
+  await page.getByLabel("Choose my sightings file").setInputFiles({
+    name: "MyEBirdData.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(header),
+  });
+  await expect(page.getByRole("alert")).toContainText("no records");
+  await expect(page.locator(".import-action")).toBeFocused();
+  await importFile(page, "mixed.csv");
+  await expect(page.locator(".journal-stats")).toContainText("3 birding days");
 });
 
 test("a first-time visitor can follow the export guide and import the emailed ZIP", async ({
@@ -748,6 +832,59 @@ test("share hands the current image or ordered image deck to the device on a use
     "data-dimensions",
     JSON.stringify(Array(17).fill([1080, 1080])),
   );
+});
+
+test("a privacy change cancels a ZIP already being packed", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.getByLabel("Choose my sightings file")).toBeVisible();
+  await importFile(page, "mixed.csv");
+  await page.getByRole("button", { name: "View my recap" }).click();
+  await page.getByRole("button", { name: /Share as a Story/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Share your recap" });
+  const zip = dialog.getByRole("button", {
+    name: "Download all images as ZIP",
+  });
+  await expect(zip).toBeEnabled();
+  await dialog.getByText("Privacy options").click();
+  // Pause the first PNG read so this exercises cancellation after packing
+  // starts, independent of file size and host speed.
+  await page.evaluate(() => {
+    const stream = File.prototype.stream;
+    File.prototype.stream = function () {
+      const source = stream.call(this);
+      if (this.type !== "image/png") return source;
+      File.prototype.stream = stream;
+      return source.pipeThrough(
+        new TransformStream({
+          async start() {
+            document.body.dataset.packing = "true";
+            await new Promise<void>((resolve) =>
+              window.addEventListener("resume-zip", () => resolve(), {
+                once: true,
+              }),
+            );
+          },
+        }),
+      );
+    };
+  });
+  const downloads: string[] = [];
+  page.on("download", (download) =>
+    downloads.push(download.suggestedFilename()),
+  );
+  await zip.click();
+  await expect(page.locator("body")).toHaveAttribute("data-packing", "true");
+  await expect(zip).toBeDisabled();
+  await dialog.getByLabel("Show exact dates").uncheck();
+  await page.evaluate(() => window.dispatchEvent(new Event("resume-zip")));
+  await expect(zip).toBeEnabled();
+  const saved = page.waitForEvent("download");
+  await zip.click();
+  await (await saved).path();
+  await expect(zip).toBeEnabled();
+  expect(downloads).toEqual(["my-bird-year-2026-images.zip"]);
 });
 
 test("a browser without native sharing can save the current card for Stories", async ({
@@ -1341,29 +1478,77 @@ test("full-year demo can compare matching periods", async ({ page }) => {
   ).toBeVisible();
 });
 
-async function movieMetadata(page: Page, bytes: Buffer) {
-  return page.evaluate(
-    (encoded) =>
-      new Promise((resolve, reject) => {
-        const v = document.createElement("video");
-        v.onloadedmetadata = () =>
-          resolve([v.videoWidth, v.videoHeight, Math.round(v.duration)]);
-        v.onloadeddata = () => URL.revokeObjectURL(v.src);
-        v.onerror = () =>
-          reject(
-            Error(
-              "Unreadable movie " +
-                v.error?.message +
-                " " +
-                v.canPlayType('video/mp4; codecs="avc1.42001f"'),
-            ),
+// WebKit's Blob player can report MEDIA_ERR_SRC_NOT_SUPPORTED for valid
+// downloads. Read the actual MP4 track and decode its first keyframe in the
+// browser without transferring the whole movie through the test protocol.
+async function movieMetadata(page: Page, path: string) {
+  const { Input, MP4, FilePathSource, EncodedPacketSink } =
+    await import("mediabunny");
+  const movie = new Input({ formats: [MP4], source: new FilePathSource(path) });
+  try {
+    const track = await movie.getPrimaryVideoTrack();
+    if (!track || (await track.getCodec()) !== "avc")
+      throw Error("Missing H.264 track");
+    const packets = new EncodedPacketSink(track);
+    const first = await packets.getFirstPacket();
+    const last = await packets.getPacket(Infinity);
+    const config = await track.getDecoderConfig();
+    if (
+      !config?.description ||
+      !first ||
+      first.type !== "key" ||
+      !last?.data.length
+    )
+      throw Error("Incomplete MP4 video");
+    const duration = await track.computeDuration();
+    expect(last.timestamp + last.duration).toBeCloseTo(duration, 3);
+    const size = await page.evaluate(
+      async ({ codec, description, data }) => {
+        const bytes = (s: string) =>
+          Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+        let dimensions: number[] | undefined;
+        let failure: DOMException | undefined;
+        const decoder = new VideoDecoder({
+          output: (frame) => {
+            dimensions = [frame.displayWidth, frame.displayHeight];
+            frame.close();
+          },
+          error: (error) => {
+            failure = error;
+          },
+        });
+        try {
+          decoder.configure({ codec, description: bytes(description) });
+          decoder.decode(
+            new EncodedVideoChunk({
+              type: "key",
+              timestamp: 0,
+              data: bytes(data),
+            }),
           );
-        const data = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
-        v.src = URL.createObjectURL(new Blob([data], { type: "video/mp4" }));
-        v.load();
-      }),
-    bytes.toString("base64"),
-  );
+          await decoder.flush();
+          if (!dimensions) throw failure ?? Error("No decoded MP4 frame");
+          return dimensions;
+        } finally {
+          if (decoder.state !== "closed") decoder.close();
+        }
+      },
+      {
+        codec: config.codec,
+        description: Buffer.from(
+          new Uint8Array(config.description as ArrayBuffer),
+        ).toString("base64"),
+        data: Buffer.from(first.data).toString("base64"),
+      },
+    );
+    expect(size).toEqual([
+      await track.getDisplayWidth(),
+      await track.getDisplayHeight(),
+    ]);
+    return [...size, Math.round(duration)];
+  } finally {
+    movie.dispose();
+  }
 }
 
 test("Story and Post offer the reviewed MP4 beside the picture downloads", async ({
@@ -1414,9 +1599,9 @@ test("Story and Post offer the reviewed MP4 beside the picture downloads", async
         await video.click();
         const file = await fileEvent;
         expect(file.suggestedFilename()).toMatch(/story\.mp4$/);
-        const bytes = await readFile((await file.path())!);
-        await writeFile(test.info().outputPath("reviewed-story.mp4"), bytes);
-        const metadata = await movieMetadata(page, bytes);
+        const path = test.info().outputPath("reviewed-story.mp4");
+        await file.saveAs(path);
+        const metadata = await movieMetadata(page, path);
         expect(metadata).toEqual([720, 1280, privateDuration * 1.5]);
         await expect(dialog.getByText(/Video download started/)).toBeVisible();
         await expect(zip).toBeEnabled();
@@ -1469,13 +1654,13 @@ test("single summary exports a timed, playable slow Story on supported devices",
   await button("Save video").click();
   const file = await event;
   expect(file.suggestedFilename()).toMatch(/\.mp4$/);
-  const bytes = await readFile((await file.path())!);
-  await writeFile(test.info().outputPath("slow-story.mp4"), bytes);
-  const metadata = await movieMetadata(page, bytes);
+  const path = test.info().outputPath("slow-story.mp4");
+  await file.saveAs(path);
+  const metadata = await movieMetadata(page, path);
   expect(metadata).toEqual([720, 1280, 9]);
   await test
     .info()
-    .attach("slow-story.mp4", { body: bytes, contentType: "video/mp4" });
+    .attach("slow-story.mp4", { path, contentType: "video/mp4" });
 });
 
 test("each style has equal space on phones, tablets and desktops", async ({

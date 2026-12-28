@@ -1409,6 +1409,13 @@ summary {
   .frame em {
     font-size: min(18vw, 10svh);
   }
+  .frame.milestone strong {
+    font-size: min(29vw, 14svh);
+    letter-spacing: -0.055em;
+  }
+  .frame.milestone em {
+    font-size: min(13vw, 7svh);
+  }
   .frame .facts {
     gap: 4vw;
     font-size: 16px;

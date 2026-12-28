@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ShareNetworkIcon,
   LinkIcon,
@@ -260,14 +260,18 @@ export default function ShareCards({
       setError("Copying was unavailable. Use Save image below.");
     }
   }
-  async function saveChosen() {
+  async function saveChosen(signal?: AbortSignal) {
     try {
-      if (chosen.length === 1) download(chosen[0]);
-      else if (chosen.length)
-        download(await zipFiles(chosen, `my-bird-year-${year}-images.zip`));
+      if (!chosen.length) return;
+      const file =
+        chosen.length === 1
+          ? chosen[0]
+          : await zipFiles(chosen, `my-bird-year-${year}-images.zip`, signal);
+      if (signal?.aborted || !dialog.current?.open) return;
+      download(file);
       setDone(true);
     } catch {
-      setError("Couldn’t save the file. Try again.");
+      if (!signal?.aborted) setError("Couldn’t save the file. Try again.");
     }
   }
   return (
@@ -705,7 +709,7 @@ function SequenceDownloads({
   year: number;
   style: Style;
   needsDownload: boolean;
-  savePictures: () => Promise<void>;
+  savePictures: (signal: AbortSignal) => Promise<void>;
   onVideoDownload: () => void;
 }) {
   const job = useRef<AbortController | null>(null);
@@ -715,7 +719,26 @@ function SequenceDownloads({
   const duration =
     cards.reduce((sum, card) => sum + secondsFor(card), 0) * (slower ? 1.5 : 1);
   const supportsVideo = typeof VideoEncoder === "function";
-  useEffect(() => () => job.current?.abort(), []);
+  // Invalidate the old review synchronously, even if a ZIP finishes while
+  // the replacement preview is still drawing.
+  useLayoutEffect(() => () => job.current?.abort(), []);
+
+  async function saveImages() {
+    if (job.current) return;
+    const ctrl = new AbortController();
+    job.current = ctrl;
+    setBusy(true);
+    setStatus(cards.length > 1 ? "Packing pictures…" : "");
+    try {
+      await savePictures(ctrl.signal);
+    } finally {
+      job.current = null;
+      if (!ctrl.signal.aborted) {
+        setStatus("");
+        setBusy(false);
+      }
+    }
+  }
 
   async function saveMovie() {
     if (job.current) return;
@@ -762,7 +785,8 @@ function SequenceDownloads({
         <button
           className={needsDownload ? "primary" : undefined}
           aria-describedby={needsDownload ? "download-guide" : undefined}
-          onClick={() => void savePictures()}
+          disabled={busy}
+          onClick={() => void saveImages()}
         >
           {cards.length > 1 ? "Download all images as ZIP" : "Save image"}
         </button>

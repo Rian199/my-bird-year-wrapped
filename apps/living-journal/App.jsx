@@ -388,7 +388,7 @@ function Day({ d, show, explore }) {
   );
 }
 function Explore({ show, settings, change, saved, reduce, credits }) {
-  const { d, q, filter, page } = settings,
+  const { d, q, filter, page: requestedPage } = settings,
     [playing, play] = state(false);
   const set = (s) => {
     play(false);
@@ -407,6 +407,11 @@ function Explore({ show, settings, change, saved, reduce, credits }) {
   }, [playing, d, reduce]);
   effect(() => stopWhenHidden(() => play(false)), []);
   const visible = collection(d, q, filter, saved),
+    // A favourite can disappear while its detail dialog is open.
+    page = Math.min(
+      requestedPage,
+      Math.max(0, Math.ceil(visible.length / 3) - 1),
+    ),
     newToday = birds.filter((b) => b.date === d),
     total = birds.filter((b) => b.date <= d).length;
   const [announcement, say] = state("");
@@ -425,9 +430,9 @@ function Explore({ show, settings, change, saved, reduce, credits }) {
     );
     return () => clearTimeout(id);
   }, [d, total, visible.length]);
-  const open = (b) => {
+  const open = (b, trigger) => {
     play(false);
-    show({ type: "bird", b, list: visible, d });
+    show({ type: "bird", b, list: visible, d }, trigger);
   };
   return (
     <main tabIndex={-1} className="explore">
@@ -550,7 +555,11 @@ function Explore({ show, settings, change, saved, reduce, credits }) {
       </section>
       <div className="plates">
         {visible.slice(page * 3, page * 3 + 3).map((b) => (
-          <button className="plate" key={b.name} onClick={() => open(b)}>
+          <button
+            className="plate"
+            key={b.name}
+            onClick={(event) => open(b, event.currentTarget)}
+          >
             <Art name={b.name} alt="" />
             <div>
               <small className="kicker">
@@ -829,9 +838,9 @@ function Recap({ deck, index, setIndex, show, close, reduce, blocked }) {
         </button>
         <button
           className="plain"
-          onClick={() => {
+          onClick={(event) => {
             play(false);
-            show({ type: "edit" });
+            show({ type: "edit" }, event.currentTarget);
           }}
         >
           <SlidersHorizontal /> Edit story
@@ -890,9 +899,9 @@ function Recap({ deck, index, setIndex, show, close, reduce, blocked }) {
         </button>
         <button
           className="primary"
-          onClick={() => {
+          onClick={(event) => {
             play(false);
-            show({ type: "share" });
+            show({ type: "share" }, event.currentTarget);
           }}
         >
           Customise &amp; export <ArrowUpRight />
@@ -970,7 +979,11 @@ function Goals() {
         <em>My 2026 goal</em>
       </h1>
       <h2>218 of {target} species</h2>
-      <progress max={target} value={218} />
+      <progress
+        aria-label="Species goal"
+        max={target}
+        value={Math.min(target, 218)}
+      />
       <p>
         {target > 218 ? target - 218 + " more species to go." : "Goal reached."}
       </p>
@@ -1020,9 +1033,9 @@ export function App() {
   const modal = stack.at(-1),
     reduce = still || os,
     change = (s) => update((prev) => ({ ...prev, ...s }));
-  function show(m) {
+  function show(m, trigger = document.activeElement) {
     if (!stack.length) {
-      opener.current = document.activeElement;
+      opener.current = trigger;
       history.pushState({ layer: true }, "", location.href);
     }
     push([...stack, m]);
@@ -1064,9 +1077,12 @@ export function App() {
     let fn = () => {
       if (stack.length) {
         push([]);
-        requestAnimationFrame(() =>
-          opener.current?.focus({ preventScroll: true }),
-        );
+        requestAnimationFrame(() => {
+          const target = opener.current?.isConnected
+            ? opener.current
+            : document.querySelector(".plates button, .empty button");
+          target?.focus({ preventScroll: true });
+        });
         return;
       }
       setPage(

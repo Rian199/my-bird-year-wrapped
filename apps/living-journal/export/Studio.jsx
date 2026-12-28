@@ -275,6 +275,7 @@ export default function Studio({ edits, setEdits }) {
           ? await zipFiles(
               result,
               "MyBirdYear-" + period + "-" + format + ".zip",
+              controller.signal,
             )
           : result[0];
       controller.signal.throwIfAborted();
@@ -393,141 +394,143 @@ export default function Studio({ edits, setEdits }) {
           disabled={busy || loading}
           className="setup"
         >
-          <div className="setupLabel">
-            <strong>Cards</strong>
-            <span>
-              {chosen.length !== cards.length
-                ? chosen.length - cards.length + " hidden · "
-                : ""}
-              {cards.length} included
-            </span>
-          </div>
-          <Pick
-            label="Card selection"
-            items={presets}
-            chosen={mode}
-            select={reset}
-          >
-            {(n) => (
-              <>
-                {n}
-                <small>
-                  {n === "All cards"
-                    ? source.all.length
-                    : n === "Highlights"
-                      ? source.highlights.length
-                      : 1}
-                </small>
-              </>
-            )}
-          </Pick>
-          {mode === "One picture" && (
-            <select
-              aria-label="Choose one picture"
-              value={one}
-              onChange={(e) => {
-                setOne(e.target.value);
-                setCurrent(e.target.value);
-              }}
+          <div className="cardOptions">
+            <div className="setupLabel">
+              <strong>Cards</strong>
+              <span>
+                {chosen.length !== cards.length
+                  ? chosen.length - cards.length + " hidden · "
+                  : ""}
+                {cards.length} included
+              </span>
+            </div>
+            <Pick
+              label="Card selection"
+              items={presets}
+              chosen={mode}
+              select={reset}
             >
-              {source.all.map((c) => (
-                <option key={identity(c)} value={identity(c)}>
-                  {label(c)}
-                </option>
-              ))}
-            </select>
-          )}
-          {mode !== "One picture" && (
-            <details className="order">
-              <summary>
-                {mode === "Custom" ? "Custom set · " : ""}Choose and reorder
-                cards
-              </summary>
-              <div>
-                {ordered.map((c, i) => {
-                  const id = identity(c),
-                    on = ids.includes(id);
-                  return (
-                    <div className="reorder" key={id}>
-                      <label>
-                        <input
-                          type="checkbox"
-                          checked={on}
-                          onChange={() =>
-                            manual(
-                              on ? ids.filter((x) => x !== id) : [...ids, id],
-                            )
-                          }
-                        />
-                        {label(c)}
-                      </label>
-                      {on && (
-                        <>
-                          <button
-                            className="icon"
-                            aria-label={"Move " + label(c) + " up"}
-                            disabled={i === 0}
-                            onClick={() => manual(orderSwap(ids, i, -1))}
-                          >
-                            <ArrowUp />
-                          </button>
-                          <button
-                            className="icon"
-                            aria-label={"Move " + label(c) + " down"}
-                            disabled={i === ids.length - 1}
-                            onClick={() => manual(orderSwap(ids, i, 1))}
-                          >
-                            <ArrowDown />
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </details>
-          )}
-          <div className="setupLabel">
-            <strong>Style</strong>
-            <span>{styleName(style)}</span>
-          </div>
-          <div className="swatches">
-            {styles.map((s) => (
-              <button
-                key={s}
-                aria-pressed={style === s}
-                onClick={() => setStyle(s)}
+              {(n) => (
+                <>
+                  {n}
+                  <small>
+                    {n === "All cards"
+                      ? source.all.length
+                      : n === "Highlights"
+                        ? source.highlights.length
+                        : 1}
+                  </small>
+                </>
+              )}
+            </Pick>
+            {mode === "One picture" && (
+              <select
+                aria-label="Choose one picture"
+                value={one}
+                onChange={(e) => {
+                  setOne(e.target.value);
+                  setCurrent(e.target.value);
+                }}
               >
-                {s === "Cinematic" ? (
-                  <div className="cinematicSwatch" aria-hidden="true">
-                    <b>218</b>
-                    <img src={get(king).pic} alt="" />
-                  </div>
-                ) : (
-                  <img src={styleThumbnail(s)} alt="" />
-                )}
-                <span>{styleName(s)}</span>
-                {s === style && <Check weight="bold" />}
-              </button>
-            ))}
-          </div>
-          <div className="setupLabel">
-            <strong>Social format</strong>
-            <span>Pictures</span>
-          </div>
-          <Pick
-            items={Object.keys(formats)}
-            chosen={format}
-            label="Picture format"
-            select={setFormat}
-          >
-            {(n) => (
-              <>
-                {n}
-                <small>{ratio[n]}</small>
-              </>
+                {source.all.map((c) => (
+                  <option key={identity(c)} value={identity(c)}>
+                    {label(c)}
+                  </option>
+                ))}
+              </select>
             )}
-          </Pick>
+            {mode !== "One picture" && (
+              <details className="order">
+                <summary>
+                  {mode === "Custom" ? "Custom set · " : ""}Choose and reorder
+                  cards
+                </summary>
+                <div>
+                  {ordered.map((c, i) => {
+                    const id = identity(c),
+                      on = ids.includes(id);
+                    return (
+                      <div className="reorder" key={id}>
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={on}
+                            onChange={() =>
+                              manual(
+                                on ? ids.filter((x) => x !== id) : [...ids, id],
+                              )
+                            }
+                          />
+                          {label(c)}
+                        </label>
+                        {on && (
+                          <>
+                            <button
+                              className="icon"
+                              aria-label={"Move " + label(c) + " up"}
+                              disabled={i === 0}
+                              onClick={() => manual(orderSwap(ids, i, -1))}
+                            >
+                              <ArrowUp />
+                            </button>
+                            <button
+                              className="icon"
+                              aria-label={"Move " + label(c) + " down"}
+                              disabled={i === ids.length - 1}
+                              onClick={() => manual(orderSwap(ids, i, 1))}
+                            >
+                              <ArrowDown />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </details>
+            )}
+            <div className="setupLabel">
+              <strong>Style</strong>
+              <span>{styleName(style)}</span>
+            </div>
+            <div className="swatches">
+              {styles.map((s) => (
+                <button
+                  key={s}
+                  aria-pressed={style === s}
+                  onClick={() => setStyle(s)}
+                >
+                  {s === "Cinematic" ? (
+                    <div className="cinematicSwatch" aria-hidden="true">
+                      <b>218</b>
+                      <img src={get(king).pic} alt="" />
+                    </div>
+                  ) : (
+                    <img src={styleThumbnail(s)} alt="" />
+                  )}
+                  <span>{styleName(s)}</span>
+                  {s === style && <Check weight="bold" />}
+                </button>
+              ))}
+            </div>
+            <div className="setupLabel">
+              <strong>Social format</strong>
+              <span>Pictures</span>
+            </div>
+            <Pick
+              items={Object.keys(formats)}
+              chosen={format}
+              label="Picture format"
+              select={setFormat}
+            >
+              {(n) => (
+                <>
+                  {n}
+                  <small>{ratio[n]}</small>
+                </>
+              )}
+            </Pick>
+          </div>
           {photos?.size > 0 && (
             <label className="samplePhotos">
               <input
@@ -591,8 +594,12 @@ export default function Studio({ edits, setEdits }) {
           </div>
           <details className="privacy">
             <summary>
-              <LockSimple /> Privacy{" "}
-              {omit.length > 0 ? "· " + omit.length + " omitted" : ""}
+              <LockSimple aria-hidden="true" /> <span>Privacy</span>
+              <span className="privacyState">
+                {exact ? "Exact dates on" : "Exact dates off"}
+                {places && " · Places on"}
+                {omit.length > 0 && " · " + omit.length + " omitted"}
+              </span>
             </summary>
             <p>Private notes never appear in exports. Totals stay unchanged.</p>
             <label>
@@ -666,14 +673,16 @@ export default function Studio({ edits, setEdits }) {
                   Save current PNG
                 </button>
               )}
-              <button
-                className="outlined"
-                disabled={loading || !card || !ready}
-                onClick={() => make("video")}
-              >
-                <FilmStrip />
-                Download video
-              </button>
+              {typeof VideoEncoder === "function" && (
+                <button
+                  className="outlined"
+                  disabled={loading || !card || !ready}
+                  onClick={() => make("video")}
+                >
+                  <FilmStrip />
+                  Download video
+                </button>
+              )}
               {typeof navigator.share === "function" && (
                 <button
                   className="outlined"
@@ -687,21 +696,27 @@ export default function Studio({ edits, setEdits }) {
             </>
           )}
         </div>
-        <div className="videoInfo">
-          <span>
-            Video · 9:16 · {Math.floor(duration / 60)}:
-            {String(duration % 60).padStart(2, "0")}
-          </span>
-          <label>
-            <input
-              type="checkbox"
-              checked={slower}
-              disabled={busy}
-              onChange={() => setSlower(!slower)}
-            />
-            Slower playback
-          </label>
-        </div>
+        {typeof VideoEncoder === "function" ? (
+          <div className="videoInfo">
+            <span>
+              Video · 9:16 · {Math.floor(duration / 60)}:
+              {String(duration % 60).padStart(2, "0")}
+            </span>
+            <label>
+              <input
+                type="checkbox"
+                checked={slower}
+                disabled={busy}
+                onChange={() => setSlower(!slower)}
+              />
+              Slower playback
+            </label>
+          </div>
+        ) : (
+          <div className="videoInfo">
+            Video export is unavailable in this browser.
+          </div>
+        )}
         {!busy && progress && <div role="status">{progress}</div>}
         {error && <div role="alert">{error}</div>}
       </div>

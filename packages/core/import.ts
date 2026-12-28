@@ -314,6 +314,10 @@ function createImporter(hash: string) {
   );
   function finish(): Exclude<CommunityImport, { kind: "recording" }> {
     const sourceRows = rows.finish();
+    if (!sourceRows)
+      throw Error(
+        "This CSV has column headings but no records. Choose a file with data rows.",
+      );
     if (sightingsList)
       return { kind: "sightings-list", sightings, excluded: report.excluded };
     if (media) return { kind: "media", assets: [...assets.values()] };
