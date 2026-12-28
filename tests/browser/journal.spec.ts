@@ -192,6 +192,11 @@ test("phone visitors see privacy and image downloads when sample video is unavai
   await page.getByRole("button", { name: "Customise & export" }).click();
   const studio = page.getByRole("dialog", { name: "Customise and export" });
   await expect(studio.getByText("Exact dates on")).toBeInViewport({ ratio: 1 });
+  const privacyRow = await studio.locator(".privacy summary").boundingBox();
+  const footer = await studio.locator(".studioFoot").boundingBox();
+  expect(privacyRow!.y + privacyRow!.height).toBeLessThanOrEqual(
+    footer!.y + 0.5,
+  );
   await expect(
     studio.getByText(/Video export is unavailable/),
   ).toBeInViewport();
