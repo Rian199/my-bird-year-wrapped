@@ -545,6 +545,9 @@ test("direct guest ZIP, cancellation, device persistence, supplemental file, und
   await page
     .getByLabel("Choose my sightings file")
     .setInputFiles(resolve(fixtures, "replacement.csv"));
+  await expect(page.locator(".import-action")).toContainText(
+    "open Your journal and choose Restore previous journal",
+  );
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await page.getByRole("button", { name: "Close dialog" }).click();
   await expect(page.locator(".journal-stats")).toContainText("3 birding days");

@@ -200,6 +200,35 @@ test("a used link and a cancelled sign-in offer a fresh link without exposing ca
   await expect(button(page, "Continue with Google")).toHaveCount(0);
 });
 
+test("guests can find the restore action on an account-enabled site without signing in", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const picker = page.getByLabel("Choose my sightings file");
+  const stats = page.locator(".journal-stats");
+  await picker.setInputFiles(resolve("tests/fixtures/MyEBirdData.zip"));
+  await expect(stats).toContainText("3 birding days");
+  await button(page, "Import records").first().click();
+  await picker.setInputFiles(resolve("tests/fixtures/replacement.csv"));
+  await expect(page.locator(".import-action")).toContainText(
+    "open Sign in and choose Restore previous journal",
+  );
+  await button(page, "Replace records").click();
+  await expect(stats).toContainText("2 birding days");
+  await button(page, "Sign in").click();
+  await button(page, "Restore previous journal").click();
+  await button(page, "Close dialog").click();
+  await expect(stats).toContainText("3 birding days");
+  await expect(button(page, "Sign in")).toBeVisible();
+  for (const route of ["/help/", "/privacy/"]) {
+    await page.goto(route);
+    await expect(page.locator("main")).toContainText(
+      "open Sign in at the top right. You don’t need to sign in.",
+    );
+  }
+});
+
 for (const keep of [true, false]) {
   test(
     "guest journal survives email in another tab and sign-out · " +

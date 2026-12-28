@@ -98,7 +98,9 @@ export default function Privacy() {
           <section id="remove">
             <h2>Download or delete</h2>
             <p>
-              For a guest journal, open the top-right menu and choose{" "}
+              For a guest journal, open{" "}
+              <strong>{accounts ? "Sign in" : "Your journal"}</strong> at the
+              top right. {accounts && "You don’t need to sign in. "}Choose{" "}
               <strong>Download journal data</strong> or{" "}
               <strong>Clear device data</strong>. A replacement journal keeps
               the previous version for up to seven days.

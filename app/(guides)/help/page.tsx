@@ -120,10 +120,21 @@ export default function Help() {
               </details>
             )}
             <p>
-              Replaced a journal by mistake? Look for{" "}
-              <strong>Restore previous journal</strong> in the top-right account
-              or journal menu. The previous version is available for up to seven
-              days.
+              Replaced a journal by mistake?{" "}
+              {accounts ? (
+                <>
+                  For a guest journal, open <strong>Sign in</strong> at the top
+                  right. You don’t need to sign in. For a journal saved to your
+                  account, open <strong>My account</strong>.{" "}
+                </>
+              ) : (
+                <>
+                  Open <strong>Your journal</strong> at the top right.{" "}
+                </>
+              )}
+              Choose <strong>Restore previous journal</strong>. The previous
+              version is available for up to seven days. If you only used this
+              tab, restore it before closing or reloading the page.
             </p>
           </section>
           <Contact />

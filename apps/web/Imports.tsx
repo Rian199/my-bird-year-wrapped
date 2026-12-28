@@ -10,7 +10,7 @@ import type {
 } from "../../packages/core/types.ts";
 import type { Change, Library } from "../../packages/core/library.ts";
 import { checklistChanges } from "../../packages/core/changes.ts";
-import { accountLimit, startCloudImport } from "./cloud";
+import { accountLimit, cloud, startCloudImport } from "./cloud";
 function GuideShot({
   image,
   label,
@@ -579,10 +579,19 @@ export default function Imports({
                       {pending.changes.removed} removed
                     </p>
                   )}
-                  {!pending.upload && (
+                  {!pending.upload && pending.changes && (
                     <p>
-                      You can restore your previous journal from Your journal
-                      for seven days while it’s saved.
+                      {account ? (
+                        "This replaces the records open in this browser. Keep your original file so you can reopen it."
+                      ) : (
+                        <>
+                          To undo, open{" "}
+                          <strong>{cloud ? "Sign in" : "Your journal"}</strong>{" "}
+                          and choose <strong>Restore previous journal</strong>.
+                          {cloud && " You don’t need to sign in."} Saved
+                          journals can be restored for up to seven days.
+                        </>
+                      )}
                     </p>
                   )}
                 </>
