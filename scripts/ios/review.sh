@@ -44,13 +44,14 @@ xcrun simctl install "$device" "$app"
 xcrun simctl launch "$device" org.mybirdyear.review
 data=$(xcrun simctl get_app_container "$device" org.mybirdyear.review data)
 python3 - "$data/Documents/result.json" "$dest" "$device" <<'PY'
-import sys,os,time,subprocess,json,base64,pathlib,re,struct
+import sys,os,time,subprocess,json,base64,pathlib,platform,re,struct
 path=pathlib.Path(sys.argv[1])
 dest=pathlib.Path(sys.argv[2])
 device=sys.argv[3]
 found={}
-start=time.time()
-while time.time()-start<420:
+# Capture all cards on slower Intel hosts as well as Apple silicon.
+deadline=time.monotonic()+(900 if platform.machine() == 'x86_64' else 420)
+while time.monotonic()<deadline:
     time.sleep(.2)
     if not path.exists():continue
     info=json.loads(path.read_text())

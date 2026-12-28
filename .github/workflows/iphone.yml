@@ -11,7 +11,8 @@ permissions:
 jobs:
   review:
     runs-on: ${{ inputs.use_intel && 'macos-15-intel' || 'macos-15' }}
-    timeout-minutes: 25
+    # Cold Intel runners may spend over 20 minutes building and starting iOS.
+    timeout-minutes: ${{ inputs.use_intel && 45 || 25 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
