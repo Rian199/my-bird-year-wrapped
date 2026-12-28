@@ -216,6 +216,64 @@ test("phone visitors see privacy and image downloads when sample video is unavai
   ).toBeFocused();
 });
 
+test("mobile export keeps keyboard focus through style selection, cancellation and download", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { value: async () => {} });
+  });
+  await page.goto("/sample/#recaps");
+  const opener = page.getByRole("button", { name: "Customise & export" });
+  await opener.press("Enter");
+  const studio = page.getByRole("dialog", { name: "Customise and export" });
+  const wild = studio.getByRole("button", { name: "Wild Gallery" });
+  const privacy = studio.locator(".privacy summary");
+  const square = studio.getByRole("button", { name: /Square/ });
+  const png = studio.getByRole("button", { name: "Save current PNG" });
+  const zip = studio.getByRole("button", { name: /Download .* ZIP/ });
+  await expect(png).toBeEnabled();
+  await studio.locator(".swatches button").nth(8).focus();
+  await page.keyboard.press("Tab");
+  await expect(wild).toBeFocused();
+  await expect(wild).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Enter");
+  await expect(wild).toHaveAttribute("aria-pressed", "true");
+  await expect(wild).toHaveCSS("outline-width", "3px");
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
+  await expect(square).toBeFocused();
+  await expect(square).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Enter");
+  await expect(square).toHaveAttribute("aria-pressed", "true");
+  await privacy.click();
+  await studio.getByLabel("Show place names").check();
+  await expect(privacy).toContainText("Places on");
+  await privacy.click();
+  await studio.getByRole("button", { name: "Leafy Journal" }).click();
+  await expect(privacy).not.toContainText("Places on");
+  await expect(zip).toBeEnabled();
+  const downloads: string[] = [];
+  page.on("download", (file) => downloads.push(file.suggestedFilename()));
+  await zip.press("Enter");
+  await expect(studio.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(studio.getByText("Export cancelled.")).toBeVisible();
+  await expect(zip).toBeFocused();
+  const saved = page.waitForEvent("download");
+  await png.press("Enter");
+  const file = await saved;
+  const bytes = await readFile((await file.path())!);
+  expect(downloads).toEqual([file.suggestedFilename()]);
+  expect(file.suggestedFilename()).toMatch(/\.png$/);
+  expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([
+    1080, 1080,
+  ]);
+  await expect(png).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(studio).not.toBeVisible();
+  await expect(opener).toBeFocused();
+});
+
 test("sample exports show exact dates by default and respect an opt-out across months", async ({
   page,
 }) => {
@@ -1626,6 +1684,31 @@ test("picture downloads remain available without a video encoder", async ({
   await expect(page.locator(".individual-files button")).toHaveCount(17);
 });
 
+test("an encoder without H.264 support offers pictures after video preparation", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "VideoEncoder", {
+      value: class {
+        static async isConfigSupported() {
+          return { supported: false };
+        }
+      },
+    }),
+  );
+  await page.goto("/#demo");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await button("One picture").click();
+  await button("More options").click();
+  await button("Story video").click();
+  await button("Prepare video").click();
+  await expect(page.getByText(/cannot create MP4 video/)).toBeVisible();
+  await button("Images").click();
+  await button("Prepare images").click();
+  await expect(button("Save image")).toBeEnabled();
+});
+
 test("single summary exports a timed, playable slow Story on supported devices", async ({
   page,
 }) => {
@@ -1645,7 +1728,7 @@ test("single summary exports a timed, playable slow Story on supported devices",
     .check();
   await expect(page.getByText(/Slower playback · 9 seconds/)).toBeVisible();
   await button("Prepare video").click();
-  const fallback = page.getByText(/can export the recap as images/);
+  const fallback = page.getByText(/cannot create MP4 video/);
   await expect(
     button("Save video").and(page.locator(":enabled")).or(fallback),
   ).toBeVisible({ timeout: 50000 });

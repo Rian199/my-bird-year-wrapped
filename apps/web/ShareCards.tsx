@@ -260,6 +260,13 @@ export default function ShareCards({
       setError("Copying was unavailable. Use Save image below.");
     }
   }
+  function downloadReviewed(file: File) {
+    // Native close() hides the dialog before React receives the close event.
+    if (!dialog.current?.open) return false;
+    download(file);
+    setDone(true);
+    return true;
+  }
   async function saveChosen(signal?: AbortSignal) {
     try {
       if (!chosen.length) return;
@@ -267,9 +274,7 @@ export default function ShareCards({
         chosen.length === 1
           ? chosen[0]
           : await zipFiles(chosen, `my-bird-year-${year}-images.zip`, signal);
-      if (signal?.aborted || !dialog.current?.open) return;
-      download(file);
-      setDone(true);
+      if (!signal?.aborted) downloadReviewed(file);
     } catch {
       if (!signal?.aborted) setError("Couldn’t save the file. Try again.");
     }
@@ -613,7 +618,7 @@ export default function ShareCards({
               style={style}
               needsDownload={needsDownload}
               savePictures={saveChosen}
-              onVideoDownload={() => setDone(true)}
+              downloadVideo={downloadReviewed}
             />
           )}
           {mode === "images" && chosen.length > 1 && (
@@ -703,14 +708,14 @@ function SequenceDownloads({
   style,
   needsDownload,
   savePictures,
-  onVideoDownload,
+  downloadVideo,
 }: {
   cards: Card[];
   year: number;
   style: Style;
   needsDownload: boolean;
   savePictures: (signal: AbortSignal) => Promise<void>;
-  onVideoDownload: () => void;
+  downloadVideo: (file: File) => boolean;
 }) {
   const job = useRef<AbortController | null>(null);
   const [busy, setBusy] = useState(false);
@@ -760,9 +765,8 @@ function SequenceDownloads({
         slower,
       );
       ctrl.signal.throwIfAborted();
-      download(movie);
-      setStatus("Video download started. Upload the MP4 in your chosen app.");
-      onVideoDownload();
+      if (downloadVideo(movie))
+        setStatus("Video download started. Upload the MP4 in your chosen app.");
     } catch {
       if (!ctrl.signal.aborted)
         setStatus(

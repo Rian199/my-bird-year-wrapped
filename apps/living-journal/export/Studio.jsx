@@ -1,4 +1,10 @@
-import React, { useState, useMemo, useRef, useEffect } from "react";
+import React, {
+  useState,
+  useMemo,
+  useRef,
+  useEffect,
+  useLayoutEffect,
+} from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -218,7 +224,20 @@ export default function Studio({ edits, setEdits }) {
     ...chosen,
     ...source.all.filter((c) => !ids.includes(identity(c))),
   ];
-  useEffect(() => () => job.current?.abort(), []);
+  const cancel = useRef(null);
+  const returnFocus = useRef(null);
+  useLayoutEffect(() => () => job.current?.abort(), []);
+  useLayoutEffect(() => {
+    const trigger = returnFocus.current;
+    if (!trigger) return;
+    if (busy) {
+      cancel.current?.focus();
+    } else {
+      // Respect a user who tabbed away from Cancel while the file was built.
+      if (document.activeElement === document.body) trigger.focus();
+      returnFocus.current = null;
+    }
+  }, [busy]);
   useEffect(() => onReady(null), [card, style, format]);
   useEffect(() => {
     status("");
@@ -237,8 +256,9 @@ export default function Studio({ edits, setEdits }) {
     setCustom(list);
     setMode("Custom");
   }
-  async function make(kind) {
+  async function make(kind, trigger) {
     if (job.current || loading || !card) return;
+    if (document.activeElement === trigger) returnFocus.current = trigger;
     const controller = new AbortController();
     job.current = controller;
     setBusy(true);
@@ -498,7 +518,10 @@ export default function Studio({ edits, setEdits }) {
                 <button
                   key={s}
                   aria-pressed={style === s}
-                  onClick={() => setStyle(s)}
+                  onClick={() => {
+                    if (s !== style) setPlaces(false);
+                    setStyle(s);
+                  }}
                 >
                   {s === "Cinematic" ? (
                     <div className="cinematicSwatch" aria-hidden="true">
@@ -644,56 +667,61 @@ export default function Studio({ edits, setEdits }) {
         </fieldset>
       </div>
       <div className="studioFoot">
-        <div className="exportActions">
-          {busy ? (
-            <>
-              <span role="status">{progress}</span>
-              <button className="outlined" onClick={() => job.current?.abort()}>
-                Cancel
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                className="primary"
-                disabled={loading || !card || !ready}
-                onClick={() => make(cards.length > 1 ? "zip" : "single")}
-              >
-                <DownloadSimple />
-                {cards.length > 1
-                  ? "Download " + cards.length + " cards · ZIP"
-                  : "Download PNG"}
-              </button>
-              {cards.length > 1 && (
-                <button
-                  className="outlined"
-                  disabled={loading || !ready}
-                  onClick={() => make("single")}
-                >
-                  Save current PNG
-                </button>
-              )}
-              {typeof VideoEncoder === "function" && (
-                <button
-                  className="outlined"
-                  disabled={loading || !card || !ready}
-                  onClick={() => make("video")}
-                >
-                  <FilmStrip />
-                  Download video
-                </button>
-              )}
-              {typeof navigator.share === "function" && (
-                <button
-                  className="outlined"
-                  disabled={loading || !card || !ready}
-                  onClick={files.length ? send : () => make("share")}
-                >
-                  <ShareNetwork />
-                  {files.length ? "Choose app" : "Share pictures"}
-                </button>
-              )}
-            </>
+        {busy && (
+          <div className="exportActions">
+            <span role="status">{progress}</span>
+            <button
+              ref={cancel}
+              className="outlined"
+              onClick={() => job.current?.abort()}
+            >
+              Cancel
+            </button>
+          </div>
+        )}
+        <div className="exportActions" hidden={busy}>
+          <button
+            className="primary"
+            disabled={loading || !card || !ready}
+            onClick={(e) =>
+              make(cards.length > 1 ? "zip" : "single", e.currentTarget)
+            }
+          >
+            <DownloadSimple />
+            {cards.length > 1
+              ? "Download " + cards.length + " cards · ZIP"
+              : "Download PNG"}
+          </button>
+          {cards.length > 1 && (
+            <button
+              className="outlined"
+              disabled={loading || !ready}
+              onClick={(e) => make("single", e.currentTarget)}
+            >
+              Save current PNG
+            </button>
+          )}
+          {typeof VideoEncoder === "function" && (
+            <button
+              className="outlined"
+              disabled={loading || !card || !ready}
+              onClick={(e) => make("video", e.currentTarget)}
+            >
+              <FilmStrip />
+              Download video
+            </button>
+          )}
+          {typeof navigator.share === "function" && (
+            <button
+              className="outlined"
+              disabled={loading || !card || !ready}
+              onClick={
+                files.length ? send : (e) => make("share", e.currentTarget)
+              }
+            >
+              <ShareNetwork />
+              {files.length ? "Choose app" : "Share pictures"}
+            </button>
           )}
         </div>
         {typeof VideoEncoder === "function" ? (

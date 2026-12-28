@@ -163,8 +163,10 @@ dialog.wide[aria-label="Customise and export"] > .inside {
 }
 .swatches button[aria-pressed="true"] {
   border-color: var(--teal);
-  outline: 1px solid var(--teal);
   color: var(--teal);
+}
+.swatches button[aria-pressed="true"]:not(:focus-visible) {
+  outline: 1px solid var(--teal);
 }
 .swatches svg {
   background: var(--teal);
@@ -237,6 +239,9 @@ dialog.wide[aria-label="Customise and export"] > .inside {
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
+}
+.exportActions[hidden] {
+  display: none;
 }
 .exportActions button {
   font-size: 15px;
