@@ -1291,6 +1291,42 @@ test("country bird packs list twenty countries and download eight labelled bird 
   expect(accessibility.violations).toEqual([]);
 });
 
+test("selecting Watercolour clears the old cover before showing the new artwork", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 402, height: 778 });
+  await page.goto("/#demo");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const save = button("Save picture");
+  const preview = page.locator(".player canvas.story-print");
+  await expect(save).toBeEnabled();
+  await button("Use Field Journal style").click();
+  await expect(preview).toHaveAttribute("data-render-key", /Field Journal/);
+  // Observe the instant the choice takes effect, even on a fast cache hit.
+  const water = button("Use Watercolour style");
+  const changedAtSelection = await water.evaluate((choice: HTMLElement) => {
+    const canvas = () =>
+      document.querySelector<HTMLCanvasElement>(".player canvas.story-print")!;
+    const before = canvas().toDataURL();
+    return new Promise<boolean>((resolve) => {
+      const change = new MutationObserver(() => {
+        if (choice.getAttribute("aria-pressed") !== "true") return;
+        change.disconnect();
+        resolve(canvas().toDataURL() !== before);
+      });
+      change.observe(choice, {
+        attributes: true,
+        attributeFilter: ["aria-pressed"],
+      });
+      choice.click();
+    });
+  });
+  expect(changedAtSelection).toBe(true);
+  await expect(preview).toHaveAttribute("data-render-key", /Watercolour/);
+  await expect(save).toBeEnabled();
+});
+
 test("compact recap controls fit the journal and expose calendar values", async ({
   page,
 }) => {

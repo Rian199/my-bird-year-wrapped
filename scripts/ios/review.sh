@@ -44,7 +44,7 @@ xcrun simctl install "$device" "$app"
 xcrun simctl launch "$device" org.mybirdyear.review
 data=$(xcrun simctl get_app_container "$device" org.mybirdyear.review data)
 python3 - "$data/Documents/result.json" "$dest" "$device" <<'PY'
-import sys,os,time,subprocess,json,base64,pathlib,platform,re,struct
+import sys,os,time,subprocess,json,base64,hashlib,pathlib,platform,re,struct
 path=pathlib.Path(sys.argv[1])
 dest=pathlib.Path(sys.argv[2])
 device=sys.argv[3]
@@ -79,4 +79,12 @@ numbered=sorted(k for k in found if k[:2].isdigit())
 assert [k[:3] for k in numbered] == [f'{i:02d}-' for i in range(1,18)], numbered
 assert {'cover','milestone','five','regional-rarity','effort','calendar','favourite'}.issubset(k[3:] for k in numbered)
 assert {'field-cover','watercolour-cover','sample-preview'}.issubset(found)
+# The editor intentionally repeats the default cover. All deck cards and
+# alternate cover styles must be distinct, even if their labels are correct.
+seen={}
+for key in numbered+['field-cover','watercolour-cover']:
+    digest=hashlib.sha256((dest/(key+'.png')).read_bytes()).digest()
+    assert digest not in seen, f'Duplicate artwork: {key} repeated {seen.get(digest)}'
+    seen[digest]=key
+print('Verified 17 distinct cards and two alternate cover styles')
 PY

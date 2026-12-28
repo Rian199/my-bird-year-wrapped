@@ -30,6 +30,8 @@ export default function StoryCanvas({
   const ref = useRef<HTMLCanvasElement>(null),
     [error, setError] = useState("");
   useEffect(() => {
+    const output = ref.current;
+    if (!output) return;
     let live = true;
     const buffer = document.createElement("canvas");
     onReady?.(null);
@@ -37,8 +39,7 @@ export default function StoryCanvas({
     setError("");
     drawCard(buffer, card, year, style, format)
       .then((layout) => {
-        if (!live || !ref.current) return;
-        const output = ref.current;
+        if (!live || ref.current !== output) return;
         output.width = buffer.width;
         output.height = buffer.height;
         output.getContext("2d")!.drawImage(buffer, 0, 0);
@@ -59,7 +60,9 @@ export default function StoryCanvas({
   return (
     <>
       {error && <p role="alert">{error}</p>}
+      {/* A new style must never expose the last style’s canvas while it draws. */}
       <canvas
+        key={style}
         className="story-print"
         ref={ref}
         style={{ aspectRatio: w + "/" + h }}

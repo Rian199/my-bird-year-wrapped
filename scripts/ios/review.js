@@ -92,6 +92,10 @@
       )
         throw Error("Layout " + key);
       canvas.scrollIntoView({ block: "center", behavior: "instant" });
+      // Let WebKit present the newly rendered surface before taking the screenshot.
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
       await delay(350);
       send({
         key,
