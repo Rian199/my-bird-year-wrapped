@@ -10,6 +10,11 @@ import {
   ArrowRight,
   ArrowDown,
   ArrowUp,
+  ArrowsOut,
+  ArrowsIn,
+  Cards,
+  PaintBrush,
+  FrameCorners,
   Check,
   DownloadSimple,
   FilmStrip,
@@ -22,7 +27,7 @@ import { secondsFor, identity } from "../../../packages/core/recap";
 import { styleThumbnail } from "../../web/editions";
 import { birds, king, get } from "../data.js";
 import { photoSubjects, describePictures } from "../../web/card-pictures";
-import { drawCard, download } from "../../web/render";
+import { drawCard, download, warmCardFonts } from "../../web/render";
 import { canShareFiles, makeShareFiles, zipFiles } from "../../web/share-files";
 import {
   label,
@@ -95,7 +100,7 @@ function Pick({ items, chosen, select, label, children }) {
 }
 function Proof({ card, style, format, onReady, onMissing }) {
   const ref = useRef(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     onMissing([]);
     if (!card) return;
     let live = true;
@@ -103,14 +108,16 @@ function Proof({ card, style, format, onReady, onMissing }) {
     drawCard(canvas, card, 2026, style, format)
       .then((layout) => {
         if (!live) return;
-        ref.current.width = canvas.width;
-        ref.current.height = canvas.height;
         ref.current.getContext("2d").drawImage(canvas, 0, 0);
         onMissing(layout.missingPictures ?? []);
         onReady(true);
       })
       .catch(() => {
         if (live) onReady(false);
+      })
+      .finally(() => {
+        // Release the full-size scratch bitmap promptly on memory-limited phones.
+        canvas.width = canvas.height = 0;
       });
     return () => {
       live = false;
@@ -163,6 +170,32 @@ export default function Studio({ edits, setEdits }) {
       photoButton.current?.focus({ preventScroll: true }),
     );
   }
+  const previewButton = useRef(null);
+  const [expanded, setExpanded] = useState(false);
+  useEffect(warmCardFonts, []);
+  useLayoutEffect(() => {
+    if (!expanded) return;
+    const button = previewButton.current;
+    const dialog = button.closest("dialog");
+    const mobile = window.matchMedia(
+      "(max-width: 700px), (pointer: coarse) and (max-height: 500px)",
+    );
+    function collapse(event) {
+      if (event.type === "cancel") {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      setExpanded(false);
+      if (mobile.matches) button.focus({ preventScroll: true });
+    }
+    button.focus({ preventScroll: true });
+    dialog.addEventListener("cancel", collapse, true);
+    mobile.addEventListener("change", collapse);
+    return () => {
+      dialog.removeEventListener("cancel", collapse, true);
+      mobile.removeEventListener("change", collapse);
+    };
+  }, [expanded]);
   const [style, setStyle] = usePreference("style", styles, defaultStyle);
   const [format, setFormat] = usePreference(
     "format",
@@ -183,7 +216,38 @@ export default function Studio({ edits, setEdits }) {
     [files, readyFiles] = useState([]);
   const [busy, setBusy] = useState(false),
     [ready, onReady] = useState(null);
+  const settings = useRef(null);
+  function jumpTo(group, focus = true) {
+    const pane = settings.current;
+    const target = pane.querySelector(group);
+    const selected =
+      target.querySelector('[aria-pressed="true"]') ??
+      target.querySelector("button");
+    const offset =
+      target.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+    pane.scrollTop += offset - (group === ".swatches" ? 3 : 8);
+    if (target.scrollWidth > target.clientWidth) {
+      target.scrollLeft +=
+        selected.getBoundingClientRect().left -
+        target.getBoundingClientRect().left -
+        (target.clientWidth - selected.offsetWidth) / 2;
+    }
+    if (focus) selected.focus({ preventScroll: true });
+  }
+  useEffect(() => {
+    if (!window.matchMedia("(max-width: 700px)").matches) return;
+    // The parent opens its native dialog after the children mount.
+    const frame = requestAnimationFrame(() => {
+      if (
+        settings.current &&
+        !settings.current.contains(document.activeElement)
+      )
+        jumpTo(".swatches", false);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [period]);
   const job = useRef(null);
+
   const source = useMemo(
     () => styleDeck(decks[period], period, style),
     [period, style],
@@ -238,7 +302,7 @@ export default function Studio({ edits, setEdits }) {
       returnFocus.current = null;
     }
   }, [busy]);
-  useEffect(() => onReady(null), [card, style, format]);
+  useLayoutEffect(() => onReady(null), [card, style, format]);
   useEffect(() => {
     status("");
     setError("");
@@ -329,9 +393,11 @@ export default function Studio({ edits, setEdits }) {
     }
   }
   return (
-    <div className="studio">
+    <div className={expanded ? "studio expanded" : "studio"}>
       <div className="studioTitle">
-        <h2>Customise &amp; export</h2>
+        <h2>
+          Customise<span> &amp; export</span>
+        </h2>
         <select
           aria-label="Recap period"
           disabled={busy || loading}
@@ -351,16 +417,35 @@ export default function Studio({ edits, setEdits }) {
       </div>
       <div className="studioGrid">
         <section className="proof" aria-label="Export preview">
-          <div className="canvasBox">
+          <div className="canvasBox" aria-busy={!!card && ready === null}>
             {framed && !photos ? (
               <p role="status">Loading photographs…</p>
             ) : (
               <Proof {...{ card, style, format, onReady, onMissing }} />
             )}
+            {ready === null && card && (
+              <p role="status">Preparing {styleName(style)}…</p>
+            )}
             {ready === false && card && (
               <p role="alert">Preview unavailable. Choose another style.</p>
             )}
           </div>
+          {(card || expanded) && (
+            <button
+              type="button"
+              className="previewToggle"
+              ref={previewButton}
+              aria-label={expanded ? "Done viewing preview" : "Enlarge preview"}
+              aria-expanded={expanded}
+              disabled={!expanded && (busy || loading || ready === false)}
+              onClick={() => setExpanded(!expanded)}
+            >
+              <span>
+                {expanded ? <ArrowsIn /> : <ArrowsOut />}
+                {expanded && "Done"}
+              </span>
+            </button>
+          )}
           <div className="flip">
             <button
               className="icon"
@@ -370,6 +455,9 @@ export default function Studio({ edits, setEdits }) {
             >
               <ArrowLeft />
             </button>
+            <span className="desktopIndex" aria-live="polite">
+              {card ? index + 1 : 0} / {cards.length}
+            </span>
             <b className="photoCardTitle">{card?.title}</b>
             <button
               className="icon"
@@ -414,7 +502,22 @@ export default function Studio({ edits, setEdits }) {
           disabled={busy || loading}
           className="setup"
         >
-          <div className="cardOptions">
+          <div
+            className="settingsLinks"
+            role="group"
+            aria-label="Jump to settings"
+          >
+            <button type="button" onClick={() => jumpTo(".options")}>
+              <Cards aria-hidden="true" /> Cards · {cards.length}
+            </button>
+            <button type="button" onClick={() => jumpTo(".swatches")}>
+              <PaintBrush aria-hidden="true" /> Styles
+            </button>
+            <button type="button" onClick={() => jumpTo(".options:last-child")}>
+              <FrameCorners aria-hidden="true" /> Format
+            </button>
+          </div>
+          <div className="cardOptions" ref={settings}>
             <div className="setupLabel">
               <strong>Cards</strong>
               <span>
@@ -513,7 +616,17 @@ export default function Studio({ edits, setEdits }) {
               <strong>Style</strong>
               <span>{styleName(style)}</span>
             </div>
-            <div className="swatches">
+            <div
+              className="swatches"
+              onFocus={({ currentTarget, target }) => {
+                // WebKit can leave a partially visible swatch clipped on Tab.
+                if (
+                  target.matches(":focus-visible") &&
+                  currentTarget.scrollWidth > currentTarget.clientWidth
+                )
+                  target.scrollIntoView({ block: "nearest", inline: "center" });
+              }}
+            >
               {styles.map((s) => (
                 <button
                   key={s}
@@ -554,10 +667,11 @@ export default function Studio({ edits, setEdits }) {
               )}
             </Pick>
           </div>
-          {photos?.size > 0 && (
+          {(!photos || photos.size > 0) && (
             <label className="samplePhotos">
               <input
                 type="checkbox"
+                disabled={!photos}
                 checked={framed}
                 onChange={() => setPhotos(!framed)}
               />

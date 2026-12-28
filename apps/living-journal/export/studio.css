@@ -71,6 +71,14 @@ dialog.wide[aria-label="Customise and export"] > .inside {
   max-height: 100%;
   box-shadow: 0 4px 16px #122e2926;
 }
+.canvasBox[aria-busy="true"] canvas,
+.canvasBox:has([role="alert"]) canvas {
+  visibility: hidden;
+}
+.settingsLinks,
+.previewToggle {
+  display: none;
+}
 .canvasBox [role="alert"] {
   position: absolute;
   padding: 12px;
@@ -340,12 +348,12 @@ dialog.wide[aria-label="Customise and export"] > .inside {
     height: 100dvh;
   }
   .studioTitle {
-    padding: 12px 48px 12px 14px;
+    padding: 7px 54px 7px 14px;
     flex-wrap: wrap;
     gap: 6px;
   }
   .studioTitle h2 {
-    font-size: clamp(20px, 5.6vw, 32px);
+    font-size: clamp(19px, 5.4vw, 32px);
   }
   .studioTitle select {
     padding: 6px;
@@ -357,12 +365,13 @@ dialog.wide[aria-label="Customise and export"] > .inside {
     flex-direction: column;
   }
   .proof {
-    padding: 10px;
+    /* Keep the card in view while the settings scroll independently. */
+    height: clamp(160px, calc(100% - 252px), 53dvh);
+    padding: 8px 10px 40px;
     display: grid;
     position: relative;
-    height: clamp(145px, 26dvh, 300px);
     flex: none;
-    grid-template-rows: 1fr auto;
+    grid-template-rows: minmax(0, 1fr);
     grid-template-columns: 1fr;
     gap: 5px;
   }
@@ -379,12 +388,6 @@ dialog.wide[aria-label="Customise and export"] > .inside {
   }
   .flip button {
     pointer-events: auto;
-  }
-  .flip span {
-    position: absolute;
-    bottom: 8px;
-    left: 12px;
-    font-size: 12px;
   }
   .proof small {
     font-size: 12px;
@@ -417,7 +420,7 @@ dialog.wide[aria-label="Customise and export"] > .inside {
     min-height: 64px;
   }
   .studioFoot {
-    padding: 9px 12px max(10px, env(safe-area-inset-bottom));
+    padding: 6px 12px max(8px, env(safe-area-inset-bottom));
     gap: 5px;
   }
   .exportActions .primary {
@@ -429,7 +432,7 @@ dialog.wide[aria-label="Customise and export"] > .inside {
   .exportActions button {
     min-height: 40px;
     font-size: 13px;
-    padding: 8px 4px;
+    padding: 6px 4px;
   }
   .studioFoot .videoInfo,
   .studioFoot [role="status"],
@@ -702,18 +705,35 @@ dialog.wide[aria-label="Customise and export"] > .inside {
   outline: 3px solid var(--teal);
   outline-offset: 3px;
 }
+
+.photoCardTitle,
+.proofCaption span:first-child {
+  display: none;
+}
 @media (max-width: 700px) {
-  .proof {
-    height: clamp(180px, 30dvh, 310px);
-    padding-bottom: 48px;
-    grid-template-rows: 1fr;
+  .flip .desktopIndex {
+    display: none;
+  }
+  .privacyState {
+    display: inline;
+    margin-left: 0.3em;
+    font-weight: 400;
+    font-size: 0.92em;
+  }
+  .photoCardTitle {
+    text-align: center;
+    line-height: 1.15;
+  }
+  .proofCaption span:first-child {
+    display: inline;
+    font-weight: 700;
   }
   .flip {
     padding-bottom: 40px;
   }
   .flip .photoCardTitle {
     position: absolute;
-    bottom: 6px;
+    bottom: 2px;
     left: 50%;
     transform: translateX(-50%);
     font-size: 13px;
@@ -730,7 +750,7 @@ dialog.wide[aria-label="Customise and export"] > .inside {
   }
   .proofCaption {
     position: absolute;
-    bottom: 15px;
+    bottom: 11px;
     left: 14px;
   }
   .proofCaption span:first-child {
@@ -771,22 +791,58 @@ dialog.wide[aria-label="Customise and export"] > .inside {
   font-weight: 400;
   font-size: 0.92em;
 }
-/* Keep the photo and privacy controls in view without covering the last
-   visible row of styles. The open review uses the whole settings pane. */
 @media (max-width: 700px) {
   .studio .setup:not(.photoEditor, [hidden]) {
     display: flex;
     flex-direction: column;
     min-height: 0;
-    padding-top: 0;
+    padding-block: 0;
     overflow: auto;
     scroll-padding-bottom: 0;
   }
+  .cardOptions .swatches {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    min-height: calc(100% + 10px);
+    margin-inline: -6px;
+    padding: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .swatches button {
+    flex: 0 0 max(108px, 30%);
+  }
+  .swatches .cinematicSwatch {
+    gap: 5px;
+  }
+  .swatches .cinematicSwatch img {
+    width: 38%;
+  }
+  .settingsLinks {
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1px solid var(--line);
+  }
+  .settingsLinks button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 40px;
+    color: var(--teal);
+    font-size: 13px;
+    gap: 5px;
+  }
+  .settingsLinks svg {
+    font-size: 18px;
+  }
   .cardOptions {
     flex: 1 1 auto;
-    min-height: 86px;
+    min-height: 82px;
     overflow-y: auto;
-    padding: 12px 6px;
+    overflow-anchor: none;
+    padding: 8px 6px;
     margin-inline: -6px;
     scroll-padding-block: 8px;
     border-bottom: 1px solid var(--line);
@@ -804,7 +860,7 @@ dialog.wide[aria-label="Customise and export"] > .inside {
     padding-bottom: 0;
   }
   .studio .privacy summary {
-    padding: 10px 0;
+    padding: 8px 0;
     background: var(--paper);
     position: sticky;
     top: 0;
@@ -819,20 +875,163 @@ dialog.wide[aria-label="Customise and export"] > .inside {
     scroll-padding-top: 48px;
   }
 }
-@media (max-width: 700px) and (max-height: 680px) {
-  .studioTitle {
-    padding-block: 6px;
+@media (max-width: 372px) {
+  .studioTitle h2 span {
+    display: none;
   }
   .studioTitle select {
-    max-width: 100%;
+    max-width: 44vw;
   }
+}
+@media (max-width: 700px) and (max-height: 680px) {
   .proof {
-    height: 148px;
-    padding-bottom: 40px;
+    height: clamp(135px, calc(100% - 232px), 48dvh);
+    padding-block: 6px 36px;
   }
   .studio .editPhotos {
     min-height: 42px;
     padding-block: 4px;
     font-size: 13px;
+  }
+  .flip {
+    padding-bottom: 14px;
+  }
+  .studioTitle {
+    padding-block: 6px;
+  }
+}
+
+@media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
+  .previewToggle {
+    position: absolute;
+    inset: 0;
+    display: block;
+    touch-action: manipulation;
+    cursor: zoom-in;
+  }
+  .previewToggle span {
+    position: absolute;
+    right: 8px;
+    top: 6px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 44px;
+    height: 44px;
+    gap: 6px;
+    color: var(--teal);
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 24px;
+    background: var(--paper);
+  }
+  .previewToggle svg {
+    width: 22px;
+    height: 22px;
+  }
+  .previewToggle:focus-visible {
+    outline-offset: -4px;
+  }
+  .proofCaption {
+    pointer-events: none;
+  }
+  dialog:has(.studio.expanded) .close,
+  .studio.expanded .studioTitle,
+  .studio.expanded .studioGrid > .setup,
+  .studio.expanded .studioFoot {
+    display: none;
+  }
+  .studio.expanded .studioGrid {
+    min-height: 0;
+  }
+  .expanded .proof {
+    flex: 1;
+    height: auto;
+    padding: calc(56px + env(safe-area-inset-top)) 8px
+      calc(58px + env(safe-area-inset-bottom));
+  }
+  .expanded .canvasBox {
+    width: 100%;
+  }
+  .expanded .previewToggle {
+    cursor: zoom-out;
+  }
+  .expanded .previewToggle span {
+    top: calc(6px + env(safe-area-inset-top));
+    padding-inline: 14px;
+  }
+  .expanded .proofCaption {
+    top: calc(6px + env(safe-area-inset-top));
+    height: 44px;
+    bottom: auto;
+  }
+  .expanded .flip {
+    top: auto;
+    bottom: calc(6px + env(safe-area-inset-bottom));
+    padding-bottom: 0;
+  }
+  .expanded .flip .photoCardTitle {
+    max-width: calc(100% - 112px);
+    font-size: 15px;
+    bottom: 50%;
+    transform: translate(-50%, 50%);
+  }
+}
+
+/* Keep the card full-height and the controls beside it when a phone rotates. */
+@media (pointer: coarse) and (max-height: 500px) and (orientation: landscape) {
+  dialog.wide[aria-label="Customise and export"] {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+  .studio {
+    height: 100dvh;
+  }
+  .proof {
+    position: relative;
+  }
+  .flip {
+    position: relative;
+    pointer-events: none;
+  }
+  .flip button {
+    pointer-events: auto;
+  }
+  .studio.expanded .studioGrid {
+    display: flex;
+  }
+  .expanded .proof {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr);
+    padding: 8px min(18vw, 110px);
+  }
+  .expanded .canvasBox {
+    height: 100%;
+  }
+  .expanded .flip {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0 12px;
+    margin: 0;
+  }
+  .expanded .photoCardTitle,
+  .expanded .proofCaption span:last-child {
+    display: none;
+  }
+  .expanded .proofCaption {
+    position: absolute;
+    left: 14px;
+  }
+  .expanded .flip .desktopIndex {
+    display: none;
+  }
+  .expanded .proofCaption span:first-child {
+    display: inline;
+    font-weight: 700;
+    border: 0;
   }
 }
