@@ -319,6 +319,42 @@ test("an empty observation export stays on the import screen and a retry works",
   await expect(page.locator(".journal-stats")).toContainText("3 birding days");
 });
 
+test("a slow guide screenshot leaves the download help in place", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/guide/request-button.webp", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto("/");
+  await expect(page.locator(".style-startup")).toBeHidden();
+  await page.getByText("Get my eBird or Merlin file", { exact: true }).click();
+  const shot = page.locator('img[src$="/guide/request-button.webp"]');
+  const help = page.getByText("Where is my download?", { exact: true });
+  let reserved: number;
+  try {
+    await shot.scrollIntoViewIfNeeded();
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    reserved = (await shot.boundingBox())!.height;
+    await help.click();
+    await expect(page.getByText(/under iCloud Drive/)).toBeVisible();
+  } finally {
+    release();
+  }
+  await shot.scrollIntoViewIfNeeded();
+  await shot.evaluate((img: HTMLImageElement) => img.decode());
+  expect(reserved).toBeGreaterThan(50);
+  expect(Math.abs((await shot.boundingBox())!.height - reserved)).toBeLessThan(
+    1,
+  );
+  await expect(page.getByText(/under iCloud Drive/)).toBeVisible();
+});
+
 test("a first-time visitor can follow the export guide and import the emailed ZIP", async ({
   page,
 }) => {
@@ -327,6 +363,7 @@ test("a first-time visitor can follow the export guide and import the emailed ZI
   const guide = page.getByText("Get my eBird or Merlin file", {
     exact: true,
   });
+  await expect(page.locator(".style-startup")).toBeHidden();
   await expect(guide).toBeInViewport();
   await guide.focus();
   await page.keyboard.press("Enter");

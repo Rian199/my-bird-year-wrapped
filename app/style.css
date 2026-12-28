@@ -945,12 +945,11 @@ dialog h3 {
   text-align: left;
 }
 .export-guide .guide-shot img {
-  width: auto;
-  max-width: 100%;
-  max-height: 12rem;
+  width: 100%;
   height: auto;
   display: block;
-  border: 1px solid var(--line);
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
   border-radius: 0.4rem;
   background: white;
 }
@@ -2202,7 +2201,6 @@ body:has(.welcome-mast) {
 }
 .guide-shot a {
   display: block;
-  width: fit-content;
   cursor: zoom-in;
 }
 

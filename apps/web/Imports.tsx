@@ -11,27 +11,40 @@ import type {
 import type { Change, Library } from "../../packages/core/library.ts";
 import { checklistChanges } from "../../packages/core/changes.ts";
 import { accountLimit, cloud, startCloudImport } from "./cloud";
+
+// Reserve the actual screenshot shape before lazy loading. Otherwise the
+// download help can move between pressing and releasing a tap.
+const guideSizes = {
+  "phone-sign-in": [732, 749],
+  "request-button": [474, 142],
+  "request-observations": [1050, 266],
+  "import-phone": [358, 370],
+  "import-computer": [753, 407],
+} as const;
+
 function GuideShot({
   image,
   label,
   alt,
   caption,
 }: {
-  image: string;
+  image: keyof typeof guideSizes;
   label: string;
   alt: string;
   caption?: string;
 }) {
   const url = sitePath("/guide/" + image + ".webp");
+  const [width, height] = guideSizes[image];
   return (
     <figure className="guide-shot">
       <a
         href={url}
+        style={{ width: `min(100%, ${width}px, ${(12 * width) / height}rem)` }}
         target="_blank"
         rel="noreferrer"
         aria-label={"Enlarge " + label + " screenshot (opens in a new tab)"}
       >
-        <img loading="lazy" src={url} alt={alt} />
+        <img loading="lazy" src={url} alt={alt} width={width} height={height} />
       </a>
       {caption && <figcaption>{caption}</figcaption>}
     </figure>
@@ -244,7 +257,7 @@ function ExportGuide({ onReady }: { onReady: () => void }) {
               <FilePrompt />
             </div>
             <GuideShot
-              image={"import-" + guideDevice}
+              image={`import-${guideDevice}`}
               label="journal recap"
               alt="The View my recap button below the recap heading"
               caption="Your year and bird counts will appear here."
