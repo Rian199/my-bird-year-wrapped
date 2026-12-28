@@ -307,8 +307,9 @@ test("an empty observation export stays on the import screen and a retry works",
     mimeType: "text/csv",
     buffer: Buffer.from(header),
   });
-  await expect(page.getByRole("alert")).toContainText("no records");
-  await expect(page.locator(".import-action")).toBeFocused();
+  const panel = page.locator(".import-action");
+  await expect(panel.getByRole("alert")).toContainText("no records");
+  await expect(panel).toBeFocused();
   await importFile(page, "mixed.csv");
   await expect(page.locator(".journal-stats")).toContainText("3 birding days");
 });
