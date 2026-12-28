@@ -208,6 +208,19 @@ export default function ShareCards({
     mode === "images" && batch.length > 0 && batch.length < chosen.length;
   const needsDownload =
     !saving && mode !== "link" && remaining.length > 0 && !batch.length;
+  const downloadGuide = (
+    <div role="status" aria-atomic="true">
+      {needsDownload && (
+        <DownloadGuide
+          count={chosen.length}
+          video={mode === "video"}
+          destination={destination}
+          rejected={remaining[0] === rejectedFile}
+          offset={fileOffset}
+        />
+      )}
+    </div>
+  );
   useEffect(() => {
     if (needsDownload && rejectedFile) {
       dialog.current?.querySelector(".dialog-body")?.scrollTo(0, 0);
@@ -393,17 +406,7 @@ export default function ShareCards({
               )}
             </div>
           )}
-          <div role="status" aria-atomic="true">
-            {needsDownload && (
-              <DownloadGuide
-                count={chosen.length}
-                video={mode === "video"}
-                destination={destination}
-                rejected={remaining[0] === rejectedFile}
-                offset={fileOffset}
-              />
-            )}
-          </div>
+          {!destination && downloadGuide}
           {destination && (
             <p className="review-summary">
               {exact || places || rank
@@ -481,6 +484,8 @@ export default function ShareCards({
               </div>
             </details>
           )}
+          {/* Keep the Story and Post privacy controls above the late-arriving guide. */}
+          {destination && downloadGuide}
           {mode === "link" && (
             <p>
               Public links leave out personal photos. Check the artwork or text

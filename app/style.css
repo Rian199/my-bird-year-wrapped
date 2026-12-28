@@ -3005,6 +3005,8 @@ html:has(.zoom-card[open]) {
   gap: 0.25rem;
 }
 .sharing-dialog[data-destination] {
+  /* Keep the centred dialog still as the export fills in, within its viewport cap. */
+  height: 54rem;
   padding: 1.2rem;
   font-size: 1rem;
 }

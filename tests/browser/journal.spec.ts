@@ -949,6 +949,43 @@ test("a privacy change cancels a ZIP already being packed", async ({
   expect(downloads).toEqual(["my-bird-year-2026-images.zip"]);
 });
 
+test("a tap on Privacy options still opens it when the Story finishes encoding", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#demo");
+  await page.getByRole("button", { name: "Highlights", exact: true }).click();
+  // Let the download guide appear between pointer down and pointer up.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "canShare", { value: () => false });
+    const resume = new Promise<void>((resolve) =>
+      window.addEventListener("resume-png", () => resolve(), { once: true }),
+    );
+    const encode = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function (callback, type, quality) {
+      if (type !== "image/png")
+        return encode.call(this, callback, type, quality);
+      HTMLCanvasElement.prototype.toBlob = encode;
+      encode.call(
+        this,
+        (blob) => void resume.then(() => callback(blob)),
+        type,
+        quality,
+      );
+    };
+  });
+  await page.getByRole("button", { name: /Share as a Story/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Share your recap" });
+  await dialog.getByText("Privacy options").hover();
+  await page.mouse.down();
+  await page.evaluate(() => window.dispatchEvent(new Event("resume-png")));
+  await expect(dialog.locator(".download-guide")).toBeVisible({
+    timeout: 15000,
+  });
+  await page.mouse.up();
+  await expect(dialog.getByText("Omit sensitive birds")).toBeVisible();
+});
+
 test("a browser without native sharing can save the current card for Stories", async ({
   page,
 }) => {
