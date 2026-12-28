@@ -25,7 +25,7 @@ export async function makeShareFiles(
   style: ExportStyle,
   format: Format,
   signal: AbortSignal,
-  progress: (text: string) => void,
+  progress: (text: string) => void | Promise<void>,
   video: boolean,
   slower = false,
   offset = 0,
@@ -39,7 +39,8 @@ export async function makeShareFiles(
   try {
     for (const [i, card] of cards.entries()) {
       signal.throwIfAborted();
-      progress(`Preparing image ${i + 1} of ${cards.length}…`);
+      await progress(`Preparing image ${i + 1} of ${cards.length}…`);
+      signal.throwIfAborted();
       await drawCard(canvas, card, year, style, format);
       signal.throwIfAborted();
       files.push(await savePng(canvas, imageName(card, year, i + offset)));

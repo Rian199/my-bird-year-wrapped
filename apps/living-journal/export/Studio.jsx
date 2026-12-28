@@ -127,8 +127,12 @@ function useSharePictures(cards, style, format, paused) {
           selection.style,
           selection.format,
           signal,
-          () => {
-            if (!signal.aborted) setPrepared({ selection, number: ++number });
+          async () => {
+            if (signal.aborted) return;
+            setPrepared({ selection, number: ++number });
+            // Some phone browsers encode several pictures in one long task.
+            // Give the preview and new taps a turn between pictures.
+            await new Promise((resolve) => setTimeout(resolve, 32));
           },
           false,
         );
@@ -136,7 +140,7 @@ function useSharePictures(cards, style, format, paused) {
       } catch {
         if (!signal.aborted) setPrepared({ selection, failed: true });
       }
-    }, 250);
+    }, 450);
     return () => {
       clearTimeout(timer);
       controller.abort();
@@ -317,7 +321,7 @@ export default function Studio({ edits, setEdits }) {
       composePhotos(c, period, edits, framed ? photos : null),
     );
   }, [chosen, omit, exact, places, framed, photos, period, edits]);
-  const share = useSharePictures(cards, style, format, busy || loading);
+  const share = useSharePictures(cards, style, format, busy || loading || !ready);
   const subjects = [
     ...new Set([...omit, ...source.all.flatMap(photoSubjects)]),
   ].sort();
