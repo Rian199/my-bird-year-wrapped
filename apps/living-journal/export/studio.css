@@ -251,6 +251,11 @@ dialog.wide[aria-label="Customise and export"] > .inside {
 .exportActions[hidden] {
   display: none;
 }
+.exportActions .pictureShare[aria-busy="true"] {
+  opacity: 0.75;
+  cursor: progress;
+  font-variant-numeric: tabular-nums;
+}
 .exportActions button {
   font-size: 15px;
   min-height: 46px;

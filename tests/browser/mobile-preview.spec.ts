@@ -6,7 +6,7 @@ async function openStudio(page: Page) {
   await page.getByRole("button", { name: "Customise & export" }).click();
   const studio = page.getByRole("dialog", { name: "Customise and export" });
   await expect(
-    studio.getByRole("button", { name: "Save current PNG" }),
+    studio.getByRole("button", { name: "Save current picture" }),
   ).toBeEnabled();
   return studio;
 }
@@ -40,7 +40,7 @@ test.describe("phone preview", () => {
     });
     const studio = await openStudio(page);
     const canvas = studio.locator(".proof canvas");
-    const save = studio.getByRole("button", { name: "Save current PNG" });
+    const save = studio.getByRole("button", { name: "Save current picture" });
     const styles = studio.locator(".swatches button");
     await expect(styles).toHaveCount(10);
     const results = new Set<string>();
@@ -61,6 +61,83 @@ test.describe("phone preview", () => {
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1920]);
   });
 
+  test("one tap shares the reviewed pictures, even after cancelling and changing format", async ({
+    page,
+  }) => {
+    test.setTimeout(65000);
+    await page.addInitScript(() => {
+      let click: MouseEvent | undefined;
+      let count = 0;
+      document.addEventListener(
+        "click",
+        (event) => {
+          click = event;
+        },
+        true,
+      );
+      Object.defineProperty(navigator, "canShare", {
+        value: ({ files }: ShareData) =>
+          !!files?.length && files.every((file) => file.type === "image/png"),
+      });
+      Object.defineProperty(navigator, "share", {
+        value: async ({ files }: ShareData) => {
+          const inClick = !!click?.isTrusted && click.eventPhase !== 0;
+          document.body.dataset.shares = String(++count);
+          const header = new DataView(
+            await files![0].slice(0, 24).arrayBuffer(),
+          );
+          document.body.dataset.handoff = JSON.stringify({
+            inClick,
+            count: files!.length,
+            width: header.getUint32(16),
+            height: header.getUint32(20),
+          });
+          if (count === 1) throw new DOMException("Cancelled", "AbortError");
+        },
+      });
+    });
+    const studio = await openStudio(page);
+    const share = studio.getByRole("button", {
+      name: "Share pictures",
+      exact: true,
+    });
+    const body = page.locator("body");
+    await expect(share).toBeEnabled({ timeout: 25000 });
+    await expect(body).not.toHaveAttribute("data-shares", /./);
+    await share.tap();
+    await expect(body).toHaveAttribute(
+      "data-handoff",
+      JSON.stringify({ inClick: true, count: 17, width: 1080, height: 1920 }),
+    );
+    await expect(body).toHaveAttribute("data-shares", "1");
+    await expect(studio.getByRole("alert")).toHaveCount(0);
+    await expect(share).toBeEnabled();
+    await expect(studio.getByText("Choose app")).toHaveCount(0);
+    await studio.getByRole("button", { name: /^Cards ·/ }).tap();
+    await studio.getByRole("button", { name: /One picture/ }).tap();
+    await expect(
+      studio.getByRole("button", { name: "Save picture", exact: true }),
+    ).toBeEnabled();
+    await studio.getByRole("button", { name: "Format", exact: true }).tap();
+    await studio.getByRole("button", { name: /Square/ }).tap();
+    await studio.getByText("Privacy", { exact: true }).tap();
+    await studio.getByLabel("Show exact dates").uncheck();
+    await studio.getByText("Privacy", { exact: true }).tap();
+    const single = studio.getByRole("button", {
+      name: "Share picture",
+      exact: true,
+    });
+    await expect(single).toBeEnabled({ timeout: 15000 });
+    await expect(body).toHaveAttribute("data-shares", "1");
+    await single.tap();
+    await expect(body).toHaveAttribute(
+      "data-handoff",
+      JSON.stringify({ inClick: true, count: 1, width: 1080, height: 1080 }),
+    );
+    await expect(body).toHaveAttribute("data-shares", "2");
+    await expect(studio.getByText("Shared.", { exact: true })).toBeVisible();
+  });
+
   test("a slow earlier style cannot overwrite the last tap", async ({
     page,
   }) => {
@@ -74,7 +151,7 @@ test.describe("phone preview", () => {
     });
     const studio = await openStudio(page);
     const canvas = studio.locator(".proof canvas");
-    const save = studio.getByRole("button", { name: "Save current PNG" });
+    const save = studio.getByRole("button", { name: "Save current picture" });
     const initial = await pixels(canvas);
     const response = page.waitForResponse("**/art/styles/air-mail.webp");
     await studio.getByRole("button", { name: "Air Mail", exact: true }).tap();

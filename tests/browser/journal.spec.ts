@@ -199,7 +199,7 @@ test("phone visitors see privacy and image downloads when sample video is unavai
     studio.getByRole("button", { name: "Download video" }),
   ).toHaveCount(0);
   await expect(
-    studio.getByRole("button", { name: "Save current PNG" }),
+    studio.getByRole("button", { name: "Save current picture" }),
   ).toBeEnabled();
   await studio.getByText("Privacy", { exact: true }).click();
   await studio.getByLabel("Show exact dates").uncheck();
@@ -230,7 +230,7 @@ test("mobile export keeps keyboard focus through style selection, cancellation a
   const wild = studio.getByRole("button", { name: "Wild Gallery" });
   const privacy = studio.locator(".privacy summary");
   const square = studio.getByRole("button", { name: /Square/ });
-  const png = studio.getByRole("button", { name: "Save current PNG" });
+  const png = studio.getByRole("button", { name: "Save current picture" });
   const zip = studio.getByRole("button", { name: /Download .* ZIP/ });
   await expect(png).toBeEnabled();
   await studio.locator(".swatches button").nth(8).focus();
