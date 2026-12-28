@@ -141,6 +141,10 @@ test.describe("phone preview", () => {
   test("a slow earlier style cannot overwrite the last tap", async ({
     page,
   }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "share", { value: async () => {} });
+      Object.defineProperty(navigator, "canShare", { value: () => true });
+    });
     let release!: () => void;
     const delay = new Promise<void>((resolve) => {
       release = resolve;
@@ -157,6 +161,10 @@ test.describe("phone preview", () => {
     await studio.getByRole("button", { name: "Air Mail", exact: true }).tap();
     await expect(save).toBeDisabled();
     await expect(canvas).toBeHidden();
+    // Keep the artwork unavailable beyond the background preparation delay.
+    // The full set must not start encoding while the preview waits for art.
+    await page.waitForTimeout(700);
+    await expect(studio.locator(".pictureShare")).toHaveText("Preparing…");
     await studio
       .getByRole("button", { name: "Leafy Journal", exact: true })
       .tap();
