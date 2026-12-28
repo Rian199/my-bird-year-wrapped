@@ -1,10 +1,16 @@
 name: iPhone Simulator review
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      use_intel:
+        description: Use an Intel Mac when Apple silicon runners are unavailable
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   review:
-    runs-on: macos-15
+    runs-on: ${{ inputs.use_intel && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
