@@ -7,7 +7,7 @@ mkdir -p "$dest"
 tmp=$(mktemp -d)
 app="$tmp/BirdReview.app"
 mkdir -p "$app"
-node scripts/serve.mjs > "$tmp/server.log" 2>&1 &
+HOST=127.0.0.1 PORT=4173 node scripts/serve.mjs > "$tmp/server.log" 2>&1 &
 server=$!
 device=""
 cleanup() {
@@ -44,7 +44,7 @@ xcrun simctl install "$device" "$app"
 xcrun simctl launch "$device" org.mybirdyear.review
 data=$(xcrun simctl get_app_container "$device" org.mybirdyear.review data)
 python3 - "$data/Documents/result.json" "$dest" "$device" <<'PY'
-import sys,os,time,subprocess,json,base64,pathlib
+import sys,os,time,subprocess,json,base64,pathlib,re,struct
 path=pathlib.Path(sys.argv[1])
 dest=pathlib.Path(sys.argv[2])
 device=sys.argv[3]
@@ -59,9 +59,11 @@ while time.time()-start<420:
         raise Exception(info['error'])
     if 'done' in info:break
     key=info['key']
+    assert re.fullmatch(r'[a-z0-9-]+',key), key
     if key in found:continue
     png=base64.b64decode(info.pop('png').split(',')[1])
     assert png[:8]==b'\x89PNG\r\n\x1a\n'
+    assert struct.unpack('>II',png[16:24]) == (1080,1920), key
     (dest/(key+'.png')).write_bytes(png)
     found[key]=info
     print(key,info['width'],info['height'],flush=True)
@@ -71,5 +73,9 @@ else:
     subprocess.run(['xcrun','simctl','io',device,'screenshot',str(dest/'timeout.png')])
     raise Exception('No completion signal from the simulator')
 (dest/'cards.json').write_text(json.dumps(found,indent=2))
-assert {'cover','checklists','five','regional-rarity','minutes','distance','season','thanks'}.issubset(found)
+# Different milestones share a type. Require every numbered picture.
+numbered=sorted(k for k in found if k[:2].isdigit())
+assert [k[:3] for k in numbered] == [f'{i:02d}-' for i in range(1,18)], numbered
+assert {'cover','milestone','five','regional-rarity','effort','calendar','favourite'}.issubset(k[3:] for k in numbered)
+assert {'field-cover','watercolour-cover','sample-preview'}.issubset(found)
 PY
