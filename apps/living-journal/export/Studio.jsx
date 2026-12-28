@@ -1,9 +1,20 @@
-import React, { useState, useMemo, useRef, useEffect } from "react";
+import React, {
+  useState,
+  useMemo,
+  useRef,
+  useEffect,
+  useLayoutEffect,
+} from "react";
 import {
   ArrowLeft,
   ArrowRight,
   ArrowDown,
   ArrowUp,
+  ArrowsOut,
+  ArrowsIn,
+  Cards,
+  PaintBrush,
+  FrameCorners,
   Check,
   DownloadSimple,
   FilmStrip,
@@ -19,7 +30,7 @@ import {
   withLocalPictures,
   describePictures,
 } from "../../web/card-pictures";
-import { drawCard, download } from "../../web/render";
+import { drawCard, download, warmCardFonts } from "../../web/render";
 import { canShareFiles, makeShareFiles, zipFiles } from "../../web/share-files";
 import {
   label,
@@ -90,20 +101,22 @@ function Pick({ items, chosen, select, label, children }) {
 }
 function Proof({ card, style, format, onReady }) {
   const ref = useRef(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!card) return;
     let live = true;
     const canvas = document.createElement("canvas");
     drawCard(canvas, card, 2026, style, format)
       .then(() => {
         if (!live) return;
-        ref.current.width = canvas.width;
-        ref.current.height = canvas.height;
         ref.current.getContext("2d").drawImage(canvas, 0, 0);
         onReady(true);
       })
       .catch(() => {
         if (live) onReady(false);
+      })
+      .finally(() => {
+        // Release the full-size scratch bitmap promptly on memory-limited phones.
+        canvas.width = canvas.height = 0;
       });
     return () => {
       live = false;
@@ -146,6 +159,32 @@ function usePreference(key, options, initial) {
   ];
 }
 export default function Studio() {
+  const previewButton = useRef(null);
+  const [expanded, setExpanded] = useState(false);
+  useEffect(warmCardFonts, []);
+  useLayoutEffect(() => {
+    if (!expanded) return;
+    const button = previewButton.current;
+    const dialog = button.closest("dialog");
+    const mobile = window.matchMedia(
+      "(max-width: 700px), (pointer: coarse) and (max-height: 500px)",
+    );
+    function collapse(event) {
+      if (event.type === "cancel") {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      setExpanded(false);
+      if (mobile.matches) button.focus({ preventScroll: true });
+    }
+    button.focus({ preventScroll: true });
+    dialog.addEventListener("cancel", collapse, true);
+    mobile.addEventListener("change", collapse);
+    return () => {
+      dialog.removeEventListener("cancel", collapse, true);
+      mobile.removeEventListener("change", collapse);
+    };
+  }, [expanded]);
   const [style, setStyle] = usePreference("style", styles, defaultStyle);
   const [format, setFormat] = usePreference(
     "format",
@@ -166,7 +205,38 @@ export default function Studio() {
     [files, readyFiles] = useState([]);
   const [busy, setBusy] = useState(false),
     [ready, onReady] = useState(null);
+  const settings = useRef(null);
+  function jumpTo(group, focus = true) {
+    const pane = settings.current;
+    const target = pane.querySelector(group);
+    const selected =
+      target.querySelector('[aria-pressed="true"]') ??
+      target.querySelector("button");
+    const offset =
+      target.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+    pane.scrollTop += offset - (group === ".swatches" ? 3 : 8);
+    if (target.scrollWidth > target.clientWidth) {
+      target.scrollLeft +=
+        selected.getBoundingClientRect().left -
+        target.getBoundingClientRect().left -
+        (target.clientWidth - selected.offsetWidth) / 2;
+    }
+    if (focus) selected.focus({ preventScroll: true });
+  }
+  useEffect(() => {
+    if (!window.matchMedia("(max-width: 700px)").matches) return;
+    // The parent opens its native dialog after the children mount.
+    const frame = requestAnimationFrame(() => {
+      if (
+        settings.current &&
+        !settings.current.contains(document.activeElement)
+      )
+        jumpTo(".swatches", false);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [period]);
   const job = useRef(null);
+
   const source = useMemo(
     () => styleDeck(decks[period], period, style),
     [period, style],
@@ -201,7 +271,7 @@ export default function Studio() {
     ...source.all.filter((c) => !ids.includes(identity(c))),
   ];
   useEffect(() => () => job.current?.abort(), []);
-  useEffect(() => onReady(null), [card, style, format]);
+  useLayoutEffect(() => onReady(null), [card, style, format]);
   useEffect(() => {
     status("");
     setError("");
@@ -290,9 +360,11 @@ export default function Studio() {
     }
   }
   return (
-    <div className="studio">
+    <div className={expanded ? "studio expanded" : "studio"}>
       <div className="studioTitle">
-        <h2>Customise &amp; export</h2>
+        <h2>
+          Customise<span> &amp; export</span>
+        </h2>
         <select
           aria-label="Recap period"
           disabled={busy}
@@ -312,16 +384,35 @@ export default function Studio() {
       </div>
       <div className="studioGrid">
         <section className="proof" aria-label="Export preview">
-          <div className="canvasBox">
+          <div className="canvasBox" aria-busy={!!card && ready === null}>
             {framed && !photos ? (
               <p role="status">Loading photographs…</p>
             ) : (
               <Proof {...{ card, style, format, onReady }} />
             )}
+            {ready === null && card && (
+              <p role="status">Preparing {styleName(style)}…</p>
+            )}
             {ready === false && card && (
               <p role="alert">Preview unavailable. Choose another style.</p>
             )}
           </div>
+          {(card || expanded) && (
+            <button
+              type="button"
+              className="previewToggle"
+              ref={previewButton}
+              aria-label={expanded ? "Done viewing preview" : "Enlarge preview"}
+              aria-expanded={expanded}
+              disabled={!expanded && (busy || ready === false)}
+              onClick={() => setExpanded(!expanded)}
+            >
+              <span>
+                {expanded ? <ArrowsIn /> : <ArrowsOut />}
+                {expanded && "Done"}
+              </span>
+            </button>
+          )}
           <div className="flip">
             <button
               className="icon"
@@ -331,9 +422,10 @@ export default function Studio() {
             >
               <ArrowLeft />
             </button>
-            <span aria-live="polite">
+            <span className="desktopIndex" aria-live="polite">
               {card ? index + 1 : 0} / {cards.length}
             </span>
+            <b className="photoCardTitle">{card?.title}</b>
             <button
               className="icon"
               aria-label="Next export card"
@@ -343,150 +435,183 @@ export default function Studio() {
               <ArrowRight />
             </button>
           </div>
-          <small>
-            {styleName(style)} · {formats[format].join(" × ")} px
+          <small className="proofCaption">
+            <span aria-live="polite">
+              {card ? index + 1 : 0} / {cards.length}
+            </span>
+            <span>
+              {styleName(style)} · {formats[format].join(" × ")} px
+            </span>
           </small>
         </section>
         <fieldset key={period} disabled={busy} className="setup">
-          <div className="setupLabel">
-            <strong>Cards</strong>
-            <span>
-              {chosen.length !== cards.length
-                ? chosen.length - cards.length + " hidden · "
-                : ""}
-              {cards.length} included
-            </span>
-          </div>
-          <Pick
-            label="Card selection"
-            items={presets}
-            chosen={mode}
-            select={reset}
+          <div
+            className="settingsLinks"
+            role="group"
+            aria-label="Jump to settings"
           >
-            {(n) => (
-              <>
-                {n}
-                <small>
-                  {n === "All cards"
-                    ? source.all.length
-                    : n === "Highlights"
-                      ? source.highlights.length
-                      : 1}
-                </small>
-              </>
+            <button type="button" onClick={() => jumpTo(".options")}>
+              <Cards aria-hidden="true" /> Cards · {cards.length}
+            </button>
+            <button type="button" onClick={() => jumpTo(".swatches")}>
+              <PaintBrush aria-hidden="true" /> Styles
+            </button>
+            <button type="button" onClick={() => jumpTo(".options:last-child")}>
+              <FrameCorners aria-hidden="true" /> Format
+            </button>
+          </div>
+          <div className="cardOptions" ref={settings}>
+            <div className="setupLabel">
+              <strong>Cards</strong>
+              <span>
+                {chosen.length !== cards.length
+                  ? chosen.length - cards.length + " hidden · "
+                  : ""}
+                {cards.length} included
+              </span>
+            </div>
+            <Pick
+              label="Card selection"
+              items={presets}
+              chosen={mode}
+              select={reset}
+            >
+              {(n) => (
+                <>
+                  {n}
+                  <small>
+                    {n === "All cards"
+                      ? source.all.length
+                      : n === "Highlights"
+                        ? source.highlights.length
+                        : 1}
+                  </small>
+                </>
+              )}
+            </Pick>
+            {mode === "One picture" && (
+              <select
+                aria-label="Choose one picture"
+                value={one}
+                onChange={(e) => {
+                  setOne(e.target.value);
+                  setCurrent(e.target.value);
+                }}
+              >
+                {source.all.map((c) => (
+                  <option key={identity(c)} value={identity(c)}>
+                    {label(c)}
+                  </option>
+                ))}
+              </select>
             )}
-          </Pick>
-          {mode === "One picture" && (
-            <select
-              aria-label="Choose one picture"
-              value={one}
-              onChange={(e) => {
-                setOne(e.target.value);
-                setCurrent(e.target.value);
+            {mode !== "One picture" && (
+              <details className="order">
+                <summary>
+                  {mode === "Custom" ? "Custom set · " : ""}Choose and reorder
+                  cards
+                </summary>
+                <div>
+                  {ordered.map((c, i) => {
+                    const id = identity(c),
+                      on = ids.includes(id);
+                    return (
+                      <div className="reorder" key={id}>
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={on}
+                            onChange={() =>
+                              manual(
+                                on ? ids.filter((x) => x !== id) : [...ids, id],
+                              )
+                            }
+                          />
+                          {label(c)}
+                        </label>
+                        {on && (
+                          <>
+                            <button
+                              className="icon"
+                              aria-label={"Move " + label(c) + " up"}
+                              disabled={i === 0}
+                              onClick={() => manual(orderSwap(ids, i, -1))}
+                            >
+                              <ArrowUp />
+                            </button>
+                            <button
+                              className="icon"
+                              aria-label={"Move " + label(c) + " down"}
+                              disabled={i === ids.length - 1}
+                              onClick={() => manual(orderSwap(ids, i, 1))}
+                            >
+                              <ArrowDown />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </details>
+            )}
+            <div className="setupLabel">
+              <strong>Style</strong>
+              <span>{styleName(style)}</span>
+            </div>
+            <div
+              className="swatches"
+              onFocus={({ currentTarget, target }) => {
+                // WebKit can leave a partially visible swatch clipped on Tab.
+                if (
+                  target.matches(":focus-visible") &&
+                  currentTarget.scrollWidth > currentTarget.clientWidth
+                )
+                  target.scrollIntoView({ block: "nearest", inline: "center" });
               }}
             >
-              {source.all.map((c) => (
-                <option key={identity(c)} value={identity(c)}>
-                  {label(c)}
-                </option>
-              ))}
-            </select>
-          )}
-          {mode !== "One picture" && (
-            <details className="order">
-              <summary>
-                {mode === "Custom" ? "Custom set · " : ""}Choose and reorder
-                cards
-              </summary>
-              <div>
-                {ordered.map((c, i) => {
-                  const id = identity(c),
-                    on = ids.includes(id);
-                  return (
-                    <div className="reorder" key={id}>
-                      <label>
-                        <input
-                          type="checkbox"
-                          checked={on}
-                          onChange={() =>
-                            manual(
-                              on ? ids.filter((x) => x !== id) : [...ids, id],
-                            )
-                          }
-                        />
-                        {label(c)}
-                      </label>
-                      {on && (
-                        <>
-                          <button
-                            className="icon"
-                            aria-label={"Move " + label(c) + " up"}
-                            disabled={i === 0}
-                            onClick={() => manual(orderSwap(ids, i, -1))}
-                          >
-                            <ArrowUp />
-                          </button>
-                          <button
-                            className="icon"
-                            aria-label={"Move " + label(c) + " down"}
-                            disabled={i === ids.length - 1}
-                            onClick={() => manual(orderSwap(ids, i, 1))}
-                          >
-                            <ArrowDown />
-                          </button>
-                        </>
-                      )}
+              {styles.map((s) => (
+                <button
+                  key={s}
+                  aria-pressed={style === s}
+                  onClick={() => setStyle(s)}
+                >
+                  {s === "Cinematic" ? (
+                    <div className="cinematicSwatch" aria-hidden="true">
+                      <b>218</b>
+                      <img src={get(king).pic} alt="" />
                     </div>
-                  );
-                })}
-              </div>
-            </details>
-          )}
-          <div className="setupLabel">
-            <strong>Style</strong>
-            <span>{styleName(style)}</span>
+                  ) : (
+                    <img src={styleThumbnail(s)} alt="" />
+                  )}
+                  <span>{styleName(s)}</span>
+                  {s === style && <Check weight="bold" />}
+                </button>
+              ))}
+            </div>
+            <div className="setupLabel">
+              <strong>Social format</strong>
+              <span>Pictures</span>
+            </div>
+            <Pick
+              items={Object.keys(formats)}
+              chosen={format}
+              label="Picture format"
+              select={setFormat}
+            >
+              {(n) => (
+                <>
+                  {n}
+                  <small>{ratio[n]}</small>
+                </>
+              )}
+            </Pick>
           </div>
-          <div className="swatches">
-            {styles.map((s) => (
-              <button
-                key={s}
-                aria-pressed={style === s}
-                onClick={() => setStyle(s)}
-              >
-                {s === "Cinematic" ? (
-                  <div className="cinematicSwatch" aria-hidden="true">
-                    <b>218</b>
-                    <img src={get(king).pic} alt="" />
-                  </div>
-                ) : (
-                  <img src={styleThumbnail(s)} alt="" />
-                )}
-                <span>{styleName(s)}</span>
-                {s === style && <Check weight="bold" />}
-              </button>
-            ))}
-          </div>
-          <div className="setupLabel">
-            <strong>Social format</strong>
-            <span>Pictures</span>
-          </div>
-          <Pick
-            items={Object.keys(formats)}
-            chosen={format}
-            label="Picture format"
-            select={setFormat}
-          >
-            {(n) => (
-              <>
-                {n}
-                <small>{ratio[n]}</small>
-              </>
-            )}
-          </Pick>
-          {photos?.size > 0 && (
+          {(!photos || photos.size > 0) && (
             <label className="samplePhotos">
               <input
                 type="checkbox"
+                disabled={!photos}
                 checked={framed}
                 onChange={() => setPhotos(!framed)}
               />
@@ -495,7 +620,10 @@ export default function Studio() {
           )}
           <details className="privacy">
             <summary>
-              <LockSimple /> Privacy{" "}
+              <LockSimple aria-hidden="true" /> <span>Privacy</span>{" "}
+              <span className="privacyState">
+                {exact ? "Exact dates on" : "Exact dates off"}
+              </span>
               {omit.length > 0 ? "· " + omit.length + " omitted" : ""}
             </summary>
             <p>Private notes never appear in exports. Totals stay unchanged.</p>

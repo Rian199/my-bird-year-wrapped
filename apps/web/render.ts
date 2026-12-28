@@ -126,6 +126,26 @@ function loadFont(font: string) {
   return document.fonts.load(font.replace("SIZE", "100"));
 }
 
+// A blocked or stalled typeface must not strand a card on the previous
+// style. Share the wait across preview, download and video frames.
+const cardFonts = new Map<string, Promise<void>>();
+function loadCardFont(font: string) {
+  const cached = cardFonts.get(font);
+  if (cached) return cached;
+  const pending = new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, 1200);
+    const finish = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    Promise.resolve()
+      .then(() => loadFont(font))
+      .then(finish, finish);
+  });
+  cardFonts.set(font, pending);
+  return pending;
+}
+
 // Use the renderer's own URLs and image cache. Only the welcome/sample bird
 // is common to a fresh visit. Journal-specific subjects load with their cards.
 export const startupImages = [
@@ -142,6 +162,10 @@ export const startupImages = [
 const startupFonts = [
   ...new Set(styles.flatMap((style) => typography(style, true).fonts)),
 ];
+
+export function warmCardFonts() {
+  startupFonts.forEach(loadCardFont);
+}
 
 export async function prepareStyles(progress: (fraction: number) => void) {
   const tasks = [
@@ -227,7 +251,7 @@ export async function drawCard(
         ? loadBotanicals(loadArt, style)
         : null,
       stockFor(style, card, !!privateArt?.size, loadArt),
-      Promise.all(fonts.map(loadFont)),
+      Promise.all(fonts.map(loadCardFont)),
     ]);
   const feather: Art | null = featherImage
     ? { image: featherImage, bounds: specimen?.bounds }
