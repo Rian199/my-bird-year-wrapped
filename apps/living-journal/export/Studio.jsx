@@ -99,6 +99,57 @@ function Pick({ items, chosen, select, label, children }) {
     </div>
   );
 }
+// The system share sheet needs a direct user gesture. Encode locally before
+// enabling Share, and never expose a previous selection while settings change.
+function useSharePictures(cards, style, format, paused) {
+  const supported =
+    typeof navigator.share === "function" &&
+    typeof navigator.canShare === "function";
+  const selection = useMemo(
+    () => ({ cards, style, format }),
+    [cards, style, format],
+  );
+  const [prepared, setPrepared] = useState(null);
+  const current = prepared?.selection === selection ? prepared : null;
+  const pictures = current?.pictures;
+  useEffect(() => {
+    if (!supported || pictures) return;
+    setPrepared(null);
+    if (paused || !selection.cards.length) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    // Skip intermediate choices while the birder is comparing styles.
+    const timer = setTimeout(async () => {
+      let number = 0;
+      try {
+        const files = await makeShareFiles(
+          selection.cards,
+          2026,
+          selection.style,
+          selection.format,
+          signal,
+          () => {
+            if (!signal.aborted) setPrepared({ selection, number: ++number });
+          },
+          false,
+        );
+        if (!signal.aborted) setPrepared({ selection, pictures: files });
+      } catch {
+        if (!signal.aborted) setPrepared({ selection, failed: true });
+      }
+    }, 250);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [selection, paused, supported, pictures]);
+  return {
+    supported,
+    pictures,
+    number: current?.number,
+    failed: current?.failed,
+  };
+}
 function Proof({ card, style, format, onReady }) {
   const ref = useRef(null);
   useLayoutEffect(() => {
@@ -202,7 +253,7 @@ export default function Studio() {
     [slower, setSlower] = useState(false);
   const [progress, status] = useState(""),
     [error, setError] = useState(""),
-    [files, readyFiles] = useState([]);
+    [sharing, setSharing] = useState(false);
   const [busy, setBusy] = useState(false),
     [ready, onReady] = useState(null);
   const settings = useRef(null);
@@ -255,6 +306,7 @@ export default function Studio() {
       ? safe.map((c) => withLocalPictures(c, photos))
       : safe;
   }, [chosen, omit, exact, places, framed, photos]);
+  const share = useSharePictures(cards, style, format, busy);
   const subjects = [
     ...new Set([...omit, ...source.all.flatMap(photoSubjects)]),
   ].sort();
@@ -275,7 +327,6 @@ export default function Studio() {
   useEffect(() => {
     status("");
     setError("");
-    readyFiles([]);
   }, [card, style, format, cards, slower]);
   const prev = () => setCurrent(identity(cards[index - 1]));
   const next = () => setCurrent(identity(cards[index + 1]));
@@ -296,31 +347,26 @@ export default function Studio() {
     setBusy(true);
     status("Preparing…");
     setError("");
-    readyFiles([]);
     try {
       const isVideo = kind === "video",
         single = kind === "single";
-      const result = await makeShareFiles(
-        single ? [card] : cards,
-        2026,
-        style,
-        isVideo ? "Story" : format,
-        controller.signal,
-        status,
-        isVideo,
-        slower,
-        single ? index : 0,
-      );
+      const result =
+        !isVideo && share.pictures
+          ? single
+            ? [share.pictures[index]]
+            : share.pictures
+          : await makeShareFiles(
+              single ? [card] : cards,
+              2026,
+              style,
+              isVideo ? "Story" : format,
+              controller.signal,
+              status,
+              isVideo,
+              slower,
+              single ? index : 0,
+            );
       controller.signal.throwIfAborted();
-      if (kind === "share") {
-        if (!canShareFiles(result))
-          throw new Error(
-            "This browser cannot share these files directly. Download them instead.",
-          );
-        readyFiles(result);
-        status("Pictures ready. Choose an app to share them.");
-        return;
-      }
       if (kind === "zip") status("Packing the numbered pictures…");
       const file =
         kind === "zip"
@@ -350,13 +396,27 @@ export default function Studio() {
     }
   }
   async function send() {
+    const files = share.pictures;
+    if (sharing || !ready || !files) return;
+    setError("");
+    status("");
+    if (!canShareFiles(files)) {
+      setError(
+        files.length > 1 && canShareFiles([files[0]])
+          ? "This device can’t share that many pictures at once. Choose fewer cards or download them all."
+          : "This device can’t share pictures directly. Save them and share from your photos instead.",
+      );
+      return;
+    }
+    setSharing(true);
     try {
       await navigator.share({ files });
       status("Shared.");
-      readyFiles([]);
     } catch (e) {
       if (e.name !== "AbortError")
         setError("Sharing failed. You can still download the pictures.");
+    } finally {
+      setSharing(false);
     }
   }
   return (
@@ -687,7 +747,7 @@ export default function Studio() {
                 <DownloadSimple />
                 {cards.length > 1
                   ? "Download " + cards.length + " cards · ZIP"
-                  : "Download PNG"}
+                  : "Save picture"}
               </button>
               {cards.length > 1 && (
                 <button
@@ -695,7 +755,7 @@ export default function Studio() {
                   disabled={!ready}
                   onClick={() => make("single")}
                 >
-                  Save current PNG
+                  Save current picture
                 </button>
               )}
               <button
@@ -706,14 +766,23 @@ export default function Studio() {
                 <FilmStrip />
                 Download video
               </button>
-              {typeof navigator.share === "function" && (
+              {share.supported && (
                 <button
-                  className="outlined"
-                  disabled={!card || !ready}
-                  onClick={files.length ? send : () => make("share")}
+                  className="outlined pictureShare"
+                  disabled={!ready || !share.pictures || sharing}
+                  aria-busy={!!card && !share.pictures && !share.failed}
+                  onClick={send}
                 >
-                  <ShareNetwork />
-                  {files.length ? "Choose app" : "Share pictures"}
+                  <ShareNetwork aria-hidden="true" />
+                  {sharing
+                    ? "Sharing…"
+                    : share.pictures || !card || share.failed
+                      ? cards.length === 1
+                        ? "Share picture"
+                        : "Share pictures"
+                      : share.number
+                        ? "Preparing " + share.number + "/" + cards.length
+                        : "Preparing…"}
                 </button>
               )}
             </>
@@ -735,6 +804,11 @@ export default function Studio() {
           </label>
         </div>
         {!busy && progress && <div role="status">{progress}</div>}
+        {!busy && share.failed && !error && (
+          <div role="status">
+            Couldn’t prepare pictures for sharing. You can still download them.
+          </div>
+        )}
         {error && <div role="alert">{error}</div>}
       </div>
     </div>
