@@ -1,6 +1,6 @@
 # Launch status
 
-Custom domain checked on 12 December 2026. Account review updated 21 December 2026.
+This is a historical snapshot from December 2026. Use the [release checklist](launch-checks.md) for current verification before inviting birders.
 
 | Workstream | Verified state | Remaining work |
 | --- | --- | --- |

@@ -1,0 +1,125 @@
+.guide,
+.footer {
+  width: min(100%, 72rem);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 3rem);
+}
+.guide {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  background: var(--sea);
+  border-radius: 1rem;
+  margin-block: clamp(1rem, 4vw, 2.5rem);
+  padding: clamp(1.4rem, 4vw, 3rem);
+  position: relative;
+}
+.intro h1 {
+  font-size: clamp(3rem, 7vw, 5.3rem);
+  text-wrap: balance;
+}
+.intro p {
+  margin-top: 0.9rem;
+  max-width: 40ch;
+  line-height: 1.45;
+  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+}
+.intro img {
+  height: 11rem;
+  width: 30%;
+  object-fit: contain;
+}
+.body {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: start;
+}
+.body nav {
+  display: grid;
+  padding-left: 1.15rem;
+  border-left: 4px solid var(--teal);
+}
+.body nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.body nav a:hover {
+  text-decoration: underline;
+}
+.body section {
+  max-width: 66ch;
+  scroll-margin-block-start: 1.2rem;
+}
+.body section + section {
+  border-top: 1px solid var(--line);
+  margin-top: 2rem;
+  padding-top: 2rem;
+}
+.body h2 {
+  font-size: clamp(2rem, 3.5vw, 2.55rem);
+}
+.body p {
+  margin-top: 0.8rem;
+}
+.body details {
+  margin-top: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding-inline: 1rem;
+}
+.body summary {
+  padding-block: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--ink);
+}
+.body details p {
+  margin: 0 0 1rem;
+}
+.footer {
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-top: 3rem;
+}
+@media (max-width: 700px) {
+  .body {
+    grid-template-columns: 1fr;
+    gap: 1.6rem;
+  }
+  .body nav {
+    display: flex;
+    gap: 0.2rem 1.25rem;
+    flex-wrap: wrap;
+    font-size: 0.95rem;
+    padding-left: 0.8rem;
+  }
+  .body nav a {
+    text-decoration: underline;
+  }
+  .intro {
+    padding: 1.2rem;
+  }
+  .intro h1 {
+    font-size: clamp(2.2rem, 8vw, 3.4rem);
+    padding-right: 4.65rem;
+    min-height: 4rem;
+    display: flex;
+    align-items: center;
+  }
+  .intro img {
+    width: 4.5rem;
+    height: 4.5rem;
+    position: absolute;
+    top: 1rem;
+    right: 0.8rem;
+  }
+}

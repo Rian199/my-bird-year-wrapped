@@ -1,0 +1,49 @@
+name: Report a bug
+description: Tell us what went wrong using only fictional examples.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report will be public. Try to reproduce the issue with the [sample journal](https://mybirdyear.com/sample/) or [sample recap editor](https://mybirdyear.com/#demo).
+        Never attach your own export, screenshot, photo or recording. Leave out emails, sign-in links, account IDs, locations, dates of sightings and checklist IDs.
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: iPhone, iOS version and Safari
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it happen?
+      options:
+        - Getting a file or importing
+        - Exploring my journal
+        - Making a recap
+        - Saving or sharing
+        - Sign-in or account settings
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you try?
+      description: Use button names and fictional examples. Leave out personal details.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What happened and what did you expect?
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Public report
+      options:
+        - label: I removed private information and files from this report.
+          required: true

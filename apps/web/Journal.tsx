@@ -1196,7 +1196,17 @@ export default function Journal({
           />
         )}
       </main>
-      <footer>
+      <footer className="journal-links">
+        <a href={sitePath("/help/")} target="_blank" rel="noopener noreferrer">
+          Help<span className="sr"> (opens in a new tab)</span>
+        </a>
+        <a
+          href={sitePath("/privacy/")}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Privacy<span className="sr"> (opens in a new tab)</span>
+        </a>
         <button onClick={() => setModal("About")}>Data & credits</button>
         {welcome ? (
           <a href="#demo">Sample recap editor</a>
@@ -1383,6 +1393,23 @@ export default function Journal({
                 </button>
               </>
             )}
+            <p className="account-guides">
+              <a
+                href={sitePath("/privacy/")}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Privacy and data
+                <span className="sr"> (opens in a new tab)</span>
+              </a>
+              <a
+                href={sitePath("/help/")}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Get help<span className="sr"> (opens in a new tab)</span>
+              </a>
+            </p>
             {!email && hasJournal && (
               <details>
                 <summary>Clear device data</summary>

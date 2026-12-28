@@ -628,3 +628,16 @@ dialog.sharing-dialog[open] {
   align-items: center;
   min-height: 44px;
 }
+
+footer.journal-links,
+.account-guides {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1.15rem;
+}
+.account-guides a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
