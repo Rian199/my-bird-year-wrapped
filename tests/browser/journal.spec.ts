@@ -1070,7 +1070,7 @@ test("a browser without native sharing can save the current card for Stories", a
   await expect(guide).toContainText(
     "Open the file in Downloads to see all 17 pictures",
   );
-  await expect(guide).toContainText("save each card separately");
+  await expect(guide).toContainText("save individual pictures below");
   await expect(guide).toContainText(
     "start a story and upload the pictures in number order",
   );
