@@ -1754,7 +1754,9 @@ test("Story and Post offer the reviewed MP4 beside the picture downloads", async
       .getByRole("button", { name: new RegExp("Share as a " + destination) })
       .click();
     await expect(zip).toBeEnabled();
-    await expect(dialog.getByText("Save individual pictures")).toBeVisible();
+    await expect(
+      dialog.getByText("Save individual pictures", { exact: true }),
+    ).toBeVisible();
     if (!supported) {
       await expect(
         dialog.getByText(/Video download is unavailable/),
