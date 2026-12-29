@@ -10,6 +10,7 @@ Deno.serve(
     url: Deno.env.get("SUPABASE_URL")!,
     key: Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     releaseKey: Deno.env.get("PHOTO_RELEASE_TOKEN"),
+    releaseDigest: Deno.env.get("PHOTO_RELEASE_TOKEN_SHA256"),
     species,
   }),
 );

@@ -49,6 +49,7 @@ export function makeHandler({
   url,
   key,
   releaseKey,
+  releaseDigest = "",
   species,
   request = fetch,
 }) {
@@ -60,10 +61,24 @@ export function makeHandler({
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     if (req.method !== "POST") return json({ error: "Use POST." }, 405);
     try {
-      const publisher =
-        !!releaseKey &&
-        releaseKey.length >= 32 &&
-        req.headers.get("x-photo-release") === releaseKey;
+      // The publishing environment can hold the only copy of the token.
+      // In digest mode even the function configuration cannot issue releases.
+      const supplied = req.headers.get("x-photo-release") ?? "";
+      let publisher = false;
+      if (supplied.length >= 32 && supplied.length <= 256) {
+        if (releaseDigest) {
+          const digest = await crypto.subtle.digest(
+            "SHA-256",
+            new TextEncoder().encode(supplied),
+          );
+          publisher =
+            Array.from(new Uint8Array(digest), (n) =>
+              n.toString(16).padStart(2, "0"),
+            ).join("") === releaseDigest;
+        } else {
+          publisher = supplied === releaseKey;
+        }
+      }
       let actor = null,
         sid = null;
       if (!publisher) {
