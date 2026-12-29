@@ -1,3 +1,4 @@
+import { JournalLink } from "./JournalLink";
 import { useState } from "react";
 import type {
   Dataset,
@@ -220,7 +221,7 @@ export default function Evidence({
             ) : key === "regional-rarity" && automatic ? (
               <>
                 {automatic.description} {automatic.coverage}.{" "}
-                <a href={automatic.url}>Study data</a>
+                <JournalLink href={automatic.url}>Study data</JournalLink>
               </>
             ) : (
               definitions[key]

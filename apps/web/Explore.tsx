@@ -1,4 +1,5 @@
 "use client";
+import { JournalLink } from "./JournalLink";
 import { cloudPhotos, photoPage } from "./photo-cloud";
 import { EncounterDetails } from "./RarityReference";
 import { useEncounterAtlas } from "./use-encounter-atlas";
@@ -158,10 +159,11 @@ export default function Explore({
           {birds.slice(0, limit).some((b) => birdArtwork(b.name)?.album) && (
             <small>
               Additional illustrations by{" "}
-              <a href={albumSource}>Bird Album · Huashu</a> (
-              <a href="https://creativecommons.org/licenses/by/4.0/">
+              <JournalLink href={albumSource}>Bird Album · Huashu</JournalLink>{" "}
+              (
+              <JournalLink href="https://creativecommons.org/licenses/by/4.0/">
                 CC BY 4.0
-              </a>
+              </JournalLink>
               )
             </small>
           )}

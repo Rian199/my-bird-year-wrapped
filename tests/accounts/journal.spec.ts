@@ -259,7 +259,27 @@ for (const keep of [true, false]) {
       await other.goto(await readLink(page, email));
       await expect(other.getByText(/Signed in as/)).toBeVisible();
       await expect(page.getByText(/No uploads yet/)).toBeVisible();
+      if (!keep) {
+        await button(page, "Close dialog").click();
+        // This account is empty, but the first tab still holds the only copy.
+        for (const name of [
+          /^Open sample journal/,
+          /^Play sample recap/,
+          /^Bird art packs/,
+          /^Contribute a photo/,
+        ]) {
+          await expect(
+            page.getByRole("link", { name }).first(),
+          ).toHaveAttribute("target", "_blank");
+        }
+        await page
+          .getByRole("link", { name: "Sample recap editor", exact: true })
+          .click();
+        await expect(page.locator(".player canvas")).toBeVisible();
+        await button(page, "My account").click();
+      }
       await button(page, "Return to guest journal").click();
+      await expect(page).toHaveURL(/#recaps$/);
       await expect(page.locator(".player canvas")).toBeVisible();
       await expect(
         page.getByRole("button", { name: /^Personalise with your photos/ }),

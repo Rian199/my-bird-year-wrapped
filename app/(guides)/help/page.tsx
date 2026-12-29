@@ -13,9 +13,9 @@ export default function Help() {
   return (
     <>
       <Introduction title="Help">
-        Start with your own sightings, or{" "}
+        Use your own records or{" "}
         <a href={sitePath("/sample/")}>try the sample journal</a> with fictional
-        birds and places.
+        sightings from south-west WA.
       </Introduction>
       <div className={styles.body}>
         <nav aria-label="Help topics">
@@ -67,8 +67,18 @@ export default function Help() {
           <section id="recap">
             <h2>Save a recap</h2>
             <p>
-              Open <strong>View my recap</strong>, choose the cards and select{" "}
-              <strong>Share as a Story</strong> or{" "}
+              Choose <a href={sitePath("/sample/#recaps")}>Play sample recap</a>{" "}
+              on the home page or <strong>Recaps</strong> in the sample journal.
+              Select <strong>Customise &amp; export</strong>. On a phone, tap
+              the preview to enlarge it. Check <strong>Privacy</strong>, then
+              choose <strong>Save current picture</strong> or, if available,{" "}
+              <strong>Share pictures</strong>.
+            </p>
+            <p>
+              For your own sightings, choose <strong>View my recap</strong>. You
+              can also practise in the{" "}
+              <a href={sitePath("/#demo")}>Sample recap editor</a>. Choose the
+              cards and select <strong>Share as a Story</strong> or{" "}
               <strong>Share as a Post</strong>. Under{" "}
               <strong>Privacy options</strong>, check the dates and places
               before saving.{" "}

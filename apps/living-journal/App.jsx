@@ -1123,6 +1123,26 @@ export function App() {
       {n}
     </button>
   ));
+  const guides = (
+    <>
+      <a
+        className="link"
+        href="../help/#recap"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Help<span className="sr"> (opens in a new tab)</span>
+      </a>
+      <a
+        className="link"
+        href="../privacy/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Privacy<span className="sr"> (opens in a new tab)</span>
+      </a>
+    </>
+  );
   const motion = (
     <label className="motion">
       <input
@@ -1193,6 +1213,7 @@ export function App() {
         <button className="link" onClick={() => show({ type: "about" })}>
           About this journal
         </button>
+        {guides}
         {motion}
       </footer>
       {modal && (
@@ -1212,6 +1233,7 @@ export function App() {
               <button onClick={() => show({ type: "about" })}>
                 About this journal
               </button>
+              <div className="row">{guides}</div>
               {motion}
             </div>
           )}

@@ -1,4 +1,5 @@
 "use client";
+import { JournalLink } from "./JournalLink";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ShareNetworkIcon,
@@ -120,7 +121,15 @@ export default function ShareCards({
         "App link copied."
       ) : (
         <>
-          Copy this address <a href={appURL}>{appURL}</a>
+          Copy this address{" "}
+          <a
+            href={appURL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={appURL + " (opens in a new tab)"}
+          >
+            {appURL}
+          </a>
         </>
       )}
     </p>
@@ -650,9 +659,9 @@ export default function ShareCards({
           {done && (
             <details>
               <summary>Thank you for sharing your year</summary>
-              <a href={sitePath("/contribute/")}>
+              <JournalLink href={sitePath("/contribute/")}>
                 Offer a photo for the public artwork collection
-              </a>
+              </JournalLink>
               <video
                 controls
                 playsInline

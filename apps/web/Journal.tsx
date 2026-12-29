@@ -1,4 +1,5 @@
 "use client";
+import { JournalLink } from "./JournalLink";
 import { PhotoAccess } from "./PersonalPhotos";
 import { sitePath } from "../../packages/core/app-address";
 import { StylesReady } from "./StyleStartup";
@@ -157,6 +158,8 @@ export default function Journal({
     lib.active || lib.media.length || lib.recordings.length,
   );
   const welcome = !hasJournal && !isDemo;
+  // An empty account can still have a guest journal waiting in this tab.
+  const protectJournal = !welcome || !!account;
   const visibleTab = welcome ? null : tab;
   const data = useMemo(
     () => (isDemo ? unpackDemo(demo) : (lib.active ?? emptyData)),
@@ -572,12 +575,12 @@ export default function Journal({
       },
     );
   }
-  function navigate(t: Tab) {
+  function navigate(t: Tab, demoRoute = isDemo) {
     setInitialCard("");
     setExploreStart("Birds");
     setRecapTrip("");
     setTab(t);
-    location.hash = (isDemo ? "demo/" : "") + t.toLowerCase();
+    location.hash = (demoRoute ? "demo/" : "") + t.toLowerCase();
     window.scrollTo({ top: 0 });
   }
   function leaveDemoRoute() {
@@ -805,14 +808,20 @@ export default function Journal({
                   </p>
                 </div>
                 <div className="welcome-actions">
-                  <a href={sitePath("/sample/#overview")}>
+                  <JournalLink
+                    separate={protectJournal}
+                    href={sitePath("/sample/#overview")}
+                  >
                     <BirdIcon weight="bold" aria-hidden="true" />
                     Open sample journal
-                  </a>
-                  <a href={sitePath("/sample/#recaps")}>
+                  </JournalLink>
+                  <JournalLink
+                    separate={protectJournal}
+                    href={sitePath("/sample/#recaps")}
+                  >
                     <PlayIcon weight="fill" aria-hidden="true" />
                     Play sample recap
-                  </a>
+                  </JournalLink>
                 </div>
               </aside>
             </div>
@@ -1197,24 +1206,20 @@ export default function Journal({
         )}
       </main>
       <footer className="journal-links">
-        <a href={sitePath("/help/")} target="_blank" rel="noopener noreferrer">
-          Help<span className="sr"> (opens in a new tab)</span>
-        </a>
-        <a
-          href={sitePath("/privacy/")}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Privacy<span className="sr"> (opens in a new tab)</span>
-        </a>
+        <JournalLink href={sitePath("/help/")}>Help</JournalLink>
+        <JournalLink href={sitePath("/privacy/")}>Privacy</JournalLink>
         <button onClick={() => setModal("About")}>Data & credits</button>
         {welcome ? (
           <a href="#demo">Sample recap editor</a>
         ) : (
-          <a href={sitePath("/sample/")}>Sample journal</a>
+          <JournalLink href={sitePath("/sample/")}>Sample journal</JournalLink>
         )}
-        <a href={sitePath("/art-packs/")}>Bird art packs</a>
-        <a href={sitePath("/contribute/")}>Contribute a photo</a>
+        <JournalLink href={sitePath("/art-packs/")} separate={protectJournal}>
+          Bird art packs
+        </JournalLink>
+        <JournalLink href={sitePath("/contribute/")} separate={protectJournal}>
+          Contribute a photo
+        </JournalLink>
         <a href={sitePath("/source.tar.gz")} download>
           Download source
         </a>
@@ -1291,7 +1296,7 @@ export default function Journal({
                         setCloudChanges(null);
                         setModal(null);
                         leaveDemoRoute();
-                        navigate("Recaps");
+                        navigate("Recaps", false);
                       }
                     : undefined
                 }
@@ -1394,21 +1399,10 @@ export default function Journal({
               </>
             )}
             <p className="account-guides">
-              <a
-                href={sitePath("/privacy/")}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <JournalLink href={sitePath("/privacy/")}>
                 Privacy and data
-                <span className="sr"> (opens in a new tab)</span>
-              </a>
-              <a
-                href={sitePath("/help/")}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Get help<span className="sr"> (opens in a new tab)</span>
-              </a>
+              </JournalLink>
+              <JournalLink href={sitePath("/help/")}>Get help</JournalLink>
             </p>
             {!email && hasJournal && (
               <details>
@@ -1467,27 +1461,31 @@ export default function Journal({
               illustrations and public-domain photos. Credited community photos
               remain the property of their photographers. Additional bird
               illustrations are resized AI artwork from{" "}
-              <a href="https://github.com/alchaincyf/huashu-bird-sticker">
+              <JournalLink href="https://github.com/alchaincyf/huashu-bird-sticker">
                 Bird Album by Huashu
-              </a>{" "}
+              </JournalLink>{" "}
               (
-              <a href="https://creativecommons.org/licenses/by/4.0/">
+              <JournalLink href="https://creativecommons.org/licenses/by/4.0/">
                 CC BY 4.0
-              </a>
+              </JournalLink>
               ).
             </p>
             <p>
               Observation exports are provided by eBird, Cornell Lab of
               Ornithology.{" "}
-              <a href="https://www.birds.cornell.edu/home/ebird-data-access-terms-of-use/">
+              <JournalLink href="https://www.birds.cornell.edu/home/ebird-data-access-terms-of-use/">
                 eBird data terms
-              </a>
+              </JournalLink>
             </p>
-            <a href={sitePath("/contribute/")}>
+            <JournalLink href={sitePath("/contribute/")}>
               Contribute a bird or feather photo
-            </a>{" "}
-            · <a href={sitePath("/art/credits.txt")}>Artwork credits</a> ·{" "}
-            <a href={sitePath("/source.tar.gz")}>
+            </JournalLink>{" "}
+            ·{" "}
+            <JournalLink href={sitePath("/art/credits.txt")}>
+              Artwork credits
+            </JournalLink>{" "}
+            ·{" "}
+            <a href={sitePath("/source.tar.gz")} download>
               AGPL source and self-hosting guide
             </a>
           </>

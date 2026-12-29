@@ -89,3 +89,78 @@ test("guide navigation, artwork and accessibility on phones", async ({
     expect(scan.violations.map((v) => v.id)).toEqual([]);
   }
 });
+
+test("art packs and credit links leave a session-only journal intact", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto("/");
+  await page
+    .getByLabel("Choose my sightings file")
+    .setInputFiles("tests/fixtures/MyEBirdData.zip");
+  const stats = page.locator(".journal-stats");
+  await expect(stats).toContainText("4 species");
+  const footer = page.locator("footer.journal-links");
+  const links = footer.locator("a:not([download])");
+  await expect(links).toHaveCount(5);
+  for (const link of await links.all()) {
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAccessibleName(/opens in a new tab/);
+  }
+  const opened = page.waitForEvent("popup");
+  await footer.getByRole("link", { name: /^Bird art packs/ }).click();
+  const packs = await opened;
+  await expect(packs.getByRole("heading", { level: 1 })).toHaveText(
+    "Bird art packs",
+  );
+  expect(await packs.evaluate(() => window.opener === null)).toBe(true);
+  await packs.close();
+  await expect(stats).toContainText("3 birding days");
+  await expect(
+    page.getByText("This session only", { exact: true }),
+  ).toBeVisible();
+  await footer.getByRole("button", { name: "Data & credits" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(
+    dialog.getByRole("link", { name: /Artwork credits/ }),
+  ).toHaveAttribute("target", "_blank");
+  await expect(
+    dialog.locator('a:not([download]):not([target="_blank"])'),
+  ).toHaveCount(0);
+});
+
+test("sample menu and footer open help for both editors without leaving the sample", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto("/sample/#recaps");
+  const footer = page.locator("footer");
+  await expect(footer.locator('a[href="../help/#recap"]')).toHaveAttribute(
+    "target",
+    "_blank",
+  );
+  await expect(footer.locator('a[href="../privacy/"]')).toHaveAttribute(
+    "target",
+    "_blank",
+  );
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  const menu = page.locator(".menu");
+  await expect(menu.getByRole("link", { name: /^Privacy/ })).toHaveAttribute(
+    "target",
+    "_blank",
+  );
+  const opened = page.waitForEvent("popup");
+  await menu.getByRole("link", { name: /^Help/ }).click();
+  const help = await opened;
+  await expect(help.locator("#recap")).toBeInViewport();
+  await expect(help.locator('#recap a[href$="/sample/#recaps"]')).toHaveText(
+    "Play sample recap",
+  );
+  await expect(help.locator('#recap a[href$="/#demo"]')).toHaveText(
+    "Sample recap editor",
+  );
+  expect(await help.evaluate(() => window.opener === null)).toBe(true);
+  await help.close();
+  await expect(page).toHaveURL(/\/sample\/#recaps$/);
+  await expect(menu).toBeVisible();
+});

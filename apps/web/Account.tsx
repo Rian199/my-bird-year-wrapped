@@ -1,4 +1,5 @@
 "use client";
+import { JournalLink } from "./JournalLink";
 import { cloudPhotos, photoPage } from "./photo-cloud";
 import { useEffect, useState, useRef } from "react";
 import {
@@ -346,10 +347,10 @@ export default function Account({
       {list && !failed && !shares.length && <p>No public links.</p>}
       {shares.map((s) => (
         <div key={s.id} className="list-row">
-          <a href={"?share=" + s.id}>
+          <JournalLink href={"?share=" + s.id}>
             {s.year} recap · {s.card_count}{" "}
             {s.card_count === 1 ? "card" : "cards"} · {date(s.created_at)}
-          </a>
+          </JournalLink>
           <button
             disabled={!!busy}
             onClick={() =>

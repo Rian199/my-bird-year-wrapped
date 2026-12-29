@@ -5,7 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        This report will be public. Try to reproduce the issue with the [sample journal](https://mybirdyear.com/sample/) or [sample recap editor](https://mybirdyear.com/#demo).
+        This report will be public. Try to reproduce the issue in the [sample journal](https://mybirdyear.com/sample/).
+        For recap issues, use [Play sample recap](https://mybirdyear.com/sample/#recaps) for the sample journal or the [Sample recap editor](https://mybirdyear.com/#demo) to try the controls for your own sightings.
         Never attach your own export, screenshot, photo or recording. Leave out emails, sign-in links, account IDs, locations, dates of sightings and checklist IDs.
   - type: input
     id: device
