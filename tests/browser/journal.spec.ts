@@ -1168,9 +1168,11 @@ test("a viewer can copy the public app address and a new visitor can start their
   await page
     .getByRole("button", { name: "Copy app link", exact: true })
     .click();
-  await expect(
-    page.getByRole("link", { name: appURL, exact: true }),
-  ).toHaveAttribute("href", appURL);
+  const address = page.getByRole("link", { name: appURL, exact: true });
+  await expect(address).toHaveAttribute("href", appURL);
+  await expect(address).toHaveText(appURL);
+  await expect(address).toHaveAttribute("target", "_blank");
+  await expect(address).toHaveAccessibleDescription("Opens in a new tab");
   await page.goto("/#recaps");
   await expect(
     page.getByRole("heading", { name: "Start with eBird or Merlin" }),

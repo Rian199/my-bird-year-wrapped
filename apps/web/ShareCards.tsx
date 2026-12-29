@@ -126,7 +126,7 @@ export default function ShareCards({
             href={appURL}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={appURL + " (opens in a new tab)"}
+            aria-description="Opens in a new tab"
           >
             {appURL}
           </a>
