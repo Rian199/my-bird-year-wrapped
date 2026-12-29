@@ -236,7 +236,9 @@ test("mobile export keeps keyboard focus through style selection, cancellation a
   const privacy = studio.locator(".privacy summary");
   const square = studio.getByRole("button", { name: /Square/ });
   const png = studio.getByRole("button", { name: "Save current picture" });
-  const zip = studio.getByRole("button", { name: /Download .* ZIP/ });
+  const zip = studio.getByRole("button", {
+    name: /^Download all \d+ pictures$/,
+  });
   await expect(png).toBeEnabled();
   await studio.locator(".swatches button").nth(8).focus();
   await page.keyboard.press("Tab");
@@ -517,7 +519,9 @@ test("Leafy Journal default, story navigation, theme and social PNG dimensions",
     );
     const event = page.waitForEvent("download");
     await page.getByRole("button", { name: "Save picture" }).click();
-    await page.getByRole("button", { name: "Save image", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Download picture", exact: true })
+      .click();
     await page.getByRole("button", { name: "Close sharing" }).click();
     const png = await readFile((await (await event).path())!);
     const destination = await page.evaluate(async (encoded) => {
@@ -753,11 +757,9 @@ test("exporting a selected deck preserves social aspect ratio, order, month and 
   await page.getByRole("checkbox", { name: /My time in the field/ }).uncheck();
   await page.getByRole("button", { name: "Done editing" }).click();
   await page.getByRole("button", { name: "More options" }).click();
-  await page.getByRole("button", { name: "Prepare images" }).click();
+  await page.getByRole("button", { name: "Prepare pictures" }).click();
   const event = page.waitForEvent("download");
-  await page
-    .getByRole("button", { name: "Download all images as ZIP" })
-    .click();
+  await page.getByRole("button", { name: "Download all pictures" }).click();
   const archive = new ZipReader(
     new Uint8ArrayReader(await readFile((await (await event).path())!)),
   );
@@ -948,7 +950,7 @@ test("a privacy change cancels a ZIP already being packed", async ({
   await page.getByRole("button", { name: /Share as a Story/ }).click();
   const dialog = page.getByRole("dialog", { name: "Share your recap" });
   const zip = dialog.getByRole("button", {
-    name: "Download all images as ZIP",
+    name: "Download all pictures",
   });
   await expect(zip).toBeEnabled();
   await dialog.getByText("Privacy options").click();
@@ -1053,7 +1055,9 @@ test("a browser without native sharing can save the current card for Stories", a
   await expect(guide).toContainText("upload the saved picture");
   await expect(guide).not.toContainText("ZIP");
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Save image", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Download picture", exact: true })
+    .click();
   expect((await download).suggestedFilename()).toContain("01-cover.png");
   await page.getByRole("button", { name: "Close sharing" }).click();
   await page.getByRole("button", { name: /Share as a Story/ }).click();
@@ -1063,13 +1067,15 @@ test("a browser without native sharing can save the current card for Stories", a
   await expect(guide).toContainText(
     "Your browser can’t share these cards directly.",
   );
-  await expect(guide).toContainText("extract all 17 pictures");
+  await expect(guide).toContainText(
+    "Open the file in Downloads to see all 17 pictures",
+  );
   await expect(guide).toContainText("save each card separately");
   await expect(guide).toContainText(
     "start a story and upload the pictures in number order",
   );
   await expect(
-    page.getByRole("button", { name: "Download all images as ZIP" }),
+    page.getByRole("button", { name: "Download all pictures" }),
   ).toHaveAccessibleDescription(
     /Your browser can’t share these cards directly/,
   );
@@ -1089,7 +1095,7 @@ test("a browser without native sharing can save the current card for Stories", a
   await page.getByRole("button", { name: "Close sharing" }).click();
   await page.getByRole("button", { name: "Save picture", exact: true }).click();
   await expect(
-    page.getByRole("button", { name: "Save image", exact: true }),
+    page.getByRole("button", { name: "Download picture", exact: true }),
   ).toBeEnabled();
   await expect(guide).toHaveCount(0);
 });
@@ -1188,7 +1194,7 @@ test("a standalone recording owns its year and recap until the journal is cleare
   await expect(page.getByText("1 recording", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Open my recap" }).click();
   await expect(page.locator("canvas")).toHaveAccessibleName(
-    /My Merlin recordings.*1 WAV file/,
+    /My Merlin recordings.*1 recording/,
   );
   await expect(page.getByRole("button", { name: "Next card" })).toBeDisabled();
   await page.getByRole("button", { name: "Your journal" }).click();
@@ -1337,9 +1343,7 @@ test("compact recap controls fit the journal and expose calendar values", async 
   await expect(byName("Save picture")).toBeEnabled();
   const openStyles = page.getByRole("button", { name: /Larger previews/i });
   await expect(openStyles).toBeVisible();
-  await expect(
-    page.getByText("Choose your format", { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByText("Picture shape", { exact: true })).toBeVisible();
   await expect(page.locator(".theme-picker small")).toHaveCount(9);
   await expect(page.locator(".format-picker small")).toHaveCount(3);
   await expect(byName("Use Field Journal style")).toBeVisible();
@@ -1557,7 +1561,7 @@ test("a device that rejects a PNG handoff switches to usable export actions", as
     dialog.getByRole("button", { name: "Choose an app" }),
   ).toHaveCount(0);
   await expect(
-    dialog.getByRole("button", { name: "Save image", exact: true }),
+    dialog.getByRole("button", { name: "Download picture", exact: true }),
   ).toBeEnabled();
 });
 
@@ -1740,7 +1744,7 @@ test("Story and Post offer the reviewed MP4 beside the picture downloads", async
   const dialog = page.getByRole("dialog", { name: "Share your recap" });
   const video = dialog.getByRole("button", { name: "Download video" });
   const zip = dialog.getByRole("button", {
-    name: "Download all images as ZIP",
+    name: "Download all pictures",
   });
   const supported = await page.evaluate(
     () => typeof VideoEncoder === "function",
@@ -1757,7 +1761,9 @@ test("Story and Post offer the reviewed MP4 beside the picture downloads", async
       ).toBeVisible();
     } else {
       await expect(video).toBeInViewport({ ratio: 1 });
-      await expect(video).toHaveAccessibleDescription(/MP4 · 9:16/);
+      await expect(video).toHaveAccessibleDescription(
+        /Vertical video · \d+ sec/,
+      );
       const info = dialog.locator("#video-info");
       const seconds = async () =>
         Number((await info.innerText()).match(/(\d+) sec/)![1]);
@@ -1798,7 +1804,7 @@ test("picture downloads remain available without a video encoder", async ({
   await page.getByRole("button", { name: /Share as a Story/ }).click();
   await expect(page.getByText(/Video download is unavailable/)).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Download all images as ZIP" }),
+    page.getByRole("button", { name: "Download all pictures" }),
   ).toBeEnabled();
   await expect(page.locator(".individual-files button")).toHaveCount(17);
 });
@@ -1822,10 +1828,10 @@ test("an encoder without H.264 support offers pictures after video preparation",
   await button("More options").click();
   await button("Story video").click();
   await button("Prepare video").click();
-  await expect(page.getByText(/cannot create MP4 video/)).toBeVisible();
-  await button("Images").click();
-  await button("Prepare images").click();
-  await expect(button("Save image")).toBeEnabled();
+  await expect(page.getByText(/can’t make a video/)).toBeVisible();
+  await button("Pictures").click();
+  await button("Prepare pictures").click();
+  await expect(button("Download picture")).toBeEnabled();
 });
 
 test("single summary exports a timed, playable slow Story on supported devices", async ({
@@ -1847,7 +1853,7 @@ test("single summary exports a timed, playable slow Story on supported devices",
     .check();
   await expect(page.getByText(/Slower playback · 9 seconds/)).toBeVisible();
   await button("Prepare video").click();
-  const fallback = page.getByText(/cannot create MP4 video/);
+  const fallback = page.getByText(/can’t make a video/);
   await expect(
     button("Save video").and(page.locator(":enabled")).or(fallback),
   ).toBeVisible({ timeout: 50000 });
@@ -2028,7 +2034,9 @@ test("guests can choose both photo styles and export their own recap without sig
   await expect(card).toHaveAttribute("data-render-key", /Instant Print/);
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Save picture", exact: true }).click();
-  await page.getByRole("button", { name: "Save image", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Download picture", exact: true })
+    .click();
   expect((await download).suggestedFilename()).toMatch(/\.png$/);
 });
 

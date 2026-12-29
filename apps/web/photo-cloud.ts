@@ -100,7 +100,7 @@ export async function cloudCopy(file: File): Promise<Copy> {
     !/^image\/(jpeg|png|webp|avif)$/i.test(file.type) ||
     file.size > 30 * 1024 * 1024
   )
-    throw Error("Choose a JPG, PNG, AVIF or WebP up to 30 MB.");
+    throw Error("Choose a photo up to 30 MB (JPG, PNG, AVIF or WebP).");
   const image = await photoImage(file);
   const encode = async (limit: number, quality: number) => {
     const canvas = document.createElement("canvas"),

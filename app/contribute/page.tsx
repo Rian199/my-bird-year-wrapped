@@ -53,9 +53,9 @@ export default function ContributePhotos() {
             Submit a photo on GitHub
           </a>
           <p className="submission-note">
-            Submissions are public and require a free GitHub account. Share an
-            image link or attach a photo. Remove precise locations and GPS
-            metadata first.
+            Submissions are public and require a free GitHub account. Link to a
+            photo or attach one. First remove any location saved in the photo
+            and avoid naming the exact spot.
           </p>
           <details>
             <summary>Licensing and review</summary>

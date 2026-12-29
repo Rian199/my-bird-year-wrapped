@@ -416,8 +416,8 @@ function Upload({
               onChange={(e) => setFile(e.target.files?.[0])}
             />
             <small>
-              JPG, PNG, WebP or AVIF up to 30 MB. We remove location data and
-              save a smaller copy.
+              Choose a photo up to 30 MB (JPG, PNG, AVIF or WebP). We remove
+              location data and save a smaller copy.
             </small>
           </label>
         )}

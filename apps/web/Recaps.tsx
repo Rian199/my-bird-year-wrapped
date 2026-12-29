@@ -219,7 +219,7 @@ export function FormatPicker({
 }) {
   return (
     <fieldset className="format-picker picture-options">
-      <legend>Choose your format</legend>
+      <legend>Picture shape</legend>
       <div className="formats">
         {(["Story", "Portrait", "Square"] as const).map((f) => {
           const [ratio, note] = formatNotes[f];

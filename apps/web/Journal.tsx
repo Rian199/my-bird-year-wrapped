@@ -1455,7 +1455,7 @@ export default function Journal({
               First records use the supplied history. Only you can confirm a
               lifer. Species follow {data.manifest.taxonomy}. A checklist
               contributes its duration once. Presence-only records count as
-              sightings. Recording minutes come from imported WAVs.
+              sightings. Recording time comes from the sound recordings you add.
             </p>
             <p>
               Regional standings are dated entries supplied by the birder. The

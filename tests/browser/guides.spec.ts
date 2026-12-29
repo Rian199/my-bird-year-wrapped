@@ -44,7 +44,9 @@ test("help and privacy work on small phones with no account or JavaScript", asyn
     const page = await context.newPage();
     await page.goto("/help/");
     await page.getByText("Why won’t my file open?").click();
-    await expect(page.getByText(/Use an unedited ZIP/)).toBeVisible();
+    await expect(
+      page.getByText(/Use the original eBird download/),
+    ).toBeVisible();
     await expect(page.locator('a[href*="template=bug.yml"]')).toBeVisible();
     await expect(page.getByText("I can’t sign in")).toHaveCount(0);
     await page.getByRole("link", { name: "Privacy and data" }).click();

@@ -97,6 +97,12 @@ test.describe("phone preview", () => {
       });
     });
     const studio = await openStudio(page);
+    await expect(
+      studio.getByRole("button", {
+        name: "Download all 17 pictures",
+        exact: true,
+      }),
+    ).toBeEnabled();
     const share = studio.getByRole("button", {
       name: "Share pictures",
       exact: true,
@@ -118,8 +124,11 @@ test.describe("phone preview", () => {
     await expect(
       studio.getByRole("button", { name: "Save picture", exact: true }),
     ).toBeEnabled();
-    await studio.getByRole("button", { name: "Format", exact: true }).tap();
-    await studio.getByRole("button", { name: /Square/ }).tap();
+    await studio.getByRole("button", { name: "Shape", exact: true }).tap();
+    await studio
+      .getByRole("group", { name: "Picture shape" })
+      .getByRole("button", { name: /Square/ })
+      .tap();
     await studio.getByText("Privacy", { exact: true }).tap();
     await studio.getByLabel("Show exact dates").uncheck();
     await studio.getByText("Privacy", { exact: true }).tap();
@@ -212,7 +221,7 @@ test.describe("phone preview", () => {
     await expect(enlarge).toBeVisible();
     await expect(selected).toHaveAttribute("aria-pressed", "true");
     await expect(canvas).toHaveAccessibleName(/First Flock/);
-    await studio.getByRole("button", { name: "Format", exact: true }).tap();
+    await studio.getByRole("button", { name: "Shape", exact: true }).tap();
     const square = studio.getByRole("button", { name: /Square/ });
     await expect(square).toBeInViewport({ ratio: 1 });
     await square.tap();

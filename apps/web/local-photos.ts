@@ -15,7 +15,7 @@ export async function preparePhoto(file: File) {
     !/^image\/(jpeg|png|webp|avif)$/i.test(file.type) ||
     file.size > 30 * 1024 * 1024
   )
-    throw Error("Choose a JPG, PNG, AVIF or WebP up to 30 MB.");
+    throw Error("Choose a photo up to 30 MB (JPG, PNG, AVIF or WebP).");
   const im = await photoImage(file),
     canvas = document.createElement("canvas");
   const scale = Math.min(1, 1800 / Math.max(im.naturalWidth, im.naturalHeight));

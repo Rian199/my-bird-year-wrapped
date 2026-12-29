@@ -231,7 +231,7 @@ export function SavedOutings({
               reset((n) => n + 1);
             } catch {
               report(
-                "Couldn’t save the photo. Choose a JPG, PNG, AVIF or WebP up to 30 MB.",
+                "Couldn’t save the photo. Choose a photo up to 30 MB (JPG, PNG, AVIF or WebP).",
               );
             } finally {
               setSaving(false);

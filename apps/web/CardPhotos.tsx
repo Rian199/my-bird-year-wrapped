@@ -547,7 +547,7 @@ function PhotoRow({
       if (request === run.current)
         setError(
           f
-            ? "Choose a JPG, PNG, AVIF or WebP up to 30 MB."
+            ? "Choose a photo up to 30 MB (JPG, PNG, AVIF or WebP)."
             : "The sample photo couldn’t load. Try again.",
         );
     } finally {

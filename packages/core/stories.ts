@@ -308,7 +308,7 @@ export function makeCards(
         stats.recordingSeconds! < 60
           ? num(Math.round(stats.recordingSeconds! * 10) / 10)
           : num(Math.round((stats.recordingSeconds! / 60) * 10) / 10),
-      detail: `recorded ${stats.recordingSeconds! < 60 ? "seconds" : "minutes"} · ${num(stats.recordingCount)} imported WAV ${stats.recordingCount === 1 ? "file" : "files"}`,
+      detail: `recorded ${stats.recordingSeconds! < 60 ? "seconds" : "minutes"} · ${num(stats.recordingCount)} ${stats.recordingCount === 1 ? "recording" : "recordings"}`,
     });
   const media = stats.media,
     total = media.photo + media.audio + media.video;

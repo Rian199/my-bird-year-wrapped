@@ -321,7 +321,12 @@ export default function Studio({ edits, setEdits }) {
       composePhotos(c, period, edits, framed ? photos : null),
     );
   }, [chosen, omit, exact, places, framed, photos, period, edits]);
-  const share = useSharePictures(cards, style, format, busy || loading || !ready);
+  const share = useSharePictures(
+    cards,
+    style,
+    format,
+    busy || loading || !ready,
+  );
   const subjects = [
     ...new Set([...omit, ...source.all.flatMap(photoSubjects)]),
   ].sort();
@@ -403,7 +408,7 @@ export default function Studio({ edits, setEdits }) {
               single ? index : 0,
             );
       controller.signal.throwIfAborted();
-      if (kind === "zip") status("Packing the numbered pictures…");
+      if (kind === "zip") status("Saving the pictures together…");
       const file =
         kind === "zip"
           ? await zipFiles(
@@ -420,7 +425,11 @@ export default function Studio({ edits, setEdits }) {
               type: file.type,
             });
       download(output);
-      status(output.name + " · Download started");
+      status(
+        kind === "zip"
+          ? "Download started. Open the file in Downloads to see all your pictures."
+          : output.name + " · Download started",
+      );
     } catch (err) {
       if (controller.signal.aborted) status("Export cancelled.");
       else {
@@ -578,7 +587,7 @@ export default function Studio({ edits, setEdits }) {
               <PaintBrush aria-hidden="true" /> Styles
             </button>
             <button type="button" onClick={() => jumpTo(".options:last-child")}>
-              <FrameCorners aria-hidden="true" /> Format
+              <FrameCorners aria-hidden="true" /> Shape
             </button>
           </div>
           <div className="cardOptions" ref={settings}>
@@ -714,13 +723,12 @@ export default function Studio({ edits, setEdits }) {
               ))}
             </div>
             <div className="setupLabel">
-              <strong>Social format</strong>
-              <span>Pictures</span>
+              <strong>Picture shape</strong>
             </div>
             <Pick
               items={Object.keys(formats)}
               chosen={format}
-              label="Picture format"
+              label="Picture shape"
               select={setFormat}
             >
               {(n) => (
@@ -867,7 +875,7 @@ export default function Studio({ edits, setEdits }) {
           >
             <DownloadSimple />
             {cards.length > 1
-              ? "Download " + cards.length + " cards · ZIP"
+              ? "Download all " + cards.length + " pictures"
               : "Save picture"}
           </button>
           {cards.length > 1 && (
@@ -912,7 +920,7 @@ export default function Studio({ edits, setEdits }) {
         {typeof VideoEncoder === "function" ? (
           <div className="videoInfo">
             <span>
-              Video · 9:16 · {Math.floor(duration / 60)}:
+              Vertical video · {Math.floor(duration / 60)}:
               {String(duration % 60).padStart(2, "0")}
             </span>
             <label>

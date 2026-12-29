@@ -524,8 +524,7 @@ export function deck(
       figure: number(Math.round(s.recordingSeconds!)) + " seconds",
       detail:
         number(s.recordingCount) +
-        " WAV " +
-        (s.recordingCount === 1 ? "file" : "files"),
+        (s.recordingCount === 1 ? " recording" : " recordings"),
     });
   const total = s.media.audio + s.media.photo + s.media.video;
   if (total && (!photos.length || s.media.audio || s.media.video))

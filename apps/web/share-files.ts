@@ -39,7 +39,7 @@ export async function makeShareFiles(
   try {
     for (const [i, card] of cards.entries()) {
       signal.throwIfAborted();
-      await progress(`Preparing image ${i + 1} of ${cards.length}…`);
+      await progress(`Preparing picture ${i + 1} of ${cards.length}…`);
       signal.throwIfAborted();
       await drawCard(canvas, card, year, style, format);
       signal.throwIfAborted();

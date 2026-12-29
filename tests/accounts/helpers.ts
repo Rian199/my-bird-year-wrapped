@@ -60,7 +60,7 @@ export async function activate(page: Page, fixture: string) {
     await button(page, "Import records").first().click();
   await page.getByRole("radio", { name: "Save to my account" }).check();
   await expect(
-    page.getByText(/Your sightings file will be uploaded/),
+    page.getByText(/We’ll upload your sightings file .*without your photos/),
   ).toBeVisible();
   await expect(page.getByText(/Your file stays on this device/)).toHaveCount(0);
   await page

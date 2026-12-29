@@ -37,9 +37,10 @@ export default function Help() {
               birds saved to your life list are included.
             </p>
             <p>
-              Follow the link in the email and save the original ZIP to Files or
-              Downloads. Return to the journal tab and choose that file. If your
-              phone unpacked it, choose the sightings CSV inside.
+              Follow the link in your eBird email and save the file to your
+              device. Return to the journal and select it from Downloads. If it
+              opened as a folder, choose <strong>MyEBirdData.csv</strong>{" "}
+              inside.
             </p>
             <details>
               <summary>Why are checklists or hours missing?</summary>
@@ -54,12 +55,12 @@ export default function Help() {
             <details>
               <summary>Why won’t my file open?</summary>
               <p>
-                Use an unedited ZIP or CSV with observation rows, up to 100 MB
-                in the browser.{" "}
+                Use the original eBird download (ZIP or CSV) with your
+                sightings. Your browser can open files up to 100 MB.{" "}
                 {accounts &&
                   "Account uploads have a 50 MB limit. Choose Use in this browser only for larger files. "}
-                For a Merlin WAV or a Macaulay Library CSV, open{" "}
-                <strong>Other files</strong>.
+                For a Merlin sound recording (WAV) or a Macaulay Library
+                spreadsheet (CSV), open <strong>Other files</strong>.
               </p>
             </details>
           </section>
@@ -79,18 +80,18 @@ export default function Help() {
             <details>
               <summary>What if a social app drops cards or crops them?</summary>
               <p>
-                Download the ZIP, open it in Files or Downloads and select the
-                numbered pictures in order. Try a single picture first. Use
-                Story for a full-screen picture or Post for a portrait or
-                square.
+                Try one picture first. For several pictures, open the downloaded
+                file in Files or Downloads and select the pictures in number
+                order. Choose Story for a full-screen picture or Post for a
+                portrait or square.
               </p>
             </details>
             <details>
               <summary>What if video is unavailable or won’t play?</summary>
               <p>
-                Save a PNG or the numbered ZIP instead. Video needs a browser
-                that can create H.264 video. Try the saved MP4 in your phone’s
-                video player before sharing.
+                If your browser can’t make a video, save the pictures or try
+                another browser. If you’ve already downloaded the video, open it
+                in your phone’s video player before sharing.
               </p>
             </details>
           </section>

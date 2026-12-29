@@ -92,7 +92,7 @@ export default function Privacy() {
             <p>
               {cloudPhotos
                 ? "Approved contributions can appear publicly with your chosen credit. Withdrawing one affects future releases. Previously shared copies may remain."
-                : "Photo submissions through GitHub are public. Remove GPS metadata and sensitive location details before submitting."}
+                : "Photo submissions through GitHub are public. Remove the location saved in the photo and any sensitive place names before submitting."}
             </p>
           </section>
           <section id="remove">

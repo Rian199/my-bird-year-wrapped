@@ -27,7 +27,7 @@ const definitions: Record<string, string> = {
   "firsts-day":
     "First records across the whole history, grouped by local date.",
   photography:
-    "Distinct species with photographic media, deduplicated by catalogue ID. A first is relative to imported photo records.",
+    "We count each species you photographed once and ignore duplicate catalogue numbers. First photos are based on the records you added.",
   best: "Compared with earlier years through the same date, requiring observations in each month.",
   favourite: "Chosen by you from this period.",
   memory: "An outing saved privately in your journal.",
@@ -59,9 +59,9 @@ const definitions: Record<string, string> = {
   patches:
     "Locations ranked by the number of selected checklists submitted there.",
   recordings:
-    "Durations from imported WAV headers. Annual totals include files with a recorded or assigned year.",
+    "We add up the lengths of your recordings. We use the year saved in each file or the year you entered.",
   media:
-    "Distinct Macaulay catalog IDs linked to the selected checklists, plus dated supplemental assets when no matching checklist was imported.",
+    "We count each Macaulay Library item linked to your selected checklists once. We also include dated items you added separately if the matching checklist is missing.",
   rank: "The latest saved annual eBird standing, or the best of the dated entries you saved during the year.",
 };
 export default function Evidence({
@@ -145,7 +145,9 @@ export default function Evidence({
             " seconds · " +
             r.year +
             " · " +
-            (r.yearSource === "assigned" ? "year assigned" : "file metadata"),
+            (r.yearSource === "assigned"
+              ? "year you entered"
+              : "year from the file"),
         );
     else {
       const places = new Map(data.places.map((p) => [p.key, p.name]));
@@ -214,7 +216,7 @@ export default function Evidence({
             {key === "cover" &&
             !stats.checklists &&
             supplementalSummary(stats) ? (
-              "Totals from dated media and saved WAV files in the selected period."
+              "These totals include dated media and sound recordings from the selected period."
             ) : key === "regional-rarity" && automatic ? (
               <>
                 {automatic.description} {automatic.coverage}.{" "}

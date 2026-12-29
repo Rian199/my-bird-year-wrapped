@@ -516,7 +516,7 @@ test("the demo frame matches the downloaded story image and video", async ({
     await file.saveAs(info.outputPath(file.suggestedFilename()));
     return readFileSync((await file.path())!).toString("base64");
   };
-  const png = await save("Save image");
+  const png = await save("Download picture");
   const mp4 = (await page.evaluate(() => typeof VideoEncoder === "function"))
     ? await save("Download video")
     : "";

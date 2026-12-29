@@ -57,7 +57,7 @@ function FilePrompt() {
     <>
       <UploadSimpleIcon size={36} aria-hidden="true" />
       <b>Choose my sightings file</b>
-      <span>ZIP or CSV · up to 100 MB</span>
+      <span>eBird download (ZIP or CSV) · up to 100 MB</span>
     </>
   );
 }
@@ -242,9 +242,8 @@ function ExportGuide({ onReady }: { onReady: () => void }) {
               </>
             )}
             <p>
-              Search for <b>MyEBirdData</b> if you don’t see the file ending. If
-              your device opened the ZIP for you, choose <b>MyEBirdData.csv</b>{" "}
-              inside the folder.
+              Search for <b>MyEBirdData</b>. If your download opened as a
+              folder, choose <b>MyEBirdData.csv</b> inside it.
             </p>
           </details>
           <p>
@@ -408,7 +407,9 @@ export default function Imports({
       w = new Worker(sitePath("/runtime/import-worker.js"), { type: "module" });
     } catch {
       setBusy(false);
-      setMessage("Your browser could not start the importer.");
+      setMessage(
+        "Your browser couldn’t open the file. Reload the page and try again.",
+      );
       return;
     }
     worker.current = w;
@@ -428,7 +429,7 @@ export default function Imports({
         const upload = account && cloudSave;
         if (upload && f.size > accountLimit) {
           setMessage(
-            "Account uploads are limited to 50 MB. You can use this file in your browser up to 100 MB.",
+            "You can save files up to 50 MB to your account. Open larger files up to 100 MB in this browser only.",
           );
           setPending({ result, base, changes, upload: false });
           return;
@@ -482,7 +483,7 @@ export default function Imports({
           ))}
           <p>
             {cloudSave
-              ? "Your sightings file will be uploaded. Your journal, notes, settings and media details stay private and sync across devices. This upload excludes photos. Upload limit 50 MB."
+              ? "We’ll upload your sightings file (up to 50 MB) without your photos. You can open your private journal, notes, settings and media details on your other devices."
               : "Your sightings file and new journal edits stay in this tab until you leave or sign out."}
           </p>
         </fieldset>
@@ -516,7 +517,7 @@ export default function Imports({
           </p>
         )}
         <label>
-          Macaulay Library CSV or Merlin WAV
+          Macaulay Library spreadsheet (CSV) or Merlin sound recording (WAV)
           <input
             type="file"
             disabled={busy}

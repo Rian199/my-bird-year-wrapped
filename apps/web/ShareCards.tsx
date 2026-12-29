@@ -268,9 +268,9 @@ export default function ShareCards({
       await navigator.clipboard.write([
         new ClipboardItem({ "image/png": current }),
       ]);
-      setShareStatus("Image copied. Paste it into a post that accepts images.");
+      setShareStatus("Picture copied. Paste it into your post.");
     } catch {
-      setError("Copying was unavailable. Use Save image below.");
+      setError("Couldn’t copy the picture. Choose Download picture instead.");
     }
   }
   function downloadReviewed(file: File) {
@@ -386,7 +386,7 @@ export default function ShareCards({
                 aria-pressed={mode === "images"}
                 onClick={() => change("images")}
               >
-                Images
+                Pictures
               </button>
               {typeof VideoEncoder === "function" && (
                 <button
@@ -548,7 +548,7 @@ export default function ShareCards({
               disabled={!output.length}
               onClick={() => setPrepare(true)}
             >
-              {mode === "video" ? "Prepare video" : "Prepare images"}
+              {mode === "video" ? "Prepare video" : "Prepare pictures"}
             </button>
           )}
           {destination && batch.length > 0 && (
@@ -603,7 +603,7 @@ export default function ShareCards({
                     onClick={() => void saveChosen()}
                   >
                     <DownloadSimpleIcon />{" "}
-                    {mode === "video" ? "Save video" : "Save image"}
+                    {mode === "video" ? "Save video" : "Download picture"}
                   </button>
                 )}
               {mode === "card" &&
@@ -611,7 +611,7 @@ export default function ShareCards({
                 typeof ClipboardItem !== "undefined" &&
                 typeof navigator.clipboard?.write === "function" && (
                   <button className="plain" onClick={() => void copyImage()}>
-                    Copy image
+                    Copy picture
                   </button>
                 )}
             </div>
@@ -672,14 +672,14 @@ export default function ShareCards({
               )}
               {mode === "images" && batch.length > 0 && chosen.length > 1 && (
                 <p>
-                  For a carousel, unzip the download and select the numbered
-                  photos together.
+                  To share several pictures in one post, open the downloaded
+                  file and select the pictures in order.
                 </p>
               )}
               {mode === "card" && !needsDownload && (
                 <p>
-                  For a Story, save the image to Photos or Gallery and select it
-                  when creating the Story.
+                  For a Story, save the picture to Photos or Gallery and select
+                  it when creating the Story.
                 </p>
               )}
               <div className="social-links">
@@ -738,7 +738,7 @@ function SequenceDownloads({
     const ctrl = new AbortController();
     job.current = ctrl;
     setBusy(true);
-    setStatus(cards.length > 1 ? "Packing pictures…" : "");
+    setStatus(cards.length > 1 ? "Saving the pictures together…" : "");
     try {
       await savePictures(ctrl.signal);
     } finally {
@@ -771,7 +771,9 @@ function SequenceDownloads({
       );
       ctrl.signal.throwIfAborted();
       if (downloadVideo(movie))
-        setStatus("Video download started. Upload the MP4 in your chosen app.");
+        setStatus(
+          "Video download started. Upload the video in your chosen app.",
+        );
     } catch {
       if (!ctrl.signal.aborted)
         setStatus(
@@ -797,7 +799,7 @@ function SequenceDownloads({
           disabled={busy}
           onClick={() => void saveImages()}
         >
-          {cards.length > 1 ? "Download all images as ZIP" : "Save image"}
+          {cards.length > 1 ? "Download all pictures" : "Download picture"}
         </button>
         {supportsVideo && (
           <button
@@ -812,7 +814,7 @@ function SequenceDownloads({
       </div>
       {supportsVideo ? (
         <div className="video-settings">
-          <span id="video-info">MP4 · 9:16 · {duration} sec</span>
+          <span id="video-info">Vertical video · {duration} sec</span>
           <label className="check">
             <input
               type="checkbox"
@@ -867,7 +869,7 @@ function DownloadGuide({
       <ol>
         <li>
           {count > 1
-            ? `Download the ZIP and open it in Downloads to extract all ${count} pictures. Or save each card separately below.`
+            ? `Open the file in Downloads to see all ${count} pictures. You can also save individual pictures below.`
             : `Save the ${file} to your device.`}
         </li>
         <li>

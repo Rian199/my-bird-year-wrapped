@@ -141,7 +141,7 @@ export default function PhotoEditor({
             </div>
             {errorKey === key && (
               <p role="alert">
-                Choose a readable JPG, PNG, WebP or AVIF up to 30 MB.
+                Choose a photo up to 30 MB (JPG, PNG, AVIF or WebP).
               </p>
             )}
             {custom && (

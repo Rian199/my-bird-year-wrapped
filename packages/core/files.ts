@@ -18,16 +18,16 @@ export async function unzipJournal(blob: Blob): Promise<Blob> {
     for await (const entry of reader.getEntriesGenerator()) {
       inflated += entry.uncompressedSize;
       if (++entries > 64 || inflated > MAX_BYTES)
-        throw new Error("This archive exceeds the import limit.");
+        throw new Error(
+          "This download is too large or contains too many files. Choose MyEBirdData.csv on its own.",
+        );
       const name = entry.filename.replaceAll("\\", "/");
       if (
         entry.encrypted ||
         name.startsWith("/") ||
         name.split("/").includes("..")
       )
-        throw new Error(
-          "Use the original eBird ZIP or extract its CSV yourself.",
-        );
+        throw new Error("Choose the original download from your eBird email.");
       if (
         entry.directory ||
         name.startsWith("__MACOSX/") ||
@@ -43,7 +43,7 @@ export async function unzipJournal(blob: Blob): Promise<Blob> {
       if (!/\.csv$/i.test(name)) continue;
       if (csv)
         throw new Error(
-          "This ZIP has several spreadsheets. Select MyEBirdData.csv directly.",
+          "This download has several spreadsheets. Choose MyEBirdData.csv.",
         );
       csv = entry;
     }
@@ -53,7 +53,7 @@ export async function unzipJournal(blob: Blob): Promise<Blob> {
       );
     if (!csv)
       throw new Error(
-        "This ZIP has no personal observations file. Choose the ZIP from your eBird email.",
+        "We couldn’t find your sightings. Choose the original download from your eBird email.",
       );
     const chunks: ArrayBuffer[] = [];
     let actual = 0;
@@ -62,14 +62,18 @@ export async function unzipJournal(blob: Blob): Promise<Blob> {
         write(chunk) {
           actual += chunk.byteLength;
           if (actual > MAX_BYTES || actual > csv!.uncompressedSize)
-            throw new Error("The expanded CSV exceeds its limit.");
+            throw new Error(
+              "The sightings file is too large or damaged. Check the file size and try a fresh download.",
+            );
           chunks.push(new Uint8Array(chunk).buffer);
         },
       }),
       { checkSignature: true, checkOverlappingEntry: true },
     );
     if (actual !== csv.uncompressedSize)
-      throw new Error("The ZIP is incomplete.");
+      throw new Error(
+        "This download is incomplete. Download the file again from your eBird email.",
+      );
     return new Blob(chunks);
   } finally {
     await reader.close();

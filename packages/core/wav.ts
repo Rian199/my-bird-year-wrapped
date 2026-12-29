@@ -13,10 +13,12 @@ export async function readRecording(
     ascii(0, 4) !== "RIFF" ||
     ascii(8, 4) !== "WAVE"
   )
-    throw new Error("Select a standard RIFF/WAVE sound recording.");
+    throw new Error("Choose the original sound recording from Merlin (WAV).");
   const end = view.getUint32(4, true) + 8;
   if (end > view.byteLength || end < 12)
-    throw new Error("The WAV header is incomplete.");
+    throw new Error(
+      "The recording is incomplete. Try saving it again from Merlin.",
+    );
   let sampleRate = 0,
     channels = 0,
     frameSize = 0,
@@ -27,9 +29,14 @@ export async function readRecording(
       size = view.getUint32(offset + 4, true),
       start = offset + 8;
     if (size > end - start)
-      throw new Error("The WAV contains a truncated chunk.");
+      throw new Error(
+        "Part of the recording is missing. Try saving it again from Merlin.",
+      );
     if (type === "fmt ") {
-      if (size < 16) throw new Error("The WAV format header is incomplete.");
+      if (size < 16)
+        throw new Error(
+          "The recording is missing details needed to read it. Try the original file.",
+        );
       let format = view.getUint16(start, true);
       if (format === 65534 && size >= 40)
         format = view.getUint16(start + 24, true);
@@ -45,7 +52,9 @@ export async function readRecording(
         !bits ||
         frameSize !== channels * Math.ceil(bits / 8)
       ) {
-        throw new Error("Use an uncompressed PCM or floating-point WAV.");
+        throw new Error(
+          "Choose the original uncompressed recording from Merlin (WAV).",
+        );
       }
     } else if (type === "data") dataBytes += size;
     else if (type === "bext" && size >= 330) {
@@ -62,7 +71,9 @@ export async function readRecording(
     offset = start + size + (size % 2);
   }
   if (!sampleRate || !dataBytes || dataBytes % frameSize !== 0)
-    throw new Error("The WAV has no complete sample frames.");
+    throw new Error(
+      "We couldn’t read the sound in this file. Try the original recording.",
+    );
   return {
     id: await fingerprint(buffer),
     seconds: dataBytes / (frameSize * sampleRate),

@@ -285,7 +285,7 @@ export default function Explore({
               <p>
                 To see which birds have linked photos, videos or sounds, choose{" "}
                 <b>Update from eBird or Merlin</b>, then <b>Other files</b> and
-                add your Macaulay Library CSV.
+                add your Macaulay Library spreadsheet (CSV).
               </p>
             )}
           </div>
@@ -551,7 +551,7 @@ export default function Explore({
               <input name="asOf" type="date" required />
             </label>
             <label>
-              eBird leaderboard URL
+              Link to the eBird leaderboard
               <input type="url" name="source" required />
             </label>
             <button className="primary">Save standing</button>

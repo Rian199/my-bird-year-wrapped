@@ -22,7 +22,7 @@ export async function makeMovie(
   const bitrate = 4_000_000;
   if (!(await canEncodeVideo("avc", { width: 720, height: 1280, bitrate })))
     throw Error(
-      "This browser cannot create MP4 video. Download pictures or try another browser.",
+      "This browser can’t make a video. Download pictures or try another browser.",
     );
   signal.throwIfAborted();
   const print = document.createElement("canvas"),

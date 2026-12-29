@@ -1,5 +1,6 @@
 "use client";
 import { useState, useRef, useId, useEffect } from "react";
+import { sitePath } from "../../packages/core/app-address";
 import { cloud } from "./cloud";
 
 export const minimumPasswordLength = 12;
@@ -37,7 +38,8 @@ export function authMessage(
 
 export async function requestReset(email: string) {
   const { error } = await cloud!.auth.resetPasswordForEmail(email, {
-    redirectTo: location.origin + location.pathname,
+    // The journal hosts the reset form, including requests from the photo portal.
+    redirectTo: location.origin + sitePath("/"),
   });
   if (error) throw error;
 }
