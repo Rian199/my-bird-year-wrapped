@@ -136,12 +136,30 @@ export default function Privacy() {
               requested.
             </p>
             {accounts && (
-              <p>
-                On mybirdyear.com, Supabase handles sign-in and private storage
-                in the Sydney region. Resend delivers account emails. Account
-                imports are processed on a computer operated by the project
-                owner.
-              </p>
+              <>
+                <p>
+                  Supabase handles sign-in and private storage in Sydney.
+                  Resend delivers account emails. We process account imports
+                  on AWS in Sydney or on the project owner’s computer.
+                  Healthchecks.io receives job status signals without your
+                  sightings or account details.
+                </p>
+                <h3>Backups and deletion</h3>
+                <p>
+                  We use encrypted nightly backups to recover account records,
+                  saved journals{cloudPhotos ? ", photos and contributions" : ""}
+                  {" "}after a failure. Cloudflare R2 may store these backups
+                  outside Australia. We exclude raw sightings uploads and
+                  active sign-in sessions.
+                </p>
+                <p>
+                  We keep the latest two verified backups, seven daily copies
+                  and four weekly copies. These can overlap. Deleted data may
+                  remain in older backups until they expire. If we restore a
+                  backup, we check for later deletions, withdrawals and revoked
+                  links before reopening access.
+                </p>
+              </>
             )}
           </section>
           <Contact />
