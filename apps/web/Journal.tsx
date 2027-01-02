@@ -65,6 +65,7 @@ import Explore from "./Explore";
 import Goals, { GoalMeter } from "./Goals";
 import Imports, { ImportDetails } from "./Imports";
 import Account from "./Account";
+import { trackAccountViewport } from "./accountViewport";
 import Calendar from "./Calendar";
 import { YearComparison } from "./History";
 import { download } from "./render";
@@ -463,7 +464,8 @@ export default function Journal({
       d.scrollTop = 0;
       d.querySelector<HTMLInputElement>(
         "input[name=email],input[name=password]",
-      )?.focus();
+      )?.focus({ preventScroll: true });
+      return trackAccountViewport(d);
     } else if (!modal && d?.open) d.close();
   }, [modal, stylesReady]);
   const [focusImported, setFocusImported] = useState(false);

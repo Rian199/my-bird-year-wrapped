@@ -66,6 +66,25 @@ dialog.sharing-dialog[open] {
   max-height: calc(100dvh - 1.5rem);
   overflow: visible;
 }
+/* Give the sign-in form a definite scrolling area on phones, even when
+   WebKit recalculates the native dialog's intrinsic height during focus. */
+dialog[aria-label="Account"][open]:has(.auth-form) {
+  --visible-height: var(--account-height, 100dvh);
+  top: var(--account-top, 0px);
+  bottom: calc(100% - var(--visible-height) - var(--account-top, 0px));
+  max-height: calc(var(--visible-height) - 1rem);
+  overflow: hidden;
+}
+@media (max-width: 48rem), (pointer: coarse) {
+  dialog[aria-label="Account"][open]:has(.auth-form) {
+    height: min(43rem, var(--visible-height) - 1rem);
+  }
+}
+@media (max-height: 30rem) {
+  dialog[aria-label="Account"][open]:has(.auth-form) .dialog-bar {
+    padding-block: 0.125rem;
+  }
+}
 .dialog-bar,
 .journal-heading,
 .meter-heading {
